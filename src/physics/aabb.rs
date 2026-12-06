@@ -65,6 +65,18 @@ pub struct Contacts {
 /// Assumes `delta` per tick is smaller than a tile, which holds for our speeds
 /// (300 px/s max fall at 60 Hz is 5 px per tick, tiles are 16 px).
 pub fn move_and_collide(body: Aabb, delta: Vec2, solids: &[Aabb]) -> (Vec2, Contacts) {
+    move_and_collide_with(body, delta, solids, &[])
+}
+
+/// [`move_and_collide`] plus one-way platforms: they only stop a body moving down whose
+/// feet were at or above the platform top before the move, so the wolf can jump up
+/// through them and land on top.
+pub fn move_and_collide_with(
+    body: Aabb,
+    delta: Vec2,
+    solids: &[Aabb],
+    one_way: &[Aabb],
+) -> (Vec2, Contacts) {
     let mut contacts = Contacts::default();
     let mut center = body.center;
 
@@ -98,6 +110,20 @@ pub fn move_and_collide(body: Aabb, delta: Vec2, solids: &[Aabb]) -> (Vec2, Cont
         }
     }
 
+    if delta.y < 0.0 {
+        // Small tolerance: a body resting on a platform sits exactly on its top.
+        const EPS: f32 = 0.01;
+        let feet_before = body.min().y;
+        for platform in one_way {
+            let moved = Aabb::new(center, body.half);
+            let top = platform.max().y;
+            if moved.overlaps(platform) && feet_before >= top - EPS {
+                center.y = top + body.half.y;
+                contacts.floor = true;
+            }
+        }
+    }
+
     (center, contacts)
 }
 
@@ -111,6 +137,26 @@ mod tests {
 
     fn wolf(x: f32, y: f32) -> Aabb {
         Aabb::new(Vec2::new(x, y), Vec2::new(7.0, 9.0))
+    }
+
+    #[test]
+    fn one_way_platform_catches_from_above_only() {
+        let platform = [tile(0.0, 0.0)];
+        // Falling onto it: lands on top (y = 8 + 9).
+        let (c, hit) = move_and_collide_with(wolf(0.0, 18.0), Vec2::new(0.0, -3.0), &[], &platform);
+        assert_eq!(c.y, 17.0);
+        assert!(hit.floor);
+        // Jumping up from below: passes through.
+        let (c, hit) = move_and_collide_with(wolf(0.0, -12.0), Vec2::new(0.0, 4.0), &[], &platform);
+        assert_eq!(c.y, -8.0);
+        assert_eq!(hit, Contacts::default());
+        // Falling while already inside it (jumped halfway up): keeps falling through.
+        let (c, hit) = move_and_collide_with(wolf(0.0, 4.0), Vec2::new(0.0, -3.0), &[], &platform);
+        assert_eq!(c.y, 1.0);
+        assert!(!hit.floor);
+        // Walking sideways into it never blocks.
+        let (c, _) = move_and_collide_with(wolf(-15.0, 0.0), Vec2::new(3.0, 0.0), &[], &platform);
+        assert_eq!(c.x, -12.0);
     }
 
     #[test]

@@ -11,7 +11,7 @@ use bevy::prelude::*;
 
 use crate::config::{TILE_SIZE, palette};
 use crate::flow::GameState;
-use crate::physics::{PhysicsSet, Position, Solid};
+use crate::physics::{OneWay, PhysicsSet, Position, Solid};
 use crate::player::input::InputState;
 use crate::player::{spawn_player, tuning::MovementTuning};
 use crate::sheep::{StageCleared, spawn_sheep};
@@ -60,6 +60,9 @@ pub struct CurrentLevel(pub usize);
 /// Counts down from the catch to loading the next stage.
 #[derive(Resource, Debug, Default)]
 struct ClearDelay(Option<Timer>);
+
+/// Drawn thickness of a one-way platform, in px.
+const PLANK_PX: f32 = 4.0;
 
 /// Seconds between catching the sheep and the next stage.
 const CLEAR_DELAY_S: f32 = 1.5;
@@ -232,6 +235,28 @@ fn spawn_level(
             Position(center),
             Sprite::from_color(palette::STONE, run_size),
             Transform::from_translation(center.extend(0.0)),
+        ));
+    }
+
+    for run in &layout.platforms {
+        // Collides as a full tile (only its top matters), drawn as a thin plank.
+        let run_size = Vec2::new(run.len as f32 * TILE_SIZE, TILE_SIZE);
+        let left = tile_center(run.col, run.row) - Vec2::new(TILE_SIZE / 2.0, 0.0);
+        let center = left + Vec2::new(run_size.x / 2.0, 0.0);
+        commands.spawn((
+            Name::new("Platform"),
+            StageEntity,
+            Solid {
+                half: run_size / 2.0,
+            },
+            OneWay,
+            Position(center),
+            Transform::from_translation(center.extend(0.0)),
+            Visibility::default(),
+            children![(
+                Sprite::from_color(palette::STONE, Vec2::new(run_size.x, PLANK_PX)),
+                Transform::from_xyz(0.0, (TILE_SIZE - PLANK_PX) / 2.0, 0.0),
+            )],
         ));
     }
 
