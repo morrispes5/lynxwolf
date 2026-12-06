@@ -45,9 +45,16 @@ Rules:
 3. Create the API token and copy the account ID.
 4. Add both as GitHub Actions secrets.
 
-## 4. GitHub Actions workflow (sketch)
+## 4. GitHub Actions workflow
 
-File: `.github/workflows/ci.yml`
+The real workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). It differs from the first sketch below in a few ways found while building M1:
+
+- The toolchain comes from `rust-toolchain.toml` (`rustup toolchain install`), so CI and local builds use the same Rust.
+- Trunk is installed from its prebuilt release binary. Trunk then downloads the `wasm-bindgen` CLI that matches `Cargo.lock` and `wasm-opt` by itself, so there is no separate `cargo install wasm-bindgen-cli` step.
+- `wasm-opt` needs `--enable-bulk-memory` and related flags, because current Rust emits those WASM features by default. They are set in `index.html` (`data-wasm-opt-params`).
+- The deploy job skips itself with a notice until both Cloudflare secrets exist, so CI stays green before the one-time setup in section 3.
+
+First sketch, kept for reference:
 
 ```yaml
 name: CI

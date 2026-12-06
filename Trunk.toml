@@ -1,0 +1,5 @@
+[build]
+target = "index.html"
+dist = "dist"
+# Relative URLs so the same build works on the production URL and on preview URLs.
+public_url = "./"

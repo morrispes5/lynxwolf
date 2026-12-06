@@ -1,0 +1,163 @@
+//! `PlayerPlugin`: the grey wolf. Input, run, jump, and respawn after falling out of the level.
+
+pub mod input;
+pub mod tuning;
+
+use bevy::prelude::*;
+
+use crate::config::palette;
+use crate::level::LevelBounds;
+use crate::physics::aabb::Contacts;
+use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Velocity};
+use input::{InputState, read_keyboard};
+use tuning::{JumpInput, JumpState, MovementTuning, horizontal_speed, step_jump};
+
+/// Marks the player entity.
+#[derive(Component, Debug)]
+pub struct Player;
+
+/// Where the player respawns. Set by the level when it spawns the player.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct SpawnPoint(pub Vec2);
+
+/// Which way the wolf looks, for the sprite.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Facing {
+    Left,
+    Right,
+}
+
+/// Marks the eye sprite so it can follow [`Facing`].
+#[derive(Component, Debug)]
+struct WolfEye;
+
+/// Sent when the player respawns at the spawn point.
+#[derive(Message, Clone, Copy, Debug)]
+pub struct PlayerRespawned;
+
+/// How far below the level the wolf may fall before it counts as out of bounds, in px.
+const FALL_OUT_MARGIN: f32 = 64.0;
+
+/// Registers player input, movement, and respawn systems.
+pub struct PlayerPlugin;
+
+impl Plugin for PlayerPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<InputState>()
+            .init_resource::<MovementTuning>()
+            .add_message::<PlayerRespawned>()
+            .add_systems(PreUpdate, read_keyboard.after(bevy::input::InputSystems))
+            .add_systems(
+                FixedUpdate,
+                (control_player, respawn_player)
+                    .chain()
+                    .in_set(PhysicsSet::Control),
+            )
+            .add_systems(Update, update_facing);
+    }
+}
+
+/// Spawns the wolf at `spawn`. A grey box with an amber eye is the M1 placeholder art.
+pub fn spawn_player(commands: &mut Commands, spawn: Vec2, tuning: &MovementTuning) -> Entity {
+    let eye_offset = eye_offset(Facing::Right, tuning);
+    commands
+        .spawn((
+            Name::new("Wolf"),
+            Player,
+            SpawnPoint(spawn),
+            Facing::Right,
+            JumpState::default(),
+            Body {
+                half: tuning.hitbox / 2.0,
+            },
+            Gravity,
+            Position(spawn),
+            PreviousPosition(spawn),
+            Sprite::from_color(palette::WOLF_GREY, tuning.hitbox),
+            Transform::from_xyz(spawn.x, spawn.y, 10.0),
+            children![(
+                WolfEye,
+                Sprite::from_color(palette::AMBER, Vec2::splat(2.0)),
+                Transform::from_translation(eye_offset.extend(1.0)),
+            )],
+        ))
+        .id()
+}
+
+fn eye_offset(facing: Facing, tuning: &MovementTuning) -> Vec2 {
+    let x = tuning.hitbox.x / 2.0 - 3.0;
+    let y = tuning.hitbox.y / 2.0 - 4.0;
+    match facing {
+        Facing::Right => Vec2::new(x, y),
+        Facing::Left => Vec2::new(-x, y),
+    }
+}
+
+fn control_player(
+    time: Res<Time>,
+    tuning: Res<MovementTuning>,
+    mut input: ResMut<InputState>,
+    mut players: Query<(&mut Velocity, &mut JumpState, &Contacts, &mut Facing), With<Player>>,
+) {
+    let dt = time.delta_secs();
+    let jump = JumpInput {
+        pressed: input.jump_pressed,
+        held: input.jump_held,
+    };
+    input.jump_pressed = false;
+
+    for (mut vel, mut jump_state, contacts, mut facing) in &mut players {
+        let grounded = contacts.floor;
+        vel.0.x = horizontal_speed(vel.0.x, input.axis, grounded, dt, &tuning);
+        vel.0.y = step_jump(&mut jump_state, vel.0.y, grounded, jump, dt, &tuning);
+        if input.axis > 0.0 {
+            facing.set_if_neq(Facing::Right);
+        } else if input.axis < 0.0 {
+            facing.set_if_neq(Facing::Left);
+        }
+    }
+}
+
+fn respawn_player(
+    bounds: Res<LevelBounds>,
+    mut input: ResMut<InputState>,
+    mut players: Query<
+        (
+            &SpawnPoint,
+            &mut Position,
+            &mut PreviousPosition,
+            &mut Velocity,
+            &mut JumpState,
+        ),
+        With<Player>,
+    >,
+    mut respawned: MessageWriter<PlayerRespawned>,
+) {
+    let restart = std::mem::take(&mut input.restart_pressed);
+    for (spawn, mut pos, mut prev, mut vel, mut jump) in &mut players {
+        let fell_out = pos.0.y < bounds.min.y - FALL_OUT_MARGIN;
+        if !(fell_out || restart) {
+            continue;
+        }
+        pos.0 = spawn.0;
+        // Also reset the previous position so the sprite teleports instead of sliding back.
+        prev.0 = spawn.0;
+        vel.0 = Vec2::ZERO;
+        *jump = JumpState::default();
+        respawned.write(PlayerRespawned);
+    }
+}
+
+fn update_facing(
+    tuning: Res<MovementTuning>,
+    players: Query<&Facing, With<Player>>,
+    mut eyes: Query<(&ChildOf, &mut Transform), With<WolfEye>>,
+) {
+    for (child_of, mut eye) in &mut eyes {
+        if let Ok(facing) = players.get(child_of.parent()) {
+            let offset = eye_offset(*facing, &tuning);
+            eye.translation.x = offset.x;
+            eye.translation.y = offset.y;
+        }
+    }
+}

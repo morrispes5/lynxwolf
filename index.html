@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lynxwolf</title>
+    <link data-trunk rel="rust" data-bin="lynxwolf" data-wasm-opt="z"
+      data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue" />
+    <link data-trunk rel="copy-dir" href="assets" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #121217;
+        overflow: hidden;
+      }
+      /* Bevy fits the canvas to this container (fit_canvas_to_parent), so it must not
+         size itself from the canvas. */
+      #game {
+        position: fixed;
+        inset: 0;
+      }
+      canvas {
+        display: block;
+        outline: none;
+        image-rendering: pixelated;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #ffb326;
+        font: 16px monospace;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"><canvas id="lynxwolf-canvas" tabindex="0"></canvas></div>
+    <div id="loading">loading lynxwolf…</div>
+    <script>
+      // Hide the loading text once Trunk has started the WASM app, and give the canvas
+      // keyboard focus so arrow keys and Space go to the game instead of scrolling the page.
+      addEventListener("TrunkApplicationStarted", () => {
+        document.getElementById("loading").remove();
+        document.getElementById("lynxwolf-canvas").focus();
+      });
+    </script>
+  </body>
+</html>
