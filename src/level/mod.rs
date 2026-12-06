@@ -274,6 +274,7 @@ fn spawn_level(
                 reset: trap.reset,
                 first_tile: tile_center(col, row),
                 width: trap.width,
+                floor_y: floor_below(layout, col, row, trap.width),
             },
         );
     }
@@ -288,3 +289,15 @@ fn spawn_level(
     let player = spawn_player(commands, spawn, tuning);
     commands.entity(player).insert(StageEntity);
 }
+
+/// Top edge (world y) of the highest floor tile below row `row` under any of the
+/// `width` columns from `col`, or [`NO_FLOOR_Y`] when it is a pit all the way down.
+fn floor_below(layout: &ascii::AsciiLevel, col: usize, row: usize, width: u32) -> f32 {
+    (0..row)
+        .rev()
+        .find(|&r| (col..col + width.max(1) as usize).any(|c| layout.is_floor(c, r)))
+        .map_or(NO_FLOOR_Y, |r| tile_center(col, r).y + TILE_SIZE / 2.0)
+}
+
+/// Where a falling trap stops when nothing is under it: well below the kill plane.
+const NO_FLOOR_Y: f32 = -64.0;

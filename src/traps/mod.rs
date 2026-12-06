@@ -2,20 +2,27 @@
 //! (`docs/ARCHITECTURE.md` section 6). Levels place them; this plugin runs them.
 
 pub mod behaviors;
+pub mod classic;
+pub mod cycles;
+pub mod droppers;
 pub mod kinds;
+pub mod lures;
+pub mod mech;
+pub mod movers;
+mod spawn;
+pub mod timeline;
 
 use bevy::prelude::*;
 
-use crate::config::{TILE_SIZE, palette};
-use crate::level::StageEntity;
-use crate::physics::{PhysicsSet, Position, Solid};
+use crate::physics::PhysicsSet;
 use behaviors::{
-    FakeGround, HiddenSpike, SPIKE_HEIGHT, kill_on_spikes, reset_traps_on_death, show_telegraphs,
-    update_fake_ground, update_spikes,
+    kill_on_spikes, reset_traps_on_death, show_telegraphs, update_fake_ground, update_spikes,
 };
-use kinds::{FakeGroundPhase, ResetRule, SpikePhase, Telegraph, TrapKind};
+use kinds::{ResetRule, Telegraph, TrapKind};
+pub use spawn::spawn_trap;
 
-/// A placed trap. Runtime phase lives in a per-kind component (`FakeGround`, `HiddenSpike`).
+/// A placed trap. Runtime state lives in `FakeGround`/`HiddenSpike` (M2 kinds) or
+/// [`mech::Mech`] (M3 kinds).
 #[derive(Component, Clone, Copy, Debug)]
 pub struct Trap {
     pub kind: TrapKind,
@@ -40,6 +47,9 @@ pub struct TrapPlacement {
     pub first_tile: Vec2,
     /// Width in tiles.
     pub width: u32,
+    /// World y of the highest floor under the trap (where droppers land). Below the level
+    /// when there is none.
+    pub floor_y: f32,
 }
 
 /// Registers trap behavior systems.
@@ -49,68 +59,29 @@ impl Plugin for TrapPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             FixedUpdate,
-            (update_fake_ground, update_spikes).in_set(PhysicsSet::Control),
+            (
+                update_fake_ground,
+                update_spikes,
+                droppers::update_droppers,
+                cycles::update_cycles,
+                movers::update_platforms,
+            )
+                .in_set(PhysicsSet::Control),
         )
-        .add_systems(FixedUpdate, kill_on_spikes.in_set(PhysicsSet::Interact))
         .add_systems(
             FixedUpdate,
-            reset_traps_on_death.in_set(PhysicsSet::Resolve),
+            (
+                kill_on_spikes,
+                mech::kill_on_hazards,
+                movers::bounce_on_bales,
+                lures::update_lures,
+            )
+                .in_set(PhysicsSet::Interact),
         )
-        .add_systems(Update, show_telegraphs);
-    }
-}
-
-/// Spawns one trap from its placement.
-pub fn spawn_trap(commands: &mut Commands, placement: TrapPlacement) {
-    let width_px = placement.width as f32 * TILE_SIZE;
-    let left = placement.first_tile.x - TILE_SIZE / 2.0;
-    let bottom = placement.first_tile.y - TILE_SIZE / 2.0;
-
-    match placement.kind {
-        TrapKind::FakeGround { .. } => {
-            let size = Vec2::new(width_px, TILE_SIZE);
-            let home = Vec2::new(left + width_px / 2.0, placement.first_tile.y);
-            commands.spawn((
-                Name::new("Trap: fake_ground"),
-                StageEntity,
-                trap(placement, home, size),
-                FakeGround(FakeGroundPhase::Intact),
-                Solid { half: size / 2.0 },
-                Position(home),
-                Sprite::from_color(palette::STONE, size),
-                Transform::from_translation(home.extend(0.0)),
-            ));
-        }
-        TrapKind::HiddenSpike { .. } => {
-            // The spike grows up from the floor of its tile.
-            let size = Vec2::new(width_px, SPIKE_HEIGHT);
-            let home = Vec2::new(left + width_px / 2.0, bottom + SPIKE_HEIGHT / 2.0);
-            commands.spawn((
-                Name::new("Trap: hidden_spike"),
-                StageEntity,
-                trap(placement, home, size),
-                HiddenSpike(SpikePhase::Hidden),
-                Position(home),
-                Sprite::from_color(palette::DANGER_RED, Vec2::new(width_px, 0.0)),
-                Transform::from_translation(home.extend(2.0)),
-                children![(
-                    behaviors::TelegraphMark,
-                    Sprite::from_color(palette::SHADOW, Vec2::new(width_px, 2.0)),
-                    // The shadow sits on the floor line, under the hidden spike.
-                    Transform::from_xyz(0.0, -SPIKE_HEIGHT / 2.0 + 1.0, -0.5),
-                )],
-            ));
-        }
-    }
-}
-
-fn trap(placement: TrapPlacement, home: Vec2, size: Vec2) -> Trap {
-    Trap {
-        kind: placement.kind,
-        telegraph: placement.telegraph,
-        reset: placement.reset,
-        deaths_caused: 0,
-        home,
-        size,
+        .add_systems(
+            FixedUpdate,
+            (reset_traps_on_death, mech::reset_mechs).in_set(PhysicsSet::Resolve),
+        )
+        .add_systems(Update, (show_telegraphs, movers::show_bale_springs));
     }
 }

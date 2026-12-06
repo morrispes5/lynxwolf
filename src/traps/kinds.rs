@@ -1,12 +1,15 @@
-//! Trap kinds as they appear in level files, and the pure state machines behind them.
+//! Trap kinds as they appear in level files, with their tuning parameters.
 //!
 //! Names and default numbers follow the trap catalog in `docs/GAME_DESIGN.md` section 7.
-//! Adding a trap = a `TrapKind` variant + its step function here + one behavior system.
+//! Adding a trap = a `TrapKind` variant here + its pure step logic (`classic.rs`,
+//! `timeline.rs`) + one behavior system.
+
+pub use super::classic::{FakeGroundPhase, SpikePhase, step_fake_ground, step_spike};
 
 use serde::Deserialize;
 
 /// What a trap does, with its tuning parameters. Fields left out of a level file use the
-/// catalog defaults.
+/// catalog defaults. Sizes are in tiles, times in seconds, speeds in px/s.
 #[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub enum TrapKind {
@@ -28,6 +31,127 @@ pub enum TrapKind {
         #[serde(default = "defaults::pop_time_s")]
         pop_time_s: f32,
     },
+    /// "Crate of Doom": hangs in the air, drops when the wolf passes under it, and stays
+    /// where it lands as a block to stand on.
+    FallingCrate {
+        /// Extra trigger reach beyond each side of the crate, in px.
+        #[serde(default = "defaults::crate_trigger_px")]
+        trigger_px: f32,
+        #[serde(default = "defaults::drop_delay_s")]
+        drop_delay_s: f32,
+    },
+    /// "Overconfident Log": a platform moving back and forth that turns around when the
+    /// wolf steps on it.
+    TrollPlatform {
+        /// How far it travels from its start, in tiles. Negative moves left (or down).
+        #[serde(default = "defaults::path_tiles")]
+        path_tiles: i32,
+        #[serde(default = "defaults::platform_speed")]
+        speed: f32,
+        #[serde(default = "defaults::yes")]
+        reverse_on_step: bool,
+        /// Moves up and down instead of left and right.
+        #[serde(default)]
+        vertical: bool,
+    },
+    /// "Lantern Jet": a flame column from the floor on a timer.
+    FlameJet {
+        #[serde(default = "defaults::jet_period_s")]
+        period_s: f32,
+        #[serde(default = "defaults::jet_on_s")]
+        on_s: f32,
+        /// Heat shimmer before it fires.
+        #[serde(default = "defaults::warn_s")]
+        telegraph_s: f32,
+        /// Flame height in tiles.
+        #[serde(default = "defaults::two")]
+        height: u32,
+        /// Shifts the cycle, so neighbouring jets can take turns.
+        #[serde(default)]
+        offset_s: f32,
+    },
+    /// "Fog Patch": entering it swaps left and right for a while.
+    FogInverter {
+        /// Zone height in tiles, going up from `at`.
+        #[serde(default = "defaults::four")]
+        height: u32,
+        #[serde(default = "defaults::fog_s")]
+        duration_s: f32,
+    },
+    /// "Fangs Above": a drip falls first, then the fangs.
+    CeilingFangs {
+        #[serde(default = "defaults::crate_trigger_px")]
+        trigger_px: f32,
+        /// Seconds between the drip and the fangs.
+        #[serde(default = "defaults::drip_s")]
+        drip_s: f32,
+        #[serde(default = "defaults::fang_speed")]
+        drop_speed: f32,
+    },
+    /// "Hay Bale Bouncer": landing on it launches the wolf.
+    BounceBale {
+        /// Launch speed as a multiple of the normal jump.
+        #[serde(default = "defaults::boost")]
+        boost: f32,
+    },
+    /// "Ghost Blocks": blocks that come and go on a cycle, flickering before they vanish.
+    GhostBlocks {
+        #[serde(default = "defaults::ghost_period_s")]
+        period_s: f32,
+        /// Seconds per cycle the blocks are solid.
+        #[serde(default = "defaults::ghost_solid_s")]
+        solid_s: f32,
+        #[serde(default = "defaults::warn_s")]
+        flicker_s: f32,
+        #[serde(default)]
+        offset_s: f32,
+    },
+    /// "Gust Fan": pushes the wolf sideways on a timer.
+    WindGust {
+        #[serde(default = "defaults::wind_period_s")]
+        period_s: f32,
+        #[serde(default = "defaults::wind_on_s")]
+        on_s: f32,
+        /// Leaves blow before the gust.
+        #[serde(default = "defaults::warn_s")]
+        telegraph_s: f32,
+        /// Push in px/s; negative blows left.
+        #[serde(default = "defaults::wind_force")]
+        force: f32,
+        /// Zone height in tiles, going up from `at`.
+        #[serde(default = "defaults::four")]
+        height: u32,
+        #[serde(default)]
+        offset_s: f32,
+    },
+    /// "Fake Flag": looks like a checkpoint, lights up when touched, saves nothing.
+    FakeCheckpoint {},
+    /// "Iron Tooth Gate": slams down when the wolf comes close, crushes, then reopens.
+    IronGate {
+        /// Trigger reach on each side of the gate, in px.
+        #[serde(default = "defaults::trigger_px")]
+        trigger_px: f32,
+        #[serde(default = "defaults::slam_delay_s")]
+        slam_delay_s: f32,
+        /// Seconds the gate stays shut before it lifts for good.
+        #[serde(default = "defaults::reopen_s")]
+        reopen_s: f32,
+        /// Gate height in tiles, going up from `at` (which is on the floor).
+        #[serde(default = "defaults::three")]
+        height: u32,
+    },
+    /// A plush doll that looks like the sheep. Touching it stuns the wolf.
+    DecoySheep {
+        /// Seconds the wolf cannot move (`GAME_DESIGN.md` 8.1: "loses 2 s").
+        #[serde(default = "defaults::stun_s")]
+        stun_s: f32,
+    },
+    /// Looks like a sheep, turns into a wolf up close. Side touch kills; a stomp from above
+    /// knocks it out.
+    WolfInSheepSkin {
+        #[serde(default = "defaults::reveal_px")]
+        reveal_px: f32,
+    },
 }
 
 impl TrapKind {
@@ -36,13 +160,52 @@ impl TrapKind {
         match self {
             TrapKind::FakeGround { .. } => "fake_ground",
             TrapKind::HiddenSpike { .. } => "hidden_spike",
+            TrapKind::FallingCrate { .. } => "falling_crate",
+            TrapKind::TrollPlatform { .. } => "troll_platform",
+            TrapKind::FlameJet { .. } => "flame_jet",
+            TrapKind::FogInverter { .. } => "fog_inverter",
+            TrapKind::CeilingFangs { .. } => "ceiling_fangs",
+            TrapKind::BounceBale { .. } => "bounce_bale",
+            TrapKind::GhostBlocks { .. } => "ghost_blocks",
+            TrapKind::WindGust { .. } => "wind_gust",
+            TrapKind::FakeCheckpoint {} => "fake_checkpoint",
+            TrapKind::IronGate { .. } => "iron_gate",
+            TrapKind::DecoySheep { .. } => "decoy_sheep",
+            TrapKind::WolfInSheepSkin { .. } => "wolf_in_sheep_skin",
         }
     }
 
     /// Whether this kind may ship with no telegraph at all (`docs/GAME_DESIGN.md` 7.3:
-    /// only `troll_platform` may, and it is not implemented yet).
+    /// only `troll_platform`, which shows a crack after its first kill).
     pub fn allows_no_telegraph(&self) -> bool {
-        false
+        matches!(self, TrapKind::TrollPlatform { .. })
+    }
+
+    /// Height of the trap's area in tiles, going up from its `at` row.
+    pub fn height_tiles(&self) -> u32 {
+        match self {
+            TrapKind::FlameJet { height, .. }
+            | TrapKind::FogInverter { height, .. }
+            | TrapKind::WindGust { height, .. }
+            | TrapKind::IronGate { height, .. } => (*height).max(1),
+            _ => 1,
+        }
+    }
+
+    /// Kinds that need solid ground right under their tiles.
+    pub fn needs_ground_below(&self) -> bool {
+        matches!(
+            self,
+            TrapKind::HiddenSpike { .. } | TrapKind::FlameJet { .. } | TrapKind::IronGate { .. }
+        )
+    }
+
+    /// Zones may cover ground (only their bottom row has to be open).
+    pub fn is_zone(&self) -> bool {
+        matches!(
+            self,
+            TrapKind::FogInverter { .. } | TrapKind::WindGust { .. }
+        )
     }
 }
 
@@ -58,6 +221,78 @@ mod defaults {
     }
     pub fn pop_time_s() -> f32 {
         0.1
+    }
+    pub fn crate_trigger_px() -> f32 {
+        8.0
+    }
+    pub fn drop_delay_s() -> f32 {
+        0.2
+    }
+    pub fn path_tiles() -> i32 {
+        4
+    }
+    pub fn platform_speed() -> f32 {
+        40.0
+    }
+    pub fn yes() -> bool {
+        true
+    }
+    pub fn jet_period_s() -> f32 {
+        2.4
+    }
+    pub fn jet_on_s() -> f32 {
+        0.8
+    }
+    pub fn warn_s() -> f32 {
+        0.6
+    }
+    pub fn two() -> u32 {
+        2
+    }
+    pub fn three() -> u32 {
+        3
+    }
+    pub fn four() -> u32 {
+        4
+    }
+    pub fn fog_s() -> f32 {
+        2.5
+    }
+    pub fn drip_s() -> f32 {
+        0.6
+    }
+    pub fn fang_speed() -> f32 {
+        260.0
+    }
+    pub fn boost() -> f32 {
+        1.4
+    }
+    pub fn ghost_period_s() -> f32 {
+        3.0
+    }
+    pub fn ghost_solid_s() -> f32 {
+        1.8
+    }
+    pub fn wind_period_s() -> f32 {
+        3.0
+    }
+    pub fn wind_on_s() -> f32 {
+        1.2
+    }
+    pub fn wind_force() -> f32 {
+        70.0
+    }
+    pub fn slam_delay_s() -> f32 {
+        0.3
+    }
+    pub fn reopen_s() -> f32 {
+        2.0
+    }
+    pub fn stun_s() -> f32 {
+        2.0
+    }
+    pub fn reveal_px() -> f32 {
+        24.0
     }
 }
 
@@ -105,148 +340,9 @@ pub enum ResetRule {
     Never,
 }
 
-/// Runtime phase of a fake ground tile.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub enum FakeGroundPhase {
-    #[default]
-    Intact,
-    /// Wolf has stood on it; seconds held so far.
-    Holding(f32),
-    /// Fallen; seconds since it fell.
-    Fallen(f32),
-}
-
-impl FakeGroundPhase {
-    /// True while the wolf can stand on it.
-    pub fn is_solid(&self) -> bool {
-        !matches!(self, FakeGroundPhase::Fallen(_))
-    }
-}
-
-/// Advances a fake ground tile by one tick.
-pub fn step_fake_ground(
-    phase: FakeGroundPhase,
-    stood_on: bool,
-    dt: f32,
-    hold_s: f32,
-    respawn_s: f32,
-) -> FakeGroundPhase {
-    match phase {
-        FakeGroundPhase::Intact if stood_on => FakeGroundPhase::Holding(0.0),
-        FakeGroundPhase::Intact => phase,
-        // Once triggered it falls even if the wolf jumps off: that is the trick.
-        FakeGroundPhase::Holding(t) if t + dt >= hold_s => FakeGroundPhase::Fallen(0.0),
-        FakeGroundPhase::Holding(t) => FakeGroundPhase::Holding(t + dt),
-        FakeGroundPhase::Fallen(t) if respawn_s > 0.0 && t + dt >= respawn_s => {
-            FakeGroundPhase::Intact
-        }
-        FakeGroundPhase::Fallen(t) => FakeGroundPhase::Fallen(t + dt),
-    }
-}
-
-/// Runtime phase of a hidden spike.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub enum SpikePhase {
-    #[default]
-    Hidden,
-    /// Popping up; 0.0 to 1.0.
-    Rising(f32),
-    Up,
-}
-
-impl SpikePhase {
-    /// How far out the spike is, 0.0 to 1.0.
-    pub fn extension(&self) -> f32 {
-        match self {
-            SpikePhase::Hidden => 0.0,
-            SpikePhase::Rising(p) => *p,
-            SpikePhase::Up => 1.0,
-        }
-    }
-
-    /// The spike only kills once it is at least half out, so a spike that pops
-    /// right under the wolf's feet on the same frame is survivable.
-    pub fn is_lethal(&self) -> bool {
-        self.extension() >= 0.5
-    }
-}
-
-/// Advances a hidden spike by one tick.
-pub fn step_spike(phase: SpikePhase, wolf_in_zone: bool, dt: f32, pop_time_s: f32) -> SpikePhase {
-    match phase {
-        SpikePhase::Hidden if wolf_in_zone => SpikePhase::Rising(0.0),
-        SpikePhase::Hidden => phase,
-        SpikePhase::Rising(p) => {
-            let p = if pop_time_s <= 0.0 {
-                1.0
-            } else {
-                p + dt / pop_time_s
-            };
-            if p >= 1.0 {
-                SpikePhase::Up
-            } else {
-                SpikePhase::Rising(p)
-            }
-        }
-        SpikePhase::Up => phase,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const DT: f32 = 1.0 / 60.0;
-
-    #[test]
-    fn fake_ground_holds_then_falls_then_returns() {
-        let mut p = FakeGroundPhase::Intact;
-        p = step_fake_ground(p, false, DT, 0.4, 3.0);
-        assert_eq!(p, FakeGroundPhase::Intact);
-        p = step_fake_ground(p, true, DT, 0.4, 3.0);
-        assert!(matches!(p, FakeGroundPhase::Holding(_)));
-        // Jumping off does not save it.
-        let mut ticks = 0;
-        while p.is_solid() {
-            p = step_fake_ground(p, false, DT, 0.4, 3.0);
-            ticks += 1;
-        }
-        assert!((23..=25).contains(&ticks), "fell after {ticks} ticks");
-        let mut ticks = 0;
-        while !p.is_solid() {
-            p = step_fake_ground(p, false, DT, 0.4, 3.0);
-            ticks += 1;
-        }
-        // Back after about 3 s (180 ticks at 60 Hz).
-        assert!(
-            (179..=181).contains(&ticks),
-            "came back after {ticks} ticks"
-        );
-        assert_eq!(p, FakeGroundPhase::Intact);
-    }
-
-    #[test]
-    fn fake_ground_with_zero_respawn_stays_gone() {
-        let mut p = FakeGroundPhase::Fallen(0.0);
-        for _ in 0..1000 {
-            p = step_fake_ground(p, false, DT, 0.4, 0.0);
-        }
-        assert!(!p.is_solid());
-    }
-
-    #[test]
-    fn spike_pops_fast_and_is_lethal_from_halfway() {
-        let mut p = step_spike(SpikePhase::Hidden, true, DT, 0.1);
-        assert!(!p.is_lethal(), "must not kill on the trigger frame");
-        let mut ticks = 0;
-        while p != SpikePhase::Up {
-            p = step_spike(p, false, DT, 0.1);
-            ticks += 1;
-        }
-        assert!(ticks <= 7, "took {ticks} ticks");
-        assert!(p.is_lethal());
-        assert!(!step_spike(SpikePhase::Hidden, false, DT, 0.1).is_lethal());
-    }
 
     #[test]
     fn telegraph_upgrades_after_two_deaths() {

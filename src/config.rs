@@ -31,4 +31,12 @@ pub mod palette {
     pub const SHEEP_WHITE: Color = Color::srgb(0.95, 0.95, 0.95);
     /// Darkest shading, used for trap telegraph shadows.
     pub const SHADOW: Color = Color::srgb(0.05, 0.05, 0.07);
+    /// Crates, logs and hay: warm brown, so they read as objects, not ground.
+    pub const WOOD: Color = Color::srgb(0.45, 0.32, 0.2);
+    /// Hay bales.
+    pub const HAY: Color = Color::srgb(0.78, 0.66, 0.32);
+    /// Ghost blocks.
+    pub const GHOST: Color = Color::srgb(0.55, 0.6, 0.75);
+    /// Fog patches (drawn semi-transparent).
+    pub const FOG: Color = Color::srgba(0.7, 0.72, 0.78, 0.28);
 }

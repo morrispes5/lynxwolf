@@ -214,6 +214,8 @@ pub fn show_telegraphs(
                     }
                 }
             }
+            // The newer kinds draw their hints every frame in their own systems.
+            _ => {}
         }
     }
 }
