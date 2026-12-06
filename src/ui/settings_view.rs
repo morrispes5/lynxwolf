@@ -1,0 +1,126 @@
+//! The settings screen: one row per setting, the value on the right, a volume bar.
+
+use bevy::prelude::*;
+use bevy::sprite::Anchor;
+
+use super::menu::text;
+use super::screens::{SETTINGS_Z, SettingsRoot, backdrop, hint, new_root};
+use crate::camera::MainCamera;
+use crate::config::palette;
+use crate::flow::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
+use crate::settings::{MAX_VOLUME, Settings, key_label};
+
+/// Labels start at the left edge of the panel, values end at the right.
+const PANEL_HALF: f32 = 110.0;
+
+/// The value column of a settings row.
+fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> String {
+    match row {
+        SettingsRow::Volume if settings.volume == 0 => "MUTE".into(),
+        SettingsRow::Volume => String::new(),
+        SettingsRow::Shake if settings.shake => "ON".into(),
+        SettingsRow::Shake => "OFF".into(),
+        SettingsRow::Key(action) if menu.waiting == Some(action) => "PRESS A KEY".into(),
+        SettingsRow::Key(action) => key_label(settings.keys.key(action)).into(),
+        SettingsRow::Back => String::new(),
+    }
+}
+
+fn row_label(row: SettingsRow) -> String {
+    match row {
+        SettingsRow::Volume => "VOLUME".into(),
+        SettingsRow::Shake => "SCREEN SHAKE".into(),
+        SettingsRow::Key(action) => action.label().into(),
+        SettingsRow::Back => "BACK".into(),
+    }
+}
+
+pub(super) fn draw_settings(
+    mut commands: Commands,
+    menu: Res<SettingsMenu>,
+    settings: Res<Settings>,
+    cameras: Query<Entity, With<MainCamera>>,
+    roots: Query<Entity, With<SettingsRoot>>,
+) {
+    if !menu.is_changed() && !settings.is_changed() && !roots.is_empty() {
+        return;
+    }
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    let root = new_root(
+        &mut commands,
+        camera,
+        &roots,
+        (Name::new("Settings"), SettingsRoot),
+        SETTINGS_Z,
+    );
+    commands.entity(root).with_children(|root| {
+        // Opaque: text from the screen underneath would show through the hint line.
+        root.spawn(backdrop(1.0));
+        root.spawn(text(
+            "SETTINGS",
+            3,
+            palette::SHEEP_WHITE,
+            Anchor::CENTER,
+            Vec2::new(0.0, 92.0),
+        ));
+        for (i, row) in SETTINGS_ROWS.iter().enumerate() {
+            let y = 56.0 - i as f32 * 20.0;
+            let selected = i == menu.cursor;
+            if selected {
+                root.spawn((
+                    Sprite::from_color(palette::STONE, Vec2::new(PANEL_HALF * 2.0 + 16.0, 14.0)),
+                    Transform::from_xyz(0.0, y, 0.5),
+                ));
+            }
+            let color = if selected {
+                palette::AMBER
+            } else {
+                palette::WOLF_GREY
+            };
+            root.spawn(text(
+                row_label(*row),
+                1,
+                color,
+                Anchor::CENTER_LEFT,
+                Vec2::new(-PANEL_HALF, y),
+            ));
+            root.spawn(text(
+                value_text(*row, &settings, &menu),
+                1,
+                palette::SHEEP_WHITE,
+                Anchor::CENTER_RIGHT,
+                Vec2::new(PANEL_HALF, y),
+            ));
+            if *row == SettingsRow::Volume && settings.volume > 0 {
+                spawn_volume_bar(root, settings.volume, y);
+            }
+        }
+        let line = if menu.waiting.is_some() && menu.refused {
+            "THAT KEY IS TAKEN BY THE MENUS. TRY ANOTHER, OR ESC."
+        } else if menu.waiting.is_some() {
+            "PRESS THE NEW KEY, OR ESC TO KEEP THE OLD ONE."
+        } else {
+            "ARROWS: MOVE AND CHANGE   ENTER: PICK   ESC: BACK"
+        };
+        hint(root, line);
+    });
+}
+
+/// One block per volume step, filled up to the current volume.
+fn spawn_volume_bar(root: &mut ChildSpawnerCommands, volume: u8, y: f32) {
+    let step = 8.0;
+    for i in 0..MAX_VOLUME {
+        let x = PANEL_HALF - 3.0 - f32::from(MAX_VOLUME - 1 - i) * step;
+        let color = if i < volume {
+            palette::AMBER
+        } else {
+            palette::NIGHT_FOG
+        };
+        root.spawn((
+            Sprite::from_color(color, Vec2::new(6.0, 8.0)),
+            Transform::from_xyz(x, y, 1.0),
+        ));
+    }
+}

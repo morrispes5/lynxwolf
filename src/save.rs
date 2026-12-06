@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::death::DeathCounter;
 use crate::level::LevelLibrary;
+use crate::settings::Settings;
 use crate::sheep::StageCleared;
 
 mod store;
@@ -20,9 +21,9 @@ pub use store::{SaveError, SaveStore};
 
 /// localStorage key. The `v1` names the storage slot; the JSON keeps its own version.
 pub const SAVE_KEY: &str = "lynxwolf.save.v1";
-/// Current save format version. Bump it and add a step to [`decode`] when the format changes.
-pub const SAVE_VERSION: u32 = 1;
-/// Deaths are saved at most this often, so a death streak does not hammer storage.
+/// Current save format version. Bump it and add a step to [`migrate`] when the format
+/// changes. Version 2 added [`Settings`].
+pub const SAVE_VERSION: u32 = 2;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -37,6 +38,7 @@ pub struct SaveData {
     pub deaths_total: u64,
     pub deaths_per_stage: BTreeMap<u32, u32>,
     pub cleared: Vec<u32>,
+    pub settings: Settings,
 }
 
 impl Default for SaveData {
@@ -47,6 +49,7 @@ impl Default for SaveData {
             deaths_total: 0,
             deaths_per_stage: BTreeMap::new(),
             cleared: Vec::new(),
+            settings: Settings::default(),
         }
     }
 }
@@ -56,12 +59,25 @@ pub fn encode(data: &SaveData) -> Result<String, SaveError> {
     serde_json::to_string(data).map_err(|e| SaveError::Format(e.to_string()))
 }
 
-/// Decodes a save. A save from a newer game version is rejected rather than guessed at.
+/// Decodes a save, upgrading an older format first. A save from a newer game version is
+/// rejected rather than guessed at.
 pub fn decode(text: &str) -> Result<SaveData, SaveError> {
     let data: SaveData =
         serde_json::from_str(text).map_err(|e| SaveError::Format(e.to_string()))?;
+    migrate(data)
+}
+
+/// Brings a save up to [`SAVE_VERSION`], one version at a time, oldest first.
+fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
+    while data.version < SAVE_VERSION {
+        data = match data.version {
+            // v1 had no settings. `#[serde(default)]` already filled them in with the
+            // defaults, so the step only stamps the new version.
+            1 => SaveData { version: 2, ..data },
+            v => return Err(SaveError::Version(v)),
+        };
+    }
     match data.version {
-        // Migration steps from older versions go here, oldest first.
         SAVE_VERSION => Ok(data),
         v => Err(SaveError::Version(v)),
     }
@@ -94,7 +110,7 @@ impl Progress {
 }
 
 /// Splits a save into the game's resources. Dev level ids (0) are dropped.
-pub fn from_save(data: SaveData) -> (Progress, DeathCounter) {
+pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings) {
     let mut per_stage = data.deaths_per_stage;
     per_stage.remove(&0);
     let progress = Progress {
@@ -105,11 +121,11 @@ pub fn from_save(data: SaveData) -> (Progress, DeathCounter) {
         per_stage,
         total: data.deaths_total,
     };
-    (progress, counter)
+    (progress, counter, data.settings)
 }
 
 /// Builds a save from the game's resources. Dev level deaths are not saved.
-pub fn to_save(progress: &Progress, counter: &DeathCounter) -> SaveData {
+pub fn to_save(progress: &Progress, counter: &DeathCounter, settings: &Settings) -> SaveData {
     let mut deaths_per_stage = counter.per_stage.clone();
     deaths_per_stage.remove(&0);
     SaveData {
@@ -118,6 +134,7 @@ pub fn to_save(progress: &Progress, counter: &DeathCounter) -> SaveData {
         deaths_total: counter.total,
         deaths_per_stage,
         cleared: progress.cleared.iter().copied().collect(),
+        settings: settings.clone(),
     }
 }
 
@@ -151,7 +168,7 @@ struct SaveState {
     last_written: Option<String>,
     /// Runs after a failed write; no new attempt until it is finished.
     retry: Timer,
-    /// Progress or deaths changed since the last successful write.
+    /// Progress, deaths or settings changed since the last successful write.
     dirty: bool,
 }
 
@@ -170,7 +187,7 @@ impl Plugin for SavePlugin {
             }
         };
         let last_written = encode(&loaded).ok();
-        let (progress, counter) = from_save(loaded);
+        let (progress, counter, settings) = from_save(loaded);
         // Nothing has failed yet, so no wait.
         let mut retry = Timer::from_seconds(RETRY_AFTER_S, TimerMode::Once);
         retry.finish();
@@ -178,6 +195,7 @@ impl Plugin for SavePlugin {
         app.insert_resource(self.store.clone())
             .insert_resource(progress)
             .insert_resource(counter)
+            .insert_resource(settings)
             .insert_resource(SaveState {
                 last_written,
                 retry,
@@ -205,11 +223,12 @@ fn flush_save(
     exit: MessageReader<AppExit>,
     progress: Res<Progress>,
     counter: Res<DeathCounter>,
+    settings: Res<Settings>,
     mut store: ResMut<SaveStore>,
     mut state: ResMut<SaveState>,
 ) {
     state.retry.tick(time.delta());
-    if progress.is_changed() || counter.is_changed() {
+    if progress.is_changed() || counter.is_changed() || settings.is_changed() {
         state.dirty = true;
     }
     // Every change is written in the frame it happens: a browser tab can be reloaded or
@@ -218,7 +237,7 @@ fn flush_save(
     if !state.dirty || !(state.retry.is_finished() || !exit.is_empty()) {
         return;
     }
-    let json = match encode(&to_save(&progress, &counter)) {
+    let json = match encode(&to_save(&progress, &counter, &settings)) {
         Ok(json) => json,
         Err(err) => {
             error!("save not encoded: {err}");

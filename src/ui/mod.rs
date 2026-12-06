@@ -1,8 +1,11 @@
-//! `UiPlugin`: on-screen text drawn with our bitmap font, the in-game HUD, and the menus.
+//! `UiPlugin`: on-screen text drawn with our bitmap font, the in-game HUD, and the menus
+//! (stage select and win screen in `menu`, title, pause, and settings in `screens`).
 
 pub mod font;
 pub mod hud;
 pub mod menu;
+pub mod screens;
+mod settings_view;
 pub mod text;
 
 use bevy::prelude::*;
@@ -13,6 +16,11 @@ pub struct UiPlugin;
 
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((text::PixelTextPlugin, hud::HudPlugin, menu::MenuPlugin));
+        app.add_plugins((
+            text::PixelTextPlugin,
+            hud::HudPlugin,
+            menu::MenuPlugin,
+            screens::ScreensPlugin,
+        ));
     }
 }

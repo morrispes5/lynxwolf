@@ -1,4 +1,5 @@
 use super::*;
+use crate::settings::Settings;
 
 /// The example from `docs/ARCHITECTURE.md` section 9.
 const DOC_EXAMPLE: &str = r#"{
@@ -12,7 +13,8 @@ const DOC_EXAMPLE: &str = r#"{
 #[test]
 fn decodes_the_documented_example() {
     let data = decode(DOC_EXAMPLE).unwrap();
-    assert_eq!(data.version, 1);
+    assert_eq!(data.version, SAVE_VERSION, "a v1 save is upgraded on load");
+    assert_eq!(data.settings, Settings::default(), "v1 had no settings");
     assert_eq!(data.unlocked_stage, 3);
     assert_eq!(data.deaths_total, 42);
     assert_eq!(data.deaths_per_stage.get(&2), Some(&7));
@@ -41,8 +43,8 @@ fn rejects_broken_json_and_unknown_versions() {
     assert!(matches!(decode("{ not json"), Err(SaveError::Format(_))));
     assert!(matches!(decode("\"hello\""), Err(SaveError::Format(_))));
     assert_eq!(
-        decode(r#"{ "version": 2 }"#),
-        Err(SaveError::Version(2)),
+        decode(r#"{ "version": 3 }"#),
+        Err(SaveError::Version(3)),
         "a save from a newer build must not be misread"
     );
     assert_eq!(decode(r#"{ "version": 0 }"#), Err(SaveError::Version(0)));
@@ -69,9 +71,9 @@ fn dev_level_deaths_are_not_saved() {
         per_stage: BTreeMap::from([(0, 9), (1, 2)]),
         total: 2,
     };
-    let data = to_save(&Progress::default(), &counter);
+    let data = to_save(&Progress::default(), &counter, &Settings::default());
     assert_eq!(data.deaths_per_stage, BTreeMap::from([(1, 2)]));
-    let (progress, counter) = from_save(data);
+    let (progress, counter, _) = from_save(data);
     assert_eq!(progress, Progress::default());
     assert_eq!(counter.stage(1), 2);
     assert_eq!(counter.total, 2);
@@ -95,4 +97,20 @@ fn file_store_round_trips_and_reports_missing_as_empty() {
     store.write(DOC_EXAMPLE).unwrap();
     assert_eq!(store.read(), Ok(Some(DOC_EXAMPLE.to_owned())));
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn settings_survive_a_round_trip() {
+    let mut settings = Settings {
+        volume: 3,
+        shake: false,
+        ..Settings::default()
+    };
+    settings
+        .keys
+        .bind(crate::settings::Action::Jump, bevy::prelude::KeyCode::KeyK);
+    let data = to_save(&Progress::default(), &DeathCounter::default(), &settings);
+    let back = decode(&encode(&data).unwrap()).unwrap();
+    assert_eq!(back.settings, settings);
+    assert!(encode(&data).unwrap().contains(r#""jump":"KeyK""#));
 }

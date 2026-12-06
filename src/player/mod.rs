@@ -6,6 +6,7 @@ pub mod tuning;
 
 use bevy::prelude::*;
 
+use crate::audio::{Cue, Sfx};
 use crate::config::palette;
 use crate::death::{DeathCause, PlayerDied};
 use crate::level::LevelBounds;
@@ -71,7 +72,8 @@ pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<InputState>()
+        app.add_message::<Sfx>()
+            .init_resource::<InputState>()
             .init_resource::<MovementTuning>()
             .add_systems(PreUpdate, read_keyboard.after(bevy::input::InputSystems))
             .add_systems(FixedUpdate, control_player.in_set(PhysicsSet::Control))
@@ -123,6 +125,7 @@ fn control_player(
     tuning: Res<MovementTuning>,
     mut input: ResMut<InputState>,
     mut players: Query<PlayerControl<'_>, With<Player>>,
+    mut sfx: MessageWriter<Sfx>,
 ) {
     let dt = time.delta_secs();
     let pressed = std::mem::take(&mut input.jump_pressed);
@@ -138,6 +141,9 @@ fn control_player(
         };
         vel.0.x = horizontal_speed(vel.0.x, axis, grounded, dt, &tuning);
         vel.0.y = step_jump(&mut jump_state, vel.0.y, grounded, jump, dt, &tuning);
+        if jump_state.took_off {
+            sfx.write(Sfx(Cue::Jump));
+        }
         if axis > 0.0 {
             facing.set_if_neq(Facing::Right);
         } else if axis < 0.0 {

@@ -1,0 +1,201 @@
+//! Headless tests for the M4 screens, played with real key presses: the title menu, the
+//! pause menu (game time stops), the settings screen (key remap, saved at once), and the
+//! sounds the game asks for.
+
+#[path = "common/keys.rs"]
+mod keys;
+#[path = "common/setup.rs"]
+mod setup;
+
+use bevy::prelude::*;
+
+use keys::key;
+use lynxwolf::audio::{AudioPlugin, Cue, Sfx};
+use lynxwolf::flow::{GameState, MenuCursor, Overlay, PlayPhase, SettingsMenu};
+use lynxwolf::level::ActiveStage;
+use lynxwolf::save::{SaveStore, decode};
+use lynxwolf::settings::{Action, Settings};
+use setup::{base_app, load, tick};
+
+/// Every cue asked for so far.
+#[derive(Resource, Default)]
+struct Heard(Vec<Cue>);
+
+fn listen(mut sfx: MessageReader<Sfx>, mut heard: ResMut<Heard>) {
+    heard.0.extend(sfx.read().map(|s| s.0));
+}
+
+/// The game with the audio plugin and an ear on its cues, on the title screen.
+fn title_app() -> App {
+    let mut app = base_app(None);
+    app.add_plugins(AudioPlugin)
+        .init_resource::<Heard>()
+        .add_systems(Last, listen);
+    app.world_mut()
+        .resource_mut::<NextState<GameState>>()
+        .set(GameState::Title);
+    tick(&mut app, 3);
+    app
+}
+
+/// One tap: down for a frame, then up.
+fn tap(app: &mut App, code: KeyCode) {
+    key(app, code, true);
+    tick(app, 1);
+    key(app, code, false);
+    tick(app, 2);
+}
+
+fn state(app: &App) -> GameState {
+    *app.world().resource::<State<GameState>>().get()
+}
+
+fn phase(app: &App) -> Option<PlayPhase> {
+    app.world()
+        .get_resource::<State<PlayPhase>>()
+        .map(|s| *s.get())
+}
+
+fn overlay(app: &App) -> Overlay {
+    *app.world().resource::<State<Overlay>>().get()
+}
+
+fn heard(app: &App, cue: Cue) -> bool {
+    app.world().resource::<Heard>().0.contains(&cue)
+}
+
+#[test]
+fn play_on_the_title_starts_stage_one() {
+    let mut app = title_app();
+    assert_eq!(state(&app), GameState::Title);
+    tap(&mut app, KeyCode::Enter);
+    tick(&mut app, 5);
+    assert_eq!(state(&app), GameState::Playing);
+    assert_eq!(app.world().resource::<ActiveStage>().id, 1);
+    assert!(heard(&app, Cue::MenuPick));
+}
+
+#[test]
+fn an_idle_menu_is_not_redrawn() {
+    // Menus redraw when their cursor changes. A cursor touched every frame rebuilt the
+    // title each frame, and its text never got drawn.
+    let mut app = title_app();
+    let before = app.world().resource_ref::<MenuCursor>().last_changed();
+    tick(&mut app, 5);
+    assert_eq!(
+        app.world().resource_ref::<MenuCursor>().last_changed(),
+        before
+    );
+}
+
+#[test]
+fn stages_opens_the_stage_select_and_escape_comes_back() {
+    let mut app = title_app();
+    tap(&mut app, KeyCode::ArrowDown);
+    assert!(heard(&app, Cue::MenuMove));
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(state(&app), GameState::StageSelect);
+    tap(&mut app, KeyCode::Escape);
+    assert_eq!(state(&app), GameState::Title);
+}
+
+#[test]
+fn escape_pauses_the_stage_and_stops_game_time() {
+    let mut app = base_app(None);
+    load(&mut app, "stage_01.ron");
+    tap(&mut app, KeyCode::Escape);
+    assert_eq!(phase(&app), Some(PlayPhase::Paused));
+
+    let frozen = app.world().resource::<Time<Virtual>>().elapsed();
+    key(&mut app, KeyCode::ArrowRight, true);
+    tick(&mut app, 30);
+    key(&mut app, KeyCode::ArrowRight, false);
+    assert_eq!(app.world().resource::<Time<Virtual>>().elapsed(), frozen);
+
+    // Escape again resumes; the stage was kept.
+    tap(&mut app, KeyCode::Escape);
+    assert_eq!(phase(&app), Some(PlayPhase::Running));
+    assert_eq!(app.world().resource::<ActiveStage>().id, 1);
+    tick(&mut app, 5);
+    assert!(app.world().resource::<Time<Virtual>>().elapsed() > frozen);
+}
+
+#[test]
+fn quit_to_title_from_the_pause_menu() {
+    let mut app = base_app(None);
+    load(&mut app, "stage_01.ron");
+    tap(&mut app, KeyCode::Escape);
+    for _ in 0..3 {
+        tap(&mut app, KeyCode::ArrowDown);
+    }
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(state(&app), GameState::Title);
+    assert_eq!(phase(&app), None);
+    assert!(!app.world().resource::<Time<Virtual>>().is_paused());
+}
+
+#[test]
+fn jump_can_be_remapped_and_the_change_is_saved() {
+    let mut app = title_app();
+    // Title: Play, Stages, Settings.
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(overlay(&app), Overlay::Settings);
+
+    // Settings: Volume, Shake, Left, Right, Jump.
+    for _ in 0..4 {
+        tap(&mut app, KeyCode::ArrowDown);
+    }
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(
+        app.world().resource::<SettingsMenu>().waiting,
+        Some(Action::Jump)
+    );
+
+    // R restarts stages, so it can not be a jump key.
+    tap(&mut app, KeyCode::KeyR);
+    assert!(app.world().resource::<SettingsMenu>().refused);
+    tap(&mut app, KeyCode::KeyK);
+    let settings = app.world().resource::<Settings>().clone();
+    assert_eq!(settings.keys.key(Action::Jump), KeyCode::KeyK);
+    assert_eq!(app.world().resource::<SettingsMenu>().waiting, None);
+    // Still on the settings screen: the K press did not leak into the menu.
+    assert_eq!(overlay(&app), Overlay::Settings);
+
+    let text = app
+        .world()
+        .resource::<SaveStore>()
+        .read()
+        .unwrap()
+        .expect("settings were saved");
+    assert_eq!(decode(&text).unwrap().settings, settings);
+
+    tap(&mut app, KeyCode::Escape);
+    assert_eq!(overlay(&app), Overlay::None);
+    assert_eq!(state(&app), GameState::Title);
+}
+
+#[test]
+fn volume_and_shake_change_from_the_settings_screen() {
+    let mut app = title_app();
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::Enter);
+    let before = app.world().resource::<Settings>().volume;
+    tap(&mut app, KeyCode::ArrowLeft);
+    assert_eq!(app.world().resource::<Settings>().volume, before - 1);
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::Enter);
+    assert!(!app.world().resource::<Settings>().shake);
+}
+
+#[test]
+fn a_jump_makes_a_sound() {
+    let mut app = title_app();
+    tap(&mut app, KeyCode::Enter);
+    tick(&mut app, 20);
+    tap(&mut app, KeyCode::Space);
+    tick(&mut app, 3);
+    assert!(heard(&app, Cue::Jump));
+}

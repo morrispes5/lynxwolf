@@ -1,0 +1,207 @@
+//! Title, pause, and settings screens, drawn with the bitmap font. The logic is in
+//! `crate::flow`; this file only draws it. Like the other menus, they are camera children.
+
+use bevy::prelude::*;
+use bevy::sprite::Anchor;
+
+use super::menu::text;
+use super::settings_view::draw_settings;
+use crate::art::{Art, LOGO};
+use crate::camera::MainCamera;
+use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
+use crate::flow::{GameState, MenuCursor, MenuItem, Overlay, PAUSE_ITEMS, PlayPhase, TITLE_ITEMS};
+
+/// Above the stage select (200) and the HUD (100). Settings go over the pause menu.
+const TITLE_Z: f32 = 200.0;
+const PAUSE_Z: f32 = 250.0;
+pub(super) const SETTINGS_Z: f32 = 300.0;
+/// Highlight bar behind the selected line.
+const BAR: Vec2 = Vec2::new(176.0, 14.0);
+
+#[derive(Component, Debug)]
+struct TitleRoot;
+
+#[derive(Component, Debug)]
+struct PauseRoot;
+
+#[derive(Component, Debug)]
+pub(super) struct SettingsRoot;
+
+/// Draws the title, pause, and settings screens for their states.
+pub struct ScreensPlugin;
+
+impl Plugin for ScreensPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            (
+                draw_title.run_if(in_state(GameState::Title)),
+                draw_pause.run_if(in_state(PlayPhase::Paused)),
+                draw_settings.run_if(in_state(Overlay::Settings)),
+            ),
+        )
+        .add_systems(OnExit(GameState::Title), clear::<TitleRoot>)
+        .add_systems(OnExit(PlayPhase::Paused), clear::<PauseRoot>)
+        .add_systems(OnExit(Overlay::Settings), clear::<SettingsRoot>);
+    }
+}
+
+fn clear<T: Component>(mut commands: Commands, roots: Query<Entity, With<T>>) {
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+}
+
+/// Spawns an empty screen root under the camera, replacing the old one.
+pub(super) fn new_root(
+    commands: &mut Commands,
+    camera: Entity,
+    old: &Query<Entity, impl bevy::ecs::query::QueryFilter>,
+    root: impl Bundle,
+    z: f32,
+) -> Entity {
+    for entity in old {
+        commands.entity(entity).despawn();
+    }
+    let root = commands
+        .spawn((
+            root,
+            Transform::from_xyz(0.0, 0.0, z),
+            Visibility::default(),
+        ))
+        .id();
+    commands.entity(camera).add_child(root);
+    root
+}
+
+/// A full-screen panel that darkens what is under it.
+pub(super) fn backdrop(alpha: f32) -> impl Bundle {
+    (
+        Sprite::from_color(
+            palette::CHARCOAL.with_alpha(alpha),
+            Vec2::new(VIEW_WIDTH, VIEW_HEIGHT),
+        ),
+        Transform::default(),
+    )
+}
+
+/// A vertical list of menu items, the selected one on a bar.
+fn spawn_list(root: &mut ChildSpawnerCommands, items: &[MenuItem], cursor: usize, top: f32) {
+    for (i, item) in items.iter().enumerate() {
+        let y = top - i as f32 * 18.0;
+        let selected = i == cursor;
+        if selected {
+            root.spawn((
+                Sprite::from_color(palette::STONE, BAR),
+                Transform::from_xyz(0.0, y, 0.5),
+            ));
+        }
+        let color = if selected {
+            palette::AMBER
+        } else {
+            palette::WOLF_GREY
+        };
+        root.spawn(text(
+            item.label(),
+            1,
+            color,
+            Anchor::CENTER,
+            Vec2::new(0.0, y),
+        ));
+    }
+}
+
+pub(super) fn hint(root: &mut ChildSpawnerCommands, line: &str) {
+    root.spawn(text(
+        line,
+        1,
+        palette::WOLF_GREY,
+        Anchor::BOTTOM_CENTER,
+        Vec2::new(0.0, -VIEW_HEIGHT / 2.0 + 10.0),
+    ));
+}
+
+fn draw_title(
+    mut commands: Commands,
+    cursor: Res<MenuCursor>,
+    art: Option<Res<Art>>,
+    cameras: Query<Entity, With<MainCamera>>,
+    roots: Query<Entity, With<TitleRoot>>,
+) {
+    if !cursor.is_changed() && !roots.is_empty() {
+        return;
+    }
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    let root = new_root(
+        &mut commands,
+        camera,
+        &roots,
+        (Name::new("Title"), TitleRoot),
+        TITLE_Z,
+    );
+    let logo = art.and_then(|a| a.get(LOGO));
+    commands.entity(root).with_children(|root| {
+        if let Some(image) = logo {
+            // 32 px art at 2x: big enough to read as the game's face, still pixel-exact.
+            root.spawn((
+                Sprite {
+                    image,
+                    custom_size: Some(Vec2::splat(64.0)),
+                    ..default()
+                },
+                Transform::from_xyz(0.0, 76.0, 0.5),
+            ));
+        }
+        root.spawn(text(
+            "LYNXWOLF",
+            3,
+            palette::WOLF_GREY,
+            Anchor::CENTER,
+            Vec2::new(0.0, 26.0),
+        ));
+        root.spawn(text(
+            "CATCH THE SHEEP. TRUST NOTHING.",
+            1,
+            palette::AMBER,
+            Anchor::CENTER,
+            Vec2::new(0.0, 6.0),
+        ));
+        spawn_list(root, &TITLE_ITEMS, cursor.0, -24.0);
+        hint(root, "ARROWS: MOVE   ENTER: PICK");
+    });
+}
+
+fn draw_pause(
+    mut commands: Commands,
+    cursor: Res<MenuCursor>,
+    cameras: Query<Entity, With<MainCamera>>,
+    roots: Query<Entity, With<PauseRoot>>,
+) {
+    if !cursor.is_changed() && !roots.is_empty() {
+        return;
+    }
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    let root = new_root(
+        &mut commands,
+        camera,
+        &roots,
+        (Name::new("Pause"), PauseRoot),
+        PAUSE_Z,
+    );
+    commands.entity(root).with_children(|root| {
+        root.spawn(backdrop(0.75));
+        root.spawn(text(
+            "PAUSED",
+            3,
+            palette::SHEEP_WHITE,
+            Anchor::CENTER,
+            Vec2::new(0.0, 52.0),
+        ));
+        spawn_list(root, &PAUSE_ITEMS, cursor.0, 14.0);
+        hint(root, "ARROWS: MOVE   ENTER: PICK   ESC: RESUME");
+    });
+}

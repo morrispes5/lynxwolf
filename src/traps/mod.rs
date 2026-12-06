@@ -14,6 +14,7 @@ pub mod timeline;
 
 use bevy::prelude::*;
 
+use crate::audio::Sfx;
 use crate::physics::PhysicsSet;
 use behaviors::{
     kill_on_spikes, reset_traps_on_death, show_telegraphs, update_fake_ground, update_spikes,
@@ -57,38 +58,39 @@ pub struct TrapPlugin;
 
 impl Plugin for TrapPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
-            FixedUpdate,
-            (
-                update_fake_ground,
-                update_spikes,
-                droppers::update_droppers,
-                cycles::update_cycles,
-                movers::update_platforms,
+        app.add_message::<Sfx>()
+            .add_systems(
+                FixedUpdate,
+                (
+                    update_fake_ground,
+                    update_spikes,
+                    droppers::update_droppers,
+                    cycles::update_cycles,
+                    movers::update_platforms,
+                )
+                    .in_set(PhysicsSet::Control),
             )
-                .in_set(PhysicsSet::Control),
-        )
-        .add_systems(
-            FixedUpdate,
-            (
-                kill_on_spikes,
-                mech::kill_on_hazards,
-                movers::bounce_on_bales,
-                lures::update_lures,
+            .add_systems(
+                FixedUpdate,
+                (
+                    kill_on_spikes,
+                    mech::kill_on_hazards,
+                    movers::bounce_on_bales,
+                    lures::update_lures,
+                )
+                    .in_set(PhysicsSet::Interact),
             )
-                .in_set(PhysicsSet::Interact),
-        )
-        .add_systems(
-            FixedUpdate,
-            (reset_traps_on_death, mech::reset_mechs).in_set(PhysicsSet::Resolve),
-        )
-        .add_systems(
-            Update,
-            (
-                show_telegraphs,
-                movers::show_bale_springs,
-                lures::show_flag_notch,
-            ),
-        );
+            .add_systems(
+                FixedUpdate,
+                (reset_traps_on_death, mech::reset_mechs).in_set(PhysicsSet::Resolve),
+            )
+            .add_systems(
+                Update,
+                (
+                    show_telegraphs,
+                    movers::show_bale_springs,
+                    lures::show_flag_notch,
+                ),
+            );
     }
 }

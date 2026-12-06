@@ -51,7 +51,7 @@ fn cell_center(i: usize) -> Vec2 {
     Vec2::new(first + col * step.x, 34.0 - row * step.y)
 }
 
-fn text(
+pub(super) fn text(
     content: impl Into<String>,
     scale: u32,
     color: Color,
@@ -180,7 +180,7 @@ fn draw_stage_select(
                 Vec2::new(-232.0, bottom),
             ));
             root.spawn(text(
-                "ARROWS: PICK   ENTER: PLAY",
+                "ARROWS: PICK   ENTER: PLAY   ESC: BACK",
                 1,
                 palette::WOLF_GREY,
                 Anchor::BOTTOM_RIGHT,

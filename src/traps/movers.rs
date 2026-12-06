@@ -7,6 +7,7 @@ use super::behaviors::TelegraphMark;
 use super::kinds::{Telegraph, TrapKind, effective_telegraph};
 use super::mech::{MarkOnly, Mech};
 use super::timeline::step_platform;
+use crate::audio::{Cue, Sfx};
 use crate::config::{TILE_SIZE, palette};
 use crate::physics::aabb::Contacts;
 use crate::physics::{Carrier, LastGround, Position, Velocity};
@@ -92,6 +93,7 @@ pub fn bounce_on_bales(
     tuning: Res<MovementTuning>,
     mut wolves: Query<Bouncer<'_>, With<Player>>,
     bales: Query<(Entity, &Trap)>,
+    mut sfx: MessageWriter<Sfx>,
 ) {
     for (contacts, ground, mut vel) in &mut wolves {
         if !contacts.floor || vel.0.y > 0.0 {
@@ -104,6 +106,7 @@ pub fn bounce_on_bales(
             && let TrapKind::BounceBale { boost } = trap.kind
         {
             vel.0.y = tuning.jump_velocity * boost;
+            sfx.write(Sfx(Cue::Bounce));
         }
     }
 }

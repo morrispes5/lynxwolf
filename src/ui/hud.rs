@@ -104,6 +104,13 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                     Anchor::TOP_LEFT,
                     Transform::from_xyz(left, below_big, 0.0),
                 ),
+                // GAME_DESIGN 10: the pause control sits top-right. Restart lives in the
+                // pause menu, so it is not hit by accident.
+                (
+                    PixelText::new("ESC: PAUSE", 1, palette::WOLF_GREY),
+                    Anchor::TOP_RIGHT,
+                    Transform::from_xyz(-left, top, 0.0),
+                ),
                 (
                     StageBanner(Timer::from_seconds(BANNER_S, TimerMode::Once)),
                     PixelText::new("", BIG, palette::SHEEP_WHITE),

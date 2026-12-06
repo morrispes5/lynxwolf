@@ -1,14 +1,18 @@
 //! Pixel-perfect 2D camera: integer upscaling of the 480x270 play area, letterboxed,
 //! following the wolf and clamped to the level.
 
+pub mod shake;
+
 use bevy::camera::{ScalingMode, Viewport};
 use bevy::prelude::*;
 use bevy::window::{PrimaryWindow, WindowResized};
 
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH};
+use crate::death::PlayerDied;
 use crate::level::LevelBounds;
 use crate::physics::{Position, sync_transforms};
 use crate::player::Player;
+use shake::{Shake, shake_offset, start_shake, tick_shake};
 
 /// Marks the gameplay camera.
 #[derive(Component, Debug)]
@@ -33,8 +37,10 @@ pub struct CameraPlugin;
 
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_camera)
-            .add_systems(Update, fit_to_window)
+        app.add_message::<PlayerDied>()
+            .init_resource::<Shake>()
+            .add_systems(Startup, spawn_camera)
+            .add_systems(Update, (fit_to_window, (start_shake, tick_shake).chain()))
             .add_systems(
                 PostUpdate,
                 follow_player
@@ -131,6 +137,7 @@ fn follow_player(
     time: Res<Time>,
     bounds: Res<LevelBounds>,
     players: Query<(&Position, Ref<Player>)>,
+    shake: Res<Shake>,
     mut cameras: Query<(&mut CameraFocus, &mut Transform), With<MainCamera>>,
 ) {
     let Some((target, player)) = players.iter().next() else {
@@ -148,8 +155,9 @@ fn follow_player(
         } else {
             focus.0.lerp(target, t)
         };
-        transform.translation.x = focus.0.x.round();
-        transform.translation.y = focus.0.y.round();
+        let offset = shake_offset(shake.0);
+        transform.translation.x = focus.0.x.round() + offset.x;
+        transform.translation.y = focus.0.y.round() + offset.y;
     }
 }
 
