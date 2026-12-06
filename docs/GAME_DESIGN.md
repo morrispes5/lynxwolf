@@ -1,0 +1,286 @@
+# Lynxwolf: Game Design
+
+Status: Draft v0.1
+Owner: morriz
+Engine: Rust + Bevy (compiled to WASM, hosted on Cloudflare Pages)
+
+> Facts vs. assumptions: numbers in this doc are starting values for tuning, not measured results. Expect to change them after the first playtest.
+
+---
+
+## 1. Core Idea
+
+You play a hungry grey wolf in a foggy night forest. Each stage ends with a sheep to eat. The sheep is a trickster: it runs away, it is a decoy doll, or it is a wolf in sheep's clothing. The wolf has to get past traps that are unexpected but fair enough to learn from after a death.
+
+The game is an original 2D platformer. It has Mario-like feel (tight jumps, short stages, instant respawn), but no Mario names, art, levels, or enemies.
+
+### Design pillars
+1. **Fair surprise.** Every trap has a telegraph (a visual or audio hint). The first death is a surprise. The second death on the same trap should feel like your own fault.
+2. **Fast retry.** Death to back in play in under 1 second. Stages are 30 to 90 seconds on a good run.
+3. **Troll with a wink.** Tricks are funny, not cruel. The sheep bleats, the trap looks silly, and the death screen has a joke line.
+4. **Readable at a glance.** Dark palette, but the danger (red) and the things you can use (amber) always stand out.
+
+---
+
+## 2. Core Loop
+
+```
+Enter stage -> move, jump, read the level -> hit a trap -> die (counter +1) -> respawn at checkpoint
+      ^                                                                          |
+      +--------------------------------------------------------------------------+
+                                                         |
+                                  reach the sheep -> chomp -> stage clear -> next stage
+```
+
+- A stage starts at the left spawn point. The sheep is at the right end.
+- Checkpoints: one per stage, placed about 60% of the way in (a "fake" checkpoint can exist as a trap, see section 7).
+- The death counter is per stage and total. Total deaths are shown on the end screen.
+
+---
+
+## 3. Controls
+
+### Keyboard
+| Action | Keys |
+|---|---|
+| Move left / right | Left / Right, or A / D |
+| Jump | Space, Z, Up, or W |
+| Restart stage (costs a death count) | R |
+| Pause / menu | Esc |
+
+### Touch (phones and tablets)
+- Left third of screen: move left. Middle third: move right. The two zones are split on the left half so the thumb rests on them.
+- Right half: jump button (large). Holding it is the same as pressing it.
+- Top-right: pause icon. The restart button is in the pause menu, not on the main screen, so it is not pressed by accident.
+
+### Input rules
+- Jump buffer: a jump pressed up to **0.12 s before landing** still counts.
+- Coyote time: you can still jump up to **0.10 s after walking off a ledge**.
+- Variable jump height: releasing jump early cuts upward speed to 50%.
+- Input is read every fixed tick (60 Hz) so that the feel is the same on fast and slow monitors.
+
+---
+
+## 4. Wolf Movement Feel
+
+All values are in **pixels** and **seconds**. The base tile is 16x16 px, and the play area is shown at 480x270 px, scaled up with nearest-neighbor sampling so the pixel art stays sharp.
+
+| Parameter | Start value | Notes |
+|---|---|---|
+| Wolf hitbox | 14 x 18 px | Smaller than the sprite, so it feels forgiving |
+| Max run speed | 90 px/s | About 5.6 tiles/s |
+| Ground accel | 600 px/s² | Reaches max speed in about 0.15 s |
+| Ground decel (no input) | 700 px/s² | Small slide so stops are not instant |
+| Air accel | 400 px/s² | Less control in the air |
+| Gravity | 620 px/s² | |
+| Max fall speed | 300 px/s | |
+| Jump velocity | 230 px/s | Jump height ~ 42 px (about 2.6 tiles) |
+| Variable jump cut | ×0.5 vy on release | |
+| Coyote time | 0.10 s | |
+| Jump buffer | 0.12 s | |
+
+Why these numbers: jump height ~2.6 tiles lets the wolf clear a 2-tile step but not a 3-tile wall. That gap is where most of the level design happens.
+
+Derived formula for jump height: `h = v² / (2g)`, so `230² / (2 × 620) ≈ 42.6 px`. Change `v` to tune the height, and `g` to tune how floaty it feels.
+
+---
+
+## 5. Camera
+
+- Follows the wolf with lerp factor 0.12 per tick.
+- Look-ahead: 32 px in the direction of movement. It is smoothed so turning back does not jerk the screen.
+- Vertical deadzone of ±24 px, so small hops do not move the camera.
+- Clamped to level bounds. No scrolling into empty space.
+- Camera shake on death: 3 px, 0.2 s, only if the death was a trap that hits from off-screen.
+
+---
+
+## 6. Death and Respawn
+
+1. Wolf touches a lethal trap, falls out of the level, or is caught by a trickster sheep.
+2. Death counter +1 (stage and total).
+3. Death effect (0.3 s): wolf sprite flashes red, short "crunch" sound.
+4. Screen fades to charcoal (0.3 s). A joke line appears (see section 8.3).
+5. Respawn at the last checkpoint (or stage start). Total time to respawn: about 0.8 s.
+
+Design rules for death:
+- Never kill a player with an input they could not have made. For example, a fall should not be followed by a surprise spike on the first frame.
+- A trap that kills the same way twice in a row should show a clearer telegraph on the third attempt. This is a "learn from death" rule. Implement it as a per-trap `deaths_on_this_trap` counter that changes the telegraph strength.
+- Do **not** reset the stage on death. Only the checkpoint is reset.
+
+---
+
+## 7. Trap Catalog
+
+Each trap is **data-driven**. Traps are defined by a type and a parameter block in the level file (see LEVELS.md). The behavior lives in code. Names below are internal ids.
+
+Telegraph levels: **none** (fully hidden), **subtle** (only visible if you look), **clear** (obvious after one death).
+
+### 7.1 Trap list
+
+| # | Id | Name (in game) | Trigger | Behavior | Telegraph | Key params |
+|---|---|---|---|---|---|---|
+| 1 | `fake_ground` | Crumbling Turf | Wolf stands on it | Tile holds 0.4 s, then falls out | Subtle: slight dark tint and a dust puff on step | `hold_s`, `respawn_s` |
+| 2 | `hidden_spike` | Sneaky Tuft | Wolf enters a trigger box | Spike pops up from the floor in 0.1 s | Subtle: 2-pixel shadow under the grass | `trigger_box`, `pop_time_s` |
+| 3 | `falling_crate` | Crate of Doom | Wolf passes under a trigger line | Crate drops with gravity | Clear: rope creak + crate shadow grows | `trigger_x`, `drop_delay_s` |
+| 4 | `troll_platform` | Overconfident Log | Wolf stands on it | Reverses direction at the end of its path, sometimes at the wrong time | None until first death, then a "creak" | `path`, `speed`, `reverse_on_step` |
+| 5 | `flame_jet` | Lantern Jet | Periodic, timer | Fire jet on a cycle | Clear: heat shimmer 0.6 s before firing | `period_s`, `on_s`, `telegraph_s` |
+| 6 | `fog_inverter` | Fog Patch | Wolf enters a zone | Left and right are swapped for 2.5 s | Clear: fog color changes to red | `zone`, `duration_s` |
+| 7 | `ceiling_fangs` | Fangs Above | Wolf steps on a trigger plate | Spikes fall from the ceiling | Subtle: a single drip falls first | `plate`, `drop_speed` |
+| 8 | `bounce_bale` | Hay Bale Bouncer | Wolf lands on it | Launches the wolf up at 1.4× jump velocity, possibly into spikes | Clear: bale looks springy | `boost`, `direction` |
+| 9 | `ghost_blocks` | Ghost Blocks | Timer | Blocks appear and disappear on a cycle | Clear: blocks flicker before they vanish | `period_s`, `flicker_s` |
+| 10 | `wind_gust` | Gust Fan | Periodic, timer | Pushes the wolf sideways | Clear: leaves blow across the screen | `period_s`, `force`, `telegraph_s` |
+| 11 | `fake_checkpoint` | Fake Flag | Wolf touches it | Looks like a checkpoint (amber), but it is red and does not save | Subtle: wrong colour (red instead of amber) | `is_real: false` |
+| 12 | `iron_gate` | Iron Tooth Gate | Wolf passes a trigger | Gate slams down from the ceiling and crushes if the wolf is under it | Clear: a long "creak" and a shadow on the floor | `trigger_x`, `slam_delay_s` |
+
+### 7.2 Trap data schema (RON, example)
+
+```ron
+// One trap definition, placed inside a stage file.
+Trap(
+    id: "falling_crate",
+    pos: (x: 320.0, y: 96.0),
+    params: (
+        trigger_x: 288.0,       // wolf x-position that starts the drop
+        drop_delay_s: 0.2,      // time between trigger and fall
+        telegraph: Clear,       // None | Subtle | Clear
+    ),
+)
+```
+
+Each trap type has a Rust struct with `#[derive(Deserialize)]` for its params. Unknown fields are an error, so typos are caught at load.
+
+### 7.3 Telegraph rules
+- Every trap must have at least one telegraph. "None" is only allowed for `troll_platform`, and only before the first death.
+- After the 2nd death on the same trap, the telegraph is upgraded (for example, Subtle becomes Clear).
+- Telegraphs are visual first, then audio. Audio must never be the only clue, because the game is also played muted.
+
+---
+
+## 8. Sheep Behaviors
+
+The sheep is the goal. It is white, round, and slow-looking. Each stage uses one behavior. Behaviors are data-driven too (`sheep_type` in LEVELS.md).
+
+### 8.1 Sheep types
+
+| Type | Id | What it does | How to beat it |
+|---|---|---|---|
+| Runner | `runner` | When the wolf gets within 64 px, it runs away at 110 px/s (faster than the wolf). It stops at walls, turns around after 1.5 s, and goes back toward the wolf. | Trap it in a dead-end, or use a bounce bale to jump onto it from above. |
+| Decoy | `decoy` | A plush doll that looks like a sheep. Touching it triggers a bleat and a trap (for example, a gate closes or a platform drops). The wolf does **not** die but loses 2 s. | Look for a wrong detail: the doll never blinks, and its shadow is flat. Jump over it instead of walking into it. |
+| Wolf in sheep's clothing | `wolf_disguise` | Looks like a sheep. When the wolf comes within 24 px, it turns into a grey wolf and bites. Stomping it from above (falling on its head) kills it and clears the stage. | Stomp it from above, not from the side. Side touches are lethal. |
+
+### 8.2 Sheep stage-end
+- Eating the sheep = chomp animation (0.5 s), short fanfare, stage clear.
+- The end screen shows: deaths in this stage, total deaths so far, and a joke line.
+
+### 8.3 Joke lines (examples)
+Short and funny, one line max. Pick at random per death:
+- "Sheep didn't even wait for you."
+- "That was not a sheep. That was a sock with ambitions."
+- "Trust nothing with wool."
+
+---
+
+## 9. Progression and Saves
+
+- 10 stages, unlocked in order. Stage 1 is open from the start.
+- Save data is stored in browser `localStorage`:
+  - `stages_cleared`: list of ids
+  - `deaths_per_stage`: map of stage id → count
+  - `total_deaths`: number
+- No account needed. Save works offline.
+- Optional leaderboard (later milestone): post `total_deaths` and `total_time` to Neon via a Cloudflare Worker. Not needed for v1.
+
+---
+
+## 10. UI and HUD
+
+| Element | Position | Notes |
+|---|---|---|
+| Death counter | Top-left | Wolf-skull icon + number. Counts stage deaths. |
+| Stage name | Top-center, shown for 2 s at stage start | |
+| Pause button | Top-right | Touch and mouse |
+| End-of-stage panel | Center | Deaths this stage, total deaths, next button |
+
+Menu screens: Title (Play, Stages, Settings), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Quit to title), Settings (volume, touch-controls size).
+
+Design notes:
+- Death counter is always visible. This is the main "troll meter" and the funniest thing to show.
+- Locked stage icons are dark grey so they read as "not yet".
+
+---
+
+## 11. Art Direction
+
+### Palette
+| Role | Hex | Use |
+|---|---|---|
+| Charcoal (background) | `#1E1F24` | Sky and deep shadows |
+| Fog | `#3A3F4B` | Fog layers, distant trees |
+| Grey wolf | `#8A8F98` | Player |
+| Amber | `#FFB000` | Wolf eyes, real checkpoints, pickups, UI highlights |
+| Danger red | `#D7263D` | Spikes, fire, fake flags, lethal telegraphs |
+| Sheep white | `#F2F2F2` | Sheep and their wool |
+
+Rule: red is only used for things that can hurt you or lie to you. Amber is only used for things that help you. This keeps the trickery readable.
+
+### Visual style
+- Pixel art, 16 px base tile, 480x270 play area scaled up.
+- Foggy night forest: 3 parallax layers (far trees, mid trees, near trees), with fog drifting slowly.
+- Wolf-head logo: a grey wolf head with amber eyes, used as the favicon and the title screen emblem.
+- Sprites: wolf (idle, run, jump, fall, die), sheep (idle, run, bleat, chomp), 12 trap sets, and tiles for 3 biomes (forest floor, rocky, log/bridge).
+
+### Asset sources
+- Use CC0 or self-made pixel art only. Keep an `ASSETS.md` with the source and license of each file (added in milestone 4).
+
+---
+
+## 12. Audio Direction
+
+| Sound | Note |
+|---|---|
+| Ambient | Night wind, distant owl, low forest hum |
+| Music | Simple looping track per biome, low tempo, minor key |
+| Jump / land | Short, soft |
+| Death | Crunch, then a short silence |
+| Sheep bleat | Used for decoy and runner cues |
+| Trap telegraphs | Each trap has its own sound (creak, hiss, drip) |
+
+Settings: music volume, sfx volume, mute. Audio starts only after the first user input, because browsers block autoplay.
+
+---
+
+## 13. Technical Notes (for the implementer)
+
+- **Fixed timestep**: 60 Hz simulation. Rendering can run at any rate.
+- **Rust + Bevy**: one plugin per system (player, traps, sheep, camera, UI, save). Keep traps as ECS components with a `TrapKind` enum.
+- **WASM build**: `wasm32-unknown-unknown` with `wasm-bindgen`. Ship a single `.wasm` plus a small JS loader.
+- **Level data**: RON files in `assets/levels/`, loaded through `bevy_common_assets` or a small custom loader.
+- **Hot-reload**: keep it off in release builds.
+- **Target**: 60 FPS on a mid-range phone browser. Keep the number of sprites in view under 200.
+- **Save**: via `web-sys` to `localStorage`. Save only when stage clears or on quit, not every death.
+
+---
+
+## 14. Out of Scope for v1
+
+- Multiplayer or online ghost runs
+- Accounts or login
+- Level editor
+- More than 10 stages
+- Native desktop or mobile apps (WASM in the browser only)
+
+---
+
+## 15. Open Questions
+
+1. Should a decoy hurt, or only cost time? (Current: costs 2 s, not death.)
+2. Do we want a hidden "secret" sheep in each stage for completionists? Not in v1.
+3. Is the leaderboard worth doing, or is the death counter enough for the joke?
+
+---
+
+## 16. Related Docs
+
+- [LEVELS.md](/mnt/project-files/lynxwolf-docs/LEVELS.md): 10 stage designs and the RON schema.
+- Other docs (README, PRD, TECH_STACK, ARCHITECTURE, MILESTONES, DEPLOYMENT, CLAUDE.md) live in the same folder.

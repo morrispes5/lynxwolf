@@ -1,0 +1,111 @@
+# Lynxwolf: Milestones
+
+Related: [PRD](./PRD.md) · [Architecture](./ARCHITECTURE.md) · [Deployment](./DEPLOYMENT.md) · [Levels](./LEVELS.md)
+
+Each milestone ends with something you can play or test in the browser. Finish one before starting the next. Estimates are for one person working part-time and are rough.
+
+---
+
+## M1: Setup, movement prototype, deploy
+
+**Goal:** a grey wolf moves and jumps on a flat test level, and every push to `main` is live on Cloudflare Pages.
+
+Tasks:
+- [ ] Create GitHub repo `lynxwolf`, set up branch protection on `main`
+- [ ] `Cargo.toml`, `rust-toolchain.toml`, pinned Bevy version
+- [ ] `index.html`, `Trunk.toml`, build with `trunk build --release`
+- [ ] `AppPlugin`: window, camera, fixed-resolution pixel-perfect scaling
+- [ ] `PlayerPlugin`: keyboard input, run, jump, gravity, coyote time, jump buffer
+- [ ] `PhysicsPlugin`: AABB collision with a flat test floor and a few blocks
+- [ ] Placeholder wolf sprite (a grey rectangle is fine at this stage)
+- [ ] GitHub Actions: `fmt`, `clippy`, `test`, WASM build (see [DEPLOYMENT.md](./DEPLOYMENT.md))
+- [ ] Cloudflare Pages project connected, production and preview deploys working
+- [ ] Measure WASM size and record in [TECH_STACK.md](./TECH_STACK.md)
+
+**Done when:** the wolf can run and jump on a test level, the CI is green, and the live URL works in Chrome.
+
+**Estimate:** 1 to 2 weeks part-time.
+
+---
+
+## M2: Trap system and data-driven levels
+
+**Goal:** levels are data files, and traps are data-driven components.
+
+Tasks:
+- [ ] `LevelData` Serde structs and RON loader
+- [ ] `LevelPlugin`: spawn from `stage_01.ron`, reset on death
+- [ ] `TrapPlugin` skeleton: `Trap` component, `TrapKind` enum, trigger and behavior systems
+- [ ] Implement 3 trap kinds first: `FakeFloor`, `HiddenSpikes`, `RunningSheep`
+- [ ] Death event and respawn at the level spawn point
+- [ ] Test: every level file parses (`tests/level_parse.rs`)
+- [ ] Telegraph rule applied to each trap in [LEVELS.md](./LEVELS.md)
+
+**Done when:** stage 1 can be built entirely from `stage_01.ron`, and the 3 trap kinds behave as described.
+
+**Estimate:** 2 to 3 weeks part-time.
+
+---
+
+## M3: 10 stages and death counter
+
+**Goal:** all 10 stages are playable and the death counter works.
+
+Tasks:
+- [ ] Author `stage_02.ron` to `stage_10.ron` following [LEVELS.md](./LEVELS.md)
+- [ ] Implement the remaining trap kinds (`DecoySheep`, `WolfInSheepSkin`, and any new ones)
+- [ ] `DeathPlugin`: counter per stage and total, shown in HUD
+- [ ] `SavePlugin` (basic): save `unlocked_stage` and death counts to localStorage
+- [ ] Stage select and stage progression (locked until previous cleared)
+- [ ] Win screen after stage 10
+- [ ] Internal playtest of all 10 stages, notes on unfair spots
+
+**Done when:** a person can start at stage 1 and reach the win screen, and the death counter stays correct across a reload.
+
+**Estimate:** 2 to 4 weeks part-time. Stage design is the slow part, not the code.
+
+---
+
+## M4: Polish
+
+**Goal:** the game looks and sounds like a finished small game.
+
+Tasks:
+- [ ] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers
+- [ ] Wolf-head logo on the title screen
+- [ ] SFX with jsfxr (jump, death, pickup, sheep trick, stage clear)
+- [ ] Background loop, optional (CC0 or original only)
+- [ ] Title screen, pause menu, settings (volume, key remap)
+- [ ] Full browser save (save version and migration stub)
+- [ ] Telegraph pass on every trap: add a visual or sound hint where missing
+- [ ] Performance pass: check FPS and WASM size, record results
+- [ ] Accessibility pass: colorblind-safe danger markers, screen shake toggle
+
+**Done when:** a playtester who has never seen the game can finish it without help, and the asset license file lists every third-party asset.
+
+**Estimate:** 2 to 3 weeks part-time.
+
+---
+
+## M5 (optional): Leaderboard
+
+**Goal:** players can submit a nickname and per-stage score to a shared board.
+
+Tasks:
+- [ ] Confirm the Cloudflare Workers and D1 free tier still applies (see [TECH_STACK.md](./TECH_STACK.md))
+- [ ] Worker endpoint: `POST /score` and `GET /scores?stage=n`
+- [ ] D1 schema: `scores(id, stage, nickname, deaths, time_ms, created_at)`
+- [ ] Input validation and rate limit (basic, per IP via Cloudflare features)
+- [ ] Client UI to submit and view top 10
+- [ ] Keep the game playable if the leaderboard is down
+
+**Done when:** a score posted from the game shows up on the board, and the game still runs offline.
+
+---
+
+## Definition of done (every milestone)
+
+- CI green (fmt, clippy with `-D warnings`, tests, WASM build)
+- Preview deploy works for the PR
+- Changes are merged to `main` and the production deploy is live
+- The milestone's "Done when" line is checked by playing the build

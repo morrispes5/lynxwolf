@@ -1,0 +1,159 @@
+# Lynxwolf: Deployment
+
+Related: [Tech Stack](./TECH_STACK.md) · [Milestones](./MILESTONES.md) · [CLAUDE.md](../CLAUDE.md)
+
+Goal: every PR gets a preview URL, every merge to `main` goes live, all on free tiers, all set up from the browser.
+
+## 1. Flow
+
+```
+PR opened/updated
+  -> GitHub Actions: fmt, clippy, test, trunk build --release
+  -> Cloudflare Pages preview URL (https://<branch>.lynxwolf.pages.dev)
+
+Merge to main
+  -> same CI
+  -> Cloudflare Pages production deploy (https://lynxwolf.pages.dev or custom domain)
+```
+
+Two options for the deploy step:
+
+- **Option A (simpler):** connect the GitHub repo directly to Cloudflare Pages. Cloudflare builds on its own servers. Preview per PR comes for free. Build command: `trunk build --release`. Output directory: `dist`. **Note:** the Cloudflare build image must be able to install Rust and Trunk. If it cannot, use Option B.
+- **Option B (recommended for control):** GitHub Actions builds the WASM with a pinned toolchain and uploads `dist/` with `cloudflare/wrangler-action` (or `wrangler pages deploy`). Preview per PR uses `--branch`. This also keeps the build cache in GitHub Actions.
+
+Start with **Option B**. It is easier to debug from the cloud, and the cache is in our hands.
+
+## 2. Secrets needed
+
+Set these in GitHub: **Settings > Secrets and variables > Actions**.
+
+| Secret | What it is | Where to get it |
+|--------|-----------|-----------------|
+| `CLOUDFLARE_API_TOKEN` | API token with "Cloudflare Pages: Edit" permission for the account | Cloudflare dashboard > My Profile > API Tokens > Create Token (use the "Edit Cloudflare Workers" template or a custom token with Pages Edit) |
+| `CLOUDFLARE_ACCOUNT_ID` | Account ID | Cloudflare dashboard, right sidebar on any zone or Workers page |
+
+No other secrets are needed for v1. M5 (leaderboard) may add a Worker token, but that is added later.
+
+Rules:
+- Never commit tokens. Never print them in logs.
+- Use the least-privilege token. Rotate if leaked.
+
+## 3. Cloudflare setup (one time, from the browser)
+
+1. Create a Cloudflare account. **Verify there is no credit card step** on sign-up or on the Pages/Workers pages. If a card is requested, stop and record that in [TECH_STACK.md](./TECH_STACK.md).
+2. Create a Pages project named `lynxwolf`. Use "Direct Upload" (since Option B uploads from GitHub Actions) or create it empty.
+3. Create the API token and copy the account ID.
+4. Add both as GitHub Actions secrets.
+
+## 4. GitHub Actions workflow (sketch)
+
+File: `.github/workflows/ci.yml`
+
+```yaml
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write   # for the preview URL comment
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test --all
+
+  build-web:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install trunk
+        uses: jetli/trunk-action@v0.5.0
+        with:
+          version: 'latest'
+      - name: Install wasm-bindgen-cli (pinned)
+        run: cargo install wasm-bindgen-cli --version 0.2.x --locked   # set the exact version used by Cargo.lock
+      - name: Build
+        run: trunk build --release
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+
+  deploy:
+    needs: build-web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=lynxwolf --branch=${{ github.head_ref || github.ref_name }}
+```
+
+Notes:
+- The `--branch` value controls the environment. Pushes to `main` become production. Other branches become previews.
+- Pin action versions when the workflow is final. `@latest` tags are only for the first draft.
+- The `wasm-bindgen-cli` version must match the `wasm-bindgen` crate in `Cargo.lock`. Read it from the lockfile in CI if drift becomes a problem.
+- Add `cargo install` caching or use a prebuilt binary to speed up the build.
+- If deploy from forks is needed later, do not expose secrets to forks. Keep the deploy job to same-repo PRs only.
+
+## 5. Preview deploys
+
+- Each PR gets its own URL based on the branch name. Cloudflare keeps the 100 most recent deployments. Older previews are deleted after 30 days (see limits below).
+- Optional: have the workflow post the preview URL as a PR comment. Only do this if it is useful. It needs `pull-requests: write`.
+
+## 6. Free-tier limits to watch
+
+| Limit | Value (checked 6 Dec 2026) | Source |
+|-------|----------------------------|--------|
+| Pages builds per month | 500 | [Pages limits](https://developers.cloudflare.com/pages/platform/limits) |
+| Pages files per site | 20,000 | same |
+| Pages max asset size | 25 MiB | same |
+| Pages preview retention | last 100 deployments; older deleted after 30 days | same |
+| GitHub Actions | Free for public repos. Check private repo quota | GitHub billing page |
+
+If we hit a limit, the deploy fails with a clear error. Look at Cloudflare's dashboard usage, not just the workflow log.
+
+## 7. Rollback
+
+- Cloudflare Pages keeps prior deployments. Roll back from the Pages dashboard: select an older deployment and "Rollback to this deployment".
+- Alternatively, revert the commit on `main` and let CI redeploy.
+
+## 8. Checklist before first deploy
+
+- [ ] Repo exists on GitHub, `main` is protected
+- [ ] Cloudflare account created with no card required (confirmed in browser)
+- [ ] Pages project `lynxwolf` exists
+- [ ] Secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set in GitHub
+- [ ] `ci.yml` merged and green
+- [ ] Preview URL opens and the wolf moves in Chrome

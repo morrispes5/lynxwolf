@@ -1,0 +1,323 @@
+# Lynxwolf: Levels
+
+Status: Draft v0.1
+Companion to: [GAME_DESIGN.md](/mnt/project-files/lynxwolf-docs/GAME_DESIGN.md)
+
+Each stage is a short, self-contained platform level. The stages get harder in a way that teaches first and then tricks. Stage 1 teaches the controls. Stage 10 is the final trick.
+
+Layout key used in the sketches:
+
+```
+W  wolf spawn        S  sheep (goal)        C  checkpoint (real)
+F  fake flag         #  solid ground/wall    =  one-way / thin platform
+.  air               ^  spike                 ~  fog zone
+X  fake ground       o  crate                 ]  gate
+```
+
+Sketches are about 40 columns wide (tiles). Real stages can be wider. The camera scrolls.
+
+---
+
+## Stage Overview
+
+| # | Name | Theme | New mechanic | Trap types used | Sheep | Troll moment |
+|---|---|---|---|---|---|---|
+| 1 | Hungry Start | Meadow edge | Run and jump | (none, one spike) | Runner | Sheep runs away in the first 10 seconds |
+| 2 | Lantern Path | Forest trail | Jump timing, buffer | `hidden_spike` | Runner | The spike looks like grass |
+| 3 | Crumbling Bridge | Log bridge | Trust the ground? | `fake_ground`, `falling_crate` | Decoy | The crate is the path, not the wall |
+| 4 | Swamp Bale | Mud pit | Bounce | `bounce_bale`, `hidden_spike` | Runner | The bounce lands you in spikes |
+| 5 | Fog Walk | Thick fog | Reversed controls | `fog_inverter`, `troll_platform` | Wolf in sheep's clothing | Fog turns the zone red, controls flip |
+| 6 | Lantern Row | Lantern camp | Timing | `flame_jet`, `wind_gust` | Runner | The safe gap is always 1 frame late |
+| 7 | Ghost Hall | Abandoned hall | Memory and timing | `ghost_blocks`, `iron_gate` | Decoy | The blocks you need flicker last |
+| 8 | Fang Ceiling | Cave | Look up | `ceiling_fangs`, `falling_crate` | Wolf in sheep's clothing | Dripping water is the signal |
+| 9 | Fake Flag Ridge | Hilltop | Trust nothing | `fake_checkpoint`, `troll_platform`, `iron_gate` | Decoy | The "checkpoint" is a trap |
+| 10 | The Sheep Who Wasn't | Night clearing | Everything | All of the above | All three, in sequence | The sheep is a wolf, then a doll, then a sheep |
+
+Difficulty curve: stages 1–2 teach, 3–4 introduce a single trick, 5–7 combine two mechanics, 8–9 test trust, 10 is the finale. Each stage should be beatable in under 2 minutes by a player who knows the traps.
+
+---
+
+## Stage 1: Hungry Start
+
+- **Theme**: Meadow edge, first light through the fog.
+- **Length**: short, ~40 tiles. One checkpoint.
+- **Mechanics introduced**: move, jump, variable jump height.
+- **Traps**: one `hidden_spike` at the first gap (visible).
+- **Sheep**: `runner`. It starts 6 tiles away and runs when the wolf gets within 4 tiles.
+- **Troll moment**: The sheep sees the wolf and runs. Players think the stage is a race. It is not, because the sheep stops at the wall and comes back.
+
+```
+W.........................................................
+..........................................................
+...................###....................................
+...........####.................................###......S
+####....#####################^^############...###...#####
+```
+
+Notes: the spike at the gap is the only trap. The sheep turns back at the wall at the far right.
+
+---
+
+## Stage 2: Lantern Path
+
+- **Theme**: forest trail with lanterns (amber lights on the path).
+- **Length**: ~60 tiles. One checkpoint at 60%.
+- **Mechanics introduced**: jump buffer and coyote time are needed to pass the first jump gap.
+- **Traps**: 3 `hidden_spike` (grass tufts), placed at the landings.
+- **Sheep**: `runner`, but it stops at a dead-end pit, so the player has to trap it.
+- **Troll moment**: The grass tuft in front of the checkpoint is a spike.
+
+```
+W..........................................................
+..........................................................
+.......................=====...........................=====
+...................=====.......=====.......=====.......S
+#####.........###############.###############.########
+```
+
+Notes: `hidden_spike` is placed under the tuft tiles, marked `^` in the upper row. The first jump requires buffering because it lands on a small ledge.
+
+---
+
+## Stage 3: Crumbling Bridge
+
+- **Theme**: a log bridge over a dark ravine.
+- **Length**: ~70 tiles, two checkpoints.
+- **Mechanics introduced**: falling ground. The ground that looks solid is not.
+- **Traps**: `fake_ground` ×4 on the bridge, `falling_crate` ×2 above the middle.
+- **Sheep**: `decoy`. The first sheep the player sees is a doll.
+- **Troll moment**: The crate above the middle is the way across. Jump on it to reach the higher platform.
+
+```
+W.................................................................
+..........................................................
+..........o...............o................................S
+....X.X.X...........X.X.X.X........................
+#####...........................###############...##########
+```
+
+Notes: `fake_ground` tiles are marked `X`. Real ground is `#`. A crate (`o`) drops only when the wolf passes under it.
+
+---
+
+## Stage 4: Swamp Bale
+
+- **Theme**: mud pit with hay bales. Wet grass and reeds.
+- **Length**: ~60 tiles.
+- **Mechanics introduced**: bounce. The bale launches the wolf higher than a normal jump.
+- **Traps**: `bounce_bale` ×2, `hidden_spike` ×3 above the bale landings.
+- **Sheep**: `runner`, this time over a swamp, so it slows down in the mud.
+- **Troll moment**: The bounce lands on a spike, not on the platform. Players who trust the bounce die.
+
+```
+W.......................................................
+..........................................................
+......................................^^.........................S
+..................bb......................bb....................
+#####........................###################.....#######
+```
+
+Notes: the bale (`b`) launches the wolf at 1.4× jump velocity, and the spike is directly above the landing. Solution: short-hop after the bounce to clear it.
+
+---
+
+## Stage 5: Fog Walk
+
+- **Theme**: thick fog. Limited visibility.
+- **Length**: ~80 tiles, two checkpoints.
+- **Mechanics introduced**: reversed controls in a zone. The zone is marked by a red fog patch.
+- **Traps**: `fog_inverter` ×2, `troll_platform` ×2.
+- **Sheep**: `wolf_disguise`. It looks like a sheep through the fog.
+- **Troll moment**: The sheep turns into a wolf when the player is close. The only safe way is to stomp from above.
+
+```
+W......................................................~~~~~~~
+..........................................................~~~~
+...................=======..........=======............~~~~~S
+.........................................................~~~~
+#####....................................................####
+```
+
+Notes: `~` is the fog zone (fog inverter area). The `troll_platform` path is the `=` row. Stomping from above kills the disguised wolf and clears the stage.
+
+---
+
+## Stage 6: Lantern Row
+
+- **Theme**: a lantern camp with flame jets on the path.
+- **Length**: ~90 tiles, two checkpoints.
+- **Mechanics introduced**: timing. Jets fire on a cycle, and gusts push the wolf sideways.
+- **Traps**: `flame_jet` ×3 (period 2.4 s, on 0.8 s, telegraph 0.6 s), `wind_gust` ×2.
+- **Sheep**: `runner`, in a narrow lane. Chasing it through the jets is the fastest way to die.
+- **Troll moment**: The "safe" gap is always one frame late. Players who react to the telegraph are a little early, and they die.
+
+```
+W.............................................................
+...............................................................
+...........^^^.......................^^^^....................S
+...........^^^.........................................
+####....................................#########
+```
+
+Notes: the jets fire from the floor (`^`). Wind gusts push the wolf right, so the wolf must use the gust to clear the second gap.
+
+---
+
+## Stage 7: Ghost Hall
+
+- **Theme**: an abandoned hall with ghostly blocks. Ghost blocks are the only way across.
+- **Length**: ~80 tiles, two checkpoints.
+- **Mechanics introduced**: memory and timing. Blocks appear and disappear on a cycle.
+- **Traps**: `ghost_blocks` ×4 (period 3 s, flicker 0.6 s), `iron_gate` ×2.
+- **Sheep**: `decoy`. It sits behind the last gate.
+- **Troll moment**: The blocks you need flicker last, so players think they are the wrong ones.
+
+```
+W........................................................
+...............................................................
+.........gggg.............gggg...........................S
+...................]....................]................
+#####...............................###############.....######
+```
+
+Notes: `g` is a ghost block. `]` is an iron gate. Both use the same telegraph rule.
+
+---
+
+## Stage 8: Fang Ceiling
+
+- **Theme**: a cave with dripping water. The ceiling is part of the level.
+- **Length**: ~75 tiles, two checkpoints.
+- **Mechanics introduced**: look up. Ceiling traps need watching.
+- **Traps**: `ceiling_fangs` ×3, `falling_crate` ×2.
+- **Sheep**: `wolf_disguise`, in a cave pocket.
+- **Troll moment**: The drip is the signal. Players who ignore the ceiling die.
+
+```
+W.........................................................
+..............................................................
+.............v..................v...............................S
+...........................................................
+########.....................####....................########
+```
+
+Notes: `v` is a ceiling fang. Each fang has a `drip` telegraph (a drop of water, then the fang drops). The drip is the only clue.
+
+---
+
+## Stage 9: Fake Flag Ridge
+
+- **Theme**: a hilltop with a windy ridge.
+- **Length**: ~90 tiles, three checkpoints (two real, one fake).
+- **Mechanics introduced**: trust nothing. A checkpoint can be fake.
+- **Traps**: `fake_checkpoint` ×2 (one at 40%, one at 70%), `troll_platform` ×2, `iron_gate` ×2.
+- **Sheep**: `decoy`. It looks real from the start.
+- **Troll moment**: The red flag at 40% is the "checkpoint". It is a trap, and it does not save.
+
+```
+W............................................................
+.................................................................
+....F......................C..............F....................S
+....................=====...........=====...........]......
+#####..........................###################........#####
+```
+
+Notes: `F` is a fake flag (red), `C` is a real checkpoint (amber). A fake flag does not save, so death sends the wolf to the previous real checkpoint.
+
+---
+
+## Stage 10: The Sheep Who Wasn't
+
+- **Theme**: a clearing at night. The final stage, with the moon above.
+- **Length**: ~120 tiles, four checkpoints.
+- **Mechanics introduced**: all the mechanics, in sequence. No new mechanic.
+- **Traps**: all trap types, in a short sequence each.
+- **Sheep**: all three in order. Runner (first third), decoy (middle), wolf in sheep's clothing (last third).
+- **Troll moment**: The sheep is a wolf, then a doll, then a sheep. The final sheep is real, but the player has to stomp it from above (the wolf-disguise rule still applies in case it is the disguised one).
+
+```
+W.............................................................................
+..............................................................................
+...............................................................................S
+```
+
+Notes: this stage is the test. Keep the traps fair. Every trap should have been seen in an earlier stage.
+
+---
+
+## Schema Example: Stage 3 (RON)
+
+File: `assets/levels/stage_03.ron`
+
+```ron
+Stage(
+    id: 3,
+    name: "Crumbling Bridge",
+    theme: Forest,
+    size: (w: 1100.0, h: 270.0),       // in px, 16 px tiles
+    spawn: (x: 16.0, y: 64.0),
+    checkpoints: [
+        (x: 540.0, y: 64.0, real: true),
+        (x: 860.0, y: 64.0, real: false), // fake one
+    ],
+    sheep: (
+        kind: Decoy,                    // Runner | Decoy | WolfDisguise
+        pos: (x: 1040.0, y: 64.0),
+        params: (
+            bleat_radius: 48.0,
+            trap_on_touch: Gate,        // what the decoy triggers
+        ),
+    ),
+    tiles: [
+        // (tile_x, tile_y, kind)  kind: Solid | OneWay | FakeGround
+        (0, 16, Solid), (1, 16, Solid), (2, 16, Solid),
+        (4, 15, FakeGround), (6, 15, FakeGround),
+        // ...
+    ],
+    traps: [
+        Trap(
+            id: "falling_crate",
+            pos: (x: 320.0, y: 32.0),
+            params: (
+                trigger_x: 288.0,
+                drop_delay_s: 0.2,
+                telegraph: Clear,
+            ),
+        ),
+        Trap(
+            id: "fake_ground",
+            pos: (x: 64.0, y: 240.0),
+            params: (
+                hold_s: 0.4,
+                respawn_s: 3.0,
+                telegraph: Subtle,
+            ),
+        ),
+    ],
+)
+```
+
+Notes on the schema:
+- Tiles can be listed one by one (above) or as rows in a larger `tiles_ascii` string, which is easier for big levels. Pick one format in the loader and keep it.
+- `real: false` on a checkpoint is how the fake flag in Stage 9 works. The code checks this flag, not the sprite color.
+- Every field is parsed with `#[serde(deny_unknown_fields)]`, so a typo fails fast at load.
+
+---
+
+## Level Authoring Checklist
+
+Use this for every stage before it ships:
+
+- [ ] Each trap has at least one telegraph.
+- [ ] Each trap has been seen in an earlier stage, except in stage 10.
+- [ ] The stage can be beaten with no death from a trap that was not telegraphed.
+- [ ] A checkpoint exists before any trap that can kill in one hit.
+- [ ] The sheep behavior matches the stage's Troll moment.
+- [ ] Target clear time: 60–120 seconds for a first-time player, under 30 seconds for a speedrunner.
+
+---
+
+## Open Questions
+
+1. Should stage 10 have a secret ending if the player finishes it with zero deaths?
+2. Do we want the level sketches to be auto-generated from the RON files in a later milestone? Not in v1.

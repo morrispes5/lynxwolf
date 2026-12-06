@@ -1,0 +1,241 @@
+# Lynxwolf: Architecture
+
+Related: [PRD](./PRD.md) · [Tech Stack](./TECH_STACK.md) · [Levels](./LEVELS.md) · [CLAUDE.md](../CLAUDE.md)
+
+## 1. Big picture
+
+Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, one per concern. Levels and traps are **data**, so new content is a data change, not an engine change.
+
+```
+            +------------------+
+            |   Browser (JS)   |  index.html + wasm-bindgen glue (made by Trunk)
+            +---------+--------+
+                      |
+            +---------v--------+
+            |  lynxwolf.wasm   |  Bevy app (Rust)
+            +---------+--------+
+                      |
+   +------------------+-------------------+
+   |        |          |        |         |
+ Menu     Level     Player   Traps     Save
+ Plugin   Plugin    Plugin   Plugin    Plugin
+                      |
+                   Physics (AABB)
+                   Audio, UI, Fog (visual)
+```
+
+## 2. Core concepts
+
+| Concept | What it is | Example |
+|---------|-----------|---------|
+| **Plugin** | A Bevy `Plugin` that registers systems, resources, and events for one feature | `TrapPlugin`, `LevelPlugin` |
+| **Component** | Data attached to an entity | `Solid`, `Velocity`, `Trap`, `Sheep` |
+| **System** | A function that reads/writes components each frame | `apply_gravity`, `check_trap_triggers` |
+| **Resource** | Global state | `CurrentStage`, `DeathCounter`, `GameSettings` |
+| **Event** | Message between systems | `PlayerDied`, `StageCleared`, `TrapTriggered` |
+| **State** | Bevy `States` for screen flow | `Menu`, `Playing`, `Paused`, `Won` |
+
+## 3. Plugin layout
+
+| Plugin | Responsibility |
+|--------|----------------|
+| `AppPlugin` | Window, default plugins, camera, root state |
+| `MenuPlugin` | Title screen, stage select, pause menu |
+| `LevelPlugin` | Load stage data, spawn tiles and entities, reset stage |
+| `PlayerPlugin` | Input, movement, jump, death and respawn |
+| `PhysicsPlugin` | AABB collision against `Solid` tiles, one-way platforms, gravity |
+| `TrapPlugin` | Trap triggers, trap behaviors, trap reset rules |
+| `SheepPlugin` | The trickster sheep AI: run, decoy, disguise |
+| `DeathPlugin` | Death counter per stage and total, death events |
+| `SavePlugin` | localStorage read/write for progress and deaths |
+| `AudioPlugin` | SFX and music playback |
+| `UiPlugin` | HUD (death counter, stage name) |
+| `FxPlugin` | Fog layers, parallax, screen shake (visual only, no gameplay) |
+
+Rule: a plugin does not reach into another plugin's internal components. It talks through events or public components.
+
+## 4. Folder structure
+
+```
+lynxwolf/
+├── Cargo.toml
+├── rust-toolchain.toml
+├── index.html                  # Trunk entry point
+├── Trunk.toml                  # Trunk build config
+├── assets/
+│   ├── sprites/                # PNG spritesheets (CC0 or own)
+│   ├── tiles/
+│   ├── audio/                  # .ogg / .wav (jsfxr exports)
+│   ├── fonts/
+│   └── levels/
+│       ├── stage_01.ron
+│       ├── ...
+│       └── stage_10.ron
+├── src/
+│   ├── main.rs                 # App setup, adds all plugins
+│   ├── lib.rs                  # Optional: shared module exports for tests
+│   ├── app.rs                  # AppPlugin
+│   ├── states.rs               # GameState enum
+│   ├── components.rs           # Shared components
+│   ├── events.rs               # Shared events
+│   ├── resources.rs            # Shared resources
+│   ├── level/
+│   │   ├── mod.rs              # LevelPlugin
+│   │   ├── data.rs             # Serde structs for level files
+│   │   └── loader.rs           # Load and spawn a stage
+│   ├── player/
+│   │   ├── mod.rs
+│   │   ├── input.rs
+│   │   └── movement.rs
+│   ├── physics/
+│   │   ├── mod.rs
+│   │   └── aabb.rs             # Collision math
+│   ├── traps/
+│   │   ├── mod.rs              # TrapPlugin
+│   │   ├── kinds.rs            # TrapKind enum and data
+│   │   └── behaviors.rs        # Trigger and effect systems
+│   ├── sheep/
+│   │   ├── mod.rs
+│   │   └── ai.rs
+│   ├── death.rs                # DeathPlugin
+│   ├── save.rs                 # SavePlugin, localStorage wrapper
+│   ├── audio.rs
+│   ├── ui/
+│   │   ├── mod.rs
+│   │   ├── hud.rs
+│   │   └── menu.rs
+│   └── fx.rs
+└── tests/
+    └── level_parse.rs          # Every level file parses and is solvable in shape
+```
+
+Keep each file small. If a file passes about 300 lines, split it.
+
+## 5. Level loading
+
+1. `CurrentStage` resource holds the stage number (1 to 10).
+2. On entering `GameState::Playing`, `LevelPlugin` reads `assets/levels/stage_XX.ron`.
+3. The file is parsed into `LevelData` (Serde structs in `level/data.rs`).
+4. The loader spawns:
+   - Tiles (solid, one-way, decoration)
+   - Player spawn point
+   - Sheep (goal)
+   - Trap entities, each with a `Trap` component and a `TrapKind`
+5. Stage reset (after death) despawns all entities tagged `StageEntity` and runs the loader again. We do not reload the file from disk each time: cache the parsed data in a resource.
+
+Level file example (see [LEVELS.md](./LEVELS.md) for real content):
+
+```ron
+LevelData(
+    name: "The Friendly Path",
+    size: (width: 40, height: 12),
+    spawn: (x: 2, y: 2),
+    tiles: [ /* row strings or a list of tiles */ ],
+    traps: [
+        (kind: FakeFloor, x: 12, y: 1, width: 3),
+        (kind: RunningSheep, x: 38, y: 2),
+    ],
+)
+```
+
+## 6. Trap system (data-driven)
+
+A trap is three parts:
+
+1. **Trigger:** what activates it (player enters a zone, player stands on a tile for N ms, sheep reaches x, death count reaches N).
+2. **Behavior:** what happens (tile drops, spikes pop up, sheep runs, sheep swaps with decoy).
+3. **Reset rule:** what happens on stage restart (reset to start, stay broken, persist across deaths).
+
+```rust
+// src/traps/kinds.rs (sketch)
+#[derive(Deserialize, Clone, Copy, Debug)]
+pub enum TrapKind {
+    FakeFloor,       // solid until stepped on, then falls
+    HiddenSpikes,    // invisible until player is near
+    RunningSheep,    // sheep flees when player gets close
+    DecoySheep,      // a fake sheep; the real one is elsewhere
+    WolfInSheepSkin, // sheep reveals itself as wolf-eating trap
+}
+
+#[derive(Component)]
+pub struct Trap {
+    pub kind: TrapKind,
+    pub triggered: bool,
+}
+```
+
+Each trap kind gets one system in `traps/behaviors.rs`. Adding a new trap = add a variant + one behavior system + one entry in level data.
+
+Rule for design: every trap must **telegraph** at least once (a hint, a sound, or a visual clue) so that the trick feels fair. This is a design rule, not a code rule, but add it to the trap catalog in [LEVELS.md](./LEVELS.md).
+
+## 7. Game state flow
+
+```
+Menu  ->  StageSelect  ->  Playing(stage n)
+                             |   |
+                  death  ----+   +---- sheep touched
+                   |                    |
+              Playing(stage n)     StageCleared
+                                       |
+                              n < 10 -> Playing(stage n+1)
+                              n = 10 -> Won
+```
+
+Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems by changing state or by run conditions.
+
+## 8. Physics and collision
+
+- Use AABB (axis-aligned boxes) against tiles only. Enemies and player use the same simple box check.
+- Movement per frame: apply gravity, move on X, resolve X collisions, move on Y, resolve Y collisions. This ordering prevents most "stuck in wall" bugs.
+- Use a fixed timestep for physics (Bevy `FixedUpdate`) so behavior is the same on slow and fast machines.
+- One-way platforms: only collide when falling and the player's feet were above the top last frame.
+- Alternative: `bevy_rapier2d`. Use it only if the custom solution cannot handle the trap behaviors.
+
+## 9. Save system
+
+- Key `lynxwolf.save.v1` in localStorage, value is JSON:
+
+```json
+{
+  "version": 1,
+  "unlocked_stage": 3,
+  "deaths_total": 42,
+  "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
+  "cleared": [1, 2]
+}
+```
+
+- Version field allows migration later.
+- `SavePlugin` writes on: stage cleared, death (throttled), and game exit.
+- Wrap localStorage calls in a function that returns `Result` so a blocked storage (private mode) does not crash the game.
+
+## 10. Rendering and assets
+
+- 2D camera, pixel-perfect: set the render target to a fixed low resolution (for example 320x180 or 480x270) and scale up with integer scaling. This keeps pixel art sharp.
+- Use texture atlases for sprites. Keep total spritesheet size small (each PNG under 1 MB).
+- Fog: layered semi-transparent sprites moving slowly, plus a vignette. Keep it cheap: no per-pixel shaders in v1.
+- Load assets through Bevy's `AssetServer`. Mark all stage assets as needed-by-level so they can be unloaded when not used (optional).
+
+## 11. Input
+
+| Action | Keyboard | Gamepad |
+|--------|----------|---------|
+| Move | Arrow keys / A-D | Left stick / D-pad |
+| Jump | Space / W / Up | South button (A) |
+| Pause | Esc / P | Start |
+| Restart stage | R | Select |
+
+Input is read in one system (`player/input.rs`) and stored in an `InputState` resource. Gameplay systems read that resource only.
+
+## 12. Testing strategy
+
+- **Unit tests** (`cargo test`): AABB math, level data parsing, trap reset rules, save encode/decode.
+- **Level validity test:** every `stage_XX.ron` parses, has a spawn point, and has exactly one sheep.
+- **Manual playtest** each milestone: run `trunk serve` locally or use the Cloudflare preview URL.
+- Bevy headless tests are possible but optional for v1.
+
+## 13. Performance budget
+
+- Target 60 FPS on a mid laptop in Chrome.
+- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md).
+- Avoid big allocations in per-frame systems.
