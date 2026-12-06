@@ -15,8 +15,10 @@ pub struct InputState {
     /// Presses are latched here because a render frame can happen without a fixed tick
     /// (or several ticks per frame); without the latch a quick tap could be lost.
     pub jump_pressed: bool,
-    /// Restart was pressed since the last fixed tick consumed it.
+    /// Restart was pressed since the level plugin last consumed it.
     pub restart_pressed: bool,
+    /// Next-level key was pressed (dev shortcut until the M3 stage select).
+    pub next_level_pressed: bool,
 }
 
 const LEFT: [KeyCode; 2] = [KeyCode::ArrowLeft, KeyCode::KeyA];
@@ -28,6 +30,7 @@ const JUMP: [KeyCode; 4] = [
     KeyCode::KeyW,
 ];
 const RESTART: [KeyCode; 1] = [KeyCode::KeyR];
+const NEXT_LEVEL: [KeyCode; 1] = [KeyCode::Tab];
 
 /// Updates [`InputState`] from the keyboard.
 pub fn read_keyboard(keys: Res<ButtonInput<KeyCode>>, mut input: ResMut<InputState>) {
@@ -41,4 +44,5 @@ pub fn read_keyboard(keys: Res<ButtonInput<KeyCode>>, mut input: ResMut<InputSta
     input.jump_held = keys.any_pressed(JUMP);
     input.jump_pressed |= keys.any_just_pressed(JUMP);
     input.restart_pressed |= keys.any_just_pressed(RESTART);
+    input.next_level_pressed |= keys.any_just_pressed(NEXT_LEVEL);
 }

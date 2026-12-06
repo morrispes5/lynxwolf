@@ -1,4 +1,5 @@
-//! `PlayerPlugin`: the grey wolf. Input, run, jump, and respawn after falling out of the level.
+//! `PlayerPlugin`: the grey wolf. Input, run, jump, falling out of the level, and respawning
+//! at the last checkpoint after any death.
 
 pub mod input;
 pub mod tuning;
@@ -6,9 +7,10 @@ pub mod tuning;
 use bevy::prelude::*;
 
 use crate::config::palette;
+use crate::death::{DeathCause, PlayerDied};
 use crate::level::LevelBounds;
 use crate::physics::aabb::Contacts;
-use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Velocity};
+use crate::physics::{Body, Gravity, LastGround, PhysicsSet, Position, PreviousPosition, Velocity};
 use input::{InputState, read_keyboard};
 use tuning::{JumpInput, JumpState, MovementTuning, horizontal_speed, step_jump};
 
@@ -16,7 +18,7 @@ use tuning::{JumpInput, JumpState, MovementTuning, horizontal_speed, step_jump};
 #[derive(Component, Debug)]
 pub struct Player;
 
-/// Where the player respawns. Set by the level when it spawns the player.
+/// Where the player respawns: the stage spawn at first, then the last checkpoint touched.
 #[derive(Component, Clone, Copy, Debug)]
 pub struct SpawnPoint(pub Vec2);
 
@@ -31,10 +33,6 @@ pub enum Facing {
 #[derive(Component, Debug)]
 struct WolfEye;
 
-/// Sent when the player respawns at the spawn point.
-#[derive(Message, Clone, Copy, Debug)]
-pub struct PlayerRespawned;
-
 /// How far below the level the wolf may fall before it counts as out of bounds, in px.
 const FALL_OUT_MARGIN: f32 = 64.0;
 
@@ -45,14 +43,10 @@ impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<InputState>()
             .init_resource::<MovementTuning>()
-            .add_message::<PlayerRespawned>()
             .add_systems(PreUpdate, read_keyboard.after(bevy::input::InputSystems))
-            .add_systems(
-                FixedUpdate,
-                (control_player, respawn_player)
-                    .chain()
-                    .in_set(PhysicsSet::Control),
-            )
+            .add_systems(FixedUpdate, control_player.in_set(PhysicsSet::Control))
+            .add_systems(FixedUpdate, detect_fall.in_set(PhysicsSet::Interact))
+            .add_systems(FixedUpdate, respawn_on_death.in_set(PhysicsSet::Resolve))
             .add_systems(Update, update_facing);
     }
 }
@@ -118,33 +112,47 @@ fn control_player(
     }
 }
 
-fn respawn_player(
+fn detect_fall(
     bounds: Res<LevelBounds>,
-    mut input: ResMut<InputState>,
-    mut players: Query<
-        (
-            &SpawnPoint,
-            &mut Position,
-            &mut PreviousPosition,
-            &mut Velocity,
-            &mut JumpState,
-        ),
-        With<Player>,
-    >,
-    mut respawned: MessageWriter<PlayerRespawned>,
+    players: Query<(&Position, &LastGround), With<Player>>,
+    mut deaths: MessageWriter<PlayerDied>,
 ) {
-    let restart = std::mem::take(&mut input.restart_pressed);
-    for (spawn, mut pos, mut prev, mut vel, mut jump) in &mut players {
-        let fell_out = pos.0.y < bounds.min.y - FALL_OUT_MARGIN;
-        if !(fell_out || restart) {
-            continue;
+    for (pos, last_ground) in &players {
+        if pos.0.y < bounds.min.y - FALL_OUT_MARGIN {
+            deaths.write(PlayerDied {
+                cause: DeathCause::Fell {
+                    last_ground: last_ground.0,
+                },
+            });
         }
+    }
+}
+
+/// Everything a respawn resets on the wolf.
+type RespawnState<'a> = (
+    &'a SpawnPoint,
+    &'a mut Position,
+    &'a mut PreviousPosition,
+    &'a mut Velocity,
+    &'a mut JumpState,
+    &'a mut LastGround,
+);
+
+fn respawn_on_death(
+    mut deaths: MessageReader<PlayerDied>,
+    mut players: Query<RespawnState<'_>, With<Player>>,
+) {
+    // Several deaths in one tick still mean one respawn.
+    if deaths.read().count() == 0 {
+        return;
+    }
+    for (spawn, mut pos, mut prev, mut vel, mut jump, mut last_ground) in &mut players {
+        last_ground.0 = None;
         pos.0 = spawn.0;
         // Also reset the previous position so the sprite teleports instead of sliding back.
         prev.0 = spawn.0;
         vel.0 = Vec2::ZERO;
         *jump = JumpState::default();
-        respawned.write(PlayerRespawned);
     }
 }
 

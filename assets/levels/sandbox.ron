@@ -1,0 +1,40 @@
+// Dev sandbox (not a stage): every trap kind in a row, for playtesting.
+// Press Tab in game to switch levels until the M3 stage select exists.
+//
+// - cols 10-14: a fake_ground bridge over a pit (Subtle: a shade darker than real ground).
+//   It holds 0.4 s after you land, then drops and comes back after 3 s.
+// - col 18: a hidden_spike with a Subtle telegraph (a 2 px shadow). Die on it twice and
+//   it upgrades to Clear (red tips).
+// - cols 30-32: a floating fake_ground ledge (Clear) that never comes back, not even after
+//   a death (respawn_s: 0, reset: Never). Solid floor below, so it cannot kill.
+// - cols 38-40: three spikes that need a long jump.
+LevelData(
+    id: 0,
+    name: "Trap Sandbox",
+    tiles_ascii: r#"
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#.W.....................C..............................#
+##########.....#########################################
+##########.....#########################################
+"#,
+    sheep: (kind: Runner(flee_radius: 48.0), at: (50, 14)),
+    traps: [
+        (kind: FakeGround(), at: (10, 15), width: 5, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (18, 14), telegraph: Subtle),
+        (kind: FakeGround(respawn_s: 0.0), at: (30, 12), width: 3, telegraph: Clear, reset: Never),
+        (kind: HiddenSpike(trigger_px: 40.0), at: (38, 14), width: 3, telegraph: Clear),
+    ],
+)

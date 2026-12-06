@@ -5,9 +5,12 @@ use bevy::window::WindowResolution;
 
 use crate::camera::CameraPlugin;
 use crate::config::{FIXED_HZ, VIEW_HEIGHT, VIEW_WIDTH, palette};
+use crate::death::DeathPlugin;
 use crate::level::LevelPlugin;
 use crate::physics::PhysicsPlugin;
 use crate::player::PlayerPlugin;
+use crate::sheep::SheepPlugin;
+use crate::traps::TrapPlugin;
 
 /// Root plugin that assembles the whole game.
 pub struct AppPlugin;
@@ -35,6 +38,14 @@ impl Plugin for AppPlugin {
         )
         .insert_resource(ClearColor(palette::CHARCOAL))
         .insert_resource(Time::<Fixed>::from_hz(FIXED_HZ))
-        .add_plugins((PhysicsPlugin, PlayerPlugin, LevelPlugin, CameraPlugin));
+        .add_plugins((
+            PhysicsPlugin,
+            DeathPlugin,
+            PlayerPlugin,
+            TrapPlugin,
+            SheepPlugin,
+            LevelPlugin,
+            CameraPlugin,
+        ));
     }
 }

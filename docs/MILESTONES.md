@@ -35,13 +35,13 @@ Tasks:
 **Goal:** levels are data files, and traps are data-driven components.
 
 Tasks:
-- [ ] `LevelData` Serde structs and RON loader
-- [ ] `LevelPlugin`: spawn from `stage_01.ron`, reset on death
-- [ ] `TrapPlugin` skeleton: `Trap` component, `TrapKind` enum, trigger and behavior systems
-- [ ] Implement 3 trap kinds first: `FakeFloor`, `HiddenSpikes`, `RunningSheep`
-- [ ] Death event and respawn at the level spawn point
-- [ ] Test: every level file parses (`tests/level_parse.rs`)
-- [ ] Telegraph rule applied to each trap in [LEVELS.md](./LEVELS.md)
+- [x] `LevelData` Serde structs and RON loader (`src/level/data.rs`, files embedded by `build.rs`)
+- [x] `LevelPlugin`: spawn from `stage_01.ron`; death respawns at the last checkpoint and resets traps by their `reset` rule; `R` reloads the stage
+- [x] `TrapPlugin` skeleton: `Trap` component, `TrapKind` enum, trigger and behavior systems
+- [x] Implement 3 trap kinds first: `FakeGround`, `HiddenSpike` (names from GAME_DESIGN.md), and the `Runner` sheep (in `SheepPlugin`, per ARCHITECTURE.md)
+- [x] Death event (`PlayerDied`) and respawn at the level spawn point or last checkpoint
+- [x] Test: every level file parses (`tests/level_parse.rs`), plus headless gameplay tests (`tests/gameplay.rs`)
+- [x] Telegraph rule applied to each trap in [LEVELS.md](./LEVELS.md) (the loader rejects `telegraph: None`; the telegraph upgrades after 2 deaths on the same trap)
 
 **Done when:** stage 1 can be built entirely from `stage_01.ron`, and the 3 trap kinds behave as described.
 

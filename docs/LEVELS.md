@@ -1,7 +1,7 @@
 # Lynxwolf: Levels
 
 Status: Draft v0.1
-Companion to: [GAME_DESIGN.md](/mnt/project-files/lynxwolf-docs/GAME_DESIGN.md)
+Companion to: [GAME_DESIGN.md](./GAME_DESIGN.md)
 
 Each stage is a short, self-contained platform level. The stages get harder in a way that teaches first and then tricks. Stage 1 teaches the controls. Stage 10 is the final trick.
 
@@ -245,7 +245,35 @@ Notes: this stage is the test. Keep the traps fair. Every trap should have been 
 
 ---
 
-## Schema Example: Stage 3 (RON)
+## Level file format (implemented in M2)
+
+This is the format the loader reads (`src/level/data.rs`). It replaces the draft schema below where they differ. Real example: [`assets/levels/stage_01.ron`](../assets/levels/stage_01.ron).
+
+```ron
+LevelData(
+    id: 1,                      // must match the file name stage_01.ron
+    name: "Hungry Start",
+    tiles_ascii: r#"
+#..........#
+#.W......C.#
+############
+"#,
+    sheep: (kind: Runner(), at: (9, 0)),
+    traps: [
+        (kind: HiddenSpike(), at: (5, 1), width: 2, telegraph: Clear),
+        (kind: FakeGround(hold_s: 0.4, respawn_s: 3.0), at: (3, 0), telegraph: Subtle, reset: OnDeath),
+    ],
+)
+```
+
+- **Tiles:** one format only, the `tiles_ascii` grid. Legend so far: `#` solid, `.` air, `W` wolf spawn (exactly one), `C` checkpoint. Do not indent the grid: a space is air.
+- **Positions:** `at: (column, row)` in tiles, with row 0 at the **top** of the grid, so you can read positions straight off the sketch.
+- **Traps:** `kind` carries the parameters; any you leave out use the defaults from the GAME_DESIGN.md catalog. `width` (tiles, default 1). `telegraph` is required, and `None` is rejected. `reset`: `OnDeath` (default) or `Never`.
+- **Death:** the wolf respawns at the last real checkpoint it touched (or the spawn). Traps with `reset: OnDeath` go back to their start state. `R` reloads the whole stage.
+- **Checks at load and in `tests/level_parse.rs`:** unknown fields are errors, the sheep and traps must be inside the grid and not inside ground, a `HiddenSpike` needs ground under it, and stage files must be numbered without gaps.
+- **Dev levels:** files not named `stage_XX.ron` (for example `sandbox.ron`) are not part of progression. `Tab` cycles through all files until the M3 stage select.
+
+## Schema Example: Stage 3 (RON, first draft)
 
 File: `assets/levels/stage_03.ron`
 

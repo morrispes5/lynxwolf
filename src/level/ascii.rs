@@ -1,7 +1,7 @@
-//! Parser for the ASCII tile layouts used in `docs/LEVELS.md`.
+//! Parser for the `tiles_ascii` grid inside a level file, using the legend from `docs/LEVELS.md`.
 //!
-//! M1 only needs solid ground and a spawn point. M2 replaces this with the RON `LevelData`
-//! format; the ASCII grid will likely live on inside it as the `tiles` field.
+//! The grid holds terrain and fixed markers only. Traps and the sheep are listed separately in
+//! the level file because they carry parameters.
 
 use std::fmt;
 
@@ -26,6 +26,17 @@ pub struct AsciiLevel {
     /// Wolf spawn tile, counted from the bottom-left.
     pub spawn: (usize, usize),
     pub solids: Vec<SolidRun>,
+    /// Checkpoint tiles, counted from the bottom-left, in reading order.
+    pub checkpoints: Vec<(usize, usize)>,
+}
+
+impl AsciiLevel {
+    /// True if tile (`col`, `row` counted from the bottom) is solid ground.
+    pub fn is_solid(&self, col: usize, row: usize) -> bool {
+        self.solids
+            .iter()
+            .any(|run| run.row == row && (run.col..run.col + run.len).contains(&col))
+    }
 }
 
 /// Why a layout could not be parsed.
@@ -54,7 +65,7 @@ impl std::error::Error for ParseError {}
 
 /// Parses a layout. Lines are top to bottom; blank lines and lines starting with `;` are ignored.
 ///
-/// Tiles: `#` solid, `.` or space air, `W` wolf spawn.
+/// Tiles: `#` solid, `.` or space air, `W` wolf spawn, `C` checkpoint.
 pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let rows: Vec<&str> = text
         .lines()
@@ -69,6 +80,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let width = rows.iter().map(|r| r.chars().count()).max().unwrap_or(0);
     let mut spawn = None;
     let mut solids = Vec::new();
+    let mut checkpoints = Vec::new();
 
     for (line_idx, line) in rows.iter().enumerate() {
         let row = height - 1 - line_idx;
@@ -79,7 +91,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
                 '#' => {
                     run_start.get_or_insert(col);
                 }
-                '.' | ' ' | 'W' => {
+                '.' | ' ' | 'W' | 'C' => {
                     if let Some(start) = run_start.take() {
                         solids.push(SolidRun {
                             col: start,
@@ -92,6 +104,9 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
                             return Err(ParseError::MultipleSpawns);
                         }
                         spawn = Some((col, row));
+                    }
+                    if ch == 'C' {
+                        checkpoints.push((col, row));
                     }
                 }
                 other => {
@@ -118,6 +133,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
         height,
         spawn: spawn.ok_or(ParseError::MissingSpawn)?,
         solids,
+        checkpoints,
     })
 }
 
@@ -151,6 +167,13 @@ mod tests {
     fn skips_comments_and_blank_lines() {
         let level = parse("; test\n\nW\n#\n").unwrap();
         assert_eq!(level.height, 2);
+    }
+
+    #[test]
+    fn finds_checkpoints() {
+        let level = parse("W.C.C\n#####\n").unwrap();
+        assert_eq!(level.checkpoints, vec![(2, 1), (4, 1)]);
+        assert_eq!(level.solids.len(), 1);
     }
 
     #[test]

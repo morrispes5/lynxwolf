@@ -106,7 +106,7 @@ Derived formula for jump height: `h = v² / (2g)`, so `230² / (2 × 620) ≈ 42
 Design rules for death:
 - Never kill a player with an input they could not have made. For example, a fall should not be followed by a surprise spike on the first frame.
 - A trap that kills the same way twice in a row should show a clearer telegraph on the third attempt. This is a "learn from death" rule. Implement it as a per-trap `deaths_on_this_trap` counter that changes the telegraph strength.
-- Do **not** reset the stage on death. Only the checkpoint is reset.
+- Do **not** reload the stage on death: the wolf goes back to the last checkpoint. Traps return to their start state if their `reset` rule is `OnDeath` (the default), so a trick can be tried again. Decided 6 December 2026.
 
 ---
 
@@ -282,5 +282,5 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 
 ## 16. Related Docs
 
-- [LEVELS.md](/mnt/project-files/lynxwolf-docs/LEVELS.md): 10 stage designs and the RON schema.
+- [LEVELS.md](./LEVELS.md): 10 stage designs and the RON schema.
 - Other docs (README, PRD, TECH_STACK, ARCHITECTURE, MILESTONES, DEPLOYMENT, CLAUDE.md) live in the same folder.

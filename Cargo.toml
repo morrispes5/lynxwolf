@@ -25,6 +25,9 @@ bevy = { version = "=0.20.1", default-features = false, features = [
     "bevy_sprite_render",
 ] }
 
+serde = { version = "1", features = ["derive"] }
+ron = "0.12"
+
 # Browser-only glue: lets Bevy use the web task pool and web-sys APIs.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
