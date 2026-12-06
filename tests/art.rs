@@ -92,3 +92,23 @@ fn ground_is_dressed_after_switching_levels() {
         assert!(left.is_empty(), "undressed ground at {left:?}");
     }
 }
+
+#[test]
+fn traps_wear_their_art() {
+    let mut app = dressed_app("trap_lab.ron");
+    let world = app.world_mut();
+    let mut traps = world.query::<(&Trap, &Sprite)>();
+    let mut drawn = 0;
+    for (trap, sprite) in traps.iter(world) {
+        let has_art = !matches!(
+            trap.kind,
+            TrapKind::FakeGround { .. } | TrapKind::FakeCheckpoint {}
+        );
+        if has_art && sprite.image != Handle::default() {
+            drawn += 1;
+        }
+    }
+    // The lab's crate, fangs, gate, ghosts, log, bale, decoy and skin. Flame, wind and
+    // fog stay shapes; fake flags and fake ground are drawn by other parts.
+    assert_eq!(drawn, 8);
+}

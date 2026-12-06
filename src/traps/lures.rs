@@ -32,6 +32,32 @@ type Lure<'a> = (
     Option<&'a Children>,
 );
 
+/// The notch on a fake flag (see [`show_flag_notch`]).
+#[derive(Component, Debug)]
+pub struct FlagNotch;
+
+/// Shows the fake flag's notch while its telegraph is Clear and it is not lit yet. Red
+/// against amber is hard to see for many color-blind players; a cut flag is not.
+pub fn show_flag_notch(
+    traps: Query<(&Trap, &Mech, &Children)>,
+    mut notches: Query<&mut Visibility, With<FlagNotch>>,
+) {
+    for (trap, mech, children) in &traps {
+        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let shown = level == Telegraph::Clear && mech.drop.phase != Phase::Active;
+        let wanted = if shown {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        for child in children {
+            if let Ok(mut vis) = notches.get_mut(*child) {
+                vis.set_if_neq(wanted);
+            }
+        }
+    }
+}
+
 /// Runs in `Interact`: the wolf has moved, now see what it touched.
 pub fn update_lures(
     tuning: Res<MovementTuning>,

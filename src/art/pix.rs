@@ -32,6 +32,35 @@ impl PixSprite {
     }
 }
 
+/// The sprite as an SVG image: one rectangle per horizontal run of one color. Used for
+/// `favicon.svg`, which stays crisp at any size a browser picks.
+pub fn svg(sprite: &PixSprite) -> String {
+    let mut out = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {} {}\" shape-rendering=\"crispEdges\">\n",
+        sprite.width, sprite.height
+    );
+    for y in 0..sprite.height {
+        let mut x = 0;
+        while x < sprite.width {
+            let color = sprite.pixel(x, y).unwrap_or_default();
+            let mut end = x + 1;
+            while end < sprite.width && sprite.pixel(end, y) == Some(color) {
+                end += 1;
+            }
+            if color[3] > 0 {
+                let [r, g, b, _] = color;
+                out.push_str(&format!(
+                    "<rect x=\"{x}\" y=\"{y}\" width=\"{}\" height=\"1\" fill=\"#{r:02x}{g:02x}{b:02x}\"/>\n",
+                    end - x
+                ));
+            }
+            x = end;
+        }
+    }
+    out.push_str("</svg>\n");
+    out
+}
+
 /// Why a `.pix` file could not be read. Lines are counted from 1.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PixError {
@@ -140,6 +169,15 @@ mod tests {
         assert_eq!(dot.pixel(1, 0), Some([255, 0, 0, 255]));
         assert_eq!(dot.pixel(2, 0), None);
         assert_eq!(sprites[1].height, 1);
+    }
+
+    #[test]
+    fn svg_merges_runs_and_skips_transparency() {
+        let dot = parse("r #ff0000\n= a\n.rr\n").unwrap().remove(0);
+        let svg = svg(&dot);
+        assert!(svg.contains("viewBox=\"0 0 3 1\""));
+        assert!(svg.contains("<rect x=\"1\" y=\"0\" width=\"2\" height=\"1\" fill=\"#ff0000\"/>"));
+        assert_eq!(svg.matches("<rect").count(), 1);
     }
 
     #[test]

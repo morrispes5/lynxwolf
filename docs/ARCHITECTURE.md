@@ -114,7 +114,8 @@ lynxwolf/
 │   │   ├── mod.rs              # Decodes the .pix sheets into images at startup
 │   │   ├── pix.rs              # The .pix text format parser
 │   │   ├── actors.rs           # Wolf and sheep frames picked from motion
-│   │   ├── terrain.rs          # Ground tiles (mossy top where open above), planks
+│   │   ├── terrain.rs          # Ground tiles (mossy top where open above), planks, fake ground
+│   │   ├── traps.rs            # Trap images, tiled along each trap's size
 │   │   ├── forest.rs           # Generated sky gradient, pine and fog strips
 │   │   └── backdrop.rs         # Places the sky and scrolls the parallax rows
 │   ├── death.rs                # DeathPlugin

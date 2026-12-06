@@ -6,6 +6,7 @@ use bevy::sprite::Anchor;
 use super::behaviors::{self, FakeGround, HiddenSpike, SPIKE_HEIGHT, TelegraphMark};
 use super::droppers::{FallDistance, FloorY};
 use super::kinds::{FakeGroundPhase, SpikePhase, TrapKind};
+use super::lures::FlagNotch;
 use super::mech::{Hazard, Mech};
 use super::{Trap, TrapPlacement};
 use crate::config::{TILE_SIZE, palette};
@@ -239,6 +240,14 @@ pub fn spawn_trap(commands: &mut Commands, placement: TrapPlacement) {
                         palette::DANGER_RED,
                         Vec2::new(8.0, 6.0),
                         Vec2::new(2.0, size.y / 2.0 - 4.0)
+                    ),
+                    // A notch cut into the flag's free edge: the Clear hint by shape, for
+                    // players who cannot tell its red from a real flag's amber.
+                    (
+                        FlagNotch,
+                        Sprite::from_color(palette::SHADOW, Vec2::new(3.0, 2.0)),
+                        Transform::from_xyz(4.5, size.y / 2.0 - 4.0, 0.6),
+                        Visibility::Hidden,
                     ),
                 ],
             ));

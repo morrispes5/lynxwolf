@@ -247,8 +247,19 @@ Rule: red is only used for things that can hurt you or lie to you. Amber is only
 - Wolf-head logo: a grey wolf head with amber eyes, used as the favicon and the title screen emblem.
 - Sprites: wolf (idle, run, jump, fall, die), sheep (idle, run, bleat, chomp), 12 trap sets, and tiles for 3 biomes (forest floor, rocky, log/bridge).
 
+### What M4 draws
+- Wolf: idle, run, jump, fall. Sheep: idle (with a blink), run. Sheep look-alikes (decoy, wolf in sheep's skin) use the sheep's standing frame and never blink.
+- One biome: the forest floor (mossy top, rocky soil) and wooden planks. The rocky and log/bridge biomes, and the die, bleat and chomp frames, are not drawn yet.
+- Trap images: spike, fangs, crate, iron gate, ghost block, log, hay bale. Flame jets, wind and fog stay drawn as shapes.
+- Logo: `assets/art/logo.pix`; `favicon.svg` is generated from it (a unit test keeps them in sync).
+
+### Color-blind safety
+- Danger red and lit amber differ strongly in brightness, so they stay apart under red-green color blindness (checked with a deuteranopia simulation: luminance 0.20 against 0.57).
+- An unlit real flag and a Clear fake flag both look olive in that simulation. A Clear fake flag therefore also shows a notch cut into its edge, so the hint works by shape. A Subtle fake flag stays color-only on purpose; after it has fooled the player, it upgrades to Clear like every telegraph.
+- Spikes and fangs are told apart from scenery by their triangle shape, not only their color.
+
 ### Asset sources
-- Use CC0 or self-made pixel art only. Keep an `ASSETS.md` with the source and license of each file (added in milestone 4).
+- Use CC0 or self-made pixel art only. Record the source and license of each file in `assets/CREDITS.md` (this is the asset list the M4 plan calls `ASSETS.md`).
 
 ---
 
