@@ -3,10 +3,13 @@
 //! broken in the first playtest; each test names the bug it guards against.
 
 mod common;
+#[path = "common/keys.rs"]
+mod keys;
 
 use bevy::prelude::*;
 
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
+use keys::key;
 use lynxwolf::config::TILE_SIZE;
 use lynxwolf::death::DeathCounter;
 use lynxwolf::physics::aabb::Contacts;
@@ -250,24 +253,6 @@ fn ghost_block_pits_can_be_crossed() {
     cross_ghost_pit("stage_07.ron", 7, 7, 9, 13, 19);
     cross_ghost_pit("stage_07.ron", 7, 34, 36, 42, 48);
     cross_ghost_pit("stage_10.ron", 10, 80, 82, 86, 90);
-}
-
-/// Presses (`down`) or releases a key, as the window would. Takes effect on the next update.
-pub fn key(app: &mut App, code: KeyCode, down: bool) {
-    use bevy::input::ButtonState;
-    use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
-    app.world_mut().write_message(KeyboardInput {
-        key_code: code,
-        logical_key: Key::Unidentified(NativeKey::Unidentified),
-        state: if down {
-            ButtonState::Pressed
-        } else {
-            ButtonState::Released
-        },
-        text: None,
-        repeat: false,
-        window: Entity::PLACEHOLDER,
-    });
 }
 
 /// Playtest bug: on stage 9 the first gate crushed a wolf that simply ran at it. Running

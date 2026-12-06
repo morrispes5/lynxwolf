@@ -2,10 +2,13 @@
 //! trigger -> death -> reset loop.
 
 mod common;
+#[path = "common/keys.rs"]
+mod keys;
 
 use bevy::prelude::*;
 
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
+use keys::key;
 use lynxwolf::config::TILE_SIZE;
 use lynxwolf::flow::GameState;
 use lynxwolf::level::ActiveStage;
@@ -168,4 +171,32 @@ fn runner_flees_then_can_be_caught() {
         won || stage == 2,
         "moved on after the clear (stage {stage})"
     );
+}
+
+/// Playtest bug: a run key held while the next stage loaded walked the wolf straight into
+/// the first trap, again after every respawn. A stage now starts still until the run keys
+/// are released; after that, holding them runs as usual.
+#[test]
+fn a_run_key_held_into_a_new_stage_is_ignored_until_released() {
+    let mut app = app_with("stage_01.ron");
+    let (start, _) = wolf(&mut app);
+    key(&mut app, KeyCode::ArrowRight, true);
+    tick(&mut app, 2);
+    // Restart the stage with the key still down (a load, like the next stage after a clear).
+    key(&mut app, KeyCode::KeyR, true);
+    tick(&mut app, 2);
+    key(&mut app, KeyCode::KeyR, false);
+    tick(&mut app, 40);
+    let (held, _) = wolf(&mut app);
+    assert!(
+        (held.x - start.x).abs() < 1.0,
+        "still at the start: {start} -> {held}"
+    );
+
+    key(&mut app, KeyCode::ArrowRight, false);
+    tick(&mut app, 2);
+    key(&mut app, KeyCode::ArrowRight, true);
+    tick(&mut app, 30);
+    let (moved, _) = wolf(&mut app);
+    assert!(moved.x > start.x + 20.0, "runs once pressed again: {moved}");
 }

@@ -25,6 +25,9 @@ pub struct InputState {
     pub confirm_pressed: bool,
     /// Back (Escape) was pressed.
     pub back_pressed: bool,
+    /// Running stays off until both run keys are up. Set when a stage starts, so a key
+    /// still held from the last stage (or a menu) does not walk the wolf into the first trap.
+    pub run_held_off: bool,
 }
 
 impl InputState {
@@ -57,7 +60,11 @@ const BACK: [KeyCode; 1] = [KeyCode::Escape];
 pub fn read_keyboard(keys: Res<ButtonInput<KeyCode>>, mut input: ResMut<InputState>) {
     let left = keys.any_pressed(LEFT);
     let right = keys.any_pressed(RIGHT);
+    if input.run_held_off && !left && !right {
+        input.run_held_off = false;
+    }
     input.axis = match (left, right) {
+        _ if input.run_held_off => 0.0,
         (true, false) => -1.0,
         (false, true) => 1.0,
         _ => 0.0,

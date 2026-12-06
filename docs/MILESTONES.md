@@ -60,7 +60,7 @@ Tasks:
 - [x] `SavePlugin` (basic): save `unlocked_stage` and death counts to localStorage
 - [x] Stage select and stage progression (locked until previous cleared)
 - [x] Win screen after stage 10
-- [ ] Internal playtest of all 10 stages, notes on unfair spots (guide: [PLAYTEST.md](./PLAYTEST.md))
+- [x] Internal playtest of all 10 stages, notes on unfair spots (guide: [PLAYTEST.md](./PLAYTEST.md)). Two rounds with an agent on 2026-12-06; every stage cleared in round 2 after the fixes; findings in the M3 pull request
 
 **Done when:** a person can start at stage 1 and reach the win screen, and the death counter stays correct across a reload.
 

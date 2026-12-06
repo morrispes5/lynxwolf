@@ -194,15 +194,18 @@ fn draw_stage_select(
 fn draw_win_screen(
     mut commands: Commands,
     counter: Res<DeathCounter>,
+    progress: Res<Progress>,
+    library: Res<LevelLibrary>,
     cameras: Query<Entity, With<MainCamera>>,
 ) {
     let Some(camera) = cameras.iter().next() else {
         return;
     };
     let deaths = format!("{SKULL} TOTAL DEATHS: {}", counter.total);
+    let cleared = cleared_line(progress.cleared.len(), library.stages().len());
     let lines = [
         ("THE SHEEP WAS REAL", 3, palette::SHEEP_WHITE, 60.0),
-        ("ALL STAGES CLEARED", 2, palette::WOLF_GREY, 30.0),
+        (cleared.as_str(), 2, palette::WOLF_GREY, 30.0),
         (deaths.as_str(), 2, palette::AMBER, 0.0),
         ("TRUST NOTHING WITH WOOL.", 1, palette::WOLF_GREY, -34.0),
         ("ENTER: STAGE SELECT", 1, palette::WOLF_GREY, -80.0),
@@ -220,4 +223,25 @@ fn draw_win_screen(
             }
         });
     });
+}
+
+/// The win screen's progress line. Only claims every stage when the save says so: the
+/// playtest shortcut (Tab) can reach the last stage without clearing the others.
+fn cleared_line(cleared: usize, stages: usize) -> String {
+    if cleared >= stages {
+        "ALL STAGES CLEARED".to_string()
+    } else {
+        format!("{cleared} OF {stages} STAGES CLEARED")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cleared_line;
+
+    #[test]
+    fn win_line_counts_real_clears() {
+        assert_eq!(cleared_line(10, 10), "ALL STAGES CLEARED");
+        assert_eq!(cleared_line(4, 10), "4 OF 10 STAGES CLEARED");
+    }
 }

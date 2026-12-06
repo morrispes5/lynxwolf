@@ -175,6 +175,7 @@ struct LoadTargets<'w> {
     bounds: ResMut<'w, LevelBounds>,
     delay: ResMut<'w, ClearDelay>,
     active: ResMut<'w, ActiveStage>,
+    input: ResMut<'w, InputState>,
 }
 
 fn load_level(
@@ -189,6 +190,9 @@ fn load_level(
         commands.entity(entity).despawn();
     }
     targets.delay.0 = None;
+    // Playtest: a run key held through the stage change sent the wolf straight into the
+    // stage 8 fangs, death after death. A stage starts still until the keys are let go.
+    targets.input.run_held_off = true;
     let Some(entry) = library.0.get(current.0) else {
         error!("no level to load (index {})", current.0);
         return;

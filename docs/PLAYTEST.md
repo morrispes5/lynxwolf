@@ -20,7 +20,7 @@ The goal is to find **unfair or broken spots**, not to prove the stages are hard
 
 | Key | Action |
 |---|---|
-| Left / Right (or A / D) | Run |
+| Left / Right (or A / D) | Run. A new stage starts still until you let go of the run keys, so a key held from the last stage does not run you into a trap |
 | Space, Z, Up, or W | Jump (hold for a higher jump, tap for a short hop) |
 | R | Restart the stage (does not reset the death counter) |
 | Esc | Back to stage select |
