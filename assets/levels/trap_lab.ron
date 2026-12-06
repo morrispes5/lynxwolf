@@ -1,0 +1,44 @@
+// Dev level (not a stage): every M3 trap kind once, left to right, on flat ground.
+// The headless tests in tests/traps.rs use it, and it is handy for a manual look:
+// press Tab in game until "Trap Lab" shows.
+//
+// cols  8 falling_crate     16 ceiling_fangs     24 iron_gate        32 flame_jet
+// cols 40 ghost_blocks      48 wind_gust         56 fog_inverter     63 troll_platform
+// cols 75 bounce_bale (the wall at 78 is too tall without it)        84 real checkpoint
+// cols 88 fake_checkpoint   92 decoy_sheep       96 wolf_in_sheep_skin
+// col 100: the goal is a wolf in disguise. Land on its head.
+LevelData(
+    id: 0,
+    name: "Trap Lab",
+    tiles_ascii: r#"
+#......................................................................................................#
+#......................................................................................................#
+#......................................................................................................#
+#......................................................................................................#
+#......................................................................................................#
+#......................................................................................................#
+#..............###.....................................................................................#
+#.............................................................................###......................#
+#.............................................................................###......................#
+#.............................................................................###......................#
+#.............................................................................###......................#
+#.W...........................................................................###...C..................#
+########################################...####################........#################################
+########################################...####################........#################################
+"#,
+    sheep: (kind: WolfDisguise(), at: (100, 11)),
+    traps: [
+        (kind: FallingCrate(), at: (8, 8), telegraph: Clear),
+        (kind: CeilingFangs(), at: (16, 7), telegraph: Clear),
+        (kind: IronGate(), at: (24, 11), telegraph: Clear),
+        (kind: FlameJet(), at: (32, 11), telegraph: Clear),
+        (kind: GhostBlocks(), at: (40, 12), width: 3, telegraph: Clear),
+        (kind: WindGust(force: -70.0), at: (47, 11), width: 3, telegraph: Clear),
+        (kind: FogInverter(), at: (55, 11), width: 3, telegraph: Clear),
+        (kind: TrollPlatform(path_tiles: 6), at: (63, 12), width: 2, telegraph: None),
+        (kind: BounceBale(), at: (75, 11), telegraph: Clear),
+        (kind: FakeCheckpoint(), at: (88, 11), telegraph: Subtle),
+        (kind: DecoySheep(), at: (92, 11), telegraph: Subtle),
+        (kind: WolfInSheepSkin(), at: (96, 11), telegraph: Subtle),
+    ],
+)

@@ -2,8 +2,8 @@
 
 use serde::Deserialize;
 
-/// Which trick the stage's sheep plays. Only `Runner` exists so far; `Decoy` and
-/// `WolfDisguise` arrive in M3.
+/// Which trick the stage's sheep plays. The `decoy` from the design doc is a trap
+/// (`TrapKind::DecoySheep`) placed in front of the real sheep, so it is not listed here.
 #[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub enum SheepKind {
@@ -22,6 +22,13 @@ pub enum SheepKind {
         #[serde(default = "defaults::turn_delay_s")]
         turn_delay_s: f32,
     },
+    /// "Wolf in sheep's clothing": stands still, shows its teeth when the wolf comes
+    /// close. Landing on its head clears the stage; any other touch is a bite.
+    WolfDisguise {
+        /// Gap in px between the two at which the disguise drops.
+        #[serde(default = "defaults::reveal_px")]
+        reveal_px: f32,
+    },
 }
 
 mod defaults {
@@ -36,6 +43,9 @@ mod defaults {
     }
     pub fn turn_delay_s() -> f32 {
         1.5
+    }
+    pub fn reveal_px() -> f32 {
+        24.0
     }
 }
 
@@ -65,6 +75,7 @@ pub struct RunnerSenses {
 }
 
 /// Advances a runner by one tick. Returns the new state and the horizontal speed to use.
+/// Sheep that are not runners stay put.
 pub fn step_runner(
     state: RunnerState,
     s: RunnerSenses,
@@ -76,7 +87,10 @@ pub fn step_runner(
         flee_speed,
         return_speed,
         turn_delay_s,
-    } = *kind;
+    } = *kind
+    else {
+        return (state, 0.0);
+    };
     let away = if s.dx_to_wolf > 0.0 { -1.0 } else { 1.0 };
     let blocked = |dir: f32| {
         if dir < 0.0 {

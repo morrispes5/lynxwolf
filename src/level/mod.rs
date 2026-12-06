@@ -5,6 +5,7 @@ pub mod ascii;
 pub mod checkpoint;
 pub mod data;
 pub mod library;
+mod validate;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;

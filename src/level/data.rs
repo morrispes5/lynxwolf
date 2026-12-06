@@ -115,50 +115,8 @@ pub fn parse_level(text: &str) -> Result<Level, LevelError> {
     let data: LevelData = ron::from_str(text).map_err(|e| LevelError::Syntax(e.to_string()))?;
     let layout = ascii::parse(&data.tiles_ascii).map_err(LevelError::Layout)?;
     let level = Level { data, layout };
-    validate(&level)?;
+    super::validate::validate(&level)?;
     Ok(level)
-}
-
-fn validate(level: &Level) -> Result<(), LevelError> {
-    let (w, h) = (level.layout.width, level.layout.height);
-    let inside = |(col, row): (usize, usize)| col < w && row < h;
-    let invalid = |msg: String| Err(LevelError::Invalid(msg));
-
-    let sheep_at = level.data.sheep.at;
-    if !inside(sheep_at) {
-        return invalid(format!("sheep at {sheep_at:?} is outside the {w}x{h} grid"));
-    }
-    let (c, r) = level.from_top(sheep_at);
-    if level.layout.is_solid(c, r) {
-        return invalid(format!("sheep at {sheep_at:?} is inside solid ground"));
-    }
-
-    for (i, trap) in level.data.traps.iter().enumerate() {
-        let name = format!("trap #{} ({})", i + 1, trap.kind.id());
-        if trap.width == 0 {
-            return invalid(format!("{name} has width 0"));
-        }
-        // Design rule (GAME_DESIGN.md 7.3): every trap warns the player somehow.
-        if trap.telegraph == Telegraph::None && !trap.kind.allows_no_telegraph() {
-            return invalid(format!("{name} has telegraph None, which is not allowed"));
-        }
-        for dx in 0..trap.width as usize {
-            let tile = (trap.at.0 + dx, trap.at.1);
-            if !inside(tile) {
-                return invalid(format!("{name} covers {tile:?}, outside the grid"));
-            }
-            let (c, r) = level.from_top(tile);
-            if level.layout.is_solid(c, r) {
-                return invalid(format!("{name} overlaps solid ground at {tile:?}"));
-            }
-            if matches!(trap.kind, TrapKind::HiddenSpike { .. })
-                && (r == 0 || !level.layout.is_solid(c, r - 1))
-            {
-                return invalid(format!("{name} at {tile:?} has no ground to pop out of"));
-            }
-        }
-    }
-    Ok(())
 }
 
 #[cfg(test)]

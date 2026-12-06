@@ -1,6 +1,7 @@
 //! `PhysicsPlugin`: gravity and AABB collision against static `Solid` tiles, on a fixed timestep.
 
 pub mod aabb;
+pub mod stomp;
 
 use bevy::prelude::*;
 

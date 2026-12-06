@@ -7,16 +7,14 @@ use super::Trap;
 use super::behaviors::TelegraphMark;
 use super::kinds::{Telegraph, TrapKind, effective_telegraph};
 use super::mech::{MarkOnly, Mech};
-use super::timeline::{Contact, Phase, contact};
+use super::timeline::Phase;
 use crate::config::palette;
 use crate::death::{DeathCause, PlayerDied};
 use crate::physics::aabb::Aabb;
+use crate::physics::stomp::{Contact, STOMP_BOUNCE, contact};
 use crate::physics::{Body, Position, PreviousPosition, Velocity};
 use crate::player::tuning::MovementTuning;
 use crate::player::{ControlEffects, Player};
-
-/// Bounce after stomping an enemy, as a fraction of the jump speed.
-pub const STOMP_BOUNCE: f32 = 0.7;
 
 type Wolf<'a> = (
     &'a Position,

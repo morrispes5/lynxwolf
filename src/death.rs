@@ -15,6 +15,8 @@ pub enum DeathCause {
     Fell { last_ground: Option<Entity> },
     /// Killed by this trap entity.
     Trap(Entity),
+    /// Walked into the stage's disguised sheep instead of stomping it.
+    Bitten,
 }
 
 /// Sent once per death. Systems in `PhysicsSet::Resolve` react to it: the wolf respawns at

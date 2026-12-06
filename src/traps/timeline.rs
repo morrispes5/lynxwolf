@@ -1,10 +1,5 @@
-//! Pure step logic for the M3 traps: timers on a cycle, things that drop, platforms that
-//! move, and "did the wolf stomp it or walk into it". No Bevy systems, so all of it is
-//! unit tested here.
-
-use bevy::math::Vec2;
-
-use crate::physics::aabb::Aabb;
+//! Pure step logic for the M3 traps: timers on a cycle, things that drop, and platforms
+//! that move. No Bevy systems, so all of it is unit tested here.
 
 /// Where a periodic trap is in its cycle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -152,30 +147,6 @@ pub fn step_platform(offset: f32, dir: f32, speed: f32, path_px: f32, dt: f32) -
     (next, dir)
 }
 
-/// How the wolf met a stompable enemy this tick.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Contact {
-    None,
-    /// Landed on its head.
-    Stomp,
-    /// Anything else: side or below.
-    Bite,
-}
-
-/// Classifies a touch: a stomp when the wolf is falling and its feet were above the
-/// enemy's head at the start of the tick (with a little slack for fast falls).
-pub fn contact(wolf: Aabb, wolf_prev: Vec2, wolf_vy: f32, enemy: Aabb) -> Contact {
-    if !wolf.overlaps(&enemy) {
-        return Contact::None;
-    }
-    let feet_before = wolf_prev.y - wolf.half.y;
-    if wolf_vy <= 0.0 && feet_before >= enemy.max().y - 3.0 {
-        Contact::Stomp
-    } else {
-        Contact::Bite
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -273,26 +244,5 @@ mod tests {
         // Leftward path.
         let (off, dir) = step_platform(-63.5, -1.0, 40.0, -64.0, DT);
         assert_eq!((off, dir), (-64.0, 1.0));
-    }
-
-    #[test]
-    fn stomp_needs_feet_above_the_head() {
-        let enemy = Aabb::new(Vec2::new(0.0, 5.0), Vec2::new(6.0, 5.0));
-        // Wolf half height 9; head of the enemy at y = 10.
-        let falling_onto = Aabb::new(Vec2::new(0.0, 17.0), Vec2::new(7.0, 9.0));
-        assert_eq!(
-            contact(falling_onto, Vec2::new(0.0, 20.0), -100.0, enemy),
-            Contact::Stomp
-        );
-        let from_side = Aabb::new(Vec2::new(10.0, 9.0), Vec2::new(7.0, 9.0));
-        assert_eq!(
-            contact(from_side, Vec2::new(12.0, 9.0), 0.0, enemy),
-            Contact::Bite
-        );
-        let far = Aabb::new(Vec2::new(40.0, 9.0), Vec2::new(7.0, 9.0));
-        assert_eq!(
-            contact(far, Vec2::new(40.0, 9.0), 0.0, enemy),
-            Contact::None
-        );
     }
 }

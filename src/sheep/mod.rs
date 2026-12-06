@@ -1,15 +1,18 @@
-//! `SheepPlugin`: the trickster sheep at the end of each stage. Touching it clears the stage.
+//! `SheepPlugin`: the trickster sheep at the end of each stage. Catching it clears the stage:
+//! touching a runner, or landing on a wolf in disguise.
 
 pub mod ai;
 
 use bevy::prelude::*;
 
 use crate::config::{TILE_SIZE, palette};
-use crate::death::PlayerDied;
+use crate::death::{DeathCause, PlayerDied};
 use crate::level::{ActiveStage, LevelBounds, StageEntity};
 use crate::physics::aabb::{Aabb, Contacts};
+use crate::physics::stomp::{Contact, STOMP_BOUNCE, contact};
 use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Solid, Velocity};
 use crate::player::Player;
+use crate::player::tuning::MovementTuning;
 use ai::{RunnerSenses, RunnerState, SheepKind, step_runner};
 
 /// The goal of the stage.
@@ -112,17 +115,53 @@ fn think(
     }
 }
 
+type Chaser<'a> = (
+    &'a Position,
+    &'a PreviousPosition,
+    &'a Body,
+    &'a mut Velocity,
+);
+type Goal<'a> = (Entity, &'a Sheep, &'a Position, &'a Body, &'a mut Sprite);
+
 fn catch_sheep(
     mut commands: Commands,
-    wolves: Query<(&Position, &Body), With<Player>>,
-    sheep: Query<(Entity, &Position, &Body), With<Sheep>>,
+    tuning: Res<MovementTuning>,
+    mut wolves: Query<Chaser<'_>, (With<Player>, Without<Sheep>)>,
+    mut sheep: Query<Goal<'_>, Without<Player>>,
     stage: Res<ActiveStage>,
     mut cleared: MessageWriter<StageCleared>,
+    mut deaths: MessageWriter<PlayerDied>,
 ) {
-    for (wolf_pos, wolf_body) in &wolves {
+    for (wolf_pos, wolf_prev, wolf_body, mut wolf_vel) in &mut wolves {
         let wolf = Aabb::new(wolf_pos.0, wolf_body.half);
-        for (entity, pos, body) in &sheep {
-            if wolf.overlaps(&Aabb::new(pos.0, body.half)) {
+        for (entity, goal, pos, body, mut sprite) in &mut sheep {
+            let me = Aabb::new(pos.0, body.half);
+            let caught = match goal.kind {
+                SheepKind::Runner { .. } => wolf.overlaps(&me),
+                SheepKind::WolfDisguise { reveal_px } => {
+                    let gap = (wolf.center - me.center).abs() - wolf.half - me.half;
+                    let revealed = gap.x <= reveal_px && gap.y <= reveal_px;
+                    sprite.color = if revealed {
+                        palette::WOLF_GREY
+                    } else {
+                        palette::SHEEP_WHITE
+                    };
+                    match contact(wolf, wolf_prev.0, wolf_vel.0.y, me) {
+                        Contact::Stomp => {
+                            wolf_vel.0.y = tuning.jump_velocity * STOMP_BOUNCE;
+                            true
+                        }
+                        Contact::Bite => {
+                            deaths.write(PlayerDied {
+                                cause: DeathCause::Bitten,
+                            });
+                            false
+                        }
+                        Contact::None => false,
+                    }
+                }
+            };
+            if caught {
                 commands.entity(entity).despawn();
                 // `ActiveStage` is the level this sheep belongs to: levels load in `Update`,
                 // so during `FixedUpdate` both are from the same load.
