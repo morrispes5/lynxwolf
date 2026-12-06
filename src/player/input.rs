@@ -20,7 +20,7 @@ pub struct InputState {
     pub jump_pressed: bool,
     /// Restart was pressed since the level plugin last consumed it.
     pub restart_pressed: bool,
-    /// Next-level key was pressed (dev shortcut for playtests; removed in M4).
+    /// Next-level key (Tab) was pressed. Acted on only with `crate::dev::DevShortcuts`.
     pub next_level_pressed: bool,
     /// Last arrow press in menus (x: -1/1, y: 1 up / -1 down), latched like the other presses.
     pub nav: IVec2,

@@ -90,6 +90,7 @@ lynxwolf/
 │   │   ├── mod.rs              # LevelPlugin: load, spawn, restart, advance
 │   │   ├── ascii.rs            # tiles_ascii grid parser
 │   │   ├── data.rs             # Serde structs for level files
+│   │   ├── spawn.rs            # Spawns a parsed level: tiles, traps, sheep, wolf
 │   │   ├── validate.rs         # Design rules checked at load
 │   │   ├── library.rs          # All level files, embedded by build.rs
 │   │   └── checkpoint.rs
@@ -125,6 +126,7 @@ lynxwolf/
 │   │   ├── forest.rs           # Generated sky gradient, pine and fog strips
 │   │   └── backdrop.rs         # Places the sky and scrolls the parallax rows
 │   ├── death.rs                # DeathPlugin
+│   ├── dev.rs                  # DevShortcuts: Tab skip in debug builds or with ?playtest
 │   ├── save.rs                 # SavePlugin, save format (JSON) and progress
 │   ├── save/
 │   │   ├── store.rs            # localStorage (web) / file (native) / memory (tests)
@@ -295,5 +297,5 @@ Input is read in one system (`player/input.rs`) and stored in an `InputState` re
 ## 13. Performance budget
 
 - Target 60 FPS on a mid laptop in Chrome.
-- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md).
+- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). M4 is at 12.3 MB raw, 3.8 MB gzip: over target, see TECH_STACK section 8.
 - Avoid big allocations in per-frame systems.

@@ -6,22 +6,23 @@ pub mod checkpoint;
 pub mod data;
 pub mod library;
 pub mod markers;
+mod spawn;
 mod validate;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
-use crate::config::{TILE_SIZE, palette};
+use crate::config::TILE_SIZE;
+use crate::dev::DevShortcuts;
 use crate::flow::{GameState, PlayPhase};
-use crate::physics::{OneWay, PhysicsSet, Position, Solid};
+use crate::physics::PhysicsSet;
 use crate::player::input::InputState;
-use crate::player::{spawn_player, tuning::MovementTuning};
-use crate::sheep::{StageCleared, spawn_sheep};
-use crate::traps::{TrapPlacement, spawn_trap};
-use checkpoint::{color_flags, spawn_checkpoint, touch_checkpoints};
-use data::Level;
+use crate::player::tuning::MovementTuning;
+use crate::sheep::StageCleared;
+use checkpoint::{color_flags, touch_checkpoints};
 pub use library::{LEVEL_FILES, LevelLibrary, LibraryEntry, StageInfo};
 pub use markers::{Ground, Plank, Sky};
+use spawn::spawn_level;
 
 /// World-space rectangle covered by the current level, in px. The camera and the
 /// fall-out check use it.
@@ -64,9 +65,6 @@ pub struct CurrentLevel(pub usize);
 #[derive(Resource, Debug, Default)]
 struct ClearDelay(Option<Timer>);
 
-/// Drawn thickness of a one-way platform, in px.
-const PLANK_PX: f32 = 4.0;
-
 /// Seconds between catching the sheep and the next stage.
 const CLEAR_DELAY_S: f32 = 1.5;
 
@@ -82,6 +80,7 @@ impl Plugin for LevelPlugin {
             .init_resource::<LevelBounds>()
             .init_resource::<ActiveStage>()
             .init_resource::<ClearDelay>()
+            .init_resource::<DevShortcuts>()
             .add_systems(
                 Update,
                 (
@@ -124,17 +123,19 @@ fn unload_level(
 }
 
 /// `R` restarts the stage. `Tab` jumps to the next level file, dev levels such as
-/// `sandbox.ron` included, ignoring locks: a playtest shortcut. `Escape` (pause) is
-/// handled by `crate::flow`.
+/// `sandbox.ron` included, ignoring locks, when [`DevShortcuts`] are on. `Escape` (pause)
+/// is handled by `crate::flow`.
 fn handle_level_keys(
     mut input: ResMut<InputState>,
     library: Res<LevelLibrary>,
+    dev: Res<DevShortcuts>,
     mut current: ResMut<CurrentLevel>,
 ) {
     if std::mem::take(&mut input.restart_pressed) {
         current.set_changed();
     }
-    if std::mem::take(&mut input.next_level_pressed) && !library.0.is_empty() {
+    let skip = std::mem::take(&mut input.next_level_pressed) && dev.0;
+    if skip && !library.0.is_empty() {
         current.0 = (current.0 + 1) % library.0.len();
     }
 }
@@ -203,106 +204,3 @@ fn load_level(
     });
     spawn_level(&mut commands, &mut targets.bounds, &entry.level, &tuning);
 }
-
-fn spawn_level(
-    commands: &mut Commands,
-    bounds: &mut LevelBounds,
-    level: &Level,
-    tuning: &MovementTuning,
-) {
-    let layout = &level.layout;
-    let size = Vec2::new(layout.width as f32, layout.height as f32) * TILE_SIZE;
-    *bounds = LevelBounds {
-        min: Vec2::ZERO,
-        max: size,
-    };
-
-    commands.spawn((
-        Name::new("Sky"),
-        StageEntity,
-        Sky,
-        Sprite::from_color(palette::NIGHT_FOG, size),
-        Transform::from_translation((size / 2.0).extend(-10.0)),
-    ));
-
-    for run in &layout.solids {
-        let run_size = Vec2::new(run.len as f32 * TILE_SIZE, TILE_SIZE);
-        let left = tile_center(run.col, run.row) - Vec2::new(TILE_SIZE / 2.0, 0.0);
-        let center = left + Vec2::new(run_size.x / 2.0, 0.0);
-        commands.spawn((
-            Name::new("Ground"),
-            StageEntity,
-            Ground,
-            Solid {
-                half: run_size / 2.0,
-            },
-            Position(center),
-            Sprite::from_color(palette::STONE, run_size),
-            Transform::from_translation(center.extend(0.0)),
-        ));
-    }
-
-    for run in &layout.platforms {
-        // Collides as a full tile (only its top matters), drawn as a thin plank.
-        let run_size = Vec2::new(run.len as f32 * TILE_SIZE, TILE_SIZE);
-        let left = tile_center(run.col, run.row) - Vec2::new(TILE_SIZE / 2.0, 0.0);
-        let center = left + Vec2::new(run_size.x / 2.0, 0.0);
-        commands.spawn((
-            Name::new("Platform"),
-            StageEntity,
-            Solid {
-                half: run_size / 2.0,
-            },
-            OneWay,
-            Position(center),
-            Transform::from_translation(center.extend(0.0)),
-            Visibility::default(),
-            children![(
-                Plank,
-                Sprite::from_color(palette::STONE, Vec2::new(run_size.x, PLANK_PX)),
-                Transform::from_xyz(0.0, (TILE_SIZE - PLANK_PX) / 2.0, 0.0),
-            )],
-        ));
-    }
-
-    for &(col, row) in &layout.checkpoints {
-        spawn_checkpoint(commands, tile_center(col, row), tuning.hitbox.y / 2.0);
-    }
-
-    for trap in &level.data.traps {
-        let (col, row) = level.from_top(trap.at);
-        spawn_trap(
-            commands,
-            TrapPlacement {
-                kind: trap.kind,
-                telegraph: trap.telegraph,
-                reset: trap.reset,
-                first_tile: tile_center(col, row),
-                width: trap.width,
-                floor_y: floor_below(layout, col, row, trap.width),
-            },
-        );
-    }
-
-    let (col, row) = level.from_top(level.data.sheep.at);
-    spawn_sheep(commands, level.data.sheep.kind, tile_center(col, row));
-
-    // The wolf stands with its feet on the bottom of the spawn tile.
-    let (col, row) = layout.spawn;
-    let feet = tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0);
-    let spawn = feet + Vec2::new(0.0, tuning.hitbox.y / 2.0);
-    let player = spawn_player(commands, spawn, tuning);
-    commands.entity(player).insert(StageEntity);
-}
-
-/// Top edge (world y) of the highest floor tile below row `row` under any of the
-/// `width` columns from `col`, or [`NO_FLOOR_Y`] when it is a pit all the way down.
-fn floor_below(layout: &ascii::AsciiLevel, col: usize, row: usize, width: u32) -> f32 {
-    (0..row)
-        .rev()
-        .find(|&r| (col..col + width.max(1) as usize).any(|c| layout.is_floor(c, r)))
-        .map_or(NO_FLOOR_Y, |r| tile_center(col, r).y + TILE_SIZE / 2.0)
-}
-
-/// Where a falling trap stops when nothing is under it: well below the kill plane.
-const NO_FLOOR_Y: f32 = -64.0;

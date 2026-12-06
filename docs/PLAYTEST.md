@@ -1,6 +1,6 @@
-# Lynxwolf: M3 Playtest Guide
+# Lynxwolf: Playtest Guide
 
-Status: for the M3 internal playtest (MILESTONES.md, M3, last task).
+Status: written for the M3 internal playtest (MILESTONES.md, M3, last task), updated for M4 (title, pause, settings, sound).
 Audience: a human tester or an agent with computer use (screen + keyboard).
 
 The goal is to find **unfair or broken spots**, not to prove the stages are hard. Every death should feel like the player's fault after the first one. The report at the end is what the developer needs; please fill it in as you go.
@@ -10,8 +10,9 @@ The goal is to find **unfair or broken spots**, not to prove the stages are hard
 ## 1. Setup
 
 1. Open the game:
-   - Preview build of this branch: `https://claude-wonderful-ramanujan-6.lynxwolf.pages.dev` (if it does not load, use the newest preview URL from the pull request's bot comment), or
+   - Preview build of this branch: `https://claude-wonderful-ramanujan-6.lynxwolf.pages.dev/?playtest` (if it does not load, use the newest preview URL from the pull request's bot comment, and add `?playtest`), or
    - Local build: `trunk serve`, then `http://127.0.0.1:8080`.
+   - `?playtest` turns on the `Tab` shortcut below. Without it (the address players get), `Tab` does nothing. A local debug build (`trunk serve`, `cargo run`) always has it.
 2. Use a desktop browser (Chrome or Firefox), window at least 960x540. Write down the browser and OS.
 3. Start from a **fresh save**: use a private/incognito window, or open DevTools > Application > Local Storage and delete the key `lynxwolf.save.v1`.
 4. Click the game once so the canvas has keyboard focus.
@@ -27,7 +28,7 @@ The goal is to find **unfair or broken spots**, not to prove the stages are hard
 | Arrows + Enter | Pick in every menu. The game opens on the title: Play starts the next stage to beat, Stages opens the stage select |
 
 A / D and Space can be changed in Settings (title or pause menu); the arrow keys always work.
-| Tab | **Playtest shortcut:** jump to the next level file, ignoring locks. After `stage_10` come the dev levels `trap_lab` and `sandbox` (not part of the game) |
+| Tab | **Playtest shortcut** (only with `?playtest` or a debug build): jump to the next level file, ignoring locks. After `stage_10` come the dev levels `trap_lab` and `sandbox` (not part of the game) |
 
 Notes for an agent with computer use:
 - A jump needs the key **held** for a higher jump. If your tool can only tap keys, short hops are all you get; note that in the report instead of marking the jump impossible.
@@ -35,7 +36,7 @@ Notes for an agent with computer use:
 
 ## 3. What a run looks like
 
-1. Fresh save. Stage select shows stage 1 open and 2 to 10 locked (padlocks).
+1. Fresh save. The title screen shows the wolf-head logo; Play starts stage 1. (Stages shows stage 1 open and 2 to 10 locked, with padlocks.)
 2. Play stage 1. Catching the sheep shows "CAUGHT!" and the stage's death count, then loads stage 2.
 3. Keep going in order. Per stage, stop after **15 minutes or 30 deaths**, whichever comes first, write it down as "not cleared", and press `Tab` to continue.
 4. After stage 10 the win screen shows "THE SHEEP WAS REAL" and the total deaths.

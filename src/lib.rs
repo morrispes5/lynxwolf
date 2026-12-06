@@ -10,6 +10,7 @@ pub mod audio;
 pub mod camera;
 pub mod config;
 pub mod death;
+pub mod dev;
 pub mod flow;
 pub mod level;
 pub mod physics;
