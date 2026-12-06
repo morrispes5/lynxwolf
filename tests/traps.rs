@@ -12,6 +12,8 @@ use lynxwolf::physics::{Position, Velocity};
 use lynxwolf::player::{ControlEffects, Player};
 use lynxwolf::sheep::Sheep;
 use lynxwolf::traps::Trap;
+use lynxwolf::traps::kinds::Telegraph;
+use lynxwolf::traps::lures::FlagNotch;
 use lynxwolf::traps::mech::Mech;
 use lynxwolf::traps::timeline::Phase;
 
@@ -250,4 +252,33 @@ fn disguised_goal_is_caught_by_landing_on_it() {
     let world = app.world_mut();
     let still_home = world.query::<&Sheep>().iter(world).any(|s| s.home == home);
     assert!(!still_home, "the disguised sheep was caught");
+}
+
+fn notch_shown(app: &mut App) -> bool {
+    let world = app.world_mut();
+    let mut notches = world.query_filtered::<&Visibility, With<FlagNotch>>();
+    notches.iter(world).any(|v| *v != Visibility::Hidden)
+}
+
+#[test]
+fn fake_flag_shows_a_notch_only_when_clear() {
+    let mut app = lab();
+    tick(&mut app, 2);
+    assert!(!notch_shown(&mut app), "Subtle: color only");
+    let world = app.world_mut();
+    let mut traps = world.query::<&mut Trap>();
+    for mut trap in traps.iter_mut(world) {
+        if trap.kind.id() == "fake_checkpoint" {
+            trap.telegraph = Telegraph::Clear;
+        }
+    }
+    tick(&mut app, 2);
+    assert!(
+        notch_shown(&mut app),
+        "Clear: the notch tells it apart by shape"
+    );
+    let spot = standing_in(&app, (88, 11));
+    teleport_wolf(&mut app, spot);
+    tick(&mut app, 2);
+    assert!(!notch_shown(&mut app), "lit like a real flag once touched");
 }

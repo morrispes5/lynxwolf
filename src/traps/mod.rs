@@ -82,6 +82,13 @@ impl Plugin for TrapPlugin {
             FixedUpdate,
             (reset_traps_on_death, mech::reset_mechs).in_set(PhysicsSet::Resolve),
         )
-        .add_systems(Update, (show_telegraphs, movers::show_bale_springs));
+        .add_systems(
+            Update,
+            (
+                show_telegraphs,
+                movers::show_bale_springs,
+                lures::show_flag_notch,
+            ),
+        );
     }
 }

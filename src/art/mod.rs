@@ -10,6 +10,7 @@ mod backdrop;
 mod forest;
 pub mod pix;
 mod terrain;
+mod traps;
 
 use std::collections::HashMap;
 
@@ -18,11 +19,25 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 3] = [
+const SHEETS: [(&str, &str); 5] = [
     ("wolf", include_str!("../../assets/art/wolf.pix")),
     ("sheep", include_str!("../../assets/art/sheep.pix")),
     ("tiles", include_str!("../../assets/art/tiles.pix")),
+    ("traps", include_str!("../../assets/art/traps.pix")),
+    ("logo", include_str!("../../assets/art/logo.pix")),
 ];
+
+/// Every sprite some system asks for by name.
+fn used_keys() -> impl Iterator<Item = &'static str> {
+    actors::KEYS
+        .into_iter()
+        .chain(terrain::KEYS)
+        .chain(traps::KEYS)
+        .chain([LOGO])
+}
+
+/// The wolf-head emblem (title screen; `favicon.svg` is drawn from it).
+pub const LOGO: &str = "logo/logo";
 
 /// Every decoded sprite, keyed `"<sheet>/<name>"` (for example `"wolf/run_0"`).
 #[derive(Resource, Debug, Default)]
@@ -45,7 +60,12 @@ impl Plugin for ArtPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Art>()
             .add_systems(Startup, load_art)
-            .add_plugins((actors::plugin, terrain::plugin, backdrop::plugin));
+            .add_plugins((
+                actors::plugin,
+                terrain::plugin,
+                traps::plugin,
+                backdrop::plugin,
+            ));
     }
 }
 
@@ -78,8 +98,8 @@ fn load_art(mut art: ResMut<Art>, mut images: ResMut<Assets<Image>>) {
             Err(err) => error!("art/{sheet}.pix: {err}"),
         }
     }
-    for key in actors::KEYS.iter().chain(terrain::KEYS.iter()) {
-        if !art.images.contains_key(*key) {
+    for key in used_keys() {
+        if !art.images.contains_key(key) {
             error!("missing sprite {key}");
         }
     }
@@ -97,7 +117,7 @@ mod tests {
 
     #[test]
     fn every_sprite_the_code_uses_exists() {
-        for key in actors::KEYS.iter().chain(terrain::KEYS.iter()) {
+        for key in used_keys() {
             assert!(
                 sprite(key).is_some(),
                 "{key} missing or its sheet fails to parse"
@@ -118,9 +138,25 @@ mod tests {
             };
             assert_eq!((s.width, s.height), expected, "{key}");
         }
-        for key in terrain::KEYS {
+        for key in terrain::KEYS.into_iter().chain(traps::KEYS) {
             let s = sprite(key).unwrap();
             assert_eq!(s.width, 16, "{key}");
         }
+    }
+
+    /// `favicon.svg` is drawn from the logo. After editing `logo.pix`, refresh it with
+    /// `LYNXWOLF_WRITE_FAVICON=1 cargo test favicon`.
+    #[test]
+    fn favicon_matches_the_logo() {
+        let expected = pix::svg(&sprite(LOGO).unwrap());
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/favicon.svg");
+        if std::env::var_os("LYNXWOLF_WRITE_FAVICON").is_some() {
+            std::fs::write(path, &expected).unwrap();
+        }
+        let actual = std::fs::read_to_string(path).unwrap_or_default();
+        assert!(
+            actual == expected,
+            "favicon.svg is stale; see this test's doc comment"
+        );
     }
 }

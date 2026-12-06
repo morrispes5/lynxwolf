@@ -1,0 +1,114 @@
+// Trap art, original for Lynxwolf. Pieces that the trap plugin tints (fangs, ghost
+// blocks) are drawn light, so the tint sets their color.
+k #23252c
+l #ff7a88
+r #d7263d
+d #8a1626
+w #f0f0f0
+g #c8c8d0
+s #9a9aa4
+v #e4e8f4
+m #3a3d47
+h #5b5f6b
+n #2a2c33
+x #a07a4c
+y #5e4630
+H #e3c96b
+j #c9a94e
+t #6b4a22
+W #7d6143
+= spike
+...kk......kk...
+..klrk....klrk..
+..klrk....klrk..
+.klrrdk..klrrdk.
+.klrrdk..klrrdk.
+klrrrddkklrrrddk
+klrrrddkklrrrddk
+kkkkkkkkkkkkkkkk
+= fangs
+kkkkkkkkkkkkkkkk
+kwwwggskkwwwggsk
+.kwwgsk..kwwgsk.
+.kwwgsk..kwwgsk.
+..kwsk....kwsk..
+..kwsk....kwsk..
+...kk......kk...
+................
+= crate
+kkkkkkkkkkkkkkkk
+kkxxxxxxxxxxxxkk
+kxxxxxxxxxxxxxxk
+kxxyyyyyyyyyxxxk
+kxxWWWWWWWWxxxxk
+kxxWWWWWWWxxWxxk
+kxxWWWWWWxxWWxxk
+kxxyyyyyxxyyyxxk
+kxxWWWWxxWWWWxxk
+kxxWWWxxWWWWWxxk
+kxxWWxxWWWWWWxxk
+kxxyxxyyyyyyyxxk
+kxxxxWWWWWWWWxxk
+kxxxxxxxxxxxxxxk
+kkxxxxxxxxxxxxkk
+kkkkkkkkkkkkkkkk
+= gate
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+nmmnnmmnnmmnnmmn
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+nmmnnmmnnmmnnmmn
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+.hm..hm..hm..hm.
+= ghost
+w.w.w.w.w.w.w.w.
+.ggggggggggggggw
+wgvvgvvvvvvvvvg.
+.gvvvvgvvvvvvvgw
+wgvvvvvvgvvvvvg.
+.gvvvvvvvvgvvvgw
+wgvvvvvvvvvvgvg.
+.gvgvvvvvvvvvvgw
+wgvvvgvvvvvvvvg.
+.gvvvvvgvvvvvvgw
+wgvvvvvvvgvvvvg.
+.gvvvvvvvvvgvvgw
+wggvvvvvvvvvvgg.
+.gvvgvvvvvvvvvgw
+wgggggggggggggg.
+.w.w.w.w.w.w.w.w
+= log
+kkkkkkkkkkkkkkkk
+xxxyxxxxxxxyxxxx
+WWWWWWyWWWWWWWyW
+WyWWWWWWWWyWWWWW
+WWWWyWWWWWWWWyWW
+WWWWWWWWyWWWWWWW
+yyyyyyyyyyyyyyyy
+kkkkkkkkkkkkkkkk
+= bale
+kkkkkkkkkkkkkkkk
+kjHytHyyyjHtjHyk
+kHHHtHjHjjHtjHHk
+kyHjtHHjHHHtjjjk
+kHHHtHHHHHHtHHjk
+kyyHtHyHjHHtHjHk
+kHHHtHHjjHjtyyHk
+kHHHtHjyHHjtjyHk
+kHHHtyHjHjjtHjjk
+kHjHtyHjHHHtjHjk
+kHjHtjHjyHHtHjHk
+kHHjtjHHHHytjHHk
+kyHHtHHyHyytHjHk
+kyHHtjjjHHytjHHk
+kjyjtHHyHjHtHHyk
+kkkkkkkkkkkkkkkk
