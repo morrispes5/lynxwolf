@@ -7,9 +7,12 @@
 pub mod app;
 pub mod camera;
 pub mod config;
+pub mod death;
 pub mod level;
 pub mod physics;
 pub mod player;
+pub mod sheep;
+pub mod traps;
 
 use bevy::prelude::*;
 

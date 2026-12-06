@@ -124,11 +124,10 @@ fn fit_to_window(
 fn follow_player(
     time: Res<Time>,
     bounds: Res<LevelBounds>,
-    players: Query<&Position, With<Player>>,
+    players: Query<(&Position, Ref<Player>)>,
     mut cameras: Query<(&mut CameraFocus, &mut Transform), With<MainCamera>>,
-    mut snapped: Local<bool>,
 ) {
-    let Some(target) = players.iter().next() else {
+    let Some((target, player)) = players.iter().next() else {
         return;
     };
     let target = clamp_to_bounds(target.0, &bounds);
@@ -136,15 +135,16 @@ fn follow_player(
     let t = 1.0 - (1.0 - FOLLOW_LERP).powf(time.delta_secs() * 60.0);
 
     for (mut focus, mut transform) in &mut cameras {
-        focus.0 = if *snapped {
-            focus.0.lerp(target, t)
-        } else {
+        // Jump straight to a freshly loaded wolf, or one that respawned far away.
+        let snap = player.is_added() || focus.0.distance(target) > VIEW_WIDTH;
+        focus.0 = if snap {
             target
+        } else {
+            focus.0.lerp(target, t)
         };
         transform.translation.x = focus.0.x.round();
         transform.translation.y = focus.0.y.round();
     }
-    *snapped = true;
 }
 
 #[cfg(test)]

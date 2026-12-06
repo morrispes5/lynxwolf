@@ -1,38 +1,74 @@
-//! Every level file under `assets/levels/` must parse and be playable in shape.
-//!
-//! M1 has only the ASCII movement test level. M2 extends this to the `stage_XX.ron` files
-//! (spawn point present, exactly one sheep).
+//! Every level file under `assets/levels/` must parse, pass validation, and be shipped.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use lynxwolf::level::{TEST_LEVEL, ascii};
+use lynxwolf::level::{LEVEL_FILES, LevelLibrary, data::parse_level};
 
-#[test]
-fn embedded_test_level_parses() {
-    let level = ascii::parse(TEST_LEVEL).expect("test level should parse");
-    assert!(!level.solids.is_empty(), "test level has no ground");
+fn level_files_on_disk() -> BTreeSet<String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/levels");
+    fs::read_dir(&dir)
+        .expect("assets/levels should exist")
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|ext| ext == "ron"))
+        .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+        .collect()
 }
 
 #[test]
-fn every_ascii_level_file_parses() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/levels");
-    let mut checked = 0;
-    for entry in fs::read_dir(&dir).expect("assets/levels should exist") {
-        let path = entry.unwrap().path();
-        if path.extension().is_some_and(|ext| ext == "txt") {
-            let text = fs::read_to_string(&path).unwrap();
-            let level = ascii::parse(&text)
-                .unwrap_or_else(|err| panic!("{} failed to parse: {err}", path.display()));
-            // The spawn tile must have ground somewhere below it, or the wolf falls forever.
-            let (col, row) = level.spawn;
-            let has_floor = level
-                .solids
-                .iter()
-                .any(|run| run.row < row && (run.col..run.col + run.len).contains(&col));
-            assert!(has_floor, "{}: no ground under the spawn", path.display());
-            checked += 1;
-        }
+fn every_level_file_is_embedded() {
+    let embedded: BTreeSet<String> = LEVEL_FILES.iter().map(|(n, _)| n.to_string()).collect();
+    assert_eq!(embedded, level_files_on_disk());
+}
+
+#[test]
+fn every_level_file_parses_and_validates() {
+    for (file, text) in LEVEL_FILES {
+        let level = parse_level(text).unwrap_or_else(|err| panic!("{file}: {err}"));
+
+        // The spawn tile must have ground right below it, or the wolf falls forever.
+        let (col, row) = level.layout.spawn;
+        assert!(
+            row > 0 && level.layout.is_solid(col, row - 1),
+            "{file}: no ground under the spawn"
+        );
     }
-    assert!(checked > 0, "no level files found in {}", dir.display());
+}
+
+#[test]
+fn stage_files_are_numbered_and_match_their_id() {
+    let mut expected = 1;
+    for (file, text) in LEVEL_FILES.iter().filter(|(f, _)| f.starts_with("stage_")) {
+        assert_eq!(
+            *file,
+            format!("stage_{expected:02}.ron"),
+            "stages must be contiguous"
+        );
+        let level = parse_level(text).unwrap();
+        assert_eq!(
+            level.data.id, expected,
+            "{file}: id does not match file name"
+        );
+        expected += 1;
+    }
+    assert!(expected > 1, "there must be at least stage_01.ron");
+}
+
+#[test]
+fn library_loads_every_file() {
+    assert_eq!(LevelLibrary::load().0.len(), LEVEL_FILES.len());
+}
+
+#[test]
+fn levels_md_example_is_valid() {
+    let doc = include_str!("../docs/LEVELS.md");
+    let start = doc
+        .find("## Level file format")
+        .expect("LEVELS.md documents the format");
+    let block = &doc[start..];
+    let code_start = block.find("```ron\n").expect("example block") + "```ron\n".len();
+    let code_len = block[code_start..].find("\n```").expect("block end");
+    let example = &block[code_start..code_start + code_len];
+    parse_level(example).unwrap_or_else(|err| panic!("LEVELS.md example: {err}"));
 }

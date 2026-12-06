@@ -6,7 +6,7 @@ An original 2D platformer about a hungry gray wolf, ten trap-filled stages, and 
 - [Milestones](docs/MILESTONES.md)
 - [Claude Code instructions](CLAUDE.md)
 
-Status: M1 (movement prototype and deploy pipeline). The current build is a grey placeholder wolf on a movement test level.
+Status: M2 (traps and data-driven levels). Stage 1 and a trap sandbox are playable with placeholder art.
 
 ## Controls
 
@@ -14,7 +14,8 @@ Status: M1 (movement prototype and deploy pipeline). The current build is a grey
 |--------|------|
 | Move | Left / Right, or A / D |
 | Jump (hold for higher) | Space, Z, Up, or W |
-| Restart | R |
+| Restart stage | R |
+| Next level file (dev, until the M3 stage select) | Tab |
 
 ## Develop
 

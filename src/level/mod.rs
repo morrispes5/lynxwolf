@@ -1,17 +1,22 @@
-//! `LevelPlugin` (M1 version): builds the movement test level from an ASCII layout file.
+//! `LevelPlugin`: loads stages from `assets/levels/*.ron`, spawns them, and reloads them on
+//! restart or after the sheep is caught.
 
 pub mod ascii;
+pub mod checkpoint;
+pub mod data;
 
 use bevy::prelude::*;
 
 use crate::config::{TILE_SIZE, palette};
-use crate::physics::{Position, Solid};
+use crate::physics::{PhysicsSet, Position, Solid};
+use crate::player::input::InputState;
 use crate::player::{spawn_player, tuning::MovementTuning};
-use ascii::AsciiLevel;
+use crate::sheep::{StageCleared, spawn_sheep};
+use crate::traps::{TrapPlacement, spawn_trap};
+use checkpoint::{color_flags, spawn_checkpoint, touch_checkpoints};
+use data::{Level, parse_level};
 
-/// Layout data lives in `assets/` (levels are data, not code). It is embedded at compile
-/// time for M1 so the test level needs no asset loader; M2 moves to RON via the asset server.
-pub const TEST_LEVEL: &str = include_str!("../../assets/levels/test_m1.txt");
+include!(concat!(env!("OUT_DIR"), "/levels.rs"));
 
 /// World-space rectangle covered by the current level, in px. The camera and the
 /// fall-out check use it.
@@ -30,17 +35,89 @@ impl Default for LevelBounds {
     }
 }
 
-/// Marks every entity that belongs to the loaded stage, so a reset can despawn them together.
+/// Marks every entity that belongs to the loaded stage, so a reload can despawn them together.
 #[derive(Component, Debug, Default)]
 pub struct StageEntity;
 
-/// Spawns the test level on startup.
+/// One embedded level file that parsed and passed validation.
+#[derive(Debug)]
+pub struct LibraryEntry {
+    pub file: &'static str,
+    pub level: Level,
+}
+
+/// All playable levels, parsed once at startup (we never re-read files on a reset).
+#[derive(Resource, Debug, Default)]
+pub struct LevelLibrary(pub Vec<LibraryEntry>);
+
+impl LevelLibrary {
+    /// Parses every embedded level. Broken files are logged and left out, so one bad
+    /// file cannot take the whole game down. `tests/level_parse.rs` keeps them from shipping.
+    pub fn load() -> Self {
+        let mut entries = Vec::new();
+        for (file, text) in LEVEL_FILES {
+            match parse_level(text) {
+                Ok(level) => entries.push(LibraryEntry { file, level }),
+                Err(err) => error!("level {file} skipped: {err}"),
+            }
+        }
+        Self(entries)
+    }
+
+    /// Index of the first real stage (a `stage_XX.ron` file), if any.
+    fn first_stage(&self) -> usize {
+        self.0
+            .iter()
+            .position(|e| e.file.starts_with("stage_"))
+            .unwrap_or(0)
+    }
+
+    /// The stage after `index`, or `index` itself when it is the last one.
+    /// Dev levels (not named `stage_XX`) are skipped. Real progression comes in M3.
+    fn next_stage(&self, index: usize) -> usize {
+        self.0
+            .iter()
+            .enumerate()
+            .skip(index + 1)
+            .find(|(_, e)| e.file.starts_with("stage_"))
+            .map_or(index, |(i, _)| i)
+    }
+}
+
+/// Index into [`LevelLibrary`] of the level being played. Changing it (or marking it
+/// changed) reloads the level.
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct CurrentLevel(pub usize);
+
+/// Counts down from the catch to loading the next stage.
+#[derive(Resource, Debug, Default)]
+struct ClearDelay(Option<Timer>);
+
+/// Seconds between catching the sheep and the next stage.
+const CLEAR_DELAY_S: f32 = 1.5;
+
+/// Loads and reloads levels.
 pub struct LevelPlugin;
 
 impl Plugin for LevelPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<LevelBounds>()
-            .add_systems(Startup, spawn_test_level);
+        let library = LevelLibrary::load();
+        let start = CurrentLevel(library.first_stage());
+        app.insert_resource(library)
+            .insert_resource(start)
+            .init_resource::<LevelBounds>()
+            .init_resource::<ClearDelay>()
+            .add_systems(
+                Update,
+                (
+                    handle_level_keys,
+                    advance_after_clear,
+                    load_level.run_if(resource_changed::<CurrentLevel>),
+                    color_flags,
+                )
+                    .chain(),
+            )
+            .add_systems(FixedUpdate, touch_checkpoints.in_set(PhysicsSet::Interact));
     }
 }
 
@@ -52,24 +129,71 @@ pub fn tile_center(col: usize, row: usize) -> Vec2 {
     )
 }
 
-fn spawn_test_level(
-    mut commands: Commands,
-    mut bounds: ResMut<LevelBounds>,
-    tuning: Res<MovementTuning>,
+/// `R` restarts the stage. `Tab` jumps to the next level file, including dev levels such as
+/// `sandbox.ron`; it is a stand-in until the M3 stage select.
+fn handle_level_keys(
+    mut input: ResMut<InputState>,
+    library: Res<LevelLibrary>,
+    mut current: ResMut<CurrentLevel>,
 ) {
-    match ascii::parse(TEST_LEVEL) {
-        Ok(level) => build_level(&mut commands, &mut bounds, &level, &tuning),
-        Err(err) => error!("could not parse the test level: {err}"),
+    if std::mem::take(&mut input.restart_pressed) {
+        current.set_changed();
+    }
+    if std::mem::take(&mut input.next_level_pressed) && !library.0.is_empty() {
+        current.0 = (current.0 + 1) % library.0.len();
     }
 }
 
-fn build_level(
+fn advance_after_clear(
+    time: Res<Time>,
+    mut cleared: MessageReader<StageCleared>,
+    mut delay: ResMut<ClearDelay>,
+    library: Res<LevelLibrary>,
+    mut current: ResMut<CurrentLevel>,
+) {
+    if cleared.read().count() > 0 && delay.0.is_none() {
+        info!("stage cleared");
+        delay.0 = Some(Timer::from_seconds(CLEAR_DELAY_S, TimerMode::Once));
+    }
+    if let Some(timer) = delay.0.as_mut()
+        && timer.tick(time.delta()).just_finished()
+    {
+        delay.0 = None;
+        current.0 = library.next_stage(current.0);
+        // Reload even when this was the last stage.
+        current.set_changed();
+    }
+}
+
+fn load_level(
+    mut commands: Commands,
+    library: Res<LevelLibrary>,
+    current: Res<CurrentLevel>,
+    old: Query<Entity, With<StageEntity>>,
+    mut bounds: ResMut<LevelBounds>,
+    mut delay: ResMut<ClearDelay>,
+    tuning: Res<MovementTuning>,
+) {
+    for entity in &old {
+        commands.entity(entity).despawn();
+    }
+    delay.0 = None;
+    let Some(entry) = library.0.get(current.0) else {
+        error!("no level to load (index {})", current.0);
+        return;
+    };
+    info!("loading {} ({})", entry.file, entry.level.data.name);
+    spawn_level(&mut commands, &mut bounds, &entry.level, &tuning);
+}
+
+fn spawn_level(
     commands: &mut Commands,
     bounds: &mut LevelBounds,
-    level: &AsciiLevel,
+    level: &Level,
     tuning: &MovementTuning,
 ) {
-    let size = Vec2::new(level.width as f32, level.height as f32) * TILE_SIZE;
+    let layout = &level.layout;
+    let size = Vec2::new(layout.width as f32, layout.height as f32) * TILE_SIZE;
     *bounds = LevelBounds {
         min: Vec2::ZERO,
         max: size,
@@ -82,7 +206,7 @@ fn build_level(
         Transform::from_translation((size / 2.0).extend(-10.0)),
     ));
 
-    for run in &level.solids {
+    for run in &layout.solids {
         let run_size = Vec2::new(run.len as f32 * TILE_SIZE, TILE_SIZE);
         let left = tile_center(run.col, run.row) - Vec2::new(TILE_SIZE / 2.0, 0.0);
         let center = left + Vec2::new(run_size.x / 2.0, 0.0);
@@ -98,8 +222,29 @@ fn build_level(
         ));
     }
 
-    // Spawn the wolf with its feet on the bottom of the spawn tile.
-    let (col, row) = level.spawn;
+    for &(col, row) in &layout.checkpoints {
+        spawn_checkpoint(commands, tile_center(col, row), tuning.hitbox.y / 2.0);
+    }
+
+    for trap in &level.data.traps {
+        let (col, row) = level.from_top(trap.at);
+        spawn_trap(
+            commands,
+            TrapPlacement {
+                kind: trap.kind,
+                telegraph: trap.telegraph,
+                reset: trap.reset,
+                first_tile: tile_center(col, row),
+                width: trap.width,
+            },
+        );
+    }
+
+    let (col, row) = level.from_top(level.data.sheep.at);
+    spawn_sheep(commands, level.data.sheep.kind, tile_center(col, row));
+
+    // The wolf stands with its feet on the bottom of the spawn tile.
+    let (col, row) = layout.spawn;
     let feet = tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0);
     let spawn = feet + Vec2::new(0.0, tuning.hitbox.y / 2.0);
     let player = spawn_player(commands, spawn, tuning);

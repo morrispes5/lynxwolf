@@ -35,6 +35,15 @@ impl Aabb {
         let (b_min, b_max) = (other.min(), other.max());
         a_min.x < b_max.x && a_max.x > b_min.x && a_min.y < b_max.y && a_max.y > b_min.y
     }
+
+    /// True when this box rests on top of `ground`: feet on its top edge (within a small
+    /// tolerance) and some horizontal overlap.
+    pub fn is_standing_on(&self, ground: &Aabb) -> bool {
+        const EPS: f32 = 0.5;
+        let feet = self.min().y;
+        let top = ground.max().y;
+        (feet - top).abs() <= EPS && self.min().x < ground.max().x && self.max().x > ground.min().x
+    }
 }
 
 /// Which sides of the moving box hit something during [`move_and_collide`].
@@ -110,6 +119,18 @@ mod tests {
         // Wolf bottom (y - 9) sits exactly on floor top (y = 8).
         assert!(!wolf(0.0, 17.0).overlaps(&floor));
         assert!(wolf(0.0, 16.9).overlaps(&floor));
+    }
+
+    #[test]
+    fn standing_on_needs_feet_on_top_and_overlap() {
+        let floor = tile(0.0, 0.0);
+        assert!(wolf(0.0, 17.0).is_standing_on(&floor));
+        assert!(wolf(14.0, 17.0).is_standing_on(&floor));
+        assert!(
+            !wolf(16.0, 17.0).is_standing_on(&floor),
+            "only touching the corner"
+        );
+        assert!(!wolf(0.0, 20.0).is_standing_on(&floor), "in the air");
     }
 
     #[test]

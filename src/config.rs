@@ -21,6 +21,14 @@ pub mod palette {
     pub const STONE: Color = Color::srgb(0.30, 0.31, 0.35);
     /// The wolf's fur.
     pub const WOLF_GREY: Color = Color::srgb(0.62, 0.64, 0.68);
-    /// The wolf's eye: amber marks the player and usable things.
-    pub const AMBER: Color = Color::srgb(1.0, 0.70, 0.15);
+    /// The wolf's eye: amber marks the player and things that help (`GAME_DESIGN.md` 11).
+    pub const AMBER: Color = Color::srgb(1.0, 0.69, 0.0);
+    /// A checkpoint flag that has not been reached yet.
+    pub const AMBER_DIM: Color = Color::srgb(0.45, 0.33, 0.08);
+    /// Only for things that hurt you or lie to you.
+    pub const DANGER_RED: Color = Color::srgb(0.84, 0.15, 0.24);
+    /// The sheep.
+    pub const SHEEP_WHITE: Color = Color::srgb(0.95, 0.95, 0.95);
+    /// Darkest shading, used for trap telegraph shadows.
+    pub const SHADOW: Color = Color::srgb(0.05, 0.05, 0.07);
 }

@@ -55,12 +55,17 @@ impl Default for PhysicsConfig {
     }
 }
 
-/// Ordering for fixed-tick gameplay. Systems that set velocity (player control, traps)
-/// go in `Control`; collision runs in `Move`.
+/// Ordering for each fixed gameplay tick.
 #[derive(SystemSet, Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum PhysicsSet {
+    /// Decide velocities (player input, sheep AI) and advance trap states.
     Control,
+    /// Gravity and collision.
     Move,
+    /// Check overlaps after moving: hazards, checkpoints, the sheep, falling out.
+    Interact,
+    /// React to what happened this tick: respawn, trap resets.
+    Resolve,
 }
 
 /// Registers gravity, collision, and render interpolation.
@@ -69,7 +74,16 @@ pub struct PhysicsPlugin;
 impl Plugin for PhysicsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PhysicsConfig>()
-            .configure_sets(FixedUpdate, (PhysicsSet::Control, PhysicsSet::Move).chain())
+            .configure_sets(
+                FixedUpdate,
+                (
+                    PhysicsSet::Control,
+                    PhysicsSet::Move,
+                    PhysicsSet::Interact,
+                    PhysicsSet::Resolve,
+                )
+                    .chain(),
+            )
             .add_systems(FixedFirst, store_previous_position)
             .add_systems(
                 FixedUpdate,

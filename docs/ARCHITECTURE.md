@@ -121,7 +121,7 @@ Keep each file small. If a file passes about 300 lines, split it.
    - Player spawn point
    - Sheep (goal)
    - Trap entities, each with a `Trap` component and a `TrapKind`
-5. Stage reset (after death) despawns all entities tagged `StageEntity` and runs the loader again. We do not reload the file from disk each time: cache the parsed data in a resource.
+5. A death does **not** reload the stage: the wolf respawns at its last checkpoint and traps reset by their `reset` rule. A full reload (restart key `R`, or after the sheep is caught) despawns all entities tagged `StageEntity` and runs the loader again. Level files are parsed once at startup into the `LevelLibrary` resource; they are embedded in the binary by `build.rs`, so the web build needs no extra requests.
 
 Level file example (see [LEVELS.md](./LEVELS.md) for real content):
 
