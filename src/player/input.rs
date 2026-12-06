@@ -1,7 +1,10 @@
 //! Reads the keyboard once per frame into [`InputState`]. Gameplay systems read only that resource,
-//! which keeps key bindings in one place (and makes remapping in M4 a local change).
+//! which keeps key bindings in one place. The arrow keys always work; left, right and jump
+//! also have one remappable key each ([`Settings::keys`]).
 
 use bevy::prelude::*;
+
+use crate::settings::{Action, Settings};
 
 /// Player intent for the current frame.
 #[derive(Resource, Clone, Copy, Debug, Default)]
@@ -25,6 +28,8 @@ pub struct InputState {
     pub confirm_pressed: bool,
     /// Back (Escape) was pressed.
     pub back_pressed: bool,
+    /// First key pressed since the settings screen last read it, for key remapping.
+    pub key_pressed: Option<KeyCode>,
     /// Running stays off until both run keys are up. Set when a stage starts, so a key
     /// still held from the last stage (or a menu) does not walk the wolf into the first trap.
     pub run_held_off: bool,
@@ -40,26 +45,27 @@ impl InputState {
         self.nav = IVec2::ZERO;
         self.confirm_pressed = false;
         self.back_pressed = false;
+        self.key_pressed = None;
     }
 }
 
-const LEFT: [KeyCode; 2] = [KeyCode::ArrowLeft, KeyCode::KeyA];
-const RIGHT: [KeyCode; 2] = [KeyCode::ArrowRight, KeyCode::KeyD];
-const JUMP: [KeyCode; 4] = [
-    KeyCode::Space,
-    KeyCode::KeyZ,
-    KeyCode::ArrowUp,
-    KeyCode::KeyW,
-];
 const RESTART: [KeyCode; 1] = [KeyCode::KeyR];
 const NEXT_LEVEL: [KeyCode; 1] = [KeyCode::Tab];
 const CONFIRM: [KeyCode; 3] = [KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Space];
 const BACK: [KeyCode; 1] = [KeyCode::Escape];
 
 /// Updates [`InputState`] from the keyboard.
-pub fn read_keyboard(keys: Res<ButtonInput<KeyCode>>, mut input: ResMut<InputState>) {
-    let left = keys.any_pressed(LEFT);
-    let right = keys.any_pressed(RIGHT);
+pub fn read_keyboard(
+    keys: Res<ButtonInput<KeyCode>>,
+    settings: Option<Res<Settings>>,
+    mut input: ResMut<InputState>,
+) {
+    let bound = settings.map(|s| s.keys.clone()).unwrap_or_default();
+    let left_keys = [KeyCode::ArrowLeft, bound.key(Action::Left)];
+    let right_keys = [KeyCode::ArrowRight, bound.key(Action::Right)];
+    let jump_keys = [KeyCode::ArrowUp, bound.key(Action::Jump)];
+    let left = keys.any_pressed(left_keys);
+    let right = keys.any_pressed(right_keys);
     if input.run_held_off && !left && !right {
         input.run_held_off = false;
     }
@@ -69,14 +75,17 @@ pub fn read_keyboard(keys: Res<ButtonInput<KeyCode>>, mut input: ResMut<InputSta
         (false, true) => 1.0,
         _ => 0.0,
     };
-    input.jump_held = keys.any_pressed(JUMP);
-    input.jump_pressed |= keys.any_just_pressed(JUMP);
+    input.jump_held = keys.any_pressed(jump_keys);
+    input.jump_pressed |= keys.any_just_pressed(jump_keys);
     input.restart_pressed |= keys.any_just_pressed(RESTART);
     input.next_level_pressed |= keys.any_just_pressed(NEXT_LEVEL);
     input.confirm_pressed |= keys.any_just_pressed(CONFIRM);
     input.back_pressed |= keys.any_just_pressed(BACK);
+    if input.key_pressed.is_none() {
+        input.key_pressed = keys.get_just_pressed().next().copied();
+    }
     let nav = IVec2::new(
-        i32::from(keys.any_just_pressed(RIGHT)) - i32::from(keys.any_just_pressed(LEFT)),
+        i32::from(keys.any_just_pressed(right_keys)) - i32::from(keys.any_just_pressed(left_keys)),
         i32::from(keys.any_just_pressed([KeyCode::ArrowUp, KeyCode::KeyW]))
             - i32::from(keys.any_just_pressed([KeyCode::ArrowDown, KeyCode::KeyS])),
     );

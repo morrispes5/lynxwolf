@@ -16,7 +16,7 @@ Every choice here is made for: **free, no credit card, cloud-only workflow (Clau
 | WASM build | `wasm-bindgen` + Trunk | Trunk handles bundling, HTML, and assets in one command |
 | WASM optimizer | `wasm-opt` (from binaryen), `opt-level = "z"`, LTO | Smaller bundle, faster first load |
 | Art | Pixel art, CC0 packs (Kenney, OpenGameArt) or self-made in Piskel | Free and legal to ship |
-| Sound | jsfxr for SFX (generated). CC0 music if needed | Free, no licensing risk |
+| Sound | jsfxr-style SFX, generated in code (`src/audio/synth.rs`) and played with WebAudio via `web-sys`. CC0 music if needed | Free, no licensing risk, no audio files or decoder in the bundle |
 | Hosting | Cloudflare Pages (static) | Free, unlimited bandwidth on the free plan, preview deploy per branch/PR |
 | Save | Browser `localStorage` (via `web-sys`) | No backend needed for v1 |
 | Leaderboard (M5, optional) | Cloudflare Workers + D1 | Free tier covers a hobby leaderboard |
@@ -102,7 +102,7 @@ bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
 
 Pinned tools (as resolved on 6 December 2026): Trunk 0.22.2, `wasm-bindgen` 0.2.130 (Trunk picks the CLI from `Cargo.lock`), `wasm-opt` version_131.
 
-Add features only when a milestone needs them: `png` (art, M4), `bevy_audio` + `vorbis` (sound, M4), `gamepad` + `bevy_gilrs` (gamepad support). `serde`, `ron` came in with M2 (levels); `serde_json` and the `web-sys` `Window` + `Storage` features with M3 (save). Re-measure the bundle after each one.
+Add features only when a milestone needs them: `png` (art, M4; not needed in the end: art is text decoded in code), `bevy_audio` + `vorbis` (sound, M4; not needed: sounds are generated and played through the `web-sys` WebAudio features, and the native build is silent so CI needs no ALSA), `gamepad` + `bevy_gilrs` (gamepad support). `serde`, `ron` came in with M2 (levels); `serde_json` and the `web-sys` `Window` + `Storage` features with M3 (save). Re-measure the bundle after each one.
 
 **Text without `bevy_ui`/`bevy_text` (M3 decision):** the HUD draws text with an original 3x5 bitmap font (`src/ui/font.rs`), rasterized into a sprite texture when the text changes. It is pixel-perfect at 480x270 by construction, adds almost nothing to the bundle, and needs no font file or font license. Menus (stage select, win screen) reuse it. Revisit only if we need long paragraphs or non-Latin text.
 

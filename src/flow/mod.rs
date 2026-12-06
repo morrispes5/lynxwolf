@@ -1,23 +1,51 @@
-//! `FlowPlugin`: which screen is up (stage select, playing, win screen) and the logic of the
-//! menus. Drawing lives in `ui::menu`; this module has no rendering, so headless tests can
-//! drive it.
+//! `FlowPlugin`: which screen is up (title, stage select, playing, paused, win screen,
+//! settings) and the logic of the menus. Drawing lives in `ui::menu` and `ui::screens`;
+//! this module has no rendering, so headless tests can drive it.
+
+pub mod menus;
+pub mod options;
 
 use bevy::prelude::*;
 
+use crate::audio::{Cue, Sfx};
 use crate::level::{CurrentLevel, LevelLibrary, StageInfo};
 use crate::player::input::InputState;
 use crate::save::Progress;
+pub use menus::{MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS};
+pub use options::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
 
 /// The screen the game is on.
 #[derive(States, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum GameState {
-    /// Pick a stage. Locked stages are grey (`docs/GAME_DESIGN.md` section 10).
+    /// Logo and the main menu.
     #[default]
+    Title,
+    /// Pick a stage. Locked stages are grey (`docs/GAME_DESIGN.md` section 10).
     StageSelect,
-    /// A stage is loaded and running.
+    /// A stage is loaded (running or paused).
     Playing,
     /// Shown after the last stage is cleared.
     Won,
+}
+
+/// Running or paused, while a stage is loaded. A sub-state, so pausing keeps the stage:
+/// leaving [`GameState::Playing`] unloads it.
+#[derive(SubStates, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[source(GameState = GameState::Playing)]
+pub enum PlayPhase {
+    #[default]
+    Running,
+    /// Game time is stopped and the pause menu is up.
+    Paused,
+}
+
+/// A screen on top of whatever is up. Settings open from the title and the pause menu
+/// and go back to it when closed.
+#[derive(States, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Overlay {
+    #[default]
+    None,
+    Settings,
 }
 
 /// Stage select columns. 10 stages fit in two rows of five.
@@ -27,16 +55,16 @@ pub const SELECT_COLUMNS: usize = 5;
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct StageCursor(pub usize);
 
-/// Registers the game state and the menu logic.
+/// Registers the game states and the menu logic.
 pub struct FlowPlugin {
-    /// Screen at startup. The game starts on the stage select; tests start in `Playing`.
+    /// Screen at startup. The game starts on the title; tests start in `Playing`.
     pub initial: GameState,
 }
 
 impl Default for FlowPlugin {
     fn default() -> Self {
         Self {
-            initial: GameState::StageSelect,
+            initial: GameState::Title,
         }
     }
 }
@@ -44,16 +72,23 @@ impl Default for FlowPlugin {
 impl Plugin for FlowPlugin {
     fn build(&self, app: &mut App) {
         app.insert_state(self.initial)
+            .add_sub_state::<PlayPhase>()
+            .init_state::<Overlay>()
+            .add_message::<Sfx>()
             .init_resource::<StageCursor>()
+            .init_resource::<MenuCursor>()
+            .init_resource::<SettingsMenu>()
             .add_systems(OnEnter(GameState::StageSelect), (clear_presses, aim_cursor))
             .add_systems(OnEnter(GameState::Playing), clear_presses)
             .add_systems(OnEnter(GameState::Won), clear_presses)
+            .add_plugins((menus::plugin, options::plugin))
             .add_systems(
                 Update,
                 (
                     stage_select.run_if(in_state(GameState::StageSelect)),
                     win_screen.run_if(in_state(GameState::Won)),
-                ),
+                )
+                    .run_if(in_state(Overlay::None)),
             );
     }
 }
@@ -84,7 +119,8 @@ pub fn move_cursor(cursor: usize, nav: IVec2, count: usize) -> usize {
     target as usize
 }
 
-fn clear_presses(mut input: ResMut<InputState>) {
+/// Drops presses from the screen just left (see [`InputState::clear_presses`]).
+pub fn clear_presses(mut input: ResMut<InputState>) {
     input.clear_presses();
 }
 
@@ -110,11 +146,18 @@ fn stage_select(
     mut cursor: ResMut<StageCursor>,
     mut current: ResMut<CurrentLevel>,
     mut next: ResMut<NextState<GameState>>,
+    mut sfx: MessageWriter<Sfx>,
 ) {
+    if std::mem::take(&mut input.back_pressed) {
+        next.set(GameState::Title);
+        return;
+    }
     let stages = library.stages();
     let nav = std::mem::take(&mut input.nav);
-    if nav != IVec2::ZERO {
-        cursor.set_if_neq(StageCursor(move_cursor(cursor.0, nav, stages.len())));
+    if nav != IVec2::ZERO
+        && cursor.set_if_neq(StageCursor(move_cursor(cursor.0, nav, stages.len())))
+    {
+        sfx.write(Sfx(Cue::MenuMove));
     }
     if !std::mem::take(&mut input.confirm_pressed) {
         return;
@@ -123,6 +166,7 @@ fn stage_select(
         Some(stage) if is_unlocked(stage, &progress) => {
             current.0 = stage.index;
             next.set(GameState::Playing);
+            sfx.write(Sfx(Cue::MenuPick));
         }
         Some(stage) => info!("stage {} is locked", stage.id),
         None => {}

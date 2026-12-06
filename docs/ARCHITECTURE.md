@@ -40,7 +40,7 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | Plugin | Responsibility |
 |--------|----------------|
 | `AppPlugin` | Window, default plugins, camera, root state |
-| `MenuPlugin` | Title screen, stage select, pause menu |
+| `FlowPlugin` | Game states (title, stage select, playing/paused, won, settings overlay) and menu logic |
 | `LevelPlugin` | Load stage data, spawn tiles and entities, reset stage |
 | `PlayerPlugin` | Input, movement, jump, death and respawn |
 | `PhysicsPlugin` | AABB collision against `Solid` tiles, one-way platforms, gravity |
@@ -48,10 +48,10 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | `SheepPlugin` | The trickster sheep AI: run, decoy, disguise |
 | `DeathPlugin` | Death counter per stage and total, death events |
 | `SavePlugin` | localStorage read/write for progress and deaths |
-| `AudioPlugin` | SFX and music playback |
-| `UiPlugin` | HUD (death counter, stage name) |
+| `AudioPlugin` | Generated SFX (no music yet): hears game events, plays them through WebAudio |
+| `UiPlugin` | HUD (death counter, stage name) and drawing of every menu screen |
 | `ArtPlugin` | Pixel art over the placeholders, sprite animation, sky and parallax forest (visual only, no gameplay) |
-| `FxPlugin` | Screen shake and other effects (visual only, no gameplay) |
+| `FxPlugin` | Not built: the only effect so far, screen shake, lives in `camera/shake.rs` |
 
 Rule: a plugin does not reach into another plugin's internal components. It talks through events or public components.
 
@@ -65,7 +65,6 @@ lynxwolf/
 ├── Trunk.toml                  # Trunk build config
 ├── assets/
 │   ├── art/                    # Original pixel art as text (.pix), built into the binary
-│   ├── audio/                  # .ogg / .wav (jsfxr exports)
 │   ├── fonts/
 │   └── levels/
 │       ├── stage_01.ron
@@ -79,7 +78,14 @@ lynxwolf/
 │   ├── components.rs           # Shared components
 │   ├── events.rs               # Shared events
 │   ├── resources.rs            # Shared resources
-│   ├── flow.rs                 # FlowPlugin: GameState, stage select and win screen logic
+│   ├── flow/
+│   │   ├── mod.rs              # FlowPlugin: GameState, PlayPhase, Overlay, stage select
+│   │   ├── menus.rs            # Title and pause menus (lists), pausing game time
+│   │   └── options.rs          # Settings screen: volume, shake, key remap
+│   ├── settings.rs             # Settings (saved): volume, shake, key bindings
+│   ├── camera/
+│   │   ├── mod.rs              # Pixel-perfect camera, follow, letterbox
+│   │   └── shake.rs            # Screen shake on heavy deaths
 │   ├── level/
 │   │   ├── mod.rs              # LevelPlugin: load, spawn, restart, advance
 │   │   ├── ascii.rs            # tiles_ascii grid parser
@@ -123,13 +129,19 @@ lynxwolf/
 │   ├── save/
 │   │   ├── store.rs            # localStorage (web) / file (native) / memory (tests)
 │   │   └── tests.rs
-│   ├── audio.rs
+│   ├── audio/                  # AudioPlugin (no audio files: sounds are generated)
+│   │   ├── mod.rs              # Cue list, Sfx message, playback
+│   │   ├── synth.rs            # jsfxr-style synth: every cue's sound, as numbers
+│   │   ├── cues.rs             # Cues heard from game events, trap and sheep state
+│   │   └── web.rs              # WebAudio playback (browser only; native is silent)
 │   ├── ui/
 │   │   ├── mod.rs
 │   │   ├── font.rs             # Original 3x5 bitmap font, CPU rasterizer
 │   │   ├── text.rs             # PixelText: a sprite showing one line of text
 │   │   ├── hud.rs
-│   │   └── menu.rs
+│   │   ├── menu.rs             # Stage select and win screen
+│   │   ├── screens.rs          # Title and pause
+│   │   └── settings_view.rs    # Settings screen
 │   └── fx.rs
 └── tests/
     ├── level_parse.rs          # Every level file parses and passes the design rules
@@ -137,6 +149,7 @@ lynxwolf/
     ├── traps.rs                # Headless: each M3 trap on the dev level trap_lab.ron
     ├── routes.rs               # Key-press routes: stage 6 gust, bales, gates, ghost pits
     ├── progress.rs             # Save, unlock rules, stage list, full run to the win screen
+    ├── menus.rs                # Title, pause (time stops), settings and key remap, sounds
     └── art.rs                  # ArtPlugin dresses every level, also after a level switch
 ```
 
@@ -202,17 +215,21 @@ Rule for design: every trap must **telegraph** at least once (a hint, a sound, o
 ## 7. Game state flow
 
 ```
-Menu  ->  StageSelect  ->  Playing(stage n)
-                             |   |
-                  death  ----+   +---- sheep touched
-                   |                    |
-              Playing(stage n)     StageCleared
-                                       |
-                              n < 10 -> Playing(stage n+1)
-                              n = 10 -> Won
+Title  ->  StageSelect  ->  Playing(stage n)
+  |  \________________________/ |   |
+  |        (Play)     death  ----+   +---- sheep touched
+  |                    |                    |
+  |               Playing(stage n)     StageCleared
+  |                                         |
+  |                                n < 10 -> Playing(stage n+1)
+  |                                n = 10 -> Won -> StageSelect
+  +-- Settings (overlay)
 ```
 
-Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems by changing state or by run conditions.
+- `GameState`: `Title` (start), `StageSelect`, `Playing`, `Won`.
+- `PlayPhase` is a sub-state of `Playing`: `Running` or `Paused`. `Esc` pauses. Pausing stops `Time<Virtual>`, which stops `FixedUpdate` (all physics and traps) and every timer, and keeps the stage loaded: leaving `Playing` unloads it, so pause must not be a `GameState`.
+- `Overlay`: `None` or `Settings`. Settings open over the title or the pause menu, and the screen underneath waits (its systems run only with `Overlay::None`).
+- Every screen change clears latched key presses, so the key that changed screens does not act again on the next one.
 
 ## 8. Physics and collision
 
@@ -224,19 +241,25 @@ Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems b
 
 ## 9. Save system
 
-- Key `lynxwolf.save.v1` in localStorage, value is JSON:
+- Key `lynxwolf.save.v1` in localStorage (the key stays; the JSON carries its own version), value is JSON:
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
-  "cleared": [1, 2]
+  "cleared": [1, 2],
+  "settings": {
+    "volume": 7,
+    "shake": true,
+    "keys": { "left": "KeyA", "right": "KeyD", "jump": "Space" }
+  }
 }
 ```
 
-- Version field allows migration later. A save with an unknown version or broken JSON is ignored (logged) and the game starts fresh.
+- Version 2 added `settings`. Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
+- Keys are stored by name (Bevy's `KeyCode` names), and only keys from the remap table are accepted. An unknown name falls back to the default key.
 - `SavePlugin` writes every change in the frame it happens (death, stage cleared) and on game exit. On the web the tab can be reloaded or closed without warning, so nothing is held back. A failed write (storage blocked or full) is retried after 2 s.
 - Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.
 - The native build saves to `lynxwolf.save.json` in the working directory (git-ignored).
@@ -255,12 +278,12 @@ Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems b
 
 | Action | Keyboard | Gamepad |
 |--------|----------|---------|
-| Move | Arrow keys / A-D | Left stick / D-pad |
-| Jump | Space / W / Up | South button (A) |
-| Pause | Esc / P | Start |
-| Restart stage | R | Select |
+| Move | Arrow keys, or A / D (remappable) | Left stick / D-pad (not built) |
+| Jump | Up, or Space (remappable) | South button (A) (not built) |
+| Pause | Esc | Start (not built) |
+| Restart stage | R | Select (not built) |
 
-Input is read in one system (`player/input.rs`) and stored in an `InputState` resource. Gameplay systems read that resource only.
+Input is read in one system (`player/input.rs`) and stored in an `InputState` resource. Gameplay systems read that resource only. The arrow keys always work; left, right, and jump each have one more key the player can change in Settings. Menu keys (Enter, Esc, R, Tab, arrows) can not be bound, so a remap can never lock the player out of the menus.
 
 ## 12. Testing strategy
 

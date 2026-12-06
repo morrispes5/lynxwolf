@@ -6,6 +6,7 @@
 
 pub mod app;
 pub mod art;
+pub mod audio;
 pub mod camera;
 pub mod config;
 pub mod death;
@@ -14,6 +15,7 @@ pub mod level;
 pub mod physics;
 pub mod player;
 pub mod save;
+pub mod settings;
 pub mod sheep;
 pub mod traps;
 pub mod ui;

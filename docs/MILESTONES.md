@@ -73,15 +73,15 @@ Tasks:
 **Goal:** the game looks and sounds like a finished small game.
 
 Tasks:
-- [ ] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers (wolf, sheep, ground, planks, sky and parallax forest done; trap art next)
-- [ ] Wolf-head logo on the title screen
-- [ ] SFX with jsfxr (jump, death, pickup, sheep trick, stage clear)
-- [ ] Background loop, optional (CC0 or original only)
-- [ ] Title screen, pause menu, settings (volume, key remap)
-- [ ] Full browser save (save version and migration stub)
+- [x] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers (flame jets, wind, and fog zones stay drawn as shapes)
+- [x] Wolf-head logo on the title screen
+- [x] SFX with jsfxr (jump, death, pickup, sheep trick, stage clear): a jsfxr-style synth in `src/audio/synth.rs` generates every sound, plus trap warnings and menu sounds
+- [ ] Background loop, optional (CC0 or original only): not in v1 (PRD open question 3)
+- [x] Title screen, pause menu, settings (volume, key remap; also screen shake)
+- [x] Full browser save (save version and migration stub): save version 2 adds settings, v1 saves are migrated
 - [ ] Telegraph pass on every trap: add a visual or sound hint where missing
 - [ ] Performance pass: check FPS and WASM size, record results
-- [ ] Accessibility pass: colorblind-safe danger markers, screen shake toggle
+- [x] Accessibility pass: colorblind-safe danger markers, screen shake toggle
 
 **Done when:** a playtester who has never seen the game can finish it without help, and the asset license file lists every third-party asset.
 

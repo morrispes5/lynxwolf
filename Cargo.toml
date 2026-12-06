@@ -33,8 +33,22 @@ ron = "0.12"
 # Browser-only glue: lets Bevy use the web task pool and web-sys APIs.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
-# localStorage for the save file. Bevy already depends on web-sys; this only adds features.
-web-sys = { version = "0.3", features = ["Window", "Storage"] }
+# localStorage for the save file and WebAudio for sound effects. Bevy already depends on
+# web-sys; this only adds features.
+web-sys = { version = "0.3", features = [
+    "Window",
+    "Storage",
+    "AudioContext",
+    "AudioContextState",
+    "AudioBuffer",
+    "AudioBufferSourceNode",
+    "AudioDestinationNode",
+    "AudioNode",
+    "AudioParam",
+    "AudioScheduledSourceNode",
+    "BaseAudioContext",
+    "GainNode",
+] }
 
 [lints.clippy]
 unwrap_used = "warn"

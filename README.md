@@ -13,8 +13,9 @@ Status: M2 (traps and data-driven levels). Stage 1 and a trap sandbox are playab
 | Action | Keys |
 |--------|------|
 | Move | Left / Right, or A / D |
-| Jump (hold for higher) | Space, Z, Up, or W |
+| Jump (hold for higher) | Up or Space |
 | Restart stage | R |
+| Pause (resume, restart, settings, quit) | Esc |
 | Next level file (dev, until the M3 stage select) | Tab |
 
 ## Develop

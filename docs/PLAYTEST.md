@@ -21,10 +21,12 @@ The goal is to find **unfair or broken spots**, not to prove the stages are hard
 | Key | Action |
 |---|---|
 | Left / Right (or A / D) | Run. A new stage starts still until you let go of the run keys, so a key held from the last stage does not run you into a trap |
-| Space, Z, Up, or W | Jump (hold for a higher jump, tap for a short hop) |
+| Up or Space | Jump (hold for a higher jump, tap for a short hop) |
 | R | Restart the stage (does not reset the death counter) |
-| Esc | Back to stage select |
-| Arrows + Enter | Pick a stage on the stage select |
+| Esc | Pause menu during a stage (Esc again resumes); back to the title from the stage select |
+| Arrows + Enter | Pick in every menu. The game opens on the title: Play starts the next stage to beat, Stages opens the stage select |
+
+A / D and Space can be changed in Settings (title or pause menu); the arrow keys always work.
 | Tab | **Playtest shortcut:** jump to the next level file, ignoring locks. After `stage_10` come the dev levels `trap_lab` and `sandbox` (not part of the game) |
 
 Notes for an agent with computer use:
@@ -60,7 +62,10 @@ Columns are counted from the left wall, one tile = one wolf width roughly. The l
 - [ ] Stage select: locked stages cannot be started (Enter does nothing on a padlock).
 - [ ] Clearing stage N unlocks N+1; cleared stages show their number in amber.
 - [ ] Reload the page in the middle of the run: unlocked stages, death counts per stage, and the total are still there.
-- [ ] Esc during a stage returns to stage select; picking the stage again starts it fresh.
+- [ ] Esc during a stage pauses it: timed traps, the wolf, and the sheep all stop. Esc or Resume continues where you were; Restart stage starts it fresh; Quit to title leaves it.
+- [ ] Settings (from the title and from pause): change the jump key, then jump with it in a stage. Reload the page: the key, the volume, and the shake setting are kept.
+- [ ] Sound: after the first key press you hear the menu, jumps, deaths, checkpoints, and trap warnings (creak, drip, spike). Volume 0 is silent. Every trap is still readable with the sound off.
+- [ ] Screen shake: a crate, fangs, or a gate killing the wolf shakes the screen briefly; with shake off in Settings it does not.
 - [ ] The HUD skull counter goes up by exactly 1 per death (never 2 for one death).
 - [ ] Win screen appears after stage 10; Enter returns to stage select.
 - [ ] Browser console (DevTools) shows no red errors. Copy any you see.

@@ -12,7 +12,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::config::{TILE_SIZE, palette};
-use crate::flow::GameState;
+use crate::flow::{GameState, PlayPhase};
 use crate::physics::{OneWay, PhysicsSet, Position, Solid};
 use crate::player::input::InputState;
 use crate::player::{spawn_player, tuning::MovementTuning};
@@ -85,7 +85,7 @@ impl Plugin for LevelPlugin {
             .add_systems(
                 Update,
                 (
-                    handle_level_keys,
+                    handle_level_keys.run_if(in_state(PlayPhase::Running)),
                     advance_after_clear,
                     load_level.run_if(resource_changed::<CurrentLevel>),
                     color_flags,
@@ -123,19 +123,14 @@ fn unload_level(
     delay.0 = None;
 }
 
-/// `R` restarts the stage, `Escape` goes back to the stage select. `Tab` jumps to the next
-/// level file, dev levels such as `sandbox.ron` included, ignoring locks: a playtest
-/// shortcut, to be removed before release (M4).
+/// `R` restarts the stage. `Tab` jumps to the next level file, dev levels such as
+/// `sandbox.ron` included, ignoring locks: a playtest shortcut. `Escape` (pause) is
+/// handled by `crate::flow`.
 fn handle_level_keys(
     mut input: ResMut<InputState>,
     library: Res<LevelLibrary>,
     mut current: ResMut<CurrentLevel>,
-    mut next_state: ResMut<NextState<GameState>>,
 ) {
-    if std::mem::take(&mut input.back_pressed) {
-        next_state.set(GameState::StageSelect);
-        return;
-    }
     if std::mem::take(&mut input.restart_pressed) {
         current.set_changed();
     }

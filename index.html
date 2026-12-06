@@ -49,6 +49,15 @@
         document.getElementById("loading").remove();
         document.getElementById("lynxwolf-canvas").focus();
       });
+      // Browsers keep audio muted until the player interacts with the page. The game reads
+      // keys a frame later, outside the key handler, so its AudioContext (published as
+      // window.lynxwolfAudio by src/audio/web.rs) is resumed from the handler itself.
+      for (const type of ["keydown", "pointerdown", "touchstart"]) {
+        addEventListener(type, () => {
+          const audio = window.lynxwolfAudio;
+          if (audio && audio.state === "suspended") audio.resume();
+        }, { capture: true });
+      }
     </script>
   </body>
 </html>

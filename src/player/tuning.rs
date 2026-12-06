@@ -73,6 +73,8 @@ pub struct JumpState {
     pub buffer_left: f32,
     /// True from takeoff until the jump is cut or the wolf starts falling.
     pub rising_from_jump: bool,
+    /// True only on the tick the wolf left the ground (for the jump sound).
+    pub took_off: bool,
 }
 
 /// Input for one fixed tick of [`step_jump`].
@@ -94,6 +96,7 @@ pub fn step_jump(
     t: &MovementTuning,
 ) -> f32 {
     let mut vy = vy;
+    state.took_off = false;
 
     if grounded {
         state.coyote_left = t.coyote_time;
@@ -113,6 +116,7 @@ pub fn step_jump(
         state.buffer_left = 0.0;
         state.coyote_left = 0.0;
         state.rising_from_jump = true;
+        state.took_off = true;
     } else if state.rising_from_jump && !input.held && vy > 0.0 {
         // Variable height: letting go early cuts the climb.
         vy *= t.jump_cut;
