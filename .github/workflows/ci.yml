@@ -81,6 +81,16 @@ jobs:
         with:
           name: web-dist
           path: dist
+      # Creates the Pages project on the first deploy so nobody has to click it in the
+      # dashboard. Fails harmlessly once the project exists.
+      - name: Create Pages project if missing
+        if: env.HAS_CF_TOKEN == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create lynxwolf --production-branch=main
       - name: Deploy
         if: env.HAS_CF_TOKEN == 'true'
         uses: cloudflare/wrangler-action@v3

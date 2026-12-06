@@ -53,6 +53,7 @@ The real workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). 
 - Trunk is installed from its prebuilt release binary. Trunk then downloads the `wasm-bindgen` CLI that matches `Cargo.lock` and `wasm-opt` by itself, so there is no separate `cargo install wasm-bindgen-cli` step.
 - `wasm-opt` needs `--enable-bulk-memory` and related flags, because current Rust emits those WASM features by default. They are set in `index.html` (`data-wasm-opt-params`).
 - The deploy job skips itself with a notice until both Cloudflare secrets exist, so CI stays green before the one-time setup in section 3.
+- The deploy job creates the Pages project `lynxwolf` (production branch `main`) if it does not exist yet, so step 2 of section 3 is optional.
 
 First sketch, kept for reference:
 
