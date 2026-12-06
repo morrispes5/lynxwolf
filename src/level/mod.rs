@@ -5,6 +5,7 @@ pub mod ascii;
 pub mod checkpoint;
 pub mod data;
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::config::{TILE_SIZE, palette};
@@ -72,6 +73,16 @@ impl LevelLibrary {
             .unwrap_or(0)
     }
 
+    /// Highest stage id in the library: clearing it finishes the game.
+    pub fn last_stage_id(&self) -> u32 {
+        self.0
+            .iter()
+            .filter(|e| e.file.starts_with("stage_"))
+            .map(|e| e.level.data.id)
+            .max()
+            .unwrap_or(1)
+    }
+
     /// The stage after `index`, or `index` itself when it is the last one.
     /// Dev levels (not named `stage_XX`) are skipped. Real progression comes in M3.
     fn next_stage(&self, index: usize) -> usize {
@@ -82,6 +93,17 @@ impl LevelLibrary {
             .find(|(_, e)| e.file.starts_with("stage_"))
             .map_or(index, |(i, _)| i)
     }
+}
+
+/// The level on screen, by its id from the level file. Death counting, saves, and the HUD
+/// read it; only `LevelPlugin` writes it.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct ActiveStage {
+    pub id: u32,
+    pub name: String,
+    /// True for real stages (`stage_XX.ron`). Dev levels such as the sandbox do not count
+    /// toward the total deaths or the save file.
+    pub counted: bool,
 }
 
 /// Index into [`LevelLibrary`] of the level being played. Changing it (or marking it
@@ -106,6 +128,7 @@ impl Plugin for LevelPlugin {
         app.insert_resource(library)
             .insert_resource(start)
             .init_resource::<LevelBounds>()
+            .init_resource::<ActiveStage>()
             .init_resource::<ClearDelay>()
             .add_systems(
                 Update,
@@ -165,25 +188,38 @@ fn advance_after_clear(
     }
 }
 
+/// Level-wide resources that a (re)load rewrites.
+#[derive(SystemParam)]
+struct LoadTargets<'w> {
+    bounds: ResMut<'w, LevelBounds>,
+    delay: ResMut<'w, ClearDelay>,
+    active: ResMut<'w, ActiveStage>,
+}
+
 fn load_level(
     mut commands: Commands,
     library: Res<LevelLibrary>,
     current: Res<CurrentLevel>,
     old: Query<Entity, With<StageEntity>>,
-    mut bounds: ResMut<LevelBounds>,
-    mut delay: ResMut<ClearDelay>,
+    mut targets: LoadTargets,
     tuning: Res<MovementTuning>,
 ) {
     for entity in &old {
         commands.entity(entity).despawn();
     }
-    delay.0 = None;
+    targets.delay.0 = None;
     let Some(entry) = library.0.get(current.0) else {
         error!("no level to load (index {})", current.0);
         return;
     };
     info!("loading {} ({})", entry.file, entry.level.data.name);
-    spawn_level(&mut commands, &mut bounds, &entry.level, &tuning);
+    // Only mark it changed for a new stage, so a restart does not replay the stage banner.
+    targets.active.set_if_neq(ActiveStage {
+        id: entry.level.data.id,
+        name: entry.level.data.name.clone(),
+        counted: entry.file.starts_with("stage_"),
+    });
+    spawn_level(&mut commands, &mut targets.bounds, &entry.level, &tuning);
 }
 
 fn spawn_level(

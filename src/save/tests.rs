@@ -1,0 +1,98 @@
+use super::*;
+
+/// The example from `docs/ARCHITECTURE.md` section 9.
+const DOC_EXAMPLE: &str = r#"{
+  "version": 1,
+  "unlocked_stage": 3,
+  "deaths_total": 42,
+  "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
+  "cleared": [1, 2]
+}"#;
+
+#[test]
+fn decodes_the_documented_example() {
+    let data = decode(DOC_EXAMPLE).unwrap();
+    assert_eq!(data.version, 1);
+    assert_eq!(data.unlocked_stage, 3);
+    assert_eq!(data.deaths_total, 42);
+    assert_eq!(data.deaths_per_stage.get(&2), Some(&7));
+    assert_eq!(data.cleared, vec![1, 2]);
+}
+
+#[test]
+fn encode_then_decode_round_trips() {
+    let data = decode(DOC_EXAMPLE).unwrap();
+    let json = encode(&data).unwrap();
+    // Stage ids are JSON object keys, so they must be strings.
+    assert!(json.contains(r#""deaths_per_stage":{"1":3"#), "{json}");
+    assert_eq!(decode(&json).unwrap(), data);
+}
+
+#[test]
+fn missing_fields_take_defaults() {
+    let data = decode(r#"{ "version": 1, "deaths_total": 5 }"#).unwrap();
+    assert_eq!(data.unlocked_stage, 1);
+    assert_eq!(data.deaths_total, 5);
+    assert!(data.cleared.is_empty());
+}
+
+#[test]
+fn rejects_broken_json_and_unknown_versions() {
+    assert!(matches!(decode("{ not json"), Err(SaveError::Format(_))));
+    assert!(matches!(decode("\"hello\""), Err(SaveError::Format(_))));
+    assert_eq!(
+        decode(r#"{ "version": 2 }"#),
+        Err(SaveError::Version(2)),
+        "a save from a newer build must not be misread"
+    );
+    assert_eq!(decode(r#"{ "version": 0 }"#), Err(SaveError::Version(0)));
+}
+
+#[test]
+fn clearing_unlocks_the_next_stage_up_to_the_last() {
+    let mut progress = Progress::default();
+    progress.clear(1, 10);
+    assert_eq!(progress.unlocked_stage, 2);
+    // Replaying an earlier stage never locks anything again.
+    progress.unlocked_stage = 5;
+    progress.clear(2, 10);
+    assert_eq!(progress.unlocked_stage, 5);
+    // The last stage does not unlock a stage that does not exist.
+    progress.clear(10, 10);
+    assert_eq!(progress.unlocked_stage, 10);
+    assert_eq!(progress.cleared, BTreeSet::from([1, 2, 10]));
+}
+
+#[test]
+fn dev_level_deaths_are_not_saved() {
+    let counter = DeathCounter {
+        per_stage: BTreeMap::from([(0, 9), (1, 2)]),
+        total: 2,
+    };
+    let data = to_save(&Progress::default(), &counter);
+    assert_eq!(data.deaths_per_stage, BTreeMap::from([(1, 2)]));
+    let (progress, counter) = from_save(data);
+    assert_eq!(progress, Progress::default());
+    assert_eq!(counter.stage(1), 2);
+    assert_eq!(counter.total, 2);
+}
+
+#[test]
+fn memory_store_keeps_the_last_write() {
+    let mut store = SaveStore::Memory(None);
+    assert_eq!(store.read(), Ok(None));
+    store.write("{}").unwrap();
+    assert_eq!(store.read(), Ok(Some("{}".to_owned())));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn file_store_round_trips_and_reports_missing_as_empty() {
+    let dir = std::env::temp_dir().join(format!("lynxwolf-save-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut store = SaveStore::File(dir.join("save.json"));
+    assert_eq!(store.read(), Ok(None));
+    store.write(DOC_EXAMPLE).unwrap();
+    assert_eq!(store.read(), Ok(Some(DOC_EXAMPLE.to_owned())));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

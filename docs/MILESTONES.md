@@ -56,8 +56,8 @@ Tasks:
 Tasks:
 - [ ] Author `stage_02.ron` to `stage_10.ron` following [LEVELS.md](./LEVELS.md)
 - [ ] Implement the remaining trap kinds (`DecoySheep`, `WolfInSheepSkin`, and any new ones)
-- [ ] `DeathPlugin`: counter per stage and total, shown in HUD
-- [ ] `SavePlugin` (basic): save `unlocked_stage` and death counts to localStorage
+- [x] `DeathPlugin`: counter per stage and total, shown in HUD
+- [x] `SavePlugin` (basic): save `unlocked_stage` and death counts to localStorage
 - [ ] Stage select and stage progression (locked until previous cleared)
 - [ ] Win screen after stage 10
 - [ ] Internal playtest of all 10 stages, notes on unfair spots

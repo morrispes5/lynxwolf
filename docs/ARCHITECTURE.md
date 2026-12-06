@@ -98,10 +98,15 @@ lynxwolf/
 │   │   ├── mod.rs
 │   │   └── ai.rs
 │   ├── death.rs                # DeathPlugin
-│   ├── save.rs                 # SavePlugin, localStorage wrapper
+│   ├── save.rs                 # SavePlugin, save format (JSON) and progress
+│   ├── save/
+│   │   ├── store.rs            # localStorage (web) / file (native) / memory (tests)
+│   │   └── tests.rs
 │   ├── audio.rs
 │   ├── ui/
 │   │   ├── mod.rs
+│   │   ├── font.rs             # Original 3x5 bitmap font, CPU rasterizer
+│   │   ├── text.rs             # PixelText: a sprite showing one line of text
 │   │   ├── hud.rs
 │   │   └── menu.rs
 │   └── fx.rs
@@ -205,8 +210,10 @@ Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems b
 }
 ```
 
-- Version field allows migration later.
-- `SavePlugin` writes on: stage cleared, death (throttled), and game exit.
+- Version field allows migration later. A save with an unknown version or broken JSON is ignored (logged) and the game starts fresh.
+- `SavePlugin` writes on: stage cleared (at once), death (at most once every 2 s), and game exit. On the web the tab can close without warning, so at most the last 2 s of deaths can be lost.
+- Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.
+- The native build saves to `lynxwolf.save.json` in the working directory (git-ignored).
 - Wrap localStorage calls in a function that returns `Result` so a blocked storage (private mode) does not crash the game.
 
 ## 10. Rendering and assets

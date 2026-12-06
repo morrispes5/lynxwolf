@@ -11,8 +11,10 @@ pub mod death;
 pub mod level;
 pub mod physics;
 pub mod player;
+pub mod save;
 pub mod sheep;
 pub mod traps;
+pub mod ui;
 
 use bevy::prelude::*;
 

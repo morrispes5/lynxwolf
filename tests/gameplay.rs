@@ -1,85 +1,18 @@
-//! Headless gameplay tests: the real plugins run at a fixed 60 Hz with no window or renderer.
-//! The wolf is teleported next to each trap to check the full trigger -> death -> reset loop.
+//! Headless gameplay tests: the wolf is teleported next to each trap to check the full
+//! trigger -> death -> reset loop.
 
-use std::time::Duration;
+mod common;
 
-use bevy::input::InputPlugin;
 use bevy::prelude::*;
-use bevy::time::TimeUpdateStrategy;
-use bevy::transform::TransformPlugin;
 
+use common::{app_with, standing_in, teleport_wolf, tick, wolf};
 use lynxwolf::config::TILE_SIZE;
-use lynxwolf::death::DeathPlugin;
-use lynxwolf::level::{CurrentLevel, LevelLibrary, LevelPlugin, tile_center};
-use lynxwolf::physics::{PhysicsPlugin, Position, PreviousPosition, Velocity};
-use lynxwolf::player::{Player, PlayerPlugin, SpawnPoint};
-use lynxwolf::sheep::{Sheep, SheepPlugin};
+use lynxwolf::physics::Position;
+use lynxwolf::player::Player;
+use lynxwolf::sheep::Sheep;
+use lynxwolf::traps::Trap;
 use lynxwolf::traps::behaviors::{FakeGround, HiddenSpike};
 use lynxwolf::traps::kinds::{Telegraph, effective_telegraph};
-use lynxwolf::traps::{Trap, TrapPlugin};
-
-const WOLF_HALF_HEIGHT: f32 = 9.0;
-
-fn app_with(file: &str) -> App {
-    let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TransformPlugin, InputPlugin))
-        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
-            1.0 / 60.0,
-        )))
-        .insert_resource(Time::<Fixed>::from_hz(60.0))
-        .add_plugins((
-            PhysicsPlugin,
-            DeathPlugin,
-            PlayerPlugin,
-            TrapPlugin,
-            SheepPlugin,
-            LevelPlugin,
-        ));
-    let index = app
-        .world()
-        .resource::<LevelLibrary>()
-        .0
-        .iter()
-        .position(|e| e.file == file)
-        .unwrap_or_else(|| panic!("{file} not in the library"));
-    app.insert_resource(CurrentLevel(index));
-    // First frames: load the level and let the wolf settle on the ground.
-    tick(&mut app, 10);
-    app
-}
-
-fn tick(app: &mut App, frames: usize) {
-    for _ in 0..frames {
-        app.update();
-    }
-}
-
-/// World position of a wolf standing in tile (column, row from top) of the current level.
-fn standing_in(app: &App, at: (usize, usize)) -> Vec2 {
-    let library = app.world().resource::<LevelLibrary>();
-    let current = app.world().resource::<CurrentLevel>();
-    let level = &library.0[current.0].level;
-    let (col, row) = level.from_top(at);
-    tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0 - WOLF_HALF_HEIGHT)
-}
-
-fn wolf(app: &mut App) -> (Vec2, Vec2) {
-    let mut q = app
-        .world_mut()
-        .query_filtered::<(&Position, &SpawnPoint), With<Player>>();
-    let (pos, spawn) = q.single(app.world()).expect("exactly one wolf");
-    (pos.0, spawn.0)
-}
-
-fn teleport_wolf(app: &mut App, to: Vec2) {
-    let mut q = app
-        .world_mut()
-        .query_filtered::<(&mut Position, &mut PreviousPosition, &mut Velocity), With<Player>>();
-    let (mut pos, mut prev, mut vel) = q.single_mut(app.world_mut()).expect("one wolf");
-    pos.0 = to;
-    prev.0 = to;
-    vel.0 = Vec2::ZERO;
-}
 
 #[test]
 fn stage_01_spawns_wolf_sheep_and_traps() {

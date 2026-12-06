@@ -9,8 +9,10 @@ use crate::death::DeathPlugin;
 use crate::level::LevelPlugin;
 use crate::physics::PhysicsPlugin;
 use crate::player::PlayerPlugin;
+use crate::save::SavePlugin;
 use crate::sheep::SheepPlugin;
 use crate::traps::TrapPlugin;
+use crate::ui::UiPlugin;
 
 /// Root plugin that assembles the whole game.
 pub struct AppPlugin;
@@ -46,6 +48,8 @@ impl Plugin for AppPlugin {
             SheepPlugin,
             LevelPlugin,
             CameraPlugin,
+            SavePlugin::default(),
+            UiPlugin,
         ));
     }
 }

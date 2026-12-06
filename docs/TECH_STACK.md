@@ -102,7 +102,9 @@ bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
 
 Pinned tools (as resolved on 6 December 2026): Trunk 0.22.2, `wasm-bindgen` 0.2.130 (Trunk picks the CLI from `Cargo.lock`), `wasm-opt` version_131.
 
-Add features only when a milestone needs them: `bevy_ui` and `bevy_text` (HUD, M3), `png` (art, M4), `bevy_audio` + `vorbis` (sound, M4), `gamepad` + `bevy_gilrs` (gamepad support). `serde`, `ron` and `web-sys` come in with M2 (levels) and M3 (save). Re-measure the bundle after each one.
+Add features only when a milestone needs them: `png` (art, M4), `bevy_audio` + `vorbis` (sound, M4), `gamepad` + `bevy_gilrs` (gamepad support). `serde`, `ron` came in with M2 (levels); `serde_json` and the `web-sys` `Window` + `Storage` features with M3 (save). Re-measure the bundle after each one.
+
+**Text without `bevy_ui`/`bevy_text` (M3 decision):** the HUD draws text with an original 3x5 bitmap font (`src/ui/font.rs`), rasterized into a sprite texture when the text changes. It is pixel-perfect at 480x270 by construction, adds almost nothing to the bundle, and needs no font file or font license. Menus (stage select, win screen) reuse it. Revisit only if we need long paragraphs or non-Latin text.
 
 ## 8. WASM size (measured in M1)
 
@@ -117,5 +119,7 @@ Measured on 6 December 2026 from `trunk build --release` of the M1 build (wolf +
 The JS glue is about 99 KB (15 KB gzip).
 
 M2 (adds `serde`, `ron`, traps, sheep, two level files): **11.6 MB raw, 3.6 MB gzip**, about +125 KB raw over M1.
+
+M3 HUD + save (adds `serde_json`, bitmap-font HUD, localStorage): **11.7 MB raw, 3.6 MB gzip**, about +100 KB raw over M2.
 
 Result: still over the PRD targets (10 MB raw, 3 MB compressed) by a small margin. Trimming Bevy features was the biggest win. Frame time was not measured: the only browser available in the cloud session renders on the CPU (SwiftShader). Check 60 FPS on a real laptop through the preview URL. Next ideas if size matters: drop `bevy_log` in release, drop `multi_threaded` on web (it does nothing there), and try `wasm-opt` with `--converge`.

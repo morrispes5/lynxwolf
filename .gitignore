@@ -1,3 +1,6 @@
 /target
 /dist
 **/*.rs.bk
+# Native save file (the web build uses localStorage).
+/lynxwolf.save.json
+/lynxwolf.save.json.tmp
