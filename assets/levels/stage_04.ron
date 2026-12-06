@@ -1,0 +1,41 @@
+// Stage 4: Swamp Bale (docs/LEVELS.md). Bounce.
+//
+// - Two `bounce_bale`s (Clear: springs) launch the wolf about 5 tiles, the only way onto
+//   the plateaus (cols 11-20 and 35-44), which are 5 tiles above the ground.
+// - The troll: `hidden_spike`s sit right where a straight bounce lands (cols 11-12 and
+//   35-36). Steer right in the air to land past them. One more waits at col 40.
+// - The pit between the plateaus (cols 21-23) is the mud. Mud slowing the sheep is not in
+//   the game yet; the sheep is a plain Runner that stops at the far wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 4,
+    name: "Swamp Bale",
+    tiles_ascii: r#"
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#..........##########..............##########....................#
+#..........##########..............##########....................#
+#..........##########..............##########....................#
+#..........##########..............##########....................#
+#.W........##########.....C........##########..C.................#
+#####################...##########################################
+#####################...##########################################
+"#,
+    sheep: (kind: Runner(), at: (58, 14)),
+    traps: [
+        (kind: BounceBale(), at: (7, 14), telegraph: Clear),
+        (kind: HiddenSpike(), at: (11, 9), width: 2, telegraph: Subtle),
+        (kind: BounceBale(), at: (31, 14), telegraph: Clear),
+        (kind: HiddenSpike(), at: (35, 9), width: 2, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (40, 9), telegraph: Subtle),
+    ],
+)
