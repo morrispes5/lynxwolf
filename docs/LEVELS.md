@@ -279,7 +279,7 @@ LevelData(
 
 - **Stages 3, 7, 9 (`decoy`):** the decoy is a `DecoySheep` trap; the real sheep is a Runner at the far wall.
 - **Stage 4:** the mud does not slow the sheep yet; the pit is just a pit.
-- **Stage 6:** the wide pit (cols 41-46) needs the gust; `tests/stages.rs` checks that it can be crossed with it and not without it.
+- **Stage 6:** the wide pit (cols 41-46) needs the gust; `tests/routes.rs` checks that it can be crossed with it and not without it.
 - **Stage 10:** the order follows the troll moment ("a wolf, then a doll, then a sheep"): a `WolfInSheepSkin` trap, a `DecoySheep` trap, then the goal, a `WolfDisguise` sheep. The overview table says "Runner, decoy, wolf in sheep's clothing"; one goal sheep per stage cannot be all three.
 
 ## Schema Example: Stage 3 (RON, first draft)

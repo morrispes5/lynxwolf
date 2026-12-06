@@ -66,7 +66,8 @@ pub enum TrapKind {
         /// Flame height in tiles.
         #[serde(default = "defaults::two")]
         height: u32,
-        /// Shifts the cycle, so neighbouring jets can take turns.
+        /// Seconds added to the clock, so neighbouring jets can take turns. A positive value
+        /// runs the cycle *earlier*; to run `x` s late, use `period_s - x`.
         #[serde(default)]
         offset_s: f32,
     },
@@ -103,6 +104,7 @@ pub enum TrapKind {
         solid_s: f32,
         #[serde(default = "defaults::warn_s")]
         flicker_s: f32,
+        /// Seconds added to the clock (positive = earlier), as for `FlameJet`.
         #[serde(default)]
         offset_s: f32,
     },
@@ -121,6 +123,7 @@ pub enum TrapKind {
         /// Zone height in tiles, going up from `at`.
         #[serde(default = "defaults::four")]
         height: u32,
+        /// Seconds added to the clock (positive = earlier), as for `FlameJet`.
         #[serde(default)]
         offset_s: f32,
     },
@@ -128,8 +131,9 @@ pub enum TrapKind {
     FakeCheckpoint {},
     /// "Iron Tooth Gate": slams down when the wolf comes close, crushes, then reopens.
     IronGate {
-        /// Trigger reach on each side of the gate, in px.
-        #[serde(default = "defaults::trigger_px")]
+        /// Trigger reach on each side of the gate, in px. The default is far enough that a
+        /// wolf running at full speed is stopped by the shut gate instead of crushed by it.
+        #[serde(default = "defaults::gate_trigger_px")]
         trigger_px: f32,
         #[serde(default = "defaults::slam_delay_s")]
         slam_delay_s: f32,

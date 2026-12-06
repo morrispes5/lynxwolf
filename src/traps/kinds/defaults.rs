@@ -72,6 +72,12 @@ pub fn wind_on_s() -> f32 {
 pub fn wind_force() -> f32 {
     70.0
 }
+/// Playtest fix: at 24 px a running wolf reached the gate's column just as it came down,
+/// so the gate killed anyone who did not stop inside a 17 px window they could not see.
+/// From 56 px the gate is shut about 0.15 s before a running wolf gets there.
+pub fn gate_trigger_px() -> f32 {
+    56.0
+}
 pub fn slam_delay_s() -> f32 {
     0.3
 }

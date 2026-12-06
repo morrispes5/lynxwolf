@@ -1,5 +1,5 @@
 //! Headless tests for the death counter and the save file: deaths are counted per stage and
-//! in total, written to storage (throttled), restored on the next start, and a caught sheep
+//! in total, written to storage at once, restored on the next start, and a caught sheep
 //! marks its stage cleared at once.
 
 mod common;
@@ -8,7 +8,8 @@ use bevy::prelude::*;
 
 use common::{app_with, app_with_save, standing_in, teleport_wolf, tick, wolf};
 use lynxwolf::death::DeathCounter;
-use lynxwolf::level::{CurrentLevel, LevelLibrary};
+use lynxwolf::flow::GameState;
+use lynxwolf::level::{ActiveStage, CurrentLevel, LevelLibrary};
 use lynxwolf::physics::Position;
 use lynxwolf::player::input::InputState;
 use lynxwolf::save::{Progress, SaveData, SaveStore, decode};
@@ -26,12 +27,20 @@ fn saved(app: &App) -> Option<SaveData> {
     Some(decode(&text).unwrap())
 }
 
+fn store_text(app: &App) -> String {
+    app.world()
+        .resource::<SaveStore>()
+        .read()
+        .unwrap()
+        .expect("something was saved")
+}
+
 fn counter(app: &App) -> DeathCounter {
     app.world().resource::<DeathCounter>().clone()
 }
 
 #[test]
-fn deaths_are_counted_and_saved_with_a_throttle() {
+fn every_death_is_saved_at_once() {
     let mut app = app_with("stage_01.ron");
     assert_eq!(saved(&app), None, "nothing to save before the first death");
 
@@ -42,16 +51,18 @@ fn deaths_are_counted_and_saved_with_a_throttle() {
     assert_eq!(first.deaths_total, 1);
     assert_eq!(first.deaths_per_stage.get(&1), Some(&1));
 
-    // A second death inside the cooldown waits for it to end.
+    // A second death right after is saved too: a reload at this moment must not lose it
+    // (playtest bug: two quick deaths, reload, the second was gone).
     die_on_spike(&mut app);
     assert_eq!(counter(&app).total, 2);
-    assert_eq!(saved(&app).unwrap().deaths_total, 1, "still throttled");
-    tick(&mut app, 130);
-    assert_eq!(
-        saved(&app).unwrap().deaths_total,
-        2,
-        "written after cooldown"
-    );
+    let second = saved(&app).unwrap();
+    assert_eq!(second.deaths_total, 2, "no waiting between writes");
+    assert_eq!(second.deaths_per_stage.get(&1), Some(&2));
+
+    // What a reload would load shows both deaths.
+    let reloaded = app_with_save("stage_01.ron", Some(store_text(&app)));
+    assert_eq!(counter(&reloaded).total, 2);
+    assert_eq!(counter(&reloaded).stage(1), 2);
 }
 
 #[test]
@@ -135,7 +146,7 @@ fn clear_is_saved_for_the_stage_named_in_the_message() {
 #[test]
 fn catching_the_sheep_marks_the_stage_cleared_at_once() {
     let mut app = app_with("stage_01.ron");
-    // Use up the cooldown with a death, so only an urgent write can land in time.
+    // A death first, so the clear is a second write right after another one.
     die_on_spike(&mut app);
     wolf_onto_sheep(&mut app);
     tick(&mut app, 3);
@@ -157,4 +168,29 @@ fn sandbox_deaths_stay_out_of_the_save() {
     assert_eq!(counter(&app).total, 0);
     tick(&mut app, 130);
     assert_eq!(saved(&app), None, "nothing worth saving happened");
+}
+
+#[test]
+fn there_are_ten_stages() {
+    let app = app_with("stage_01.ron");
+    let library = app.world().resource::<LevelLibrary>();
+    let ids: Vec<u32> = library.stages().iter().map(|s| s.id).collect();
+    assert_eq!(ids, (1..=10).collect::<Vec<_>>());
+}
+
+#[test]
+fn clearing_every_stage_in_order_wins_the_game() {
+    let mut app = app_with("stage_01.ron");
+    for expected in 1..=10 {
+        let stage = app.world().resource::<ActiveStage>().id;
+        assert_eq!(stage, expected, "stages play in order");
+        app.world_mut().write_message(StageCleared {
+            stage,
+            counted: true,
+        });
+        // Long enough for the clear panel and the next load.
+        tick(&mut app, 150);
+    }
+    let state = app.world().resource::<State<GameState>>();
+    assert_eq!(*state.get(), GameState::Won);
 }

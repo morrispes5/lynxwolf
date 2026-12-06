@@ -162,11 +162,12 @@ Where the code differs from the table above (the code and `src/traps/kinds.rs` a
 - Positions are tiles: every trap has `at` and `width`; zones and tall traps (`fog_inverter`, `wind_gust`, `flame_jet`, `iron_gate`) also have `height`, going up from `at`.
 - `falling_crate` and `ceiling_fangs` trigger when the wolf is under them (`trigger_px` beyond each side), not on a trigger line or plate. Landed crates stay as blocks until the next death.
 - `troll_platform` moves `path_tiles` from its start (negative = left or down, `vertical: true` for up and down) and turns around when stepped on. Telegraph: a crack mark.
-- `iron_gate` slams when the wolf comes within `trigger_px`, stays shut `reopen_s`, then lifts for good.
+- `iron_gate` slams when the wolf comes within `trigger_px` (default 56 px), stays shut `reopen_s`, then lifts for good. The default is far enough that a running wolf meets a shut gate; only a wolf under it while it falls is crushed. (Playtest: at 24 px a running wolf was always crushed.)
 - `bounce_bale` launches straight up only (`direction` is not implemented).
 - `fake_checkpoint` is its own trap kind (no `is_real` flag). It lights up when touched and saves nothing.
 - `decoy_sheep` and `wolf_in_sheep_skin` are traps, so a stage can have them in front of the real sheep. The decoy stuns the wolf for `stun_s` (2 s) instead of triggering another trap.
 - Falls from a troll platform, ghost blocks, or a bale count as that trap's deaths, so their telegraphs upgrade too.
+- `offset_s` on timed traps is added to the clock: a positive value runs the cycle earlier. To make a second ghost set appear 1 s after the first, use `offset_s: 2.0` with the 3 s period.
 - No sounds yet (M4). Every telegraph is visual.
 
 ---
