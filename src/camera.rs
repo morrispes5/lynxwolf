@@ -1,7 +1,7 @@
 //! Pixel-perfect 2D camera: integer upscaling of the 480x270 play area, letterboxed,
 //! following the wolf and clamped to the level.
 
-use bevy::camera::Viewport;
+use bevy::camera::{ScalingMode, Viewport};
 use bevy::prelude::*;
 use bevy::window::{PrimaryWindow, WindowResized};
 
@@ -107,8 +107,16 @@ fn fit_to_window(
             ..default()
         });
         if let Projection::Orthographic(ortho) = projection.as_mut() {
-            // One world pixel = `scale` screen pixels.
-            ortho.scale = 1.0 / scale as f32;
+            // Always show exactly the 480x270 play area in the viewport. Bevy sizes the
+            // projection from the *logical* viewport, so deriving zoom from physical pixels
+            // would zoom in on HiDPI screens (device pixel ratio > 1). The viewport itself is
+            // an integer multiple of the play area in physical pixels, which keeps every game
+            // pixel the same size on screen.
+            ortho.scaling_mode = ScalingMode::Fixed {
+                width: VIEW_WIDTH,
+                height: VIEW_HEIGHT,
+            };
+            ortho.scale = 1.0;
         }
     }
 }
