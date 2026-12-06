@@ -266,12 +266,21 @@ LevelData(
 )
 ```
 
-- **Tiles:** one format only, the `tiles_ascii` grid. Legend so far: `#` solid, `.` air, `W` wolf spawn (exactly one), `C` checkpoint. Do not indent the grid: a space is air.
+- **Tiles:** one format only, the `tiles_ascii` grid. Legend: `#` solid, `=` one-way platform (stand on it, jump up through it), `.` air, `W` wolf spawn (exactly one), `C` checkpoint. Do not indent the grid: a space is air. The other sketch letters (`X`, `o`, `^`, `~`, `F`, `]`, `g`, `b`, `v`) are trap entries, not tiles.
 - **Positions:** `at: (column, row)` in tiles, with row 0 at the **top** of the grid, so you can read positions straight off the sketch.
-- **Traps:** `kind` carries the parameters; any you leave out use the defaults from the GAME_DESIGN.md catalog. `width` (tiles, default 1). `telegraph` is required, and `None` is rejected. `reset`: `OnDeath` (default) or `Never`.
+- **Traps:** `kind` carries the parameters; any you leave out use the defaults from the GAME_DESIGN.md catalog. `width` (tiles, default 1). `telegraph` is required, and `None` is rejected except for `TrollPlatform`. `reset`: `OnDeath` (default) or `Never`. Kinds: `FakeGround`, `HiddenSpike`, `FallingCrate`, `TrollPlatform`, `FlameJet`, `FogInverter`, `CeilingFangs`, `BounceBale`, `GhostBlocks`, `WindGust`, `FakeCheckpoint`, `IronGate`, `DecoySheep`, `WolfInSheepSkin` (fields: `src/traps/kinds.rs`; notes: GAME_DESIGN.md 7.4).
+- **Sheep:** `Runner(...)` or `WolfDisguise(...)`. A decoy stage uses a `DecoySheep` trap plus a real sheep further on.
 - **Death:** the wolf respawns at the last real checkpoint it touched (or the spawn). Traps with `reset: OnDeath` go back to their start state. `R` reloads the whole stage.
-- **Checks at load and in `tests/level_parse.rs`:** unknown fields are errors, the sheep and traps must be inside the grid and not inside ground, a `HiddenSpike` needs ground under it, and stage files must be numbered without gaps.
-- **Dev levels:** files not named `stage_XX.ron` (for example `sandbox.ron`) are not part of progression. `Tab` cycles through all files until the M3 stage select.
+- **Checks at load (`src/level/validate.rs`) and in `tests/level_parse.rs`:** unknown fields are errors; the sheep and traps must be inside the grid and not inside ground (zones only check their bottom row); the sheep cannot sit inside a `=` platform; `HiddenSpike`, `FlameJet`, and `IronGate` need ground under them; tall traps must fit under the top; a `TrollPlatform`'s whole path must be open air; stage files must be numbered without gaps.
+- **Dev levels:** files not named `stage_XX.ron` (`sandbox.ron`, `trap_lab.ron`) are not part of progression. `Tab` in game jumps to the next file, ignoring locks (a playtest shortcut, to be removed in M4).
+- **Solvability rule of thumb** (jump 230 px/s, gravity 620, run 90 px/s): a full jump rises about 2.6 tiles and clears a 4-tile gap on flat ground. Stages keep gaps to 3 tiles and steps to 2, unless a trap is the way across. A bale launches about 5 tiles up.
+
+### Where the stage files differ from the sketches
+
+- **Stages 3, 7, 9 (`decoy`):** the decoy is a `DecoySheep` trap; the real sheep is a Runner at the far wall.
+- **Stage 4:** the mud does not slow the sheep yet; the pit is just a pit.
+- **Stage 6:** the wide pit (cols 41-46) needs the gust; `tests/routes.rs` checks that it can be crossed with it and not without it.
+- **Stage 10:** the order follows the troll moment ("a wolf, then a doll, then a sheep"): a `WolfInSheepSkin` trap, a `DecoySheep` trap, then the goal, a `WolfDisguise` sheep. The overview table says "Runner, decoy, wolf in sheep's clothing"; one goal sheep per stage cannot be all three.
 
 ## Schema Example: Stage 3 (RON, first draft)
 

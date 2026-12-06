@@ -155,6 +155,21 @@ Each trap type has a Rust struct with `#[derive(Deserialize)]` for its params. U
 - After the 2nd death on the same trap, the telegraph is upgraded (for example, Subtle becomes Clear).
 - Telegraphs are visual first, then audio. Audio must never be the only clue, because the game is also played muted.
 
+### 7.4 How M3 implements the catalog
+
+Where the code differs from the table above (the code and `src/traps/kinds.rs` are the reference):
+
+- Positions are tiles: every trap has `at` and `width`; zones and tall traps (`fog_inverter`, `wind_gust`, `flame_jet`, `iron_gate`) also have `height`, going up from `at`.
+- `falling_crate` and `ceiling_fangs` trigger when the wolf is under them (`trigger_px` beyond each side), not on a trigger line or plate. Landed crates stay as blocks until the next death.
+- `troll_platform` moves `path_tiles` from its start (negative = left or down, `vertical: true` for up and down) and turns around when stepped on. Telegraph: a crack mark.
+- `iron_gate` slams when the wolf comes within `trigger_px` (default 56 px), stays shut `reopen_s`, then lifts for good. The default is far enough that a running wolf meets a shut gate; only a wolf under it while it falls is crushed. (Playtest: at 24 px a running wolf was always crushed.)
+- `bounce_bale` launches straight up only (`direction` is not implemented).
+- `fake_checkpoint` is its own trap kind (no `is_real` flag). It lights up when touched and saves nothing.
+- `decoy_sheep` and `wolf_in_sheep_skin` are traps, so a stage can have them in front of the real sheep. The decoy stuns the wolf for `stun_s` (2 s) instead of triggering another trap.
+- Falls from a troll platform, ghost blocks, or a bale count as that trap's deaths, so their telegraphs upgrade too.
+- `offset_s` on timed traps is added to the clock: a positive value runs the cycle earlier. To make a second ghost set appear 1 s after the first, use `offset_s: 2.0` with the 3 s period.
+- No sounds yet (M4). Every telegraph is visual.
+
 ---
 
 ## 8. Sheep Behaviors
@@ -168,6 +183,8 @@ The sheep is the goal. It is white, round, and slow-looking. Each stage uses one
 | Runner | `runner` | When the wolf gets within 64 px, it runs away at 110 px/s (faster than the wolf). It stops at walls, turns around after 1.5 s, and goes back toward the wolf. | Trap it in a dead-end, or use a bounce bale to jump onto it from above. |
 | Decoy | `decoy` | A plush doll that looks like a sheep. Touching it triggers a bleat and a trap (for example, a gate closes or a platform drops). The wolf does **not** die but loses 2 s. | Look for a wrong detail: the doll never blinks, and its shadow is flat. Jump over it instead of walking into it. |
 | Wolf in sheep's clothing | `wolf_disguise` | Looks like a sheep. When the wolf comes within 24 px, it turns into a grey wolf and bites. Stomping it from above (falling on its head) kills it and clears the stage. | Stomp it from above, not from the side. Side touches are lethal. |
+
+In the level files: `Runner(...)` and `WolfDisguise(reveal_px: 24.0)` are the goal sheep. A `decoy` stage places a `DecoySheep` trap where the player expects the goal and puts the real sheep further on.
 
 ### 8.2 Sheep stage-end
 - Eating the sheep = chomp animation (0.5 s), short fanfare, stage clear.
@@ -258,7 +275,7 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - **Level data**: RON files in `assets/levels/`, loaded through `bevy_common_assets` or a small custom loader.
 - **Hot-reload**: keep it off in release builds.
 - **Target**: 60 FPS on a mid-range phone browser. Keep the number of sprites in view under 200.
-- **Save**: via `web-sys` to `localStorage`. Save only when stage clears or on quit, not every death.
+- **Save**: via `web-sys` to `localStorage`. Save every change (each death, each clear) at once: a browser tab can be closed or reloaded without warning, and a save is a few hundred bytes. (Changed in M3 after a playtest lost deaths on reload.)
 
 ---
 

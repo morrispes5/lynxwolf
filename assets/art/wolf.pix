@@ -1,0 +1,122 @@
+// The wolf, facing right (flipped in game when it runs left). 20x18, feet on the bottom
+// row, drawn around the 14x18 hitbox. Original art for Lynxwolf.
+// Palette: one character per color, '.' is transparent.
+k #23252c
+d #5c6068
+g #8a8f98
+l #b9bec6
+a #ffb000
+= idle_0
+....................
+.............k..k...
+............kdk.kdk.
+............kggkggk.
+...........kgggggggk
+...........kgakggllk
+.kk........kgggglllk
+kddk......kggggkkkk.
+kdgdk.kkkkggggggk...
+.kdgkkgggggggggggk..
+..kkgggggggggggggk..
+...kggggggggggggk...
+...kgglllllllgggk...
+...kgk.kgk..kgk.kgk.
+...kgk.kgk..kgk.kgk.
+...kgk.kgk..kgk.kgk.
+...kdk.kdk..kdk.kdk.
+...kkk.kkk..kkk.kkk.
+= idle_1
+....................
+.............k..k...
+............kdk.kdk.
+............kggkggk.
+...........kgggggggk
+...........kgkkggllk
+...........kgggglllk
+..k.......kggggkkkk.
+.kdk..kkkkggggggk...
+.kdgkkgggggggggggk..
+.kdkgggggggggggggk..
+..kkggggggggggggk...
+...kgglllllllgggk...
+...kgk.kgk..kgk.kgk.
+...kgk.kgk..kgk.kgk.
+...kgk.kgk..kgk.kgk.
+...kdk.kdk..kdk.kdk.
+...kkk.kkk..kkk.kkk.
+= run_0
+....................
+....................
+.............k..k...
+............kdk.kdk.
+............kggkggk.
+...........kgggggggk
+kk.........kgakggllk
+kdkk.......kgggglllk
+.kddkkkkkkkggggkkkk.
+..kkggggggggggggk...
+...kgggggggggggggk..
+...kggggggggggggggk.
+..kggllllllllgggkgk.
+.kgk.........kgk.kgk
+kgk...........kk..kk
+kdk.................
+kk..................
+....................
+= run_1
+....................
+....................
+.............k..k...
+............kdk.kdk.
+............kggkggk.
+...........kgggggggk
+...........kgakggllk
+kkk........kgggglllk
+kddkkkkkkkkggggkkkk.
+.kkgggggggggggggk...
+..kggggggggggggggk..
+..kggggggggggggggk..
+..kgglllllllllggk...
+...kgk.kgk.kgk.kgk..
+...kgk..kgkgk..kgk..
+...kdk...kdk...kdk..
+...kkk...kkk...kkk..
+....................
+= jump
+....................
+.............k..k...
+............kdk.kdk.
+............kggkggk.
+...........kgggggggk
+...........kgakggllk
+...........kgggglllk
+..........kggggkkkk.
+kkk...kkkkggggggkk..
+kddkkkggggggggggggk.
+.kkgggggggggggggggk.
+...kgggggggggggggkgk
+...kgglllllllggk.kgk
+..kgk.kgk.......kdk.
+..kgk.kgk........kk.
+..kdk..kdk..........
+..kk....kk..........
+....................
+= fall
+....................
+....................
+.............k..k...
+............kdk.kdk.
+............kggkggk.
+...........kgggggggk
+...........kgakggllk
+...........kgggglllk
+kk........kggggkkkk.
+kdkkkkkkkkggggggk...
+.kdgggggggggggggk...
+..kgggggggggggggk...
+..kgglllllllgggggk..
+..kgk.kgk...kgk.kgk.
+.kgk...kgk..kgk..kgk
+.kdk...kdk..kdk..kdk
+.kk.....kk..kk....kk
+....................

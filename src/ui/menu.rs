@@ -1,0 +1,247 @@
+//! Stage select and win screen, drawn with the bitmap font. The logic (cursor, locks, state
+//! changes) is in `crate::flow`; this file only draws it.
+//!
+//! Menus are camera children, like the HUD, so they stay put whatever the camera did last.
+
+use bevy::prelude::*;
+use bevy::sprite::Anchor;
+
+use crate::camera::MainCamera;
+use crate::config::{VIEW_HEIGHT, palette};
+use crate::death::DeathCounter;
+use crate::flow::{GameState, SELECT_COLUMNS, StageCursor, is_unlocked};
+use crate::level::LevelLibrary;
+use crate::save::Progress;
+use crate::ui::font::{LOCK, SKULL};
+use crate::ui::hud::total_deaths_text;
+use crate::ui::text::PixelText;
+
+/// In front of the (empty) stage, behind nothing.
+const MENU_Z: f32 = 200.0;
+/// One stage cell, in px. Even sizes keep centered sprites on whole pixels.
+const CELL: Vec2 = Vec2::new(64.0, 48.0);
+const CELL_GAP: f32 = 12.0;
+/// Width of the highlight frame around the selected cell.
+const FRAME: f32 = 2.0;
+
+/// Root of whichever menu is on screen.
+#[derive(Component, Debug)]
+struct MenuRoot;
+
+/// Draws the menus for their game states.
+pub struct MenuPlugin;
+
+impl Plugin for MenuPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            draw_stage_select.run_if(in_state(GameState::StageSelect)),
+        )
+        .add_systems(OnEnter(GameState::Won), draw_win_screen)
+        .add_systems(OnExit(GameState::StageSelect), clear_menu)
+        .add_systems(OnExit(GameState::Won), clear_menu);
+    }
+}
+
+/// Center of stage cell `i` relative to the camera.
+fn cell_center(i: usize) -> Vec2 {
+    let (col, row) = ((i % SELECT_COLUMNS) as f32, (i / SELECT_COLUMNS) as f32);
+    let step = CELL + Vec2::splat(CELL_GAP);
+    let first = -(SELECT_COLUMNS as f32 - 1.0) * step.x / 2.0;
+    Vec2::new(first + col * step.x, 34.0 - row * step.y)
+}
+
+fn text(
+    content: impl Into<String>,
+    scale: u32,
+    color: Color,
+    anchor: Anchor,
+    at: Vec2,
+) -> impl Bundle {
+    (
+        PixelText::new(content, scale, color),
+        anchor,
+        Transform::from_translation(at.extend(1.0)),
+    )
+}
+
+fn clear_menu(mut commands: Commands, menus: Query<Entity, With<MenuRoot>>) {
+    for menu in &menus {
+        commands.entity(menu).despawn();
+    }
+}
+
+/// Redraws the whole stage select when the cursor moves. Ten cells of text are cheap to
+/// rebuild, and one code path is easier to keep right than per-cell updates.
+fn draw_stage_select(
+    mut commands: Commands,
+    cursor: Res<StageCursor>,
+    library: Res<LevelLibrary>,
+    progress: Res<Progress>,
+    counter: Res<DeathCounter>,
+    cameras: Query<Entity, With<MainCamera>>,
+    menus: Query<Entity, With<MenuRoot>>,
+) {
+    if !cursor.is_changed() && !progress.is_changed() && !menus.is_empty() {
+        return;
+    }
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    for menu in &menus {
+        commands.entity(menu).despawn();
+    }
+
+    let stages = library.stages();
+    let top = VIEW_HEIGHT / 2.0 - 12.0;
+    let bottom = -VIEW_HEIGHT / 2.0 + 10.0;
+    commands.entity(camera).with_children(|menu| {
+        menu.spawn((
+            Name::new("Stage select"),
+            MenuRoot,
+            Transform::from_xyz(0.0, 0.0, MENU_Z),
+            Visibility::default(),
+        ))
+        .with_children(|root| {
+            root.spawn(text(
+                "LYNXWOLF",
+                3,
+                palette::WOLF_GREY,
+                Anchor::TOP_CENTER,
+                Vec2::new(0.0, top),
+            ));
+            root.spawn(text(
+                "PICK A STAGE",
+                1,
+                palette::AMBER,
+                Anchor::TOP_CENTER,
+                Vec2::new(0.0, top - 24.0),
+            ));
+
+            for (i, stage) in stages.iter().enumerate() {
+                let center = cell_center(i);
+                let open = is_unlocked(stage, &progress);
+                if i == cursor.0 {
+                    root.spawn((
+                        Sprite::from_color(palette::AMBER, CELL + Vec2::splat(FRAME * 2.0)),
+                        Transform::from_translation(center.extend(0.0)),
+                    ));
+                }
+                // Locked stages are dark grey so they read as "not yet" (GAME_DESIGN 10).
+                let fill = if open {
+                    palette::STONE
+                } else {
+                    palette::NIGHT_FOG
+                };
+                root.spawn((
+                    Sprite::from_color(fill, CELL),
+                    Transform::from_translation(center.extend(0.5)),
+                ));
+                let (label, color) = if !open {
+                    (LOCK.to_string(), palette::STONE)
+                } else if progress.cleared.contains(&stage.id) {
+                    (stage.id.to_string(), palette::AMBER)
+                } else {
+                    (stage.id.to_string(), palette::SHEEP_WHITE)
+                };
+                root.spawn(text(label, 3, color, Anchor::CENTER, center));
+            }
+
+            if let Some(stage) = stages.get(cursor.0) {
+                let open = is_unlocked(stage, &progress);
+                let name = if open {
+                    stage.name.clone()
+                } else {
+                    "LOCKED".to_owned()
+                };
+                root.spawn(text(
+                    name,
+                    2,
+                    palette::SHEEP_WHITE,
+                    Anchor::TOP_CENTER,
+                    Vec2::new(0.0, -54.0),
+                ));
+                if open {
+                    root.spawn(text(
+                        format!("{SKULL} {}", counter.stage(stage.id)),
+                        2,
+                        palette::AMBER,
+                        Anchor::TOP_CENTER,
+                        Vec2::new(0.0, -74.0),
+                    ));
+                }
+            }
+
+            root.spawn(text(
+                total_deaths_text(counter.total),
+                1,
+                palette::WOLF_GREY,
+                Anchor::BOTTOM_LEFT,
+                Vec2::new(-232.0, bottom),
+            ));
+            root.spawn(text(
+                "ARROWS: PICK   ENTER: PLAY",
+                1,
+                palette::WOLF_GREY,
+                Anchor::BOTTOM_RIGHT,
+                Vec2::new(232.0, bottom),
+            ));
+        });
+    });
+}
+
+/// Shown once after the last stage. Enter goes back to the stage select.
+fn draw_win_screen(
+    mut commands: Commands,
+    counter: Res<DeathCounter>,
+    progress: Res<Progress>,
+    library: Res<LevelLibrary>,
+    cameras: Query<Entity, With<MainCamera>>,
+) {
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    let deaths = format!("{SKULL} TOTAL DEATHS: {}", counter.total);
+    let cleared = cleared_line(progress.cleared.len(), library.stages().len());
+    let lines = [
+        ("THE SHEEP WAS REAL", 3, palette::SHEEP_WHITE, 60.0),
+        (cleared.as_str(), 2, palette::WOLF_GREY, 30.0),
+        (deaths.as_str(), 2, palette::AMBER, 0.0),
+        ("TRUST NOTHING WITH WOOL.", 1, palette::WOLF_GREY, -34.0),
+        ("ENTER: STAGE SELECT", 1, palette::WOLF_GREY, -80.0),
+    ];
+    commands.entity(camera).with_children(|menu| {
+        menu.spawn((
+            Name::new("Win screen"),
+            MenuRoot,
+            Transform::from_xyz(0.0, 0.0, MENU_Z),
+            Visibility::default(),
+        ))
+        .with_children(|root| {
+            for (line, scale, color, y) in lines {
+                root.spawn(text(line, scale, color, Anchor::CENTER, Vec2::new(0.0, y)));
+            }
+        });
+    });
+}
+
+/// The win screen's progress line. Only claims every stage when the save says so: the
+/// playtest shortcut (Tab) can reach the last stage without clearing the others.
+fn cleared_line(cleared: usize, stages: usize) -> String {
+    if cleared >= stages {
+        "ALL STAGES CLEARED".to_string()
+    } else {
+        format!("{cleared} OF {stages} STAGES CLEARED")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cleared_line;
+
+    #[test]
+    fn win_line_counts_real_clears() {
+        assert_eq!(cleared_line(10, 10), "ALL STAGES CLEARED");
+        assert_eq!(cleared_line(4, 10), "4 OF 10 STAGES CLEARED");
+    }
+}

@@ -1,0 +1,85 @@
+// Forest-floor tiles, 16x16. Generated once with a seeded script, then kept and
+// edited as data. Original art for Lynxwolf. Fill tiles wrap, so any order joins.
+k #1a1b20
+e #30323a
+f #383a43
+s #4a4d56
+t #60646e
+m #3b4a44
+n #5a6e60
+w #5e4630
+x #7d6143
+y #3e2e20
+= top_0
+nn.....nnn.....n
+nnnnnnnnnnnnnnnn
+mnnmnnnnnnnnmnmn
+mmmmmmmmmmmmmmmm
+kmmmkmmmmkmmmkmk
+eeeeeeesssstttee
+eeeeeeefsssssssf
+eefeeeeekkfsssef
+feeeeeeeeeekkkee
+feeeeeeeeeeffeee
+efeeeeeeeeeeeeee
+eeeeeeefeffeeeee
+eefeeeeeeeeeeefe
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeefe
+efeeeeeeeeeeeffe
+= top_1
+..n...n.n.n.....
+nnnnnnnnnnnnnnnn
+mnnnmnnnnmmmnnnn
+mmmmmmmmmmmmmmmm
+mkkmkmmkmkkkkkmk
+meeeemeemeeeefee
+efeeeefeefeefeef
+feeeefeeeeeefeee
+effefeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eefeeeeefeeeeeee
+eeeeeeeeeeeeeefe
+efeeeefeeeeeeeee
+fteeeeefeeeeeeee
+eseeefeettfeteee
+ekeeeeesssssssee
+= fill_0
+eefeeeeeeffefeee
+eeefettfeeeeeeee
+eeeesssseeefeeef
+eefeesseefffeeee
+efeeekkfeeeettfe
+eefeeeeefeesssse
+efeeeeefeeeessef
+eeeeeeeeeeeekkee
+feeeeefeeefeeeef
+tfeeeeeeeeeeeett
+sseeeeeeeeeeesss
+seeeeeeeeeeefess
+tteeeeeeeeeeefkt
+sseeeeeeffeeefes
+kkeeeeeeeeeeeeek
+eefeeeeeeeefeeef
+= fill_1
+eeeeeefeefeeeeee
+ettfeeeeefeeeeee
+esseeefefeefeeee
+ekkeeeefeeeeeeee
+eeeeeeeeeefeeeef
+eeeeeefffefeeeee
+eeeeeeeeeeeeefee
+eeeeefeeeeeeeeee
+eeefeeefffeeeefe
+eeetttefefeeefee
+eeesssfeeeteefee
+eeekkkefessseeee
+feefeeeeeeseeeee
+eeeeeefeeekeeeee
+efeeeeeeefeeefee
+eeeeeeeffeeeeeee
+= plank
+yxxxxxxyxxxxxxxy
+ywwwwwwywwwwwwwy
+ywwwwwwywwwwwwwy
+yyyyyyyyyyyyyyyy

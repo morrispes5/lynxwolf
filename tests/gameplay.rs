@@ -1,85 +1,23 @@
-//! Headless gameplay tests: the real plugins run at a fixed 60 Hz with no window or renderer.
-//! The wolf is teleported next to each trap to check the full trigger -> death -> reset loop.
+//! Headless gameplay tests: the wolf is teleported next to each trap to check the full
+//! trigger -> death -> reset loop.
 
-use std::time::Duration;
+mod common;
+#[path = "common/keys.rs"]
+mod keys;
 
-use bevy::input::InputPlugin;
 use bevy::prelude::*;
-use bevy::time::TimeUpdateStrategy;
-use bevy::transform::TransformPlugin;
 
+use common::{app_with, standing_in, teleport_wolf, tick, wolf};
+use keys::key;
 use lynxwolf::config::TILE_SIZE;
-use lynxwolf::death::DeathPlugin;
-use lynxwolf::level::{CurrentLevel, LevelLibrary, LevelPlugin, tile_center};
-use lynxwolf::physics::{PhysicsPlugin, Position, PreviousPosition, Velocity};
-use lynxwolf::player::{Player, PlayerPlugin, SpawnPoint};
-use lynxwolf::sheep::{Sheep, SheepPlugin};
+use lynxwolf::flow::GameState;
+use lynxwolf::level::ActiveStage;
+use lynxwolf::physics::Position;
+use lynxwolf::player::Player;
+use lynxwolf::sheep::Sheep;
+use lynxwolf::traps::Trap;
 use lynxwolf::traps::behaviors::{FakeGround, HiddenSpike};
 use lynxwolf::traps::kinds::{Telegraph, effective_telegraph};
-use lynxwolf::traps::{Trap, TrapPlugin};
-
-const WOLF_HALF_HEIGHT: f32 = 9.0;
-
-fn app_with(file: &str) -> App {
-    let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TransformPlugin, InputPlugin))
-        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
-            1.0 / 60.0,
-        )))
-        .insert_resource(Time::<Fixed>::from_hz(60.0))
-        .add_plugins((
-            PhysicsPlugin,
-            DeathPlugin,
-            PlayerPlugin,
-            TrapPlugin,
-            SheepPlugin,
-            LevelPlugin,
-        ));
-    let index = app
-        .world()
-        .resource::<LevelLibrary>()
-        .0
-        .iter()
-        .position(|e| e.file == file)
-        .unwrap_or_else(|| panic!("{file} not in the library"));
-    app.insert_resource(CurrentLevel(index));
-    // First frames: load the level and let the wolf settle on the ground.
-    tick(&mut app, 10);
-    app
-}
-
-fn tick(app: &mut App, frames: usize) {
-    for _ in 0..frames {
-        app.update();
-    }
-}
-
-/// World position of a wolf standing in tile (column, row from top) of the current level.
-fn standing_in(app: &App, at: (usize, usize)) -> Vec2 {
-    let library = app.world().resource::<LevelLibrary>();
-    let current = app.world().resource::<CurrentLevel>();
-    let level = &library.0[current.0].level;
-    let (col, row) = level.from_top(at);
-    tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0 - WOLF_HALF_HEIGHT)
-}
-
-fn wolf(app: &mut App) -> (Vec2, Vec2) {
-    let mut q = app
-        .world_mut()
-        .query_filtered::<(&Position, &SpawnPoint), With<Player>>();
-    let (pos, spawn) = q.single(app.world()).expect("exactly one wolf");
-    (pos.0, spawn.0)
-}
-
-fn teleport_wolf(app: &mut App, to: Vec2) {
-    let mut q = app
-        .world_mut()
-        .query_filtered::<(&mut Position, &mut PreviousPosition, &mut Velocity), With<Player>>();
-    let (mut pos, mut prev, mut vel) = q.single_mut(app.world_mut()).expect("one wolf");
-    pos.0 = to;
-    prev.0 = to;
-    vel.0 = Vec2::ZERO;
-}
 
 #[test]
 fn stage_01_spawns_wolf_sheep_and_traps() {
@@ -225,12 +163,40 @@ fn runner_flees_then_can_be_caught() {
         "sheep eaten"
     );
 
-    // After the clear delay the stage loads again (stage_01 is the only stage so far).
+    // After the clear delay the next stage loads (or, on the last stage, the game is won).
     tick(&mut app, 100);
-    let world = app.world_mut();
-    assert_eq!(
-        world.query::<&Sheep>().iter(world).count(),
-        1,
-        "stage reloaded"
+    let won = *app.world().resource::<State<GameState>>().get() == GameState::Won;
+    let stage = app.world().resource::<ActiveStage>().id;
+    assert!(
+        won || stage == 2,
+        "moved on after the clear (stage {stage})"
     );
+}
+
+/// Playtest bug: a run key held while the next stage loaded walked the wolf straight into
+/// the first trap, again after every respawn. A stage now starts still until the run keys
+/// are released; after that, holding them runs as usual.
+#[test]
+fn a_run_key_held_into_a_new_stage_is_ignored_until_released() {
+    let mut app = app_with("stage_01.ron");
+    let (start, _) = wolf(&mut app);
+    key(&mut app, KeyCode::ArrowRight, true);
+    tick(&mut app, 2);
+    // Restart the stage with the key still down (a load, like the next stage after a clear).
+    key(&mut app, KeyCode::KeyR, true);
+    tick(&mut app, 2);
+    key(&mut app, KeyCode::KeyR, false);
+    tick(&mut app, 40);
+    let (held, _) = wolf(&mut app);
+    assert!(
+        (held.x - start.x).abs() < 1.0,
+        "still at the start: {start} -> {held}"
+    );
+
+    key(&mut app, KeyCode::ArrowRight, false);
+    tick(&mut app, 2);
+    key(&mut app, KeyCode::ArrowRight, true);
+    tick(&mut app, 30);
+    let (moved, _) = wolf(&mut app);
+    assert!(moved.x > start.x + 20.0, "runs once pressed again: {moved}");
 }

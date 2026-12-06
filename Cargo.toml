@@ -9,7 +9,8 @@ license = "MIT OR Apache-2.0"
 
 # Bevy is pinned exactly on purpose (see CLAUDE.md). Upgrade only in a dedicated PR.
 # Default features are off to keep the WASM bundle small; add features only when a
-# milestone needs them (e.g. `bevy_ui`/`bevy_text` for the HUD in M3, `png` for art in M4).
+# milestone needs them (e.g. `png` for art in M4). The HUD uses our own bitmap font
+# (src/ui/font.rs) instead of `bevy_ui`/`bevy_text`: smaller bundle and no font license.
 [dependencies]
 bevy = { version = "=0.20.1", default-features = false, features = [
     "std",
@@ -26,11 +27,14 @@ bevy = { version = "=0.20.1", default-features = false, features = [
 ] }
 
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 ron = "0.12"
 
 # Browser-only glue: lets Bevy use the web task pool and web-sys APIs.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
+# localStorage for the save file. Bevy already depends on web-sys; this only adds features.
+web-sys = { version = "0.3", features = ["Window", "Storage"] }
 
 [lints.clippy]
 unwrap_used = "warn"

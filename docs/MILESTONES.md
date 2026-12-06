@@ -54,13 +54,13 @@ Tasks:
 **Goal:** all 10 stages are playable and the death counter works.
 
 Tasks:
-- [ ] Author `stage_02.ron` to `stage_10.ron` following [LEVELS.md](./LEVELS.md)
-- [ ] Implement the remaining trap kinds (`DecoySheep`, `WolfInSheepSkin`, and any new ones)
-- [ ] `DeathPlugin`: counter per stage and total, shown in HUD
-- [ ] `SavePlugin` (basic): save `unlocked_stage` and death counts to localStorage
-- [ ] Stage select and stage progression (locked until previous cleared)
-- [ ] Win screen after stage 10
-- [ ] Internal playtest of all 10 stages, notes on unfair spots
+- [x] Author `stage_02.ron` to `stage_10.ron` following [LEVELS.md](./LEVELS.md)
+- [x] Implement the remaining trap kinds (`DecoySheep`, `WolfInSheepSkin`, and any new ones)
+- [x] `DeathPlugin`: counter per stage and total, shown in HUD
+- [x] `SavePlugin` (basic): save `unlocked_stage` and death counts to localStorage
+- [x] Stage select and stage progression (locked until previous cleared)
+- [x] Win screen after stage 10
+- [x] Internal playtest of all 10 stages, notes on unfair spots (guide: [PLAYTEST.md](./PLAYTEST.md)). Two rounds with an agent on 2026-12-06; every stage cleared in round 2 after the fixes; findings in the M3 pull request
 
 **Done when:** a person can start at stage 1 and reach the win screen, and the death counter stays correct across a reload.
 
@@ -73,7 +73,7 @@ Tasks:
 **Goal:** the game looks and sounds like a finished small game.
 
 Tasks:
-- [ ] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers
+- [ ] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers (wolf, sheep, ground, planks, sky and parallax forest done; trap art next)
 - [ ] Wolf-head logo on the title screen
 - [ ] SFX with jsfxr (jump, death, pickup, sheep trick, stage clear)
 - [ ] Background loop, optional (CC0 or original only)

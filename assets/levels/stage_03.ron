@@ -1,0 +1,44 @@
+// Stage 3: Crumbling Bridge (docs/LEVELS.md). Trust the ground?
+//
+// - The log bridge (cols 7-30) has four 2-tile `fake_ground` patches (Subtle: a shade
+//   darker). They hold 0.4 s, so run across or hop over them.
+// - Two `falling_crate`s (Clear: a rope) hang over the middle. The one at col 39 is the
+//   way up: the ledge at col 41 is 3 tiles high, too high to jump, but from the fallen
+//   crate it is 2. Run under it, keep going to the wall, then use it.
+// - The sheep is a decoy (a `decoy_sheep` trap at col 60, Subtle: flat shadow, never
+//   blinks). The real sheep, a Runner, waits at the far wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 3,
+    name: "Crumbling Bridge",
+    tiles_ascii: r#"
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................................................#
+#........................................##########......................#
+#........................................##########......................#
+#.W.............................C........##########..C...................#
+########..##..##..##..####################################################
+#######........................###########################################
+"#,
+    sheep: (kind: Runner(), at: (69, 14)),
+    traps: [
+        (kind: FakeGround(), at: (8, 15), width: 2, telegraph: Subtle),
+        (kind: FakeGround(), at: (12, 15), width: 2, telegraph: Subtle),
+        (kind: FakeGround(), at: (16, 15), width: 2, telegraph: Subtle),
+        (kind: FakeGround(), at: (20, 15), width: 2, telegraph: Subtle),
+        (kind: FallingCrate(), at: (36, 9), telegraph: Clear),
+        (kind: FallingCrate(), at: (39, 9), telegraph: Clear),
+        (kind: DecoySheep(), at: (60, 14), telegraph: Subtle),
+    ],
+)

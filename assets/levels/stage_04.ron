@@ -1,0 +1,44 @@
+// Stage 4: Swamp Bale (docs/LEVELS.md). Bounce.
+//
+// - Two `bounce_bale`s (Clear: springs) launch the wolf about 5 tiles, the only way onto
+//   the plateaus (cols 10-20 and 35-44), which are 4 tiles above the ground.
+// - The troll: a `hidden_spike` sits on the lip of each plateau (cols 10 and 35). Land on
+//   the middle of the bale and keep holding right: you sail past it. Bounce off the bale's
+//   left edge, or let go of right, and you come down on the lip. One more waits at col 40.
+// - Bale-to-wall distance (3 tiles) and plateau height were tuned with a headless sweep
+//   of take-off points; tests/routes.rs keeps the holding-right route working.
+// - The pit between the plateaus (cols 21-23) is the mud. Mud slowing the sheep is not in
+//   the game yet; the sheep is a plain Runner that stops at the far wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 4,
+    name: "Swamp Bale",
+    tiles_ascii: r#"
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#................................................................#
+#.........###########..............##########....................#
+#.........###########..............##########....................#
+#.........###########..............##########....................#
+#.W.......###########.....C........##########..C.................#
+#####################...##########################################
+#####################...##########################################
+"#,
+    sheep: (kind: Runner(), at: (58, 14)),
+    traps: [
+        (kind: BounceBale(), at: (7, 14), telegraph: Clear),
+        (kind: HiddenSpike(), at: (10, 10), telegraph: Subtle),
+        (kind: BounceBale(), at: (32, 14), telegraph: Clear),
+        (kind: HiddenSpike(), at: (35, 10), telegraph: Subtle),
+        (kind: HiddenSpike(), at: (40, 10), telegraph: Subtle),
+    ],
+)

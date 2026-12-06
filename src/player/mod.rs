@@ -22,6 +22,35 @@ pub struct Player;
 #[derive(Component, Clone, Copy, Debug)]
 pub struct SpawnPoint(pub Vec2);
 
+/// Temporary effects traps put on the wolf. Traps set them; the wolf's control reads them,
+/// counts them down, and a respawn clears them.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
+pub struct ControlEffects {
+    /// Seconds left with left and right swapped (fog patch).
+    pub inverted_s: f32,
+    /// Seconds left unable to move or jump (decoy sheep).
+    pub stunned_s: f32,
+}
+
+impl ControlEffects {
+    /// Input axis after effects: zero while stunned, flipped while inverted.
+    pub fn apply(&self, axis: f32) -> f32 {
+        if self.stunned_s > 0.0 {
+            0.0
+        } else if self.inverted_s > 0.0 {
+            -axis
+        } else {
+            axis
+        }
+    }
+
+    /// Counts the timers down by `dt` seconds.
+    pub fn tick(&mut self, dt: f32) {
+        self.inverted_s = (self.inverted_s - dt).max(0.0);
+        self.stunned_s = (self.stunned_s - dt).max(0.0);
+    }
+}
+
 /// Which way the wolf looks, for the sprite.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Facing {
@@ -29,9 +58,10 @@ pub enum Facing {
     Right,
 }
 
-/// Marks the eye sprite so it can follow [`Facing`].
+/// Marks the placeholder eye sprite so it can follow [`Facing`]. The art plugin hides it
+/// once the wolf has a drawn sprite with its own eye.
 #[derive(Component, Debug)]
-struct WolfEye;
+pub struct WolfEye;
 
 /// How far below the level the wolf may fall before it counts as out of bounds, in px.
 const FALL_OUT_MARGIN: f32 = 64.0;
@@ -58,6 +88,7 @@ pub fn spawn_player(commands: &mut Commands, spawn: Vec2, tuning: &MovementTunin
         .spawn((
             Name::new("Wolf"),
             Player,
+            ControlEffects::default(),
             SpawnPoint(spawn),
             Facing::Right,
             JumpState::default(),
@@ -91,26 +122,38 @@ fn control_player(
     time: Res<Time>,
     tuning: Res<MovementTuning>,
     mut input: ResMut<InputState>,
-    mut players: Query<(&mut Velocity, &mut JumpState, &Contacts, &mut Facing), With<Player>>,
+    mut players: Query<PlayerControl<'_>, With<Player>>,
 ) {
     let dt = time.delta_secs();
-    let jump = JumpInput {
-        pressed: input.jump_pressed,
-        held: input.jump_held,
-    };
-    input.jump_pressed = false;
+    let pressed = std::mem::take(&mut input.jump_pressed);
 
-    for (mut vel, mut jump_state, contacts, mut facing) in &mut players {
+    for (mut vel, mut jump_state, contacts, mut facing, mut effects) in &mut players {
         let grounded = contacts.floor;
-        vel.0.x = horizontal_speed(vel.0.x, input.axis, grounded, dt, &tuning);
+        let stunned = effects.stunned_s > 0.0;
+        let axis = effects.apply(input.axis);
+        effects.tick(dt);
+        let jump = JumpInput {
+            pressed: pressed && !stunned,
+            held: input.jump_held && !stunned,
+        };
+        vel.0.x = horizontal_speed(vel.0.x, axis, grounded, dt, &tuning);
         vel.0.y = step_jump(&mut jump_state, vel.0.y, grounded, jump, dt, &tuning);
-        if input.axis > 0.0 {
+        if axis > 0.0 {
             facing.set_if_neq(Facing::Right);
-        } else if input.axis < 0.0 {
+        } else if axis < 0.0 {
             facing.set_if_neq(Facing::Left);
         }
     }
 }
+
+/// What the control system changes on the wolf.
+type PlayerControl<'a> = (
+    &'a mut Velocity,
+    &'a mut JumpState,
+    &'a Contacts,
+    &'a mut Facing,
+    &'a mut ControlEffects,
+);
 
 fn detect_fall(
     bounds: Res<LevelBounds>,
@@ -136,6 +179,7 @@ type RespawnState<'a> = (
     &'a mut Velocity,
     &'a mut JumpState,
     &'a mut LastGround,
+    &'a mut ControlEffects,
 );
 
 fn respawn_on_death(
@@ -146,8 +190,10 @@ fn respawn_on_death(
     if deaths.read().count() == 0 {
         return;
     }
-    for (spawn, mut pos, mut prev, mut vel, mut jump, mut last_ground) in &mut players {
+    for (spawn, mut pos, mut prev, mut vel, mut jump, mut last_ground, mut effects) in &mut players
+    {
         last_ground.0 = None;
+        *effects = ControlEffects::default();
         pos.0 = spawn.0;
         // Also reset the previous position so the sprite teleports instead of sliding back.
         prev.0 = spawn.0;
@@ -167,5 +213,26 @@ fn update_facing(
             eye.translation.x = offset.x;
             eye.translation.y = offset.y;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn effects_flip_or_freeze_input_and_wear_off() {
+        let mut fx = ControlEffects {
+            inverted_s: 0.5,
+            stunned_s: 0.0,
+        };
+        assert_eq!(fx.apply(1.0), -1.0);
+        fx.tick(0.6);
+        assert_eq!(fx.apply(1.0), 1.0);
+        fx.stunned_s = 1.0;
+        fx.inverted_s = 1.0;
+        assert_eq!(fx.apply(-1.0), 0.0, "stun wins over inversion");
+        fx.tick(2.0);
+        assert_eq!(fx, ControlEffects::default());
     }
 }

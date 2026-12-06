@@ -23,6 +23,11 @@ struct CameraFocus(Vec2);
 /// (`docs/GAME_DESIGN.md` section 5).
 const FOLLOW_LERP: f32 = 0.12;
 
+/// The system that moves the camera each frame. Things placed relative to the camera
+/// (parallax) run after it.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct CameraFollow;
+
 /// Spawns the camera and keeps its scale and viewport in sync with the window.
 pub struct CameraPlugin;
 
@@ -33,6 +38,7 @@ impl Plugin for CameraPlugin {
             .add_systems(
                 PostUpdate,
                 follow_player
+                    .in_set(CameraFollow)
                     .after(sync_transforms)
                     .before(TransformSystems::Propagate),
             );

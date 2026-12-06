@@ -26,6 +26,8 @@ pub struct AsciiLevel {
     /// Wolf spawn tile, counted from the bottom-left.
     pub spawn: (usize, usize),
     pub solids: Vec<SolidRun>,
+    /// One-way platforms (`=`): solid from above only, so the wolf can jump up through them.
+    pub platforms: Vec<SolidRun>,
     /// Checkpoint tiles, counted from the bottom-left, in reading order.
     pub checkpoints: Vec<(usize, usize)>,
 }
@@ -36,6 +38,20 @@ impl AsciiLevel {
         self.solids
             .iter()
             .any(|run| run.row == row && (run.col..run.col + run.len).contains(&col))
+    }
+}
+
+impl AsciiLevel {
+    /// True if tile (`col`, `row` counted from the bottom) is a one-way platform.
+    pub fn is_platform(&self, col: usize, row: usize) -> bool {
+        self.platforms
+            .iter()
+            .any(|run| run.row == row && (run.col..run.col + run.len).contains(&col))
+    }
+
+    /// True if something can stand on tile (`col`, `row`): ground or a platform.
+    pub fn is_floor(&self, col: usize, row: usize) -> bool {
+        self.is_solid(col, row) || self.is_platform(col, row)
     }
 }
 
@@ -65,7 +81,7 @@ impl std::error::Error for ParseError {}
 
 /// Parses a layout. Lines are top to bottom; blank lines and lines starting with `;` are ignored.
 ///
-/// Tiles: `#` solid, `.` or space air, `W` wolf spawn, `C` checkpoint.
+/// Tiles: `#` solid, `=` one-way platform, `.` or space air, `W` wolf spawn, `C` checkpoint.
 pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let rows: Vec<&str> = text
         .lines()
@@ -80,25 +96,38 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let width = rows.iter().map(|r| r.chars().count()).max().unwrap_or(0);
     let mut spawn = None;
     let mut solids = Vec::new();
+    let mut platforms = Vec::new();
     let mut checkpoints = Vec::new();
 
     for (line_idx, line) in rows.iter().enumerate() {
         let row = height - 1 - line_idx;
-        let mut run_start: Option<usize> = None;
+        // The run being built: its tile char and first column.
+        let mut run: Option<(char, usize)> = None;
+        let mut flush = |run: &mut Option<(char, usize)>, end: usize| {
+            if let Some((kind, start)) = run.take() {
+                let out = if kind == '#' {
+                    &mut solids
+                } else {
+                    &mut platforms
+                };
+                out.push(SolidRun {
+                    col: start,
+                    row,
+                    len: end - start,
+                });
+            }
+        };
         let mut col = 0;
         for ch in line.chars() {
             match ch {
-                '#' => {
-                    run_start.get_or_insert(col);
+                '#' | '=' => {
+                    if run.is_some_and(|(kind, _)| kind != ch) {
+                        flush(&mut run, col);
+                    }
+                    run.get_or_insert((ch, col));
                 }
                 '.' | ' ' | 'W' | 'C' => {
-                    if let Some(start) = run_start.take() {
-                        solids.push(SolidRun {
-                            col: start,
-                            row,
-                            len: col - start,
-                        });
-                    }
+                    flush(&mut run, col);
                     if ch == 'W' {
                         if spawn.is_some() {
                             return Err(ParseError::MultipleSpawns);
@@ -119,13 +148,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
             }
             col += 1;
         }
-        if let Some(start) = run_start {
-            solids.push(SolidRun {
-                col: start,
-                row,
-                len: col - start,
-            });
-        }
+        flush(&mut run, col);
     }
 
     Ok(AsciiLevel {
@@ -133,6 +156,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
         height,
         spawn: spawn.ok_or(ParseError::MissingSpawn)?,
         solids,
+        platforms,
         checkpoints,
     })
 }
@@ -161,6 +185,22 @@ mod tests {
                 },
             ]
         );
+    }
+
+    #[test]
+    fn separates_one_way_platforms_from_ground() {
+        let level = parse("W.==#\n#####\n").unwrap();
+        assert_eq!(
+            level.platforms,
+            vec![SolidRun {
+                col: 2,
+                row: 1,
+                len: 2
+            }]
+        );
+        assert!(level.is_solid(4, 1));
+        assert!(!level.is_solid(2, 1), "platforms are not solid ground");
+        assert!(level.is_platform(3, 1));
     }
 
     #[test]

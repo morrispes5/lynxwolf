@@ -5,14 +5,18 @@
 //! so it can be unit tested without spinning up a Bevy app.
 
 pub mod app;
+pub mod art;
 pub mod camera;
 pub mod config;
 pub mod death;
+pub mod flow;
 pub mod level;
 pub mod physics;
 pub mod player;
+pub mod save;
 pub mod sheep;
 pub mod traps;
+pub mod ui;
 
 use bevy::prelude::*;
 

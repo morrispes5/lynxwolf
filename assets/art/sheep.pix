@@ -1,0 +1,52 @@
+// The sheep, facing right (flipped in game when it runs left). 14x10, feet on the
+// bottom row, drawn around the 12x10 hitbox. Original art for Lynxwolf.
+k #23252c
+w #f2f2f2
+s #c4c7ce
+f #3a3f4b
+e #ffffff
+d #5c6068
+= idle_0
+..kk.kkk.k....
+.kwwkwwwkwk...
+kwwwwwwwwwkkk.
+kwwwwwwwwkfffk
+kwwwwwwwwkfefk
+kswwwwwwwkfffk
+ksswwwwwsskfk.
+.kssssssssk...
+..d..d...d..d.
+..d..d...d..d.
+= idle_1
+..kk.kkk.k....
+.kwwkwwwkwk...
+kwwwwwwwwwkkk.
+kwwwwwwwwkfffk
+kwwwwwwwwkfffk
+kswwwwwwwkfffk
+ksswwwwwsskfk.
+.kssssssssk...
+..d..d...d..d.
+..d..d...d..d.
+= run_0
+..kk.kkk.k....
+.kwwkwwwkwk...
+kwwwwwwwwwkkk.
+kwwwwwwwwkfffk
+kwwwwwwwwkfefk
+kswwwwwwwkfffk
+ksswwwwwsskfk.
+.kssssssssk...
+.d....d.d....d
+d......dd.....
+= run_1
+..............
+..kk.kkk.k....
+.kwwkwwwkwk...
+kwwwwwwwwwkkk.
+kwwwwwwwwkfffk
+kwwwwwwwwkfefk
+kswwwwwwwkfffk
+ksswwwwwsskfk.
+.kssssssssk...
+...dd....dd...

@@ -3,14 +3,18 @@
 use bevy::prelude::*;
 use bevy::window::WindowResolution;
 
+use crate::art::ArtPlugin;
 use crate::camera::CameraPlugin;
 use crate::config::{FIXED_HZ, VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathPlugin;
+use crate::flow::FlowPlugin;
 use crate::level::LevelPlugin;
 use crate::physics::PhysicsPlugin;
 use crate::player::PlayerPlugin;
+use crate::save::SavePlugin;
 use crate::sheep::SheepPlugin;
 use crate::traps::TrapPlugin;
+use crate::ui::UiPlugin;
 
 /// Root plugin that assembles the whole game.
 pub struct AppPlugin;
@@ -46,6 +50,11 @@ impl Plugin for AppPlugin {
             SheepPlugin,
             LevelPlugin,
             CameraPlugin,
+            SavePlugin::default(),
+            FlowPlugin::default(),
+            UiPlugin,
+            // Last: it only dresses what the gameplay plugins spawn.
+            ArtPlugin,
         ));
     }
 }

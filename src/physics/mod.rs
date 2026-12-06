@@ -1,10 +1,11 @@
 //! `PhysicsPlugin`: gravity and AABB collision against static `Solid` tiles, on a fixed timestep.
 
 pub mod aabb;
+pub mod stomp;
 
 use bevy::prelude::*;
 
-use aabb::{Aabb, Contacts, move_and_collide};
+use aabb::{Aabb, Contacts, move_and_collide_with};
 
 /// Position of a physics body's center in world pixels. Gameplay reads and writes this,
 /// never `Transform`; rendering derives `Transform` from it (see [`sync_transforms`]).
@@ -24,9 +25,14 @@ pub struct Velocity(pub Vec2);
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LastGround(pub Option<Entity>);
 
+/// Extra velocity from the world (wind), in px/s, added to this tick's move and then
+/// cleared. Traps add to it; nothing else needs to undo it.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
+pub struct Push(pub Vec2);
+
 /// Collision box half extents for a moving body.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
-#[require(Position, PreviousPosition, Velocity, Contacts, LastGround)]
+#[require(Position, PreviousPosition, Velocity, Contacts, LastGround, Push)]
 pub struct Body {
     pub half: Vec2,
 }
@@ -36,6 +42,17 @@ pub struct Body {
 #[require(Position)]
 pub struct Solid {
     pub half: Vec2,
+}
+
+/// Makes a `Solid` a one-way platform: it only holds bodies landing on it from above.
+#[derive(Component, Clone, Copy, Debug, Default)]
+pub struct OneWay;
+
+/// A moving solid that takes bodies standing on it along. Whoever moves the solid writes
+/// how far it moved this tick (in `PhysicsSet::Control`).
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
+pub struct Carrier {
+    pub delta: Vec2,
 }
 
 /// Bodies affected by gravity.
@@ -120,28 +137,85 @@ fn apply_gravity(
     }
 }
 
+/// Every solid this tick, split by kind, with the entity for "what am I standing on".
+struct SolidSet {
+    entities: Vec<Entity>,
+    boxes: Vec<Aabb>,
+    one_way: Vec<bool>,
+}
+
+impl SolidSet {
+    fn split(&self, skip: Option<Entity>) -> (Vec<Aabb>, Vec<Aabb>) {
+        let mut full = Vec::new();
+        let mut platforms = Vec::new();
+        for ((e, b), one_way) in self.entities.iter().zip(&self.boxes).zip(&self.one_way) {
+            if Some(*e) == skip {
+                continue;
+            }
+            if *one_way {
+                platforms.push(*b);
+            } else {
+                full.push(*b);
+            }
+        }
+        (full, platforms)
+    }
+}
+
+type SolidQuery<'a> = (
+    Entity,
+    &'a Position,
+    &'a Solid,
+    Option<&'a OneWay>,
+    Option<&'a Carrier>,
+);
+type BodyQuery<'a> = (
+    &'a mut Position,
+    &'a mut Velocity,
+    &'a Body,
+    &'a mut Contacts,
+    &'a mut LastGround,
+    &'a mut Push,
+);
+
 fn move_bodies(
     time: Res<Time>,
-    solids: Query<(Entity, &Position, &Solid), Without<Body>>,
-    mut bodies: Query<(
-        &mut Position,
-        &mut Velocity,
-        &Body,
-        &mut Contacts,
-        &mut LastGround,
-    )>,
+    solids: Query<SolidQuery<'_>, Without<Body>>,
+    mut bodies: Query<BodyQuery<'_>>,
 ) {
     let dt = time.delta_secs();
-    // Collected per tick; fine for the small test levels. A spatial grid can replace this
-    // if a stage ever has thousands of solid tiles.
-    let solid_boxes: Vec<(Entity, Aabb)> = solids
-        .iter()
-        .map(|(entity, pos, solid)| (entity, Aabb::new(pos.0, solid.half)))
-        .collect();
-    let boxes: Vec<Aabb> = solid_boxes.iter().map(|(_, b)| *b).collect();
+    // Collected per tick; fine for our stage sizes. A spatial grid can replace this if a
+    // stage ever has thousands of solid runs.
+    let set = SolidSet {
+        entities: solids.iter().map(|s| s.0).collect(),
+        boxes: solids
+            .iter()
+            .map(|(_, pos, solid, ..)| Aabb::new(pos.0, solid.half))
+            .collect(),
+        one_way: solids.iter().map(|s| s.3.is_some()).collect(),
+    };
+    let (full, platforms) = set.split(None);
 
-    for (mut pos, mut vel, body, mut contacts, mut last_ground) in &mut bodies {
-        let (center, hit) = move_and_collide(Aabb::new(pos.0, body.half), vel.0 * dt, &boxes);
+    for (mut pos, mut vel, body, mut contacts, mut last_ground, mut push) in &mut bodies {
+        // Ride a moving platform: move with it first, against everything but the platform.
+        let ride = last_ground
+            .0
+            .filter(|_| contacts.floor)
+            .and_then(|e| solids.get(e).ok())
+            .and_then(|s| s.4.map(|c| (s.0, c.delta)));
+        if let Some((carrier, delta)) = ride
+            && delta != Vec2::ZERO
+        {
+            let (others, others_one_way) = set.split(Some(carrier));
+            let (center, _) =
+                move_and_collide_with(Aabb::new(pos.0, body.half), delta, &others, &others_one_way);
+            pos.0 = center;
+        }
+
+        let step = (vel.0 + push.0) * dt;
+        push.0 = Vec2::ZERO;
+        let (center, hit) =
+            move_and_collide_with(Aabb::new(pos.0, body.half), step, &full, &platforms);
         pos.0 = center;
         if (hit.left && vel.0.x < 0.0) || (hit.right && vel.0.x > 0.0) {
             vel.0.x = 0.0;
@@ -152,7 +226,8 @@ fn move_bodies(
         *contacts = hit;
         if hit.floor {
             let feet = Aabb::new(center, body.half);
-            if let Some((entity, _)) = solid_boxes.iter().find(|(_, s)| feet.is_standing_on(s)) {
+            let under = set.boxes.iter().position(|s| feet.is_standing_on(s));
+            if let Some(entity) = under.and_then(|i| set.entities.get(i)) {
                 last_ground.0 = Some(*entity);
             }
         }

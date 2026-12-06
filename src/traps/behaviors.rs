@@ -153,12 +153,20 @@ pub fn reset_traps_on_death(
     }
     for (entity, mut trap, mut pos, ground, spike) in &mut traps {
         // A fall counts as this trap's kill when the wolf last stood on it and it dropped.
-        let dropped = ground.as_ref().is_some_and(|g| !g.0.is_solid());
+        // Moving, vanishing, and launching floors also count the falls they cause.
+        let dropped = ground.as_ref().is_some_and(|g| !g.0.is_solid())
+            || matches!(
+                trap.kind,
+                TrapKind::TrollPlatform { .. }
+                    | TrapKind::GhostBlocks { .. }
+                    | TrapKind::BounceBale { .. }
+            );
         let kills = causes
             .iter()
             .filter(|c| match c {
                 DeathCause::Trap(e) => *e == entity,
                 DeathCause::Fell { last_ground } => dropped && *last_ground == Some(entity),
+                DeathCause::Bitten => false,
             })
             .count() as u32;
         if kills > 0 {
@@ -182,6 +190,16 @@ pub fn reset_traps_on_death(
     }
 }
 
+/// Brightness factor for fake ground at a telegraph strength: darker than real ground.
+/// Subtle is a near-match on purpose. The art plugin tints its tiles with this too.
+pub fn fake_ground_shade(level: Telegraph) -> f32 {
+    match level {
+        Telegraph::None => 1.0,
+        Telegraph::Subtle => 0.88,
+        Telegraph::Clear => 0.65,
+    }
+}
+
 /// Draws each trap's hint at its current strength. Runs when a trap's death count changes.
 pub fn show_telegraphs(
     mut traps: Query<(&Trap, &mut Sprite, Option<&Children>), Changed<Trap>>,
@@ -191,12 +209,7 @@ pub fn show_telegraphs(
         let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
         match trap.kind {
             TrapKind::FakeGround { .. } => {
-                // Darker than real ground. Subtle is a near-match on purpose.
-                let darken = match level {
-                    Telegraph::None => 1.0,
-                    Telegraph::Subtle => 0.88,
-                    Telegraph::Clear => 0.65,
-                };
+                let darken = fake_ground_shade(level);
                 let base = palette::STONE.to_srgba();
                 sprite.color =
                     Color::srgb(base.red * darken, base.green * darken, base.blue * darken);
@@ -214,6 +227,8 @@ pub fn show_telegraphs(
                     }
                 }
             }
+            // The newer kinds draw their hints every frame in their own systems.
+            _ => {}
         }
     }
 }

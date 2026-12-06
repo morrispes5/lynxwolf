@@ -50,7 +50,8 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | `SavePlugin` | localStorage read/write for progress and deaths |
 | `AudioPlugin` | SFX and music playback |
 | `UiPlugin` | HUD (death counter, stage name) |
-| `FxPlugin` | Fog layers, parallax, screen shake (visual only, no gameplay) |
+| `ArtPlugin` | Pixel art over the placeholders, sprite animation, sky and parallax forest (visual only, no gameplay) |
+| `FxPlugin` | Screen shake and other effects (visual only, no gameplay) |
 
 Rule: a plugin does not reach into another plugin's internal components. It talks through events or public components.
 
@@ -63,8 +64,7 @@ lynxwolf/
 ├── index.html                  # Trunk entry point
 ├── Trunk.toml                  # Trunk build config
 ├── assets/
-│   ├── sprites/                # PNG spritesheets (CC0 or own)
-│   ├── tiles/
+│   ├── art/                    # Original pixel art as text (.pix), built into the binary
 │   ├── audio/                  # .ogg / .wav (jsfxr exports)
 │   ├── fonts/
 │   └── levels/
@@ -79,34 +79,64 @@ lynxwolf/
 │   ├── components.rs           # Shared components
 │   ├── events.rs               # Shared events
 │   ├── resources.rs            # Shared resources
+│   ├── flow.rs                 # FlowPlugin: GameState, stage select and win screen logic
 │   ├── level/
-│   │   ├── mod.rs              # LevelPlugin
+│   │   ├── mod.rs              # LevelPlugin: load, spawn, restart, advance
+│   │   ├── ascii.rs            # tiles_ascii grid parser
 │   │   ├── data.rs             # Serde structs for level files
-│   │   └── loader.rs           # Load and spawn a stage
+│   │   ├── validate.rs         # Design rules checked at load
+│   │   ├── library.rs          # All level files, embedded by build.rs
+│   │   └── checkpoint.rs
 │   ├── player/
 │   │   ├── mod.rs
 │   │   ├── input.rs
 │   │   └── movement.rs
 │   ├── physics/
-│   │   ├── mod.rs
-│   │   └── aabb.rs             # Collision math
+│   │   ├── mod.rs              # Bodies, solids, one-way platforms, carriers, push
+│   │   ├── aabb.rs             # Collision math
+│   │   └── stomp.rs            # Stomp-or-bite contact rule (traps and sheep)
 │   ├── traps/
-│   │   ├── mod.rs              # TrapPlugin
-│   │   ├── kinds.rs            # TrapKind enum and data
-│   │   └── behaviors.rs        # Trigger and effect systems
+│   │   ├── mod.rs              # TrapPlugin: system order
+│   │   ├── kinds.rs            # TrapKind enum (+ kinds/defaults.rs), telegraph rules
+│   │   ├── classic.rs          # fake_ground and hidden_spike state machines
+│   │   ├── timeline.rs         # Pure timing logic: cycles, drops, platform paths
+│   │   ├── spawn.rs            # Size, position, and placeholder art per kind
+│   │   ├── mech.rs             # Shared runtime state, hazards, reset on death
+│   │   ├── behaviors.rs        # fake_ground, hidden_spike, telegraph upgrades
+│   │   ├── droppers.rs         # falling_crate, ceiling_fangs, iron_gate
+│   │   ├── cycles.rs           # flame_jet, ghost_blocks, wind_gust
+│   │   ├── movers.rs           # troll_platform, bounce_bale
+│   │   └── lures.rs            # fog_inverter, decoy_sheep, wolf_in_sheep_skin, fake_checkpoint
 │   ├── sheep/
 │   │   ├── mod.rs
 │   │   └── ai.rs
+│   ├── art/                    # ArtPlugin (app only, never in headless tests)
+│   │   ├── mod.rs              # Decodes the .pix sheets into images at startup
+│   │   ├── pix.rs              # The .pix text format parser
+│   │   ├── actors.rs           # Wolf and sheep frames picked from motion
+│   │   ├── terrain.rs          # Ground tiles (mossy top where open above), planks
+│   │   ├── forest.rs           # Generated sky gradient, pine and fog strips
+│   │   └── backdrop.rs         # Places the sky and scrolls the parallax rows
 │   ├── death.rs                # DeathPlugin
-│   ├── save.rs                 # SavePlugin, localStorage wrapper
+│   ├── save.rs                 # SavePlugin, save format (JSON) and progress
+│   ├── save/
+│   │   ├── store.rs            # localStorage (web) / file (native) / memory (tests)
+│   │   └── tests.rs
 │   ├── audio.rs
 │   ├── ui/
 │   │   ├── mod.rs
+│   │   ├── font.rs             # Original 3x5 bitmap font, CPU rasterizer
+│   │   ├── text.rs             # PixelText: a sprite showing one line of text
 │   │   ├── hud.rs
 │   │   └── menu.rs
 │   └── fx.rs
 └── tests/
-    └── level_parse.rs          # Every level file parses and is solvable in shape
+    ├── level_parse.rs          # Every level file parses and passes the design rules
+    ├── gameplay.rs             # Headless: M2 traps, checkpoints, sheep
+    ├── traps.rs                # Headless: each M3 trap on the dev level trap_lab.ron
+    ├── routes.rs               # Key-press routes: stage 6 gust, bales, gates, ghost pits
+    ├── progress.rs             # Save, unlock rules, stage list, full run to the win screen
+    └── art.rs                  # ArtPlugin dresses every level, also after a level switch
 ```
 
 Keep each file small. If a file passes about 300 lines, split it.
@@ -164,7 +194,7 @@ pub struct Trap {
 }
 ```
 
-Each trap kind gets one system in `traps/behaviors.rs`. Adding a new trap = add a variant + one behavior system + one entry in level data.
+Each trap family gets one behavior system (see the `traps/` files above). The real enum is in `src/traps/kinds.rs`; the sketch above is the original plan. Adding a new trap = add a variant + its pure step logic + one behavior system + a spawn arm + one entry in level data.
 
 Rule for design: every trap must **telegraph** at least once (a hint, a sound, or a visual clue) so that the trick feels fair. This is a design rule, not a code rule, but add it to the trap catalog in [LEVELS.md](./LEVELS.md).
 
@@ -205,16 +235,20 @@ Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems b
 }
 ```
 
-- Version field allows migration later.
-- `SavePlugin` writes on: stage cleared, death (throttled), and game exit.
+- Version field allows migration later. A save with an unknown version or broken JSON is ignored (logged) and the game starts fresh.
+- `SavePlugin` writes every change in the frame it happens (death, stage cleared) and on game exit. On the web the tab can be reloaded or closed without warning, so nothing is held back. A failed write (storage blocked or full) is retried after 2 s.
+- Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.
+- The native build saves to `lynxwolf.save.json` in the working directory (git-ignored).
 - Wrap localStorage calls in a function that returns `Result` so a blocked storage (private mode) does not crash the game.
 
 ## 10. Rendering and assets
 
 - 2D camera, pixel-perfect: set the render target to a fixed low resolution (for example 320x180 or 480x270) and scale up with integer scaling. This keeps pixel art sharp.
-- Use texture atlases for sprites. Keep total spritesheet size small (each PNG under 1 MB).
-- Fog: layered semi-transparent sprites moving slowly, plus a vignette. Keep it cheap: no per-pixel shaders in v1.
-- Load assets through Bevy's `AssetServer`. Mark all stage assets as needed-by-level so they can be unloaded when not used (optional).
+- Gameplay spawns plain colored rectangles, so headless tests need no textures. `ArtPlugin` (added only in `app.rs`) "dresses" them when they appear: it swaps in images, animates the wolf and the sheep from their motion, splits ground runs into tiles and builds the backdrop. Gameplay never reads art.
+- Never remove a placeholder's `Sprite` to hide it: Bevy 0.20 draws sprites through a `Mesh2d` it attaches once, and that mesh keeps drawing the old rectangle after the `Sprite` is gone. Shrink it to `custom_size = Some(Vec2::ZERO)` instead (`tests/art.rs` checks this).
+- Art is text (`assets/art/*.pix`: palette lines, then `= name` and rows of palette characters) embedded with `include_str!` and decoded on the CPU at startup. No image decoder feature, no extra web requests, and unit tests check every frame the code names exists at the right size.
+- The sky and the pine strips are generated from fixed seeds (`art/forest.rs`). Parallax rows are tiled sprites; each copies a fraction of the camera's motion and snaps to whole pixels.
+- Fog: layered semi-transparent sprites moving slowly. Keep it cheap: no per-pixel shaders in v1.
 
 ## 11. Input
 
