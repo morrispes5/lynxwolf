@@ -7,6 +7,8 @@ use bevy::prelude::*;
 
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
 use lynxwolf::config::TILE_SIZE;
+use lynxwolf::flow::GameState;
+use lynxwolf::level::ActiveStage;
 use lynxwolf::physics::Position;
 use lynxwolf::player::Player;
 use lynxwolf::sheep::Sheep;
@@ -158,12 +160,12 @@ fn runner_flees_then_can_be_caught() {
         "sheep eaten"
     );
 
-    // After the clear delay the stage loads again (stage_01 is the only stage so far).
+    // After the clear delay the next stage loads (or, on the last stage, the game is won).
     tick(&mut app, 100);
-    let world = app.world_mut();
-    assert_eq!(
-        world.query::<&Sheep>().iter(world).count(),
-        1,
-        "stage reloaded"
+    let won = *app.world().resource::<State<GameState>>().get() == GameState::Won;
+    let stage = app.world().resource::<ActiveStage>().id;
+    assert!(
+        won || stage == 2,
+        "moved on after the clear (stage {stage})"
     );
 }

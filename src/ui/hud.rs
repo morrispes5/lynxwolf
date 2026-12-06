@@ -10,7 +10,9 @@ use bevy::sprite::Anchor;
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathCounter;
+use crate::flow::GameState;
 use crate::level::ActiveStage;
+use crate::sheep::StageCleared;
 use crate::ui::font::{GLYPH_HEIGHT, SKULL};
 use crate::ui::text::PixelText;
 
@@ -36,6 +38,16 @@ struct TotalDeathsLabel;
 #[derive(Component, Debug)]
 struct StageBanner(Timer);
 
+/// "CAUGHT!" panel shown between the catch and the next stage.
+#[derive(Component, Debug)]
+struct ClearPanel(Timer);
+
+#[derive(Component, Debug)]
+struct ClearDeathsLabel;
+
+/// How long the clear panel stays up: as long as the level waits before moving on.
+const CLEAR_PANEL_S: f32 = 1.5;
+
 /// Spawns and updates the HUD.
 pub struct HudPlugin;
 
@@ -47,6 +59,8 @@ impl Plugin for HudPlugin {
                 spawn_hud.run_if(not(any_with_component::<HudRoot>)),
                 update_counters,
                 show_banner,
+                show_clear_panel,
+                hud_visibility,
             )
                 .chain(),
         );
@@ -97,6 +111,24 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                     Transform::from_xyz(0.0, top, 0.0),
                     Visibility::Hidden,
                 ),
+                (
+                    ClearPanel(Timer::from_seconds(CLEAR_PANEL_S, TimerMode::Once)),
+                    Transform::from_xyz(0.0, 24.0, 0.0),
+                    Visibility::Hidden,
+                    children![
+                        (
+                            PixelText::new("CAUGHT!", 3, palette::SHEEP_WHITE),
+                            Anchor::CENTER,
+                            Transform::default(),
+                        ),
+                        (
+                            ClearDeathsLabel,
+                            PixelText::new("", 1, palette::AMBER),
+                            Anchor::CENTER,
+                            Transform::from_xyz(0.0, -22.0, 0.0),
+                        ),
+                    ],
+                ),
             ],
         ));
     });
@@ -139,6 +171,43 @@ fn show_banner(
         if banner.0.tick(time.delta()).just_finished() {
             *visibility = Visibility::Hidden;
         }
+    }
+}
+
+fn show_clear_panel(
+    time: Res<Time>,
+    mut cleared: MessageReader<StageCleared>,
+    counter: Res<DeathCounter>,
+    stage: Res<ActiveStage>,
+    mut panels: Query<(&mut ClearPanel, &mut Visibility)>,
+    mut labels: Query<&mut PixelText, With<ClearDeathsLabel>>,
+) {
+    let caught = cleared.read().last().copied();
+    for (mut panel, mut visibility) in &mut panels {
+        if let Some(clear) = caught {
+            let deaths = counter.stage(clear.stage);
+            for mut label in &mut labels {
+                set_text(&mut label, format!("{SKULL} {deaths} ON THIS STAGE"));
+            }
+            panel.0.reset();
+            *visibility = Visibility::Inherited;
+        }
+        let expired = panel.0.tick(time.delta()).just_finished();
+        if expired || (stage.is_changed() && caught.is_none()) {
+            *visibility = Visibility::Hidden;
+        }
+    }
+}
+
+/// The HUD belongs to `Playing`; menus draw their own text.
+fn hud_visibility(state: Res<State<GameState>>, mut roots: Query<&mut Visibility, With<HudRoot>>) {
+    let wanted = if *state.get() == GameState::Playing {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for mut visibility in &mut roots {
+        visibility.set_if_neq(wanted);
     }
 }
 

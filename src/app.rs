@@ -6,6 +6,7 @@ use bevy::window::WindowResolution;
 use crate::camera::CameraPlugin;
 use crate::config::{FIXED_HZ, VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathPlugin;
+use crate::flow::FlowPlugin;
 use crate::level::LevelPlugin;
 use crate::physics::PhysicsPlugin;
 use crate::player::PlayerPlugin;
@@ -49,6 +50,7 @@ impl Plugin for AppPlugin {
             LevelPlugin,
             CameraPlugin,
             SavePlugin::default(),
+            FlowPlugin::default(),
             UiPlugin,
         ));
     }

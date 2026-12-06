@@ -8,6 +8,7 @@ pub mod app;
 pub mod camera;
 pub mod config;
 pub mod death;
+pub mod flow;
 pub mod level;
 pub mod physics;
 pub mod player;

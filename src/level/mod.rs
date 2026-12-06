@@ -4,20 +4,21 @@
 pub mod ascii;
 pub mod checkpoint;
 pub mod data;
+pub mod library;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::config::{TILE_SIZE, palette};
+use crate::flow::GameState;
 use crate::physics::{PhysicsSet, Position, Solid};
 use crate::player::input::InputState;
 use crate::player::{spawn_player, tuning::MovementTuning};
 use crate::sheep::{StageCleared, spawn_sheep};
 use crate::traps::{TrapPlacement, spawn_trap};
 use checkpoint::{color_flags, spawn_checkpoint, touch_checkpoints};
-use data::{Level, parse_level};
-
-include!(concat!(env!("OUT_DIR"), "/levels.rs"));
+use data::Level;
+pub use library::{LEVEL_FILES, LevelLibrary, LibraryEntry, StageInfo};
 
 /// World-space rectangle covered by the current level, in px. The camera and the
 /// fall-out check use it.
@@ -39,61 +40,6 @@ impl Default for LevelBounds {
 /// Marks every entity that belongs to the loaded stage, so a reload can despawn them together.
 #[derive(Component, Debug, Default)]
 pub struct StageEntity;
-
-/// One embedded level file that parsed and passed validation.
-#[derive(Debug)]
-pub struct LibraryEntry {
-    pub file: &'static str,
-    pub level: Level,
-}
-
-/// All playable levels, parsed once at startup (we never re-read files on a reset).
-#[derive(Resource, Debug, Default)]
-pub struct LevelLibrary(pub Vec<LibraryEntry>);
-
-impl LevelLibrary {
-    /// Parses every embedded level. Broken files are logged and left out, so one bad
-    /// file cannot take the whole game down. `tests/level_parse.rs` keeps them from shipping.
-    pub fn load() -> Self {
-        let mut entries = Vec::new();
-        for (file, text) in LEVEL_FILES {
-            match parse_level(text) {
-                Ok(level) => entries.push(LibraryEntry { file, level }),
-                Err(err) => error!("level {file} skipped: {err}"),
-            }
-        }
-        Self(entries)
-    }
-
-    /// Index of the first real stage (a `stage_XX.ron` file), if any.
-    fn first_stage(&self) -> usize {
-        self.0
-            .iter()
-            .position(|e| e.file.starts_with("stage_"))
-            .unwrap_or(0)
-    }
-
-    /// Highest stage id in the library: clearing it finishes the game.
-    pub fn last_stage_id(&self) -> u32 {
-        self.0
-            .iter()
-            .filter(|e| e.file.starts_with("stage_"))
-            .map(|e| e.level.data.id)
-            .max()
-            .unwrap_or(1)
-    }
-
-    /// The stage after `index`, or `index` itself when it is the last one.
-    /// Dev levels (not named `stage_XX`) are skipped. Real progression comes in M3.
-    fn next_stage(&self, index: usize) -> usize {
-        self.0
-            .iter()
-            .enumerate()
-            .skip(index + 1)
-            .find(|(_, e)| e.file.starts_with("stage_"))
-            .map_or(index, |(i, _)| i)
-    }
-}
 
 /// The level on screen, by its id from the level file. Death counting, saves, and the HUD
 /// read it; only `LevelPlugin` writes it.
@@ -138,8 +84,11 @@ impl Plugin for LevelPlugin {
                     load_level.run_if(resource_changed::<CurrentLevel>),
                     color_flags,
                 )
-                    .chain(),
+                    .chain()
+                    .run_if(in_state(GameState::Playing)),
             )
+            .add_systems(OnEnter(GameState::Playing), reload_current)
+            .add_systems(OnExit(GameState::Playing), unload_level)
             .add_systems(FixedUpdate, touch_checkpoints.in_set(PhysicsSet::Interact));
     }
 }
@@ -152,13 +101,35 @@ pub fn tile_center(col: usize, row: usize) -> Vec2 {
     )
 }
 
-/// `R` restarts the stage. `Tab` jumps to the next level file, including dev levels such as
-/// `sandbox.ron`; it is a stand-in until the M3 stage select.
+/// Entering `Playing` always (re)loads, even when the same stage is picked again.
+fn reload_current(mut current: ResMut<CurrentLevel>) {
+    current.set_changed();
+}
+
+fn unload_level(
+    mut commands: Commands,
+    old: Query<Entity, With<StageEntity>>,
+    mut delay: ResMut<ClearDelay>,
+) {
+    for entity in &old {
+        commands.entity(entity).despawn();
+    }
+    delay.0 = None;
+}
+
+/// `R` restarts the stage, `Escape` goes back to the stage select. `Tab` jumps to the next
+/// level file, dev levels such as `sandbox.ron` included, ignoring locks: a playtest
+/// shortcut, to be removed before release (M4).
 fn handle_level_keys(
     mut input: ResMut<InputState>,
     library: Res<LevelLibrary>,
     mut current: ResMut<CurrentLevel>,
+    mut next_state: ResMut<NextState<GameState>>,
 ) {
+    if std::mem::take(&mut input.back_pressed) {
+        next_state.set(GameState::StageSelect);
+        return;
+    }
     if std::mem::take(&mut input.restart_pressed) {
         current.set_changed();
     }
@@ -173,6 +144,7 @@ fn advance_after_clear(
     mut delay: ResMut<ClearDelay>,
     library: Res<LevelLibrary>,
     mut current: ResMut<CurrentLevel>,
+    mut next_state: ResMut<NextState<GameState>>,
 ) {
     if cleared.read().count() > 0 && delay.0.is_none() {
         info!("stage cleared");
@@ -182,9 +154,14 @@ fn advance_after_clear(
         && timer.tick(time.delta()).just_finished()
     {
         delay.0 = None;
-        current.0 = library.next_stage(current.0);
-        // Reload even when this was the last stage.
-        current.set_changed();
+        let next = library.next_stage(current.0);
+        if library.is_stage(current.0) && next == current.0 {
+            // The last stage: the game is won.
+            next_state.set(GameState::Won);
+        } else {
+            current.0 = next;
+            current.set_changed();
+        }
     }
 }
 

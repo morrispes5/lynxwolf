@@ -12,6 +12,9 @@ const LETTER_SPACING: u32 = 1;
 /// The skull icon for the death counter. Any text can use it; it is drawn 5 px wide.
 pub const SKULL: char = '\u{2620}';
 
+/// A padlock, for locked stages. Drawn 5 px wide.
+pub const LOCK: char = '\u{1F512}';
+
 /// One glyph: its width in font pixels and five rows, top first. In each row the
 /// leftmost pixel is the highest of the `width` low bits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,6 +102,10 @@ pub fn glyph(c: char) -> Glyph {
         SKULL => Glyph {
             width: 5,
             rows: [0b01110, 0b10101, 0b11111, 0b01110, 0b01010],
+        },
+        LOCK => Glyph {
+            width: 5,
+            rows: [0b01110, 0b10001, 0b11111, 0b11011, 0b11111],
         },
         _ => g3([0b110, 0b001, 0b010, 0b000, 0b010]),
     }
@@ -229,7 +236,7 @@ mod tests {
     #[test]
     fn glyph_rows_fit_their_width() {
         let all = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!:'-/?";
-        for c in all.chars().chain([SKULL]) {
+        for c in all.chars().chain([SKULL, LOCK]) {
             let g = glyph(c);
             for row in g.rows {
                 assert!(u32::from(row) < 1 << g.width, "{c:?} row too wide");

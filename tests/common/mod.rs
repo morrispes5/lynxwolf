@@ -5,11 +5,13 @@ use std::time::Duration;
 
 use bevy::input::InputPlugin;
 use bevy::prelude::*;
+use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
 use bevy::transform::TransformPlugin;
 
 use lynxwolf::config::TILE_SIZE;
 use lynxwolf::death::DeathPlugin;
+use lynxwolf::flow::{FlowPlugin, GameState};
 use lynxwolf::level::{CurrentLevel, LevelLibrary, LevelPlugin, tile_center};
 use lynxwolf::physics::{PhysicsPlugin, Position, PreviousPosition, Velocity};
 use lynxwolf::player::{Player, PlayerPlugin, SpawnPoint};
@@ -27,7 +29,7 @@ pub fn app_with(file: &str) -> App {
 /// The game on level `file`, starting from the save JSON `save` (kept in memory).
 pub fn app_with_save(file: &str, save: Option<String>) -> App {
     let mut app = App::new();
-    app.add_plugins((MinimalPlugins, TransformPlugin, InputPlugin))
+    app.add_plugins((MinimalPlugins, TransformPlugin, InputPlugin, StatesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
             1.0 / 60.0,
         )))
@@ -40,6 +42,9 @@ pub fn app_with_save(file: &str, save: Option<String>) -> App {
             SheepPlugin,
             LevelPlugin,
             SavePlugin::in_memory(save),
+            FlowPlugin {
+                initial: GameState::Playing,
+            },
         ));
     let index = app
         .world()
