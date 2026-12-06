@@ -1,0 +1,26 @@
+//! Shared constants for the fixed low-resolution render and the tile grid.
+
+/// Width of the logical play area in pixels (see `docs/GAME_DESIGN.md` section 4).
+pub const VIEW_WIDTH: f32 = 480.0;
+/// Height of the logical play area in pixels.
+pub const VIEW_HEIGHT: f32 = 270.0;
+/// Size of one level tile in pixels.
+pub const TILE_SIZE: f32 = 16.0;
+/// Physics tick rate. Input feel depends on this, so it is fixed and not tied to the monitor.
+pub const FIXED_HZ: f64 = 60.0;
+
+/// Placeholder palette from the PRD art direction: grey/charcoal, amber accents, red only for danger.
+pub mod palette {
+    use bevy::color::Color;
+
+    /// Letterbox and night sky.
+    pub const CHARCOAL: Color = Color::srgb(0.07, 0.07, 0.09);
+    /// Play-area background (foggy night).
+    pub const NIGHT_FOG: Color = Color::srgb(0.13, 0.14, 0.17);
+    /// Solid ground tiles.
+    pub const STONE: Color = Color::srgb(0.30, 0.31, 0.35);
+    /// The wolf's fur.
+    pub const WOLF_GREY: Color = Color::srgb(0.62, 0.64, 0.68);
+    /// The wolf's eye: amber marks the player and usable things.
+    pub const AMBER: Color = Color::srgb(1.0, 0.70, 0.15);
+}

@@ -11,16 +11,18 @@ Each milestone ends with something you can play or test in the browser. Finish o
 **Goal:** a grey wolf moves and jumps on a flat test level, and every push to `main` is live on Cloudflare Pages.
 
 Tasks:
-- [ ] Create GitHub repo `lynxwolf`, set up branch protection on `main`
-- [ ] `Cargo.toml`, `rust-toolchain.toml`, pinned Bevy version
-- [ ] `index.html`, `Trunk.toml`, build with `trunk build --release`
-- [ ] `AppPlugin`: window, camera, fixed-resolution pixel-perfect scaling
-- [ ] `PlayerPlugin`: keyboard input, run, jump, gravity, coyote time, jump buffer
-- [ ] `PhysicsPlugin`: AABB collision with a flat test floor and a few blocks
-- [ ] Placeholder wolf sprite (a grey rectangle is fine at this stage)
-- [ ] GitHub Actions: `fmt`, `clippy`, `test`, WASM build (see [DEPLOYMENT.md](./DEPLOYMENT.md))
-- [ ] Cloudflare Pages project connected, production and preview deploys working
-- [ ] Measure WASM size and record in [TECH_STACK.md](./TECH_STACK.md)
+- [x] Create GitHub repo `lynxwolf`
+- [ ] Branch protection on `main` (owner, in GitHub settings)
+- [x] `Cargo.toml`, `rust-toolchain.toml`, pinned Bevy version (`=0.20.1`, Rust 1.100.1)
+- [x] `index.html`, `Trunk.toml`, build with `trunk build --release`
+- [x] `AppPlugin`: window, camera, fixed-resolution pixel-perfect scaling
+- [x] `PlayerPlugin`: keyboard input, run, jump, gravity, coyote time, jump buffer
+- [x] `PhysicsPlugin`: AABB collision with a flat test floor and a few blocks
+- [x] Placeholder wolf sprite (a grey rectangle is fine at this stage)
+- [x] GitHub Actions: `fmt`, `clippy`, `test`, WASM build (see [DEPLOYMENT.md](./DEPLOYMENT.md)) (green on PR #1)
+- [x] Cloudflare Pages project connected, preview deploys working (project created by CI on 6 Dec 2026)
+- [ ] Production deploy live at https://lynxwolf.pages.dev (happens on the first merge to `main`)
+- [x] Measure WASM size and record in [TECH_STACK.md](./TECH_STACK.md)
 
 **Done when:** the wolf can run and jump on a test level, the CI is green, and the live URL works in Chrome.
 

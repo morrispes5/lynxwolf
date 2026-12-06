@@ -26,10 +26,10 @@ Every choice here is made for: **free, no credit card, cloud-only workflow (Clau
 ## 2. Rust and Bevy versions
 
 - **Rust:** stable, pinned with `rust-toolchain.toml`. Latest stable at the time of M1 setup. Keep the MSRV in mind: Bevy's required Rust version is listed in its `Cargo.toml` and release notes.
-- **Bevy:** the latest release we verified is **0.20** (released 8 October 2026, source: [bevy.org/news/bevy-0-20](https://bevy.org/news/bevy-0-20/)). Pin it exactly in `Cargo.toml` (for example `bevy = "=0.20.0"`) and upgrade only on purpose.
-  - Before M1 starts, check crates.io for newer patch releases (0.20.x) and confirm the WASM example still builds with that version.
+- **Bevy:** pinned to **`=0.20.1`** in `Cargo.toml` (latest on crates.io when M1 started, 6 December 2026). Bevy 0.20.1 needs Rust 1.97.1 or newer. Upgrade only on purpose, in its own PR.
   - Bevy 0.20 notes say mesh shaders are not supported on web. We do not need them.
   - Sprite rendering was reworked in 0.20 and supports custom sprite materials. Useful later for fog and shaders.
+- **Rust:** pinned to **1.100.1** in `rust-toolchain.toml` (latest stable on 6 December 2026), with `rustfmt`, `clippy` and the `wasm32-unknown-unknown` target.
 - **Bevy features for web:** disable default features and enable only what is needed (for example `2d`, `webgl2`, `bevy_winit`, `bevy_sprite`, `bevy_ui`, `bevy_text`, `bevy_audio` / `vorbis`). This cuts the WASM size a lot.
 
 ## 3. Build tooling
@@ -73,7 +73,7 @@ Checked on 6 December 2026. Limits can change, so re-check before relying on the
 | Cloudflare D1 (free) | 5 million rows read/day, 100,000 rows written/day, 5 GB total storage, 10 databases, 500 MB per database | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits) |
 | GitHub Actions | Free minutes for public repos. Private repos have a monthly minute quota | GitHub docs (re-check quota on the account) |
 
-**Important (not verified yet):** The Cloudflare sign-up page does not state in the docs we fetched whether a credit card is needed for the Free plan. Before M1, sign up in a browser and confirm there is no card step. If there is one, we switch hosting to GitHub Pages (free, no card, static only) and note it here. Leaderboard (M5) would then need a different free backend.
+**Card check (verified 6 December 2026):** the owner signed up for Cloudflare in a browser and the Free plan did not ask for a credit card. Cloudflare Pages stays the host; GitHub Pages remains the fallback if that ever changes.
 
 **Other free-tier options** if Cloudflare is blocked: GitHub Pages (static, no card, deploy via Actions), Netlify free (check card requirement), Vercel hobby (check card requirement).
 
@@ -85,25 +85,35 @@ Checked on 6 December 2026. Limits can change, so re-check before relying on the
 - Docker, local-only tools: the workflow is cloud-only.
 - `bevy_rapier2d`: possible later if physics-heavy traps (ragdolls, joints) are needed. Keep it as an option, not a default.
 
-## 7. Dependency list (initial)
+## 7. Dependency list (M1, actual)
 
 ```toml
 [dependencies]
-bevy = { version = "=0.20.0", default-features = false, features = [
-    "2d",
-    "webgl2",
-    "bevy_winit",
-    "bevy_sprite",
-    "bevy_ui",
-    "bevy_text",
-    "bevy_asset",
-    "png",
-    "vorbis",
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "std", "multi_threaded", "async_executor",
+    "bevy_asset", "bevy_log", "bevy_state",
+    "bevy_winit", "x11", "webgl2", "keyboard",
+    "bevy_sprite_render",
 ] }
-serde = { version = "1", features = ["derive"] }
-ron = "0.8"
-web-sys = { version = "0.3", features = ["Storage", "Window"] }  # localStorage
-wasm-bindgen = "=0.2.x"  # pin to the version Trunk/CI uses
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
 ```
 
-Feature names and exact versions must be verified in M1 by running `cargo build --target wasm32-unknown-unknown`. This list is a starting point, not a final answer.
+Pinned tools (as resolved on 6 December 2026): Trunk 0.22.2, `wasm-bindgen` 0.2.130 (Trunk picks the CLI from `Cargo.lock`), `wasm-opt` version_131.
+
+Add features only when a milestone needs them: `bevy_ui` and `bevy_text` (HUD, M3), `png` (art, M4), `bevy_audio` + `vorbis` (sound, M4), `gamepad` + `bevy_gilrs` (gamepad support). `serde`, `ron` and `web-sys` come in with M2 (levels) and M3 (save). Re-measure the bundle after each one.
+
+## 8. WASM size (measured in M1)
+
+Measured on 6 December 2026 from `trunk build --release` of the M1 build (wolf + test level, no assets). "gzip" is `gzip -9`; Cloudflare serves brotli, which is usually a bit smaller.
+
+| Build | `.wasm` raw | `.wasm` gzip |
+|-------|-------------|--------------|
+| `bevy` `2d` feature group, `opt-level = "z"`, thin LTO | 16.3 MB | 5.0 MB |
+| Trimmed features (above), `opt-level = "s"`, fat LTO | 14.1 MB | 4.3 MB |
+| **Trimmed features, `opt-level = "z"`, fat LTO (chosen)** | **11.5 MB** | **3.5 MB** |
+
+The JS glue is about 99 KB (15 KB gzip).
+
+Result: still over the PRD targets (10 MB raw, 3 MB compressed) by a small margin. Trimming Bevy features was the biggest win. Frame time was not measured: the only browser available in the cloud session renders on the CPU (SwiftShader). Check 60 FPS on a real laptop through the preview URL. Next ideas if size matters: drop `bevy_log` in release, drop `multi_threaded` on web (it does nothing there), and try `wasm-opt` with `--converge`.

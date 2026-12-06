@@ -1,0 +1,47 @@
+[package]
+name = "lynxwolf"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+publish = false
+description = "An original 2D troll platformer: a grey wolf, trapped stages, a trickster sheep."
+license = "MIT OR Apache-2.0"
+
+# Bevy is pinned exactly on purpose (see CLAUDE.md). Upgrade only in a dedicated PR.
+# Default features are off to keep the WASM bundle small; add features only when a
+# milestone needs them (e.g. `bevy_ui`/`bevy_text` for the HUD in M3, `png` for art in M4).
+[dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "std",
+    "multi_threaded",
+    "async_executor",
+    "bevy_asset",
+    "bevy_log",
+    "bevy_state",
+    "bevy_winit",
+    "x11",
+    "webgl2",
+    "keyboard",
+    "bevy_sprite_render",
+] }
+
+# Browser-only glue: lets Bevy use the web task pool and web-sys APIs.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
+
+[lints.clippy]
+unwrap_used = "warn"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Size-first release profile for the web build. Measured numbers live in docs/TECH_STACK.md.
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"

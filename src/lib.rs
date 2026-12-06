@@ -1,0 +1,19 @@
+//! Lynxwolf: an original 2D troll platformer built on Bevy.
+//!
+//! The game is split into one plugin per feature (see `docs/ARCHITECTURE.md`).
+//! Pure logic (collision math, jump rules, level parsing) lives in plain functions
+//! so it can be unit tested without spinning up a Bevy app.
+
+pub mod app;
+pub mod camera;
+pub mod config;
+pub mod level;
+pub mod physics;
+pub mod player;
+
+use bevy::prelude::*;
+
+/// Builds and runs the full game app.
+pub fn run() {
+    App::new().add_plugins(app::AppPlugin).run();
+}

@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Keep in sync with the version recorded in docs/TECH_STACK.md.
+  TRUNK_VERSION: v0.22.2
+
+jobs:
+  check:
+    name: fmt, clippy, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Installs the exact toolchain, components and targets from rust-toolchain.toml.
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test --all
+
+  build-web:
+    name: WASM build
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm
+      - name: Install Trunk (prebuilt)
+        run: |
+          curl -sSfL "https://github.com/trunk-rs/trunk/releases/download/${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar xz -C "$HOME/.cargo/bin"
+          trunk --version
+      # Trunk downloads the wasm-bindgen CLI that matches Cargo.lock, and wasm-opt, by itself.
+      - name: Build
+        run: trunk build --release
+      - name: Report bundle size
+        run: |
+          for f in dist/*.wasm dist/*.js; do
+            echo "$f raw=$(wc -c < "$f") gzip=$(gzip -9 -c "$f" | wc -c)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: dist
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: build-web
+    runs-on: ubuntu-latest
+    # Never run with secrets on pull requests from forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - name: Skip when Cloudflare secrets are not set yet
+        if: env.HAS_CF_TOKEN != 'true'
+        run: echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set. Skipping deploy (see docs/DEPLOYMENT.md)."
+      - uses: actions/download-artifact@v4
+        if: env.HAS_CF_TOKEN == 'true'
+        with:
+          name: web-dist
+          path: dist
+      # Creates the Pages project on the first deploy so nobody has to click it in the
+      # dashboard. Fails harmlessly once the project exists.
+      - name: Create Pages project if missing
+        if: env.HAS_CF_TOKEN == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create lynxwolf --production-branch=main
+      - name: Deploy
+        if: env.HAS_CF_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Pushes to main become production; every other branch becomes a preview URL.
+          command: pages deploy dist --project-name=lynxwolf --branch=${{ github.head_ref || github.ref_name }}
