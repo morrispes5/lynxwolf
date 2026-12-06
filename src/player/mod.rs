@@ -10,7 +10,7 @@ use crate::config::palette;
 use crate::death::{DeathCause, PlayerDied};
 use crate::level::LevelBounds;
 use crate::physics::aabb::Contacts;
-use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Velocity};
+use crate::physics::{Body, Gravity, LastGround, PhysicsSet, Position, PreviousPosition, Velocity};
 use input::{InputState, read_keyboard};
 use tuning::{JumpInput, JumpState, MovementTuning, horizontal_speed, step_jump};
 
@@ -114,36 +114,40 @@ fn control_player(
 
 fn detect_fall(
     bounds: Res<LevelBounds>,
-    players: Query<&Position, With<Player>>,
+    players: Query<(&Position, &LastGround), With<Player>>,
     mut deaths: MessageWriter<PlayerDied>,
 ) {
-    for pos in &players {
+    for (pos, last_ground) in &players {
         if pos.0.y < bounds.min.y - FALL_OUT_MARGIN {
             deaths.write(PlayerDied {
-                cause: DeathCause::Fell,
+                cause: DeathCause::Fell {
+                    last_ground: last_ground.0,
+                },
             });
         }
     }
 }
 
+/// Everything a respawn resets on the wolf.
+type RespawnState<'a> = (
+    &'a SpawnPoint,
+    &'a mut Position,
+    &'a mut PreviousPosition,
+    &'a mut Velocity,
+    &'a mut JumpState,
+    &'a mut LastGround,
+);
+
 fn respawn_on_death(
     mut deaths: MessageReader<PlayerDied>,
-    mut players: Query<
-        (
-            &SpawnPoint,
-            &mut Position,
-            &mut PreviousPosition,
-            &mut Velocity,
-            &mut JumpState,
-        ),
-        With<Player>,
-    >,
+    mut players: Query<RespawnState<'_>, With<Player>>,
 ) {
     // Several deaths in one tick still mean one respawn.
     if deaths.read().count() == 0 {
         return;
     }
-    for (spawn, mut pos, mut prev, mut vel, mut jump) in &mut players {
+    for (spawn, mut pos, mut prev, mut vel, mut jump, mut last_ground) in &mut players {
+        last_ground.0 = None;
         pos.0 = spawn.0;
         // Also reset the previous position so the sprite teleports instead of sliding back.
         prev.0 = spawn.0;

@@ -5,8 +5,9 @@ use bevy::prelude::*;
 /// Why the wolf died. Traps use it to count their own kills for the telegraph upgrade.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DeathCause {
-    /// Fell out of the level.
-    Fell,
+    /// Fell out of the level. `last_ground` is the last solid the wolf stood on, so a trap
+    /// that dropped the wolf (fake ground) can count the death as its own.
+    Fell { last_ground: Option<Entity> },
     /// Killed by this trap entity.
     Trap(Entity),
 }

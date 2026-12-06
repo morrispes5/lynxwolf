@@ -15,6 +15,7 @@ use lynxwolf::physics::{PhysicsPlugin, Position, PreviousPosition, Velocity};
 use lynxwolf::player::{Player, PlayerPlugin, SpawnPoint};
 use lynxwolf::sheep::{Sheep, SheepPlugin};
 use lynxwolf::traps::behaviors::{FakeGround, HiddenSpike};
+use lynxwolf::traps::kinds::{Telegraph, effective_telegraph};
 use lynxwolf::traps::{Trap, TrapPlugin};
 
 const WOLF_HALF_HEIGHT: f32 = 9.0;
@@ -165,6 +166,29 @@ fn fake_ground_holds_drops_and_resets_after_death() {
     assert!(
         bridge_solid,
         "bridge (reset: OnDeath) is back after the death"
+    );
+}
+
+#[test]
+fn fatal_fall_through_fake_ground_counts_for_its_telegraph() {
+    let mut app = app_with("sandbox.ron");
+    let on_bridge = standing_in(&app, (12, 14));
+    for _ in 0..2 {
+        teleport_wolf(&mut app, on_bridge);
+        tick(&mut app, 120);
+    }
+    let world = app.world_mut();
+    let bridge = world
+        .query::<(&Trap, &FakeGround)>()
+        .iter(world)
+        .find(|(t, _)| t.home.x < 15.0 * TILE_SIZE)
+        .map(|(t, _)| *t)
+        .expect("sandbox has a bridge");
+    assert_eq!(bridge.deaths_caused, 2, "both falls count as bridge kills");
+    assert_eq!(
+        effective_telegraph(bridge.telegraph, bridge.deaths_caused),
+        Telegraph::Clear,
+        "Subtle bridge upgrades to Clear after two deaths"
     );
 }
 

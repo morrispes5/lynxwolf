@@ -152,9 +152,14 @@ pub fn reset_traps_on_death(
         return;
     }
     for (entity, mut trap, mut pos, ground, spike) in &mut traps {
+        // A fall counts as this trap's kill when the wolf last stood on it and it dropped.
+        let dropped = ground.as_ref().is_some_and(|g| !g.0.is_solid());
         let kills = causes
             .iter()
-            .filter(|c| **c == DeathCause::Trap(entity))
+            .filter(|c| match c {
+                DeathCause::Trap(e) => *e == entity,
+                DeathCause::Fell { last_ground } => dropped && *last_ground == Some(entity),
+            })
             .count() as u32;
         if kills > 0 {
             trap.deaths_caused += kills;
