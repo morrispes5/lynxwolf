@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::death::DeathCounter;
-use crate::level::{ActiveStage, LevelLibrary};
+use crate::level::LevelLibrary;
 use crate::sheep::StageCleared;
 
 mod store;
@@ -190,16 +190,16 @@ impl Plugin for SavePlugin {
 
 fn record_clear(
     mut cleared: MessageReader<StageCleared>,
-    stage: Res<ActiveStage>,
     library: Res<LevelLibrary>,
     mut progress: ResMut<Progress>,
     mut state: ResMut<SaveState>,
 ) {
-    if cleared.read().count() == 0 || !stage.counted {
-        return;
+    // Trust the stage in the message, not `ActiveStage`: a level switch in the same frame
+    // (Tab, or the next stage loading) must not lose the clear.
+    for clear in cleared.read().filter(|c| c.counted) {
+        progress.clear(clear.stage, library.last_stage_id());
+        state.urgent = true;
     }
-    progress.clear(stage.id, library.last_stage_id());
-    state.urgent = true;
 }
 
 fn flush_save(

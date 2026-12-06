@@ -8,9 +8,11 @@ use bevy::prelude::*;
 
 use common::{app_with, app_with_save, standing_in, teleport_wolf, tick, wolf};
 use lynxwolf::death::DeathCounter;
+use lynxwolf::level::{CurrentLevel, LevelLibrary};
 use lynxwolf::physics::Position;
+use lynxwolf::player::input::InputState;
 use lynxwolf::save::{Progress, SaveData, SaveStore, decode};
-use lynxwolf::sheep::Sheep;
+use lynxwolf::sheep::{Sheep, StageCleared};
 
 /// Walks the wolf into the stage 1 spike and waits for the respawn.
 fn die_on_spike(app: &mut App) {
@@ -74,12 +76,8 @@ fn broken_save_starts_fresh_instead_of_crashing() {
     assert_eq!(*app.world().resource::<Progress>(), Progress::default());
 }
 
-#[test]
-fn catching_the_sheep_marks_the_stage_cleared_at_once() {
-    let mut app = app_with("stage_01.ron");
-    // Use up the cooldown with a death, so only an urgent write can land in time.
-    die_on_spike(&mut app);
-
+/// Puts the wolf right on top of the sheep, so the next physics tick catches it.
+fn wolf_onto_sheep(app: &mut App) {
     let sheep = {
         let world = app.world_mut();
         world
@@ -88,8 +86,58 @@ fn catching_the_sheep_marks_the_stage_cleared_at_once() {
             .unwrap()
             .0
     };
-    let feet = standing_in(&app, (54, 14));
-    teleport_wolf(&mut app, Vec2::new(sheep.x, feet.y));
+    let feet = standing_in(app, (54, 14));
+    teleport_wolf(app, Vec2::new(sheep.x, feet.y));
+}
+
+#[test]
+fn clear_is_kept_when_the_level_switches_in_the_same_frame() {
+    let mut app = app_with("stage_01.ron");
+    wolf_onto_sheep(&mut app);
+    // Tab in the very frame of the catch: the level changes before the save reads the clear.
+    app.world_mut()
+        .resource_mut::<InputState>()
+        .next_level_pressed = true;
+    tick(&mut app, 1);
+
+    let library = app.world().resource::<LevelLibrary>();
+    let current = app.world().resource::<CurrentLevel>().0;
+    assert!(
+        !library.0[current].file.starts_with("stage_01"),
+        "Tab switched away from stage 1 in the same frame"
+    );
+    assert!(app.world().resource::<Progress>().cleared.contains(&1));
+    tick(&mut app, 1);
+    assert_eq!(saved(&app).unwrap().cleared, vec![1]);
+}
+
+#[test]
+fn clear_is_saved_for_the_stage_named_in_the_message() {
+    // The race behind the test above depends on the order the scheduler picks, so also pin
+    // the contract directly: a clear read while another level is active still counts for the
+    // stage it names.
+    let mut app = app_with("sandbox.ron");
+    app.world_mut().write_message(StageCleared {
+        stage: 1,
+        counted: true,
+    });
+    tick(&mut app, 1);
+    assert!(app.world().resource::<Progress>().cleared.contains(&1));
+
+    app.world_mut().write_message(StageCleared {
+        stage: 0,
+        counted: false,
+    });
+    tick(&mut app, 1);
+    assert!(!app.world().resource::<Progress>().cleared.contains(&0));
+}
+
+#[test]
+fn catching_the_sheep_marks_the_stage_cleared_at_once() {
+    let mut app = app_with("stage_01.ron");
+    // Use up the cooldown with a death, so only an urgent write can land in time.
+    die_on_spike(&mut app);
+    wolf_onto_sheep(&mut app);
     tick(&mut app, 3);
 
     let progress = app.world().resource::<Progress>().clone();

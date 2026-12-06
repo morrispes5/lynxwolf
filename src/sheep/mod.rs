@@ -6,7 +6,7 @@ use bevy::prelude::*;
 
 use crate::config::{TILE_SIZE, palette};
 use crate::death::PlayerDied;
-use crate::level::{LevelBounds, StageEntity};
+use crate::level::{ActiveStage, LevelBounds, StageEntity};
 use crate::physics::aabb::{Aabb, Contacts};
 use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Solid, Velocity};
 use crate::player::Player;
@@ -24,9 +24,15 @@ pub struct Sheep {
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct SheepBrain(pub RunnerState);
 
-/// Sent when the wolf catches the real sheep.
-#[derive(Message, Clone, Copy, Debug)]
-pub struct StageCleared;
+/// Sent when the wolf catches the real sheep. It names the stage that was cleared, because
+/// by the time a reader sees it the player may already have switched levels.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StageCleared {
+    /// Id of the cleared level.
+    pub stage: u32,
+    /// False for dev levels, whose clears are not saved.
+    pub counted: bool,
+}
 
 /// Sheep collision box: smaller than a tile so it fits through one-tile gaps.
 const SHEEP_SIZE: Vec2 = Vec2::new(12.0, 10.0);
@@ -110,6 +116,7 @@ fn catch_sheep(
     mut commands: Commands,
     wolves: Query<(&Position, &Body), With<Player>>,
     sheep: Query<(Entity, &Position, &Body), With<Sheep>>,
+    stage: Res<ActiveStage>,
     mut cleared: MessageWriter<StageCleared>,
 ) {
     for (wolf_pos, wolf_body) in &wolves {
@@ -117,7 +124,12 @@ fn catch_sheep(
         for (entity, pos, body) in &sheep {
             if wolf.overlaps(&Aabb::new(pos.0, body.half)) {
                 commands.entity(entity).despawn();
-                cleared.write(StageCleared);
+                // `ActiveStage` is the level this sheep belongs to: levels load in `Update`,
+                // so during `FixedUpdate` both are from the same load.
+                cleared.write(StageCleared {
+                    stage: stage.id,
+                    counted: stage.counted,
+                });
             }
         }
     }
