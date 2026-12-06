@@ -79,21 +79,34 @@ lynxwolf/
 │   ├── components.rs           # Shared components
 │   ├── events.rs               # Shared events
 │   ├── resources.rs            # Shared resources
+│   ├── flow.rs                 # FlowPlugin: GameState, stage select and win screen logic
 │   ├── level/
-│   │   ├── mod.rs              # LevelPlugin
+│   │   ├── mod.rs              # LevelPlugin: load, spawn, restart, advance
+│   │   ├── ascii.rs            # tiles_ascii grid parser
 │   │   ├── data.rs             # Serde structs for level files
-│   │   └── loader.rs           # Load and spawn a stage
+│   │   ├── validate.rs         # Design rules checked at load
+│   │   ├── library.rs          # All level files, embedded by build.rs
+│   │   └── checkpoint.rs
 │   ├── player/
 │   │   ├── mod.rs
 │   │   ├── input.rs
 │   │   └── movement.rs
 │   ├── physics/
-│   │   ├── mod.rs
-│   │   └── aabb.rs             # Collision math
+│   │   ├── mod.rs              # Bodies, solids, one-way platforms, carriers, push
+│   │   ├── aabb.rs             # Collision math
+│   │   └── stomp.rs            # Stomp-or-bite contact rule (traps and sheep)
 │   ├── traps/
-│   │   ├── mod.rs              # TrapPlugin
-│   │   ├── kinds.rs            # TrapKind enum and data
-│   │   └── behaviors.rs        # Trigger and effect systems
+│   │   ├── mod.rs              # TrapPlugin: system order
+│   │   ├── kinds.rs            # TrapKind enum (+ kinds/defaults.rs), telegraph rules
+│   │   ├── classic.rs          # fake_ground and hidden_spike state machines
+│   │   ├── timeline.rs         # Pure timing logic: cycles, drops, platform paths
+│   │   ├── spawn.rs            # Size, position, and placeholder art per kind
+│   │   ├── mech.rs             # Shared runtime state, hazards, reset on death
+│   │   ├── behaviors.rs        # fake_ground, hidden_spike, telegraph upgrades
+│   │   ├── droppers.rs         # falling_crate, ceiling_fangs, iron_gate
+│   │   ├── cycles.rs           # flame_jet, ghost_blocks, wind_gust
+│   │   ├── movers.rs           # troll_platform, bounce_bale
+│   │   └── lures.rs            # fog_inverter, decoy_sheep, wolf_in_sheep_skin, fake_checkpoint
 │   ├── sheep/
 │   │   ├── mod.rs
 │   │   └── ai.rs
@@ -111,7 +124,11 @@ lynxwolf/
 │   │   └── menu.rs
 │   └── fx.rs
 └── tests/
-    └── level_parse.rs          # Every level file parses and is solvable in shape
+    ├── level_parse.rs          # Every level file parses and passes the design rules
+    ├── gameplay.rs             # Headless: M2 traps, checkpoints, sheep
+    ├── traps.rs                # Headless: each M3 trap on the dev level trap_lab.ron
+    ├── stages.rs               # Stage list, full run to the win screen, stage 6 gust jump
+    └── progress.rs             # Save and unlock rules
 ```
 
 Keep each file small. If a file passes about 300 lines, split it.
@@ -169,7 +186,7 @@ pub struct Trap {
 }
 ```
 
-Each trap kind gets one system in `traps/behaviors.rs`. Adding a new trap = add a variant + one behavior system + one entry in level data.
+Each trap family gets one behavior system (see the `traps/` files above). The real enum is in `src/traps/kinds.rs`; the sketch above is the original plan. Adding a new trap = add a variant + its pure step logic + one behavior system + a spawn arm + one entry in level data.
 
 Rule for design: every trap must **telegraph** at least once (a hint, a sound, or a visual clue) so that the trick feels fair. This is a design rule, not a code rule, but add it to the trap catalog in [LEVELS.md](./LEVELS.md).
 

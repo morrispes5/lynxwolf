@@ -122,4 +122,6 @@ M2 (adds `serde`, `ron`, traps, sheep, two level files): **11.6 MB raw, 3.6 MB g
 
 M3 HUD + save (adds `serde_json`, bitmap-font HUD, localStorage): **11.7 MB raw, 3.6 MB gzip**, about +100 KB raw over M2.
 
+M3 complete (adds 9 stages, 12 more trap kinds, stage select and win screen): **12.0 MB raw, 3.7 MB gzip**, about +300 KB raw over the M3 HUD build. Still above the 10 MB raw target; the size pass is an M4 task.
+
 Result: still over the PRD targets (10 MB raw, 3 MB compressed) by a small margin. Trimming Bevy features was the biggest win. Frame time was not measured: the only browser available in the cloud session renders on the CPU (SwiftShader). Check 60 FPS on a real laptop through the preview URL. Next ideas if size matters: drop `bevy_log` in release, drop `multi_threaded` on web (it does nothing there), and try `wasm-opt` with `--converge`.
