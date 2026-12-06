@@ -127,8 +127,8 @@ lynxwolf/
     ├── level_parse.rs          # Every level file parses and passes the design rules
     ├── gameplay.rs             # Headless: M2 traps, checkpoints, sheep
     ├── traps.rs                # Headless: each M3 trap on the dev level trap_lab.ron
-    ├── stages.rs               # Stage list, full run to the win screen, stage 6 gust jump
-    └── progress.rs             # Save and unlock rules
+    ├── routes.rs               # Key-press routes: stage 6 gust, bales, gates, ghost pits
+    └── progress.rs             # Save, unlock rules, stage list, full run to the win screen
 ```
 
 Keep each file small. If a file passes about 300 lines, split it.
@@ -228,7 +228,7 @@ Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems b
 ```
 
 - Version field allows migration later. A save with an unknown version or broken JSON is ignored (logged) and the game starts fresh.
-- `SavePlugin` writes on: stage cleared (at once), death (at most once every 2 s), and game exit. On the web the tab can close without warning, so at most the last 2 s of deaths can be lost.
+- `SavePlugin` writes every change in the frame it happens (death, stage cleared) and on game exit. On the web the tab can be reloaded or closed without warning, so nothing is held back. A failed write (storage blocked or full) is retried after 2 s.
 - Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.
 - The native build saves to `lynxwolf.save.json` in the working directory (git-ignored).
 - Wrap localStorage calls in a function that returns `Result` so a blocked storage (private mode) does not crash the game.

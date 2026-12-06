@@ -23,7 +23,9 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// Current save format version. Bump it and add a step to [`decode`] when the format changes.
 pub const SAVE_VERSION: u32 = 1;
 /// Deaths are saved at most this often, so a death streak does not hammer storage.
-const SAVE_COOLDOWN_S: f32 = 2.0;
+/// After a failed write (storage blocked or full), wait this long before trying again, so a
+/// broken store is not hit and logged every frame.
+const RETRY_AFTER_S: f32 = 2.0;
 
 /// The save file, as in `docs/ARCHITECTURE.md` section 9. Missing fields take their defaults,
 /// so a hand-edited or partial save still loads.
@@ -142,16 +144,15 @@ impl SavePlugin {
     }
 }
 
-/// Throttle state for writes.
+/// Write bookkeeping.
 #[derive(Resource, Debug)]
 struct SaveState {
     /// The last JSON written (or loaded). Equal JSON is not written again.
     last_written: Option<String>,
-    cooldown: Timer,
-    /// Progress or deaths changed since the last write.
+    /// Runs after a failed write; no new attempt until it is finished.
+    retry: Timer,
+    /// Progress or deaths changed since the last successful write.
     dirty: bool,
-    /// Write on the next flush, cooldown or not (stage cleared, app exit).
-    urgent: bool,
 }
 
 impl Plugin for SavePlugin {
@@ -170,18 +171,17 @@ impl Plugin for SavePlugin {
         };
         let last_written = encode(&loaded).ok();
         let (progress, counter) = from_save(loaded);
-        // Start with the cooldown already over, so the first change is written at once.
-        let mut cooldown = Timer::from_seconds(SAVE_COOLDOWN_S, TimerMode::Once);
-        cooldown.finish();
+        // Nothing has failed yet, so no wait.
+        let mut retry = Timer::from_seconds(RETRY_AFTER_S, TimerMode::Once);
+        retry.finish();
 
         app.insert_resource(self.store.clone())
             .insert_resource(progress)
             .insert_resource(counter)
             .insert_resource(SaveState {
                 last_written,
-                cooldown,
+                retry,
                 dirty: false,
-                urgent: false,
             })
             .add_systems(Update, record_clear)
             .add_systems(Last, flush_save);
@@ -192,13 +192,11 @@ fn record_clear(
     mut cleared: MessageReader<StageCleared>,
     library: Res<LevelLibrary>,
     mut progress: ResMut<Progress>,
-    mut state: ResMut<SaveState>,
 ) {
     // Trust the stage in the message, not `ActiveStage`: a level switch in the same frame
     // (Tab, or the next stage loading) must not lose the clear.
     for clear in cleared.read().filter(|c| c.counted) {
         progress.clear(clear.stage, library.last_stage_id());
-        state.urgent = true;
     }
 }
 
@@ -210,14 +208,14 @@ fn flush_save(
     mut store: ResMut<SaveStore>,
     mut state: ResMut<SaveState>,
 ) {
-    state.cooldown.tick(time.delta());
+    state.retry.tick(time.delta());
     if progress.is_changed() || counter.is_changed() {
         state.dirty = true;
     }
-    let urgent = state.urgent || !exit.is_empty();
-    // Leading-edge throttle: the first change after a quiet spell is written at once, then
-    // at most once per cooldown. The page can close without warning, so do not wait longer.
-    if !state.dirty || !(urgent || state.cooldown.is_finished()) {
+    // Every change is written in the frame it happens: a browser tab can be reloaded or
+    // closed at any moment, and the JSON is about 100 bytes, so throttling saves nothing
+    // worth the deaths it loses. Only a failed write waits before trying again.
+    if !state.dirty || !(state.retry.is_finished() || !exit.is_empty()) {
         return;
     }
     let json = match encode(&to_save(&progress, &counter)) {
@@ -227,7 +225,6 @@ fn flush_save(
             return;
         }
     };
-    state.urgent = false;
     if state.last_written.as_ref() == Some(&json) {
         state.dirty = false;
         return;
@@ -237,10 +234,12 @@ fn flush_save(
             state.last_written = Some(json);
             state.dirty = false;
         }
-        // Stay dirty, so the next cooldown tries again.
-        Err(err) => warn!("save not written: {err}"),
+        // Stay dirty, so the write is tried again after the retry wait.
+        Err(err) => {
+            warn!("save not written: {err}");
+            state.retry.reset();
+        }
     }
-    state.cooldown.reset();
 }
 
 #[cfg(test)]
