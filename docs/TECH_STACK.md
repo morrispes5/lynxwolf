@@ -124,4 +124,12 @@ M3 HUD + save (adds `serde_json`, bitmap-font HUD, localStorage): **11.7 MB raw,
 
 M3 complete (adds 9 stages, 12 more trap kinds, stage select and win screen): **12.0 MB raw, 3.7 MB gzip**, about +300 KB raw over the M3 HUD build. Still above the 10 MB raw target; the size pass is an M4 task.
 
+M4 complete (adds title, pause and settings screens, the sound synth and WebAudio, trap art): **12.27 MB raw, 3.77 MB gzip** (`gzip -9`), about +250 KB raw over M3. JS glue 103 KB (15 KB gzip). The deploy no longer copies `assets/` (levels and art are built into the binary, nothing loads at runtime), so `dist/` is `index.html`, the JS, the `.wasm`, and `favicon.svg`.
+
+M4 size experiments:
+- Moving Bevy's `multi_threaded` feature to native builds only: -21 KB raw, -11 KB gzip. Not worth a second Bevy dependency block; not kept.
+- The size is almost all Bevy's renderer and ECS. The only big cut left would be leaving Bevy's renderer for a smaller one, which is out of scope for v1.
+
+M4 frame rate, headless Chromium with SwiftShader (the CPU renders every pixel, 960x540): title 59.5 FPS, stage 1 16.8 FPS, stage 10 16.7 FPS. This is a software renderer, so the stage numbers say little about a real GPU; they only show that a stage costs more than the title (likely the full-screen parallax rows and the tiles, which a CPU renderer fills pixel by pixel; not profiled). Startup to first frame: 0.7 s from a local server. **Still to do: check 60 FPS on a real laptop through the preview URL.**
+
 Result: still over the PRD targets (10 MB raw, 3 MB compressed) by a small margin. Trimming Bevy features was the biggest win. Frame time was not measured: the only browser available in the cloud session renders on the CPU (SwiftShader). Check 60 FPS on a real laptop through the preview URL. Next ideas if size matters: drop `bevy_log` in release, drop `multi_threaded` on web (it does nothing there), and try `wasm-opt` with `--converge`.

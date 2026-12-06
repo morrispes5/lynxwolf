@@ -226,7 +226,7 @@ fn draw_win_screen(
 }
 
 /// The win screen's progress line. Only claims every stage when the save says so: the
-/// playtest shortcut (Tab) can reach the last stage without clearing the others.
+/// playtest shortcut (Tab, see `crate::dev`) can reach the last stage without clearing the others.
 fn cleared_line(cleared: usize, stages: usize) -> String {
     if cleared >= stages {
         "ALL STAGES CLEARED".to_string()

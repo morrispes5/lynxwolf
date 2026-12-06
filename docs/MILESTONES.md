@@ -79,11 +79,13 @@ Tasks:
 - [ ] Background loop, optional (CC0 or original only): not in v1 (PRD open question 3)
 - [x] Title screen, pause menu, settings (volume, key remap; also screen shake)
 - [x] Full browser save (save version and migration stub): save version 2 adds settings, v1 saves are migrated
-- [ ] Telegraph pass on every trap: add a visual or sound hint where missing
-- [ ] Performance pass: check FPS and WASM size, record results
+- [x] Telegraph pass on every trap: add a visual or sound hint where missing (audit table in GAME_DESIGN 7.5; every kind had a visual hint, M4 added the sounds)
+- [x] Performance pass: check FPS and WASM size, record results (TECH_STACK section 8; 60 FPS on a real laptop still to confirm, the cloud browser renders on the CPU)
 - [x] Accessibility pass: colorblind-safe danger markers, screen shake toggle
 
 **Done when:** a playtester who has never seen the game can finish it without help, and the asset license file lists every third-party asset.
+
+Status after M4 (B, C): every task above is built except the optional music. `assets/CREDITS.md` lists every asset (all original). Still needed: the first-time playtest by a human, on a real laptop (also the place to confirm 60 FPS and to hear the sounds). The `Tab` stage skip only works in debug builds or with `?playtest` in the address.
 
 **Estimate:** 2 to 3 weeks part-time.
 

@@ -172,6 +172,29 @@ Where the code differs from the table above (the code and `src/traps/kinds.rs` a
 - `offset_s` on timed traps is added to the clock: a positive value runs the cycle earlier. To make a second ghost set appear 1 s after the first, use `offset_s: 2.0` with the 3 s period.
 - M4 adds sounds (section 12), but every telegraph is still visual: the game must be playable muted.
 
+### 7.5 Telegraph audit (M4)
+
+Every trap kind, checked in the code (`src/traps/`) and the art. "Subtle" is what a first-time player gets; after 2 deaths on the same trap it becomes "Clear".
+
+| Trap | Subtle hint | Clear hint | Sound |
+|---|---|---|---|
+| `fake_ground` | Slightly darker turf | Clearly darker turf | Creak when stood on, crumble when it falls |
+| `hidden_spike` | Shadow tips in the grass | Red tips | Spike pop |
+| `falling_crate` | Hangs in plain sight; shakes and shows its rope before the drop | Rope always visible | Creak, then slam on landing |
+| `ceiling_fangs` | Look like rock; a drip falls first | Red tips, plus the drip | Drip, then slam |
+| `iron_gate` | Shakes, shadow on the floor before it slams | Red floor mark while raised | Creak, then slam |
+| `troll_platform` | None (the one kind allowed none) | Crack mark (shadow, then red) | None |
+| `flame_jet` | Faint heat shimmer before it fires | Stronger shimmer | None (timed) |
+| `ghost_blocks` | Blink before they vanish | Faint outline while gone | None (timed) |
+| `wind_gust` | Faint streaks before the gust | Stronger streaks | None (timed) |
+| `fog_inverter` | Visible fog patch (red while it flips you) | Red patch before you enter | Whoosh on entry |
+| `bounce_bale` | The bale itself | Springs on top | Bounce |
+| `fake_checkpoint` | Flag a little too red | Red flag with a notch cut in it | Sounds like a real flag (the joke) |
+| `decoy_sheep` | Flat shadow under it; it never blinks | Red seam | Bleat when touched |
+| `wolf_in_sheep_skin` | Never blinks; shows its teeth before it can bite | Grey ears poke out | Growl when it shows |
+
+Result: no trap kind was missing a hint, so M4 added no new visual telegraphs; the sounds above are the new layer. The weakest Subtle hints are the look-alike sheep (only "never blinks"); both upgrade after two deaths like every trap.
+
 ---
 
 ## 8. Sheep Behaviors
