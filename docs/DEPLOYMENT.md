@@ -160,8 +160,8 @@ If we hit a limit, the deploy fails with a clear error. Look at Cloudflare's das
 ## 8. Checklist before first deploy
 
 - [ ] Repo exists on GitHub, `main` is protected
-- [ ] Cloudflare account created with no card required (confirmed in browser)
-- [ ] Pages project `lynxwolf` exists
-- [ ] Secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set in GitHub
+- [x] Cloudflare account created with no card required (confirmed in browser)
+- [x] Pages project `lynxwolf` exists
+- [x] Secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set in GitHub
 - [ ] `ci.yml` merged and green
-- [ ] Preview URL opens and the wolf moves in Chrome
+- [x] Preview URL opens and the wolf moves in Chrome (headless check; real-laptop FPS check pending)

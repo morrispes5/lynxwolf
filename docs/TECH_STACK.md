@@ -73,7 +73,7 @@ Checked on 6 December 2026. Limits can change, so re-check before relying on the
 | Cloudflare D1 (free) | 5 million rows read/day, 100,000 rows written/day, 5 GB total storage, 10 databases, 500 MB per database | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits) |
 | GitHub Actions | Free minutes for public repos. Private repos have a monthly minute quota | GitHub docs (re-check quota on the account) |
 
-**Important (not verified yet):** The Cloudflare sign-up page does not state in the docs we fetched whether a credit card is needed for the Free plan. Before M1, sign up in a browser and confirm there is no card step. If there is one, we switch hosting to GitHub Pages (free, no card, static only) and note it here. Leaderboard (M5) would then need a different free backend.
+**Card check (verified 6 December 2026):** the owner signed up for Cloudflare in a browser and the Free plan did not ask for a credit card. Cloudflare Pages stays the host; GitHub Pages remains the fallback if that ever changes.
 
 **Other free-tier options** if Cloudflare is blocked: GitHub Pages (static, no card, deploy via Actions), Netlify free (check card requirement), Vercel hobby (check card requirement).
 

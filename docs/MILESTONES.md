@@ -19,8 +19,9 @@ Tasks:
 - [x] `PlayerPlugin`: keyboard input, run, jump, gravity, coyote time, jump buffer
 - [x] `PhysicsPlugin`: AABB collision with a flat test floor and a few blocks
 - [x] Placeholder wolf sprite (a grey rectangle is fine at this stage)
-- [x] GitHub Actions: `fmt`, `clippy`, `test`, WASM build (see [DEPLOYMENT.md](./DEPLOYMENT.md)) (workflow written; first green run pending)
-- [ ] Cloudflare Pages project connected, production and preview deploys working (owner: create the Pages project and the two secrets; the deploy job skips itself until they exist)
+- [x] GitHub Actions: `fmt`, `clippy`, `test`, WASM build (see [DEPLOYMENT.md](./DEPLOYMENT.md)) (green on PR #1)
+- [x] Cloudflare Pages project connected, preview deploys working (project created by CI on 6 Dec 2026)
+- [ ] Production deploy live at https://lynxwolf.pages.dev (happens on the first merge to `main`)
 - [x] Measure WASM size and record in [TECH_STACK.md](./TECH_STACK.md)
 
 **Done when:** the wolf can run and jump on a test level, the CI is green, and the live URL works in Chrome.
