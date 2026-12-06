@@ -190,6 +190,16 @@ pub fn reset_traps_on_death(
     }
 }
 
+/// Brightness factor for fake ground at a telegraph strength: darker than real ground.
+/// Subtle is a near-match on purpose. The art plugin tints its tiles with this too.
+pub fn fake_ground_shade(level: Telegraph) -> f32 {
+    match level {
+        Telegraph::None => 1.0,
+        Telegraph::Subtle => 0.88,
+        Telegraph::Clear => 0.65,
+    }
+}
+
 /// Draws each trap's hint at its current strength. Runs when a trap's death count changes.
 pub fn show_telegraphs(
     mut traps: Query<(&Trap, &mut Sprite, Option<&Children>), Changed<Trap>>,
@@ -199,12 +209,7 @@ pub fn show_telegraphs(
         let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
         match trap.kind {
             TrapKind::FakeGround { .. } => {
-                // Darker than real ground. Subtle is a near-match on purpose.
-                let darken = match level {
-                    Telegraph::None => 1.0,
-                    Telegraph::Subtle => 0.88,
-                    Telegraph::Clear => 0.65,
-                };
+                let darken = fake_ground_shade(level);
                 let base = palette::STONE.to_srgba();
                 sprite.color =
                     Color::srgb(base.red * darken, base.green * darken, base.blue * darken);

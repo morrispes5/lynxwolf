@@ -1,5 +1,5 @@
-//! Ground and plank tiles. Each ground run becomes one sprite per tile: a mossy top
-//! where nothing solid sits above, packed soil below.
+//! Ground and plank tiles. Each ground run, and each fake ground trap, becomes one
+//! sprite per tile: a mossy top where nothing solid sits above, packed soil below.
 
 use std::collections::HashSet;
 
@@ -10,6 +10,9 @@ use super::Art;
 use crate::config::TILE_SIZE;
 use crate::level::{Ground, Plank};
 use crate::physics::{Position, Solid};
+use crate::traps::Trap;
+use crate::traps::behaviors::fake_ground_shade;
+use crate::traps::kinds::{TrapKind, effective_telegraph};
 
 /// Every tile this module draws, for the startup check and the tests.
 pub const KEYS: [&str; 5] = [
@@ -21,7 +24,10 @@ pub const KEYS: [&str; 5] = [
 ];
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Update, (dress_ground, dress_planks));
+    app.add_systems(
+        Update,
+        (dress_ground, shade_fake_ground, dress_planks).chain(),
+    );
 }
 
 /// Grid cell (column, row) of the tile whose center is `center`.
@@ -50,30 +56,132 @@ fn run_cells(center: Vec2, half: Vec2) -> impl Iterator<Item = IVec2> {
     (0..len).map(move |i| first + IVec2::X * i)
 }
 
+/// Marks one drawn tile (a child of a ground run or of fake ground).
+#[derive(Component, Debug)]
+struct TerrainTile;
+
+fn is_fake_ground(trap: &Trap) -> bool {
+    matches!(trap.kind, TrapKind::FakeGround { .. })
+}
+
+/// Tint for fake ground's tiles: the same shading its placeholder got from the trap
+/// plugin, so the telegraph reads the same with art.
+fn fake_tint(trap: &Trap) -> Color {
+    let shade = fake_ground_shade(effective_telegraph(trap.telegraph, trap.deaths_caused));
+    Color::srgb(shade, shade, shade)
+}
+
+/// A ground run as the dressing system needs it.
+type GroundRun<'a> = (
+    Entity,
+    &'a Position,
+    &'a Solid,
+    Ref<'a, Ground>,
+    &'a mut Sprite,
+);
+
 fn dress_ground(
     mut commands: Commands,
     art: Res<Art>,
-    added: Query<(), Added<Ground>>,
-    runs: Query<(Entity, &Position, &Solid), With<Ground>>,
+    mut runs: Query<GroundRun<'_>, Without<Trap>>,
+    mut traps: Query<(Entity, Ref<Trap>, &mut Sprite)>,
 ) {
-    // A level spawns all its ground in one frame; rebuild only then.
-    if added.is_empty() || art.get("tiles/fill_0").is_none() {
+    let fresh = runs.iter().any(|r| r.3.is_added())
+        || traps
+            .iter()
+            .any(|(_, t, _)| t.is_added() && is_fake_ground(&t));
+    if !fresh || art.get("tiles/fill_0").is_none() {
         return;
     }
-    let solid: HashSet<IVec2> = runs
-        .iter()
-        .flat_map(|(_, pos, s)| run_cells(pos.0, s.half))
-        .collect();
-    for (entity, pos, s) in &runs {
-        let first = cell(pos.0 - Vec2::new(s.half.x - TILE_SIZE / 2.0, 0.0));
-        let mut ground = commands.entity(entity);
-        ground.remove::<Sprite>();
-        for c in run_cells(pos.0, s.half) {
-            let Some(image) = art.get(tile_key(c, &solid)) else {
+    // Fake ground counts as ground here: it must be drawn exactly like its neighbors.
+    let mut solid: HashSet<IVec2> = HashSet::new();
+    for (_, pos, s, _, _) in &runs {
+        solid.extend(run_cells(pos.0, s.half));
+    }
+    for (_, trap, _) in traps.iter().filter(|(_, t, _)| is_fake_ground(t)) {
+        solid.extend(run_cells(trap.home, trap.size / 2.0));
+    }
+    for (entity, pos, s, ground, mut sprite) in &mut runs {
+        if ground.is_added() {
+            let tiles = Tiles {
+                center: pos.0,
+                half: s.half,
+                tint: Color::WHITE,
+            };
+            tiles.attach(&mut commands, entity, &mut sprite, &solid, &art);
+        }
+    }
+    for (entity, trap, mut sprite) in &mut traps {
+        if trap.is_added() && is_fake_ground(&trap) {
+            let tiles = Tiles {
+                center: trap.home,
+                half: trap.size / 2.0,
+                tint: fake_tint(&trap),
+            };
+            tiles.attach(&mut commands, entity, &mut sprite, &solid, &art);
+        }
+    }
+}
+
+/// One row of tiles to draw as children of a solid.
+struct Tiles {
+    center: Vec2,
+    half: Vec2,
+    tint: Color,
+}
+
+impl Tiles {
+    /// Replaces the placeholder rectangle with one tile sprite per cell.
+    ///
+    /// The placeholder shrinks to nothing instead of losing its `Sprite`: Bevy draws a
+    /// sprite through a mesh it attaches once, which stays (and keeps drawing the old
+    /// rectangle) if the `Sprite` is removed. Fake ground also keeps getting its color
+    /// set by the trap plugin, which must not bring the rectangle back.
+    fn attach(
+        &self,
+        commands: &mut Commands,
+        entity: Entity,
+        placeholder: &mut Sprite,
+        solid: &HashSet<IVec2>,
+        art: &Art,
+    ) {
+        placeholder.custom_size = Some(Vec2::ZERO);
+        let first = cell(self.center - Vec2::new(self.half.x - TILE_SIZE / 2.0, 0.0));
+        let mut parent = commands.entity(entity);
+        for c in run_cells(self.center, self.half) {
+            let Some(image) = art.get(tile_key(c, solid)) else {
                 continue;
             };
-            let x = (c.x - first.x) as f32 * TILE_SIZE - (s.half.x - TILE_SIZE / 2.0);
-            ground.with_child((Sprite::from_image(image), Transform::from_xyz(x, 0.0, 0.0)));
+            let x = (c.x - first.x) as f32 * TILE_SIZE - (self.half.x - TILE_SIZE / 2.0);
+            parent.with_child((
+                TerrainTile,
+                Sprite {
+                    image,
+                    color: self.tint,
+                    ..default()
+                },
+                Transform::from_xyz(x, 0.0, 0.0),
+            ));
+        }
+    }
+}
+
+/// Re-tints fake ground when its telegraph gets stronger after it has killed.
+fn shade_fake_ground(
+    traps: Query<(&Trap, &Children), Changed<Trap>>,
+    mut tiles: Query<&mut Sprite, With<TerrainTile>>,
+) {
+    for (trap, children) in &traps {
+        if !is_fake_ground(trap) {
+            continue;
+        }
+        let tint = fake_tint(trap);
+        for child in children {
+            if let Ok(mut sprite) = tiles.get_mut(*child)
+                && sprite.color != tint
+            {
+                sprite.color = tint;
+            }
         }
     }
 }

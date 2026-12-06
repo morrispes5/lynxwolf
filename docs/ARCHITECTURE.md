@@ -135,7 +135,8 @@ lynxwolf/
     ├── gameplay.rs             # Headless: M2 traps, checkpoints, sheep
     ├── traps.rs                # Headless: each M3 trap on the dev level trap_lab.ron
     ├── routes.rs               # Key-press routes: stage 6 gust, bales, gates, ghost pits
-    └── progress.rs             # Save, unlock rules, stage list, full run to the win screen
+    ├── progress.rs             # Save, unlock rules, stage list, full run to the win screen
+    └── art.rs                  # ArtPlugin dresses every level, also after a level switch
 ```
 
 Keep each file small. If a file passes about 300 lines, split it.
@@ -244,6 +245,7 @@ Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems b
 
 - 2D camera, pixel-perfect: set the render target to a fixed low resolution (for example 320x180 or 480x270) and scale up with integer scaling. This keeps pixel art sharp.
 - Gameplay spawns plain colored rectangles, so headless tests need no textures. `ArtPlugin` (added only in `app.rs`) "dresses" them when they appear: it swaps in images, animates the wolf and the sheep from their motion, splits ground runs into tiles and builds the backdrop. Gameplay never reads art.
+- Never remove a placeholder's `Sprite` to hide it: Bevy 0.20 draws sprites through a `Mesh2d` it attaches once, and that mesh keeps drawing the old rectangle after the `Sprite` is gone. Shrink it to `custom_size = Some(Vec2::ZERO)` instead (`tests/art.rs` checks this).
 - Art is text (`assets/art/*.pix`: palette lines, then `= name` and rows of palette characters) embedded with `include_str!` and decoded on the CPU at startup. No image decoder feature, no extra web requests, and unit tests check every frame the code names exists at the right size.
 - The sky and the pine strips are generated from fixed seeds (`art/forest.rs`). Parallax rows are tiled sprites; each copies a fraction of the camera's motion and snaps to whole pixels.
 - Fog: layered semi-transparent sprites moving slowly. Keep it cheap: no per-pixel shaders in v1.
