@@ -73,7 +73,7 @@ Tasks:
 **Goal:** the game looks and sounds like a finished small game.
 
 Tasks:
-- [ ] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers
+- [ ] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers (wolf, sheep, ground, planks, sky and parallax forest done; trap art next)
 - [ ] Wolf-head logo on the title screen
 - [ ] SFX with jsfxr (jump, death, pickup, sheep trick, stage clear)
 - [ ] Background loop, optional (CC0 or original only)

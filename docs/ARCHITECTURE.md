@@ -50,7 +50,8 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | `SavePlugin` | localStorage read/write for progress and deaths |
 | `AudioPlugin` | SFX and music playback |
 | `UiPlugin` | HUD (death counter, stage name) |
-| `FxPlugin` | Fog layers, parallax, screen shake (visual only, no gameplay) |
+| `ArtPlugin` | Pixel art over the placeholders, sprite animation, sky and parallax forest (visual only, no gameplay) |
+| `FxPlugin` | Screen shake and other effects (visual only, no gameplay) |
 
 Rule: a plugin does not reach into another plugin's internal components. It talks through events or public components.
 
@@ -63,8 +64,7 @@ lynxwolf/
 ├── index.html                  # Trunk entry point
 ├── Trunk.toml                  # Trunk build config
 ├── assets/
-│   ├── sprites/                # PNG spritesheets (CC0 or own)
-│   ├── tiles/
+│   ├── art/                    # Original pixel art as text (.pix), built into the binary
 │   ├── audio/                  # .ogg / .wav (jsfxr exports)
 │   ├── fonts/
 │   └── levels/
@@ -110,6 +110,13 @@ lynxwolf/
 │   ├── sheep/
 │   │   ├── mod.rs
 │   │   └── ai.rs
+│   ├── art/                    # ArtPlugin (app only, never in headless tests)
+│   │   ├── mod.rs              # Decodes the .pix sheets into images at startup
+│   │   ├── pix.rs              # The .pix text format parser
+│   │   ├── actors.rs           # Wolf and sheep frames picked from motion
+│   │   ├── terrain.rs          # Ground tiles (mossy top where open above), planks
+│   │   ├── forest.rs           # Generated sky gradient, pine and fog strips
+│   │   └── backdrop.rs         # Places the sky and scrolls the parallax rows
 │   ├── death.rs                # DeathPlugin
 │   ├── save.rs                 # SavePlugin, save format (JSON) and progress
 │   ├── save/
@@ -236,9 +243,10 @@ Pause (`Esc` / `P`) can be entered from `Playing`. Paused freezes game systems b
 ## 10. Rendering and assets
 
 - 2D camera, pixel-perfect: set the render target to a fixed low resolution (for example 320x180 or 480x270) and scale up with integer scaling. This keeps pixel art sharp.
-- Use texture atlases for sprites. Keep total spritesheet size small (each PNG under 1 MB).
-- Fog: layered semi-transparent sprites moving slowly, plus a vignette. Keep it cheap: no per-pixel shaders in v1.
-- Load assets through Bevy's `AssetServer`. Mark all stage assets as needed-by-level so they can be unloaded when not used (optional).
+- Gameplay spawns plain colored rectangles, so headless tests need no textures. `ArtPlugin` (added only in `app.rs`) "dresses" them when they appear: it swaps in images, animates the wolf and the sheep from their motion, splits ground runs into tiles and builds the backdrop. Gameplay never reads art.
+- Art is text (`assets/art/*.pix`: palette lines, then `= name` and rows of palette characters) embedded with `include_str!` and decoded on the CPU at startup. No image decoder feature, no extra web requests, and unit tests check every frame the code names exists at the right size.
+- The sky and the pine strips are generated from fixed seeds (`art/forest.rs`). Parallax rows are tiled sprites; each copies a fraction of the camera's motion and snaps to whole pixels.
+- Fog: layered semi-transparent sprites moving slowly. Keep it cheap: no per-pixel shaders in v1.
 
 ## 11. Input
 

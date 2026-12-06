@@ -1,0 +1,126 @@
+//! `ArtPlugin`: original pixel art drawn over the gameplay placeholders.
+//!
+//! Gameplay spawns plain colored rectangles, so it runs headless in tests with no
+//! textures. This plugin, added only by the real app, decodes the `.pix` art at startup
+//! and "dresses" those entities when they appear: it swaps in images, animates the wolf
+//! and the sheep, tiles the ground and builds the parallax forest behind the level.
+
+mod actors;
+mod backdrop;
+mod forest;
+pub mod pix;
+mod terrain;
+
+use std::collections::HashMap;
+
+use bevy::asset::RenderAssetUsages;
+use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+
+/// The art files, built into the binary so the web build needs no extra requests.
+const SHEETS: [(&str, &str); 3] = [
+    ("wolf", include_str!("../../assets/art/wolf.pix")),
+    ("sheep", include_str!("../../assets/art/sheep.pix")),
+    ("tiles", include_str!("../../assets/art/tiles.pix")),
+];
+
+/// Every decoded sprite, keyed `"<sheet>/<name>"` (for example `"wolf/run_0"`).
+#[derive(Resource, Debug, Default)]
+pub struct Art {
+    images: HashMap<String, Handle<Image>>,
+}
+
+impl Art {
+    /// The image for `key`, if that sprite exists. Missing art is logged once at
+    /// startup by [`load_art`]; callers then keep the placeholder.
+    pub fn get(&self, key: &str) -> Option<Handle<Image>> {
+        self.images.get(key).cloned()
+    }
+}
+
+/// Decodes the pixel art and dresses gameplay entities with it.
+pub struct ArtPlugin;
+
+impl Plugin for ArtPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<Art>()
+            .add_systems(Startup, load_art)
+            .add_plugins((actors::plugin, terrain::plugin, backdrop::plugin));
+    }
+}
+
+/// Builds a GPU-only RGBA image from raw pixels.
+pub fn rgba_image(width: u32, height: u32, rgba: Vec<u8>) -> Image {
+    Image::new(
+        Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        rgba,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+}
+
+fn load_art(mut art: ResMut<Art>, mut images: ResMut<Assets<Image>>) {
+    for (sheet, src) in SHEETS {
+        match pix::parse(src) {
+            Ok(sprites) => {
+                for sprite in sprites {
+                    let handle = images.add(rgba_image(sprite.width, sprite.height, sprite.rgba));
+                    art.images
+                        .insert(format!("{sheet}/{}", sprite.name), handle);
+                }
+            }
+            // The game stays playable with placeholders, so log instead of failing.
+            Err(err) => error!("art/{sheet}.pix: {err}"),
+        }
+    }
+    for key in actors::KEYS.iter().chain(terrain::KEYS.iter()) {
+        if !art.images.contains_key(*key) {
+            error!("missing sprite {key}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sprite(key: &str) -> Option<pix::PixSprite> {
+        let (sheet, name) = key.split_once('/')?;
+        let (_, src) = SHEETS.iter().find(|(s, _)| *s == sheet)?;
+        pix::parse(src).ok()?.into_iter().find(|s| s.name == name)
+    }
+
+    #[test]
+    fn every_sprite_the_code_uses_exists() {
+        for key in actors::KEYS.iter().chain(terrain::KEYS.iter()) {
+            assert!(
+                sprite(key).is_some(),
+                "{key} missing or its sheet fails to parse"
+            );
+        }
+    }
+
+    #[test]
+    fn frames_match_their_hitboxes() {
+        // Same height as the body, so feet sit on the floor; even widths keep the
+        // sprite on whole pixels when centered on the hitbox.
+        for key in actors::KEYS {
+            let s = sprite(key).unwrap();
+            let expected = if key.starts_with("wolf/") {
+                (20, 18)
+            } else {
+                (14, 10)
+            };
+            assert_eq!((s.width, s.height), expected, "{key}");
+        }
+        for key in terrain::KEYS {
+            let s = sprite(key).unwrap();
+            assert_eq!(s.width, 16, "{key}");
+        }
+    }
+}

@@ -5,6 +5,7 @@ pub mod ascii;
 pub mod checkpoint;
 pub mod data;
 pub mod library;
+pub mod markers;
 mod validate;
 
 use bevy::ecs::system::SystemParam;
@@ -20,6 +21,7 @@ use crate::traps::{TrapPlacement, spawn_trap};
 use checkpoint::{color_flags, spawn_checkpoint, touch_checkpoints};
 use data::Level;
 pub use library::{LEVEL_FILES, LevelLibrary, LibraryEntry, StageInfo};
+pub use markers::{Ground, Plank, Sky};
 
 /// World-space rectangle covered by the current level, in px. The camera and the
 /// fall-out check use it.
@@ -223,6 +225,7 @@ fn spawn_level(
     commands.spawn((
         Name::new("Sky"),
         StageEntity,
+        Sky,
         Sprite::from_color(palette::NIGHT_FOG, size),
         Transform::from_translation((size / 2.0).extend(-10.0)),
     ));
@@ -234,6 +237,7 @@ fn spawn_level(
         commands.spawn((
             Name::new("Ground"),
             StageEntity,
+            Ground,
             Solid {
                 half: run_size / 2.0,
             },
@@ -259,6 +263,7 @@ fn spawn_level(
             Transform::from_translation(center.extend(0.0)),
             Visibility::default(),
             children![(
+                Plank,
                 Sprite::from_color(palette::STONE, Vec2::new(run_size.x, PLANK_PX)),
                 Transform::from_xyz(0.0, (TILE_SIZE - PLANK_PX) / 2.0, 0.0),
             )],

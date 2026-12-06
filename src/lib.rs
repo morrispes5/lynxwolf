@@ -5,6 +5,7 @@
 //! so it can be unit tested without spinning up a Bevy app.
 
 pub mod app;
+pub mod art;
 pub mod camera;
 pub mod config;
 pub mod death;

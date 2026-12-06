@@ -3,6 +3,7 @@
 use bevy::prelude::*;
 use bevy::window::WindowResolution;
 
+use crate::art::ArtPlugin;
 use crate::camera::CameraPlugin;
 use crate::config::{FIXED_HZ, VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathPlugin;
@@ -52,6 +53,8 @@ impl Plugin for AppPlugin {
             SavePlugin::default(),
             FlowPlugin::default(),
             UiPlugin,
+            // Last: it only dresses what the gameplay plugins spawn.
+            ArtPlugin,
         ));
     }
 }

@@ -275,7 +275,7 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - **Level data**: RON files in `assets/levels/`, loaded through `bevy_common_assets` or a small custom loader.
 - **Hot-reload**: keep it off in release builds.
 - **Target**: 60 FPS on a mid-range phone browser. Keep the number of sprites in view under 200.
-- **Save**: via `web-sys` to `localStorage`. Save only when stage clears or on quit, not every death.
+- **Save**: via `web-sys` to `localStorage`. Save every change (each death, each clear) at once: a browser tab can be closed or reloaded without warning, and a save is a few hundred bytes. (Changed in M3 after a playtest lost deaths on reload.)
 
 ---
 

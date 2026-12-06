@@ -58,9 +58,10 @@ pub enum Facing {
     Right,
 }
 
-/// Marks the eye sprite so it can follow [`Facing`].
+/// Marks the placeholder eye sprite so it can follow [`Facing`]. The art plugin hides it
+/// once the wolf has a drawn sprite with its own eye.
 #[derive(Component, Debug)]
-struct WolfEye;
+pub struct WolfEye;
 
 /// How far below the level the wolf may fall before it counts as out of bounds, in px.
 const FALL_OUT_MARGIN: f32 = 64.0;
