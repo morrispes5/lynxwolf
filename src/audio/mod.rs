@@ -93,7 +93,16 @@ impl Plugin for AudioPlugin {
                     .chain(),
             );
         #[cfg(target_arch = "wasm32")]
-        app.add_systems(Startup, web::setup);
+        app.add_systems(Startup, web::setup)
+            .add_systems(Update, sync_music_gain);
+    }
+}
+
+/// Applies the player's volume setting to the background track without bundling it in WASM.
+#[cfg(target_arch = "wasm32")]
+fn sync_music_gain(settings: Res<crate::settings::Settings>) {
+    if settings.is_changed() {
+        web::set_music_gain(settings.gain());
     }
 }
 

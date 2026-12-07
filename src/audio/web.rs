@@ -74,3 +74,18 @@ impl WebAudio {
         }
     }
 }
+
+/// Keeps the separately loaded title/level music at the same user volume setting.
+pub fn set_music_gain(gain: f32) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Ok(music) = Reflect::get(&window, &JsValue::from_str("lynxwolfMusic")) else {
+        return;
+    };
+    let _ = Reflect::set(
+        &music,
+        &JsValue::from_str("volume"),
+        &JsValue::from_f64((gain.clamp(0.0, 1.0) * 0.22) as f64),
+    );
+}
