@@ -4,7 +4,8 @@ use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
 use super::menu::text;
-use super::screens::{SETTINGS_Z, SettingsRoot, backdrop, hint, new_root};
+use super::screens::{SETTINGS_Z, SettingsRoot, backdrop, hint, icon, new_root};
+use crate::art::{Art, ICON_SOUND};
 use crate::camera::MainCamera;
 use crate::config::palette;
 use crate::flow::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
@@ -42,6 +43,7 @@ pub(super) fn draw_settings(
     mut commands: Commands,
     menu: Res<SettingsMenu>,
     settings: Res<Settings>,
+    art: Option<Res<Art>>,
     cameras: Query<Entity, With<MainCamera>>,
     roots: Query<Entity, With<SettingsRoot>>,
 ) {
@@ -103,6 +105,11 @@ pub(super) fn draw_settings(
             };
             if level > 0 {
                 spawn_volume_bar(root, level, y);
+                // A speaker left of the row while it makes sound.
+                let at = Vec2::new(-PANEL_HALF - 14.0, y);
+                if let Some(speaker) = icon(art.as_deref(), ICON_SOUND, at) {
+                    root.spawn(speaker);
+                }
             }
         }
         let line = if menu.waiting.is_some() && menu.refused {

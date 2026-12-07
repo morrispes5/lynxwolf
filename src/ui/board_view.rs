@@ -6,14 +6,15 @@ use bevy::sprite::Anchor;
 use lynxwolf_api::rules::{NICKNAME_MAX, ScoreRow};
 
 use super::menu::text;
-use super::screens::{SETTINGS_Z, backdrop, hint, new_root};
+use super::screens::{SETTINGS_Z, backdrop, hint, icon, new_root};
+use crate::art::{Art, ICON_TROPHY};
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, palette};
 use crate::flow::{BoardMenu, GameState, Overlay};
 use crate::leaderboard::{BoardConfig, BoardState, Boards, Submit, SubmitState};
 use crate::level::LevelLibrary;
 use crate::run::{BestRun, Records, format_time};
-use crate::ui::font::SKULL;
+use crate::ui::font::{SKULL, text_width};
 
 /// Columns, from the panel center.
 const RANK_X: f32 = -120.0;
@@ -126,6 +127,7 @@ struct BoardView<'w> {
     submit: Res<'w, Submit>,
     records: Res<'w, Records>,
     library: Res<'w, LevelLibrary>,
+    art: Option<Res<'w, Art>>,
 }
 
 impl BoardView<'_> {
@@ -167,6 +169,13 @@ fn draw_board(
     commands.entity(root).with_children(|root| {
         root.spawn(backdrop(1.0));
         let title = format!("STAGE {stage} BOARD");
+        // A trophy on each side of the title (scale 2: twice the font width).
+        let half = text_width(&title) as f32 + 14.0;
+        for x in [-half, half] {
+            if let Some(trophy) = icon(view.art.as_deref(), ICON_TROPHY, Vec2::new(x, 112.0)) {
+                root.spawn(trophy);
+            }
+        }
         root.spawn(text(
             title,
             2,

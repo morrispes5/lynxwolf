@@ -293,6 +293,11 @@ Rule: red is only used for things that can hurt you or lie to you. Amber is only
 - Trap images: spike, fangs, crate, iron gate, ghost block, log, hay bale. Flame jets, wind and fog stay drawn as shapes.
 - Logo: `assets/art/logo.pix`; `favicon.svg` is generated from it (a unit test keeps them in sync).
 
+### What M6 adds (art by Codex, PR #11, `assets/art/expressions/`)
+- One-shot effects (`src/art/effects.rs`): a sparkle over a real checkpoint the first time it is reached, dust at the wolf's feet when it lands from a fall faster than 150 px/s (not from small steps), and a chomp accent in front of the wolf when it catches the sheep.
+- Actions over the motion frames (`src/art/actors.rs`): the wolf's four-frame chomp on the catch, the sheep's four-frame bleat when it bolts (the same moment as the bleat sound).
+- Win screen: the wolf (clear pose) and the smirking sheep on each side. Board: a trophy on each side of the title. Settings: a speaker next to each volume that is not 0.
+
 ### Color-blind safety
 - Danger red and lit amber differ strongly in brightness, so they stay apart under red-green color blindness (checked with a deuteranopia simulation: luminance 0.20 against 0.57).
 - An unlit real flag and a Clear fake flag both look olive in that simulation. A Clear fake flag therefore also shows a notch cut into its edge, so the hint works by shape. A Subtle fake flag stays color-only on purpose; after it has fooled the player, it upgrades to Clear like every telegraph.
