@@ -69,7 +69,7 @@ The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`,
   - The Worker glue (`worker_glue.rs`) only builds for `wasm32` with the default `worker` feature; native builds see only `rules.rs` and `sql.rs`.
   - `api/tests/sql.rs` runs the real migration and queries on SQLite with `rusqlite` (native only).
   - `wrangler.toml` has a placeholder D1 ID on purpose; CI writes the real one at deploy time.
-  - Posting goes through a gate query first (`POST_GATE`: writes in the last minute, ban list), then the upsert, then `PRUNE_STAGE` (100 rows per stage). Migration 0002 adds `banned` and the `created_at` index the gate needs.
+  - Posting: `IS_BANNED` (a read, for the `403`), then `RESERVE_WRITE` (one atomic statement on `write_quota`, migration 0003; no row back means the minute is full, `429`), then one D1 batch (a transaction): the upsert, which checks the ban again, `PRUNE_STAGE` (100 rows per stage), and dropping old quota minutes. Migration 0002 adds `banned`; its `scores_recent` index is dropped again in 0003. The board query leaves banned nicknames out.
   - The word filter (`api/src/names.rs`) is called from `normalize_nickname`, so the game refuses the same names before posting.
   - `D1Type` and JS numbers: bind numbers as `JsValue::from_f64`, never `u64` (that becomes a BigInt, which D1 refuses).
 - **Leaderboard client** (`src/run.rs`, `src/leaderboard/`, `src/flow/board.rs`, `src/ui/board_view.rs`):
@@ -126,3 +126,8 @@ The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`,
 - Workflow "Leaderboard moderation" (list, remove, ban, unban), run by hand from the Actions tab with the deploy's Cloudflare secrets. Inputs go through the environment and a strict pattern before the SQL.
 - Checked with `wrangler dev` and a local D1: blocked name `400`, banned name `403`, the 31st write in a minute `429`, 106 rows pruned to the best 100, and the workflow's SQL (built by its own script, including a hostile nickname that it refused) run against the local D1. The workflow itself has not run on GitHub yet: it needs the deployed database.
 - Fake scores are not solved and cannot be in a free Worker; said plainly in DEPLOYMENT section 9. A per-stage minimum time was considered and dropped: from the level data a wolf can reach the sheep of stage 1 in about 4 s (run, wind, moving platforms), far below real clears, so it would only stop absurd values that the 1-second floor already stops.
+
+**7 Dec 2026, M5 review fixes, same session.** Codex took the owner through GO_LIVE_M5: PRs #9 and #10 are merged, the API runs at `https://lynxwolf-api.morrispes5.workers.dev`, and a real score was posted, shown and removed with the moderation workflow (its report: `docs/reviews/m5-go-live-report.md` in PR #11). Codex's code review (`docs/reviews/m5-code-review.md`, six findings) and the review bot's comments on #9 and #10 were fixed in two PRs:
+
+- API: the global write limit counted score rows, so improved scores and pruned rows were not counted and parallel posts could pass together (P1). It is now an atomic counter (`write_quota`, `RESERVE_WRITE`); 20 parallel posts against a local `wrangler dev` let exactly 8 through. The limit went from 30 to 8 a minute so a worst-case day stays under D1's free write cap (an estimate; `wrangler d1 execute --local` does not report rows written). The ban is checked inside the write and banned names are left out of the board. The moderation workflow trims only the ends of a nickname.
+

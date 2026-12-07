@@ -12,7 +12,9 @@ use crate::rules::{
     self, Board, BodyRefusal, KEEP_PER_STAGE, MAX_BODY_BYTES, Rejection, ScoreRow, Submission,
     TOP_N, WRITES_PER_MINUTE,
 };
-use crate::sql::{POST_GATE, PRUNE_STAGE, TOP_SCORES, UPSERT_SCORE};
+use crate::sql::{
+    FORGET_OLD_QUOTA, IS_BANNED, PRUNE_STAGE, RESERVE_WRITE, TOP_SCORES, UPSERT_SCORE,
+};
 
 /// D1 binding name in `wrangler.toml`.
 const DB: &str = "DB";
@@ -98,52 +100,59 @@ async fn post_score(req: &mut Request, env: &Env) -> Result<Response> {
 
     // Date::now() is the Worker's clock. Unix milliseconds fit in an f64 exactly.
     let now_ms = Date::now().as_millis() as f64;
+    let minute = (now_ms / 60_000.0).floor();
     let db = env.d1(DB)?;
-    let gate: Option<Gate> = db
-        .prepare(POST_GATE)
-        .bind(&[
-            JsValue::from_f64(now_ms - 60_000.0),
-            JsValue::from_str(&sub.nickname),
-        ])?
+
+    // A read, so a banned name spends no write quota. The write checks the ban again.
+    let banned: Option<Banned> = db
+        .prepare(IS_BANNED)
+        .bind(&[JsValue::from_str(&sub.nickname)])?
         .first(None)
         .await?;
-    let gate = gate.unwrap_or_default();
-    if gate.banned != 0 {
+    if banned.is_some_and(|b| b.banned != 0) {
         return error_json(403, "this nickname is banned");
     }
-    if gate.recent >= WRITES_PER_MINUTE {
+
+    // One atomic statement takes a slot of this minute's quota, or returns no row when the
+    // minute is full. It counts admissions, so improved scores and pruned rows still count.
+    let slot: Option<Slot> = db
+        .prepare(RESERVE_WRITE)
+        .bind(&[JsValue::from_f64(minute), num(WRITES_PER_MINUTE)])?
+        .first(None)
+        .await?;
+    if slot.is_none() {
         return error_json(429, "the board is busy, try again in a minute");
     }
 
-    db.prepare(UPSERT_SCORE)
-        .bind(&[
+    // One batch is one transaction: the score, the stage's pruning to KEEP_PER_STAGE rows,
+    // and dropping quota rows older than two minutes.
+    db.batch(vec![
+        db.prepare(UPSERT_SCORE).bind(&[
             num(sub.stage),
             JsValue::from_str(&sub.nickname),
             num(sub.deaths),
             num(sub.time_ms),
             JsValue::from_f64(now_ms),
-        ])?
-        .run()
-        .await?;
-    // Keeps the stage at KEEP_PER_STAGE rows. A failure here only leaves extra rows, which
-    // the next post removes, so the score that was stored is still reported as stored.
-    if let Err(err) = db
-        .prepare(PRUNE_STAGE)
-        .bind(&[num(sub.stage), num(KEEP_PER_STAGE)])?
-        .run()
-        .await
-    {
-        console_error!("lynxwolf-api: prune failed: {err}");
-    }
+        ])?,
+        db.prepare(PRUNE_STAGE)
+            .bind(&[num(sub.stage), num(KEEP_PER_STAGE)])?,
+        db.prepare(FORGET_OLD_QUOTA)
+            .bind(&[JsValue::from_f64(minute - 2.0)])?,
+    ])
+    .await?;
     Ok(Response::from_json(&serde_json::json!({ "ok": true }))?.with_status(201))
 }
 
-/// The row [`POST_GATE`] returns.
-#[derive(Deserialize, Default)]
-struct Gate {
-    recent: u32,
+/// The row [`IS_BANNED`] returns.
+#[derive(Deserialize)]
+struct Banned {
     banned: u32,
 }
+
+/// The row [`RESERVE_WRITE`] returns when a write was granted. Only its presence matters,
+/// so no field is read (serde skips the `used` column).
+#[derive(Deserialize)]
+struct Slot {}
 
 /// True when this client may post another score. The key is the client address, which the
 /// rate limiter keeps for its window only; it is never written to D1.
