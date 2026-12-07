@@ -1,6 +1,6 @@
 # Handoff: project state for the next session
 
-Snapshot: 7 December 2026, `main` at `a666aef` (PR #13). M5 is live. M6 (music and art) has started: the background theme is in its own pull request. First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
+Snapshot: 7 December 2026, `main` at `96f5062` (PR #11, Codex's art and music pack). M5 is live. M6 (music and art) is built in four stacked pull requests, #14 to #17, waiting for the owner to merge them in order (section 2, item 0). First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
 ## 1. Where the project is
 
@@ -11,7 +11,7 @@ Snapshot: 7 December 2026, `main` at `a666aef` (PR #13). M5 is live. M6 (music a
 | M3 10 stages, death counter, save | Done. Two agent playtest rounds on 2026-12-06. |
 | M4 Polish | Built, except the optional background music. **Not "done"** until its "Done when" is checked: a first-time human playtester finishes the game without help. |
 | M5 Leaderboard (optional) | **Done and live** (7 Dec 2026). API at `https://lynxwolf-api.morrispes5.workers.dev` (Rust Worker on D1), board on `L` in stage select. Checked in production: a stage 1 clear posted as `MORRIS` shows at rank 1. That run was scripted by an agent (timed key presses), not played by a human. |
-| M6 Atmosphere | **Started.** Plan in MILESTONES. Codex's art and music pack (PR #11) is merged: checkpoint sparkle, win screen portraits, more art not used yet, and ten audio files kept as a source library (about 21 MB in git history; none is shipped). The background theme is rendered in Rust (`src/audio/music.rs`); the JS player and WAV copy that PR #11 added to `index.html` were removed in the same PR, so only one theme plays. `assets/audio/*.py` (the theme and sting generators) are outside the Rust-only rule and not part of the build: the owner decides whether they stay. |
+| M6 Atmosphere | **Built, not merged.** Stacked PRs, merge in order: #14 theme rendered in Rust (and the JS player from #11 removed), #15 separate SOUND and MUSIC volumes (save v4), #16 the rest of the #11 art (landing dust, chomp, bleat, icons), #17 second theme `Hollow` for stages 6 to 10. Left: "more creative stages" (needs the owner's playtest), and the "Done when" (the owner listens and looks). |
 
 Merged pull requests, newest first:
 
@@ -23,6 +23,8 @@ Merged pull requests, newest first:
 - #3 M3, #2 M2, #1 M1.
 
 ## 2. Open items, in priority order
+
+0. **Merge the M6 stack in order: #14, #15, #16, #17** (the assistant's merge was refused by the session's permission system without an explicit merge request). After each squash merge, the next PR's base must be changed to `main`; if GitHub then shows a conflict, merge `main` into that branch (no force-push), as was done for #13. Before merging, listen on the preview of #17 with sound on: the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
 
 1. **Human first-time playtest** (the M4 "Done when"). Guide: [PLAYTEST.md](./PLAYTEST.md). Use the preview or production URL with `?playtest` if the tester needs `Tab` to skip a stuck stage.
 2. **Check on a real laptop:** how the sounds and the new theme sound (volume balance, death, creak, music under the effects). Frame rate: an agent on the owner's computer saw about 179 FPS in Chrome on 7 Dec 2026 (and 1.5 FPS while the window was minimized, which is the browser throttling hidden tabs, not a game bug). The cloud browser renders on the CPU and cannot play sound to a person.
@@ -50,13 +52,13 @@ The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`,
 - **Art** is text (`assets/art/*.pix`), embedded with `include_str!` and decoded on the CPU. **Levels** are RON, embedded by `build.rs`. Nothing is loaded at runtime.
 - **Text** uses an original 3x5 bitmap font (`src/ui/font.rs`, `PixelText`). It has capitals, digits, and `. , ! : ' - /` only (plus the skull and lock icons).
 - **Audio** (`src/audio/`):
-  - A jsfxr-style synth renders 15 cues at startup.
+  - A jsfxr-style synth renders 15 cues at startup. A second small synth (`audio/music/`, after M6 is merged) renders two looping themes from note data; a level file picks one with `music:`. Both loops always run, each on its own gain node; switching crossfades.
   - The web build plays them with WebAudio (`web-sys`). `index.html` resumes the AudioContext (`window.lynxwolfAudio`) on the first key or pointer event.
   - The native build is silent, so CI needs no ALSA.
   - Gameplay writes `Sfx(Cue)` for jump, bale, and menus. Other cues are heard from public state (`audio/cues.rs`).
   - Every plugin that writes `Sfx` calls `add_message::<Sfx>()`, which is safe to repeat.
 - **Save** (`src/save.rs`):
-  - JSON with `"version": 3` (v3 added `records`: best clear per stage and the board nickname). Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
+  - JSON with `"version": 3` (v3 added `records`: best clear per stage and the board nickname). After M6 (#15) it is version 4: `settings.music`, which starts at the old `volume` on migration. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
   - `migrate()` upgrades v1 and v2 saves, one step at a time. Writing lives in `save/flush.rs`. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
   - Always go through `save.rs`.
 - **Dev shortcut** (`src/dev.rs`): `Tab` = next level file, on in debug builds or with `?playtest` in the URL.
@@ -134,4 +136,17 @@ The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`,
 - `src/audio/music.rs`: the PR #11 theme as data, rendered at startup (8 bars, about 17 s, 22,050 Hz mono), looped by a WebAudio buffer source on its own gain node (35% of the volume setting). The JS player and the WAV copy from PR #11 were taken out of `index.html` in the same PR, so the build downloads no audio file. The release WASM is 12.39 MB raw (12.37 MB recorded for M5).
 - The port fixes three things in the original script: every bar played all four melody bars at once (the phrase index was never used); notes stopped with a click; the pad did not loop cleanly.
 - Checked: 187 tests; clippy native and wasm; in headless Chromium the theme reaches the output (RMS about 0.03 on the title, no input needed with autoplay allowed), and a save with volume 0 gives silence. Nobody has listened to it yet: the owner should, on the PR's preview.
+
+**7 Dec 2026, M6 built, same session.** Codex merged PR #11 (art, ten audio files, the JS music player). PR #14 was brought up to date with it: only the Rust theme plays, the JS player and the WAV copy are out of `index.html`, CREDITS has its general header back. The owner then said to carry on until done, so the rest of M6 was built as stacked PRs:
+
+- #15: SOUND and MUSIC volumes, save v4 (a muted v3 save keeps the music muted).
+- #16: `src/art/effects.rs` (one-shot strips: checkpoint sparkle, landing dust, chomp accent) and actions in `src/art/actors.rs` (wolf chomp on the catch, sheep bleat when it bolts), trophies on the board, speakers on the volume rows. The red mute icon is unused on purpose (red means danger).
+- #17: the music synth renders any `Theme`; `Hollow` (A minor, 92 BPM) is new and original; level files 6 to 10 say `music: Hollow`.
+- Checked: 194 tests, clippy native and wasm, and in headless Chromium:
+  - the settings and board screenshots look right;
+  - a video of three landings shows the dust at the wolf's feet (the first try put it about 7 px too high: effects must use the physics `Position`, not the `Transform`);
+  - on stage 6 the music gains fade to `Hollow`.
+- Not checked: the chomp and the bleat (they need the sheep reached), the stage 10 win screen (it needs a real clear), and how the themes sound to a person.
+- The assistant tried to merge #14 after its green CI and was refused by the permission system ("continue until done" is not an explicit merge request).
+- `assets/audio/*.py` (Codex's generators) are still in the repo, outside the Rust-only rule. Owner's call.
 
