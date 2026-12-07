@@ -104,7 +104,12 @@ impl Plugin for RunPlugin {
             .add_message::<StageCleared>()
             .init_resource::<StageRun>()
             .init_resource::<Records>()
-            .add_systems(Update, start_run.run_if(resource_changed::<CurrentLevel>))
+            // PostUpdate: after every Update system that changes or loads the level, and before
+            // the next frame's fixed ticks, so no tick of the new attempt is lost.
+            .add_systems(
+                PostUpdate,
+                start_run.run_if(resource_changed::<CurrentLevel>),
+            )
             .add_systems(
                 FixedUpdate,
                 (
@@ -118,7 +123,7 @@ impl Plugin for RunPlugin {
 }
 
 /// A (re)load of the current level starts a new attempt. Reads the library, not
-/// `ActiveStage`, because the level plugin may load the level later in this frame.
+/// `ActiveStage`, so it does not depend on when the level plugin spawns the level.
 fn start_run(current: Res<CurrentLevel>, library: Res<LevelLibrary>, mut run: ResMut<StageRun>) {
     let Some(entry) = library.0.get(current.0) else {
         return;

@@ -84,6 +84,28 @@ pub enum BoardState {
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct Boards(pub BTreeMap<u32, BoardState>);
 
+/// Numbers each board fetch, so an answer that a newer fetch of the same stage replaced is
+/// dropped. Without it, a slow first load could land after the refresh that follows a post
+/// and hide the new score.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct FetchTickets {
+    next: u64,
+    latest: BTreeMap<u32, u64>,
+}
+
+impl FetchTickets {
+    /// The ticket of the newest fetch of `stage`, if any.
+    pub fn latest(&self, stage: u32) -> Option<u64> {
+        self.latest.get(&stage).copied()
+    }
+
+    fn issue(&mut self, stage: u32) -> u64 {
+        self.next += 1;
+        self.latest.insert(stage, self.next);
+        self.next
+    }
+}
+
 /// The last score post.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum SubmitState {
@@ -117,6 +139,8 @@ pub enum BoardRequest {
 pub enum BoardReply {
     Board {
         stage: u32,
+        /// From [`FetchTickets`]; only the newest fetch of a stage is shown.
+        ticket: u64,
         result: Result<Vec<ScoreRow>, String>,
     },
     Submitted {
@@ -157,6 +181,7 @@ impl Plugin for LeaderboardPlugin {
         app.insert_resource(BoardConfig::from_build())
             .init_resource::<Boards>()
             .init_resource::<Submit>()
+            .init_resource::<FetchTickets>()
             .init_resource::<Inbox>()
             .add_message::<BoardRequest>()
             .add_systems(Update, (send_requests, apply_replies).chain());
@@ -169,10 +194,13 @@ fn send_requests(
     inbox: Res<Inbox>,
     mut boards: ResMut<Boards>,
     mut submit: ResMut<Submit>,
+    mut tickets: ResMut<FetchTickets>,
 ) {
     for request in requests.read() {
+        let mut ticket = 0;
         match request {
             BoardRequest::Fetch { stage, .. } => {
+                ticket = tickets.issue(*stage);
                 // A shown board stays on screen while it refreshes.
                 if !matches!(boards.0.get(stage), Some(BoardState::Ready(_))) {
                     boards.0.insert(*stage, BoardState::Loading);
@@ -186,17 +214,18 @@ fn send_requests(
             }
         }
         match &config.api {
-            Some(api) => net::send(api, request.clone(), inbox.clone()),
-            None => inbox.push(failure(request, "THE BOARD IS OFF IN THIS BUILD")),
+            Some(api) => net::send(api, request.clone(), ticket, inbox.clone()),
+            None => inbox.push(failure(request, ticket, "THE BOARD IS OFF IN THIS BUILD")),
         }
     }
 }
 
-/// The reply for `request` when it could not be sent at all.
-pub fn failure(request: &BoardRequest, why: &str) -> BoardReply {
+/// The reply for `request` (sent with `ticket`) when it could not be sent at all.
+pub fn failure(request: &BoardRequest, ticket: u64, why: &str) -> BoardReply {
     match request {
         BoardRequest::Fetch { stage, .. } => BoardReply::Board {
             stage: *stage,
+            ticket,
             result: Err(why.to_owned()),
         },
         BoardRequest::Submit(sub) => BoardReply::Submitted {
@@ -210,11 +239,15 @@ fn apply_replies(
     inbox: Res<Inbox>,
     mut boards: ResMut<Boards>,
     mut submit: ResMut<Submit>,
+    tickets: Res<FetchTickets>,
     mut requests: MessageWriter<BoardRequest>,
 ) {
     for reply in inbox.drain() {
         match reply {
-            BoardReply::Board { stage, result } => {
+            BoardReply::Board { stage, ticket, .. } if tickets.latest(stage) != Some(ticket) => {
+                debug!("dropped a stale answer for board {stage}");
+            }
+            BoardReply::Board { stage, result, .. } => {
                 let state = match result {
                     Ok(rows) => BoardState::Ready(rows),
                     Err(why) => BoardState::Failed(why),
