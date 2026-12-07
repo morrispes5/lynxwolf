@@ -106,3 +106,21 @@ fn only_lynxwolf_pages_may_call_from_a_browser() {
         assert!(!allowed_origin(bad), "{bad} should be refused");
     }
 }
+
+#[test]
+fn body_needs_a_small_declared_length() {
+    assert_eq!(check_content_length(Some("80")), Ok(80));
+    assert_eq!(
+        check_content_length(Some(&MAX_BODY_BYTES.to_string())),
+        Ok(MAX_BODY_BYTES)
+    );
+    assert_eq!(
+        check_content_length(Some(&(MAX_BODY_BYTES + 1).to_string())),
+        Err(BodyRefusal::TooLarge)
+    );
+    assert_eq!(check_content_length(None), Err(BodyRefusal::LengthRequired));
+    assert_eq!(
+        check_content_length(Some("lots")),
+        Err(BodyRefusal::LengthRequired)
+    );
+}

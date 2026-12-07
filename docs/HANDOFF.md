@@ -100,6 +100,6 @@ The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`,
 
 - Checked the handoff against `git log`, the code and the live site; fixed the drift in PR #7, which the owner then had merged.
 - Owner decisions: start M5 now (even though the M4 human playtest is still open); Worker in Rust; rank by fewest deaths, then time.
-- Built `api/` (Rust Worker, D1 schema, validation, CORS, rate limit), its CI jobs, and the docs. 16 native tests (10 rules, 6 SQL on SQLite). Clippy clean on native and wasm32.
-- Checked end to end with `wrangler dev` and a local D1: posting, best-run-per-nickname, ordering, every validation error, the 512-byte body cap, CORS for allowed and other origins, the preflight, and the rate limit (6th post in a minute gets `429`).
+- Built `api/` (Rust Worker, D1 schema, validation, CORS, rate limit), its CI jobs, and the docs. 17 native tests (11 rules, 6 SQL on SQLite). Clippy clean on native and wasm32.
+- Checked end to end with `wrangler dev` and a local D1: posting, best-run-per-nickname, ordering, every validation error, the 512-byte body cap (checked from `Content-Length` before reading, after a Codex review on the PR; a body without it gets `411`), CORS for allowed and other origins, the preflight, and the rate limit (6th post in a minute gets `429`).
 - Not checked: a real deploy (needs the owner's token rights and variable), and whether the rate limiting binding is accepted on the Free plan in production (the docs do not say it is paid-only; local dev accepted it). If the deploy rejects the `[[ratelimits]]` block, remove that block from `api/wrangler.toml`: the Worker logs a missing limiter and lets the request through, so only the D1 daily write cap bounds spam then.

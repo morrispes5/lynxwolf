@@ -6,7 +6,9 @@
 use worker::wasm_bindgen::JsValue;
 use worker::{Context, Date, Env, Method, Request, Response, Result, console_error, event};
 
-use crate::rules::{self, Board, MAX_BODY_BYTES, Rejection, ScoreRow, Submission, TOP_N};
+use crate::rules::{
+    self, Board, BodyRefusal, MAX_BODY_BYTES, Rejection, ScoreRow, Submission, TOP_N,
+};
 use crate::sql::{TOP_SCORES, UPSERT_SCORE};
 
 /// D1 binding name in `wrangler.toml`.
@@ -70,12 +72,13 @@ async fn post_score(req: &mut Request, env: &Env) -> Result<Response> {
         return error_json(429, "too many scores, try again in a minute");
     }
 
-    let declared = req
-        .headers()
-        .get("Content-Length")?
-        .and_then(|v| v.parse::<usize>().ok());
-    if declared.is_some_and(|len| len > MAX_BODY_BYTES) {
-        return error_json(413, "body too large");
+    // Checked before reading, because `text()` buffers the whole body. The runtime never
+    // delivers more bytes than `Content-Length` declares, so this bounds the read.
+    let declared = req.headers().get("Content-Length")?;
+    match rules::check_content_length(declared.as_deref()) {
+        Ok(_) => {}
+        Err(BodyRefusal::LengthRequired) => return error_json(411, "content-length required"),
+        Err(BodyRefusal::TooLarge) => return error_json(413, "body too large"),
     }
     let body = req.text().await?;
     if body.len() > MAX_BODY_BYTES {

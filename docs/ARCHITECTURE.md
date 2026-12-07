@@ -311,7 +311,7 @@ game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `score
 | Route | Does |
 |---|---|
 | `GET /scores?stage=n` | Best 10 runs of stage `n`: `{stage, scores: [{nickname, deaths, time_ms}]}` |
-| `POST /score` | Body `{stage, nickname, deaths, time_ms}`. `201` when stored, `400` with `{error}` when refused, `429` when rate limited |
+| `POST /score` | Body `{stage, nickname, deaths, time_ms}`. `201` when stored, `400` with `{error}` when refused, `411` without `Content-Length`, `413` over 512 bytes, `429` when rate limited |
 
 - `api/src/rules.rs`: what a valid score is (stage 1 to 10, nickname 3 to 10 of `A-Z 0-9 -`, sane deaths and time), the ranking (fewer deaths, then faster time), and the allowed browser origins (production, `*.lynxwolf.pages.dev` previews, local `trunk serve`). Plain Rust, so the game client can reuse it with `default-features = false`.
 - `api/src/sql.rs` and `api/migrations/`: the schema and queries. One row per nickname and stage keeps that nickname's best run, so one player cannot fill a board. Native tests run them on SQLite (`api/tests/sql.rs`).

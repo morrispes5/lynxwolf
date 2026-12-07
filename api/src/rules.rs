@@ -126,6 +126,29 @@ pub fn validate(sub: Submission) -> Result<Submission, Rejection> {
     })
 }
 
+/// Why a `POST /score` body is refused before it is read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BodyRefusal {
+    /// No usable `Content-Length` (for example a chunked upload). Browsers always send one
+    /// for a string body, so only odd clients hit this.
+    LengthRequired,
+    /// Declared larger than [`MAX_BODY_BYTES`].
+    TooLarge,
+}
+
+/// Checks the `Content-Length` header before the body is read, so an oversized or
+/// open-ended upload is refused without buffering it.
+pub fn check_content_length(header: Option<&str>) -> Result<usize, BodyRefusal> {
+    let len = header
+        .and_then(|v| v.trim().parse::<usize>().ok())
+        .ok_or(BodyRefusal::LengthRequired)?;
+    if len > MAX_BODY_BYTES {
+        Err(BodyRefusal::TooLarge)
+    } else {
+        Ok(len)
+    }
+}
+
 /// True when run `a` ranks above run `b`: fewer deaths first, then the faster time.
 ///
 /// The SQL in `sql.rs` orders the same way; a test checks that they agree.
