@@ -7,6 +7,7 @@
 
 mod actors;
 mod backdrop;
+mod checkpoint;
 mod forest;
 pub mod pix;
 mod terrain;
@@ -19,7 +20,15 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 5] = [
+const SHEETS: [(&str, &str); 7] = [
+    (
+        "effects",
+        include_str!("../../assets/art/expressions/effects.pix"),
+    ),
+    (
+        "portraits",
+        include_str!("../../assets/art/expressions/portraits.pix"),
+    ),
     ("wolf", include_str!("../../assets/art/wolf.pix")),
     ("sheep", include_str!("../../assets/art/sheep.pix")),
     ("tiles", include_str!("../../assets/art/tiles.pix")),
@@ -33,7 +42,8 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .into_iter()
         .chain(terrain::KEYS)
         .chain(traps::KEYS)
-        .chain([LOGO])
+        .chain(checkpoint::FRAMES)
+        .chain([LOGO, "portraits/wolf_clear", "portraits/sheep_smirk"])
 }
 
 /// The wolf-head emblem (title screen; `favicon.svg` is drawn from it).
@@ -62,6 +72,7 @@ impl Plugin for ArtPlugin {
             .add_systems(Startup, load_art)
             .add_plugins((
                 actors::plugin,
+                checkpoint::plugin,
                 terrain::plugin,
                 traps::plugin,
                 backdrop::plugin,
