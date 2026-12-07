@@ -16,6 +16,9 @@ env:
   CARGO_TERM_COLOR: always
   # Keep in sync with the version recorded in docs/TECH_STACK.md.
   TRUNK_VERSION: v0.22.2
+  # Leaderboard API tools (M5). Keep in sync with docs/TECH_STACK.md.
+  WORKER_BUILD_VERSION: 0.9.0
+  WRANGLER_VERSION: 4.171.0
 
 jobs:
   check:
@@ -99,3 +102,73 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # Pushes to main become production; every other branch becomes a preview URL.
           command: pages deploy dist --project-name=lynxwolf --branch=${{ github.head_ref || github.ref_name }}
+
+  api:
+    name: API fmt, clippy, test, bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      # rust-toolchain.toml sits at the repo root; rustup finds it from api/ too.
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+          key: api
+      - run: cargo fmt -- --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test
+      - name: Install worker-build
+        run: worker-build --version 2>/dev/null | grep -q "$WORKER_BUILD_VERSION" || cargo install worker-build --version "$WORKER_BUILD_VERSION" --locked
+      # Builds the real bundle (wrangler runs the [build] command) without touching Cloudflare.
+      - name: Bundle (dry run)
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --outdir dist
+        env:
+          WRANGLER_SEND_METRICS: "false"
+
+  # Production API, from main only. Off until the owner sets the repository variable
+  # LEADERBOARD_API to "on", after giving the Cloudflare token Workers and D1 rights
+  # (docs/DEPLOYMENT.md section 9). Preview builds of the game use this same API.
+  deploy-api:
+    name: Deploy leaderboard API
+    needs: api
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.LEADERBOARD_API == 'on'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+          key: api
+      - name: Install worker-build
+        run: worker-build --version 2>/dev/null | grep -q "$WORKER_BUILD_VERSION" || cargo install worker-build --version "$WORKER_BUILD_VERSION" --locked
+      # The database ID is per account, so it is looked up here instead of committed.
+      - name: Find or create the D1 database
+        run: |
+          wr() { npx --yes "wrangler@${WRANGLER_VERSION}" "$@"; }
+          db_id() { wr d1 list --json | jq -r '.[] | select(.name == "lynxwolf") | .uuid'; }
+          id="$(db_id)"
+          if [ -z "$id" ]; then
+            wr d1 create lynxwolf
+            id="$(db_id)"
+          fi
+          test -n "$id"
+          sed -i "s/00000000-0000-0000-0000-000000000000/${id}/" wrangler.toml
+      # Wrangler answers its "apply migrations?" prompt with yes when not interactive.
+      - name: Apply migrations
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" d1 migrations apply lynxwolf --remote
+      - name: Deploy
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy

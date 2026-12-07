@@ -231,7 +231,7 @@ Short and funny, one line max. Pick at random per death:
   - `deaths_per_stage`: map of stage id → count
   - `total_deaths`: number
 - No account needed. Save works offline.
-- Optional leaderboard (later milestone): post `total_deaths` and `total_time` to Neon via a Cloudflare Worker. Not needed for v1.
+- Optional leaderboard (M5): post a stage's clear to a Cloudflare Worker that stores it in D1 (see [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). One board per stage, ranked by fewest deaths in the clearing attempt, then the faster time. Not needed for v1.
 
 ---
 

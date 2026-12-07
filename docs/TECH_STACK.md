@@ -19,7 +19,7 @@ Every choice here is made for: **free, no credit card, cloud-only workflow (Clau
 | Sound | jsfxr-style SFX, generated in code (`src/audio/synth.rs`) and played with WebAudio via `web-sys`. CC0 music if needed | Free, no licensing risk, no audio files or decoder in the bundle |
 | Hosting | Cloudflare Pages (static) | Free, unlimited bandwidth on the free plan, preview deploy per branch/PR |
 | Save | Browser `localStorage` (via `web-sys`) | No backend needed for v1 |
-| Leaderboard (M5, optional) | Cloudflare Workers + D1 | Free tier covers a hobby leaderboard |
+| Leaderboard (M5, optional) | Cloudflare Workers + D1, Worker in Rust (`workers-rs` `=0.9.0`, built with `worker-build` 0.9.0, deployed with Wrangler 4.171.0) | Free tier covers a hobby leaderboard |
 | CI/CD | GitHub Actions | Free for public repos. Check minute quota for private |
 | Code quality | `rustfmt`, `clippy` (deny warnings in CI), `cargo test` | Standard Rust tooling |
 
@@ -73,6 +73,8 @@ Checked on 6 December 2026. Limits can change, so re-check before relying on the
 | Cloudflare D1 (free) | 5 million rows read/day, 100,000 rows written/day, 5 GB total storage, 10 databases, 500 MB per database | [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/) and [D1 limits](https://developers.cloudflare.com/d1/platform/limits) |
 | GitHub Actions | Free minutes for public repos. Private repos have a monthly minute quota | GitHub docs (re-check quota on the account) |
 
+**Re-checked 7 December 2026 for M5** from the source of Cloudflare's docs (the `cloudflare/cloudflare-docs` repository; the docs site itself is blocked in the cloud session): Workers Free is still 100,000 requests/day and 10 ms CPU per invocation; D1 is on the Free plan with 5 million rows read/day, 100,000 rows written/day, 10 databases, 500 MB per database, 5 GB per account, and 50 queries per Worker invocation. Worker size limit 64 MiB uncompressed, startup 1 second. The rate limiting binding needs Wrangler 4.36.0 or newer; its page does not say it is paid-only. Nothing in these pages asks for a card.
+
 **Card check (verified 6 December 2026):** the owner signed up for Cloudflare in a browser and the Free plan did not ask for a credit card. Cloudflare Pages stays the host; GitHub Pages remains the fallback if that ever changes.
 
 **Other free-tier options** if Cloudflare is blocked: GitHub Pages (static, no card, deploy via Actions), Netlify free (check card requirement), Vercel hobby (check card requirement).
@@ -80,7 +82,7 @@ Checked on 6 December 2026. Limits can change, so re-check before relying on the
 ## 6. Explicitly not using (for v1)
 
 - Unity, Godot, Godot-web, or other engines: not Rust.
-- A game-specific backend or database: not needed until M5.
+- A game-specific backend or database: none except the M5 leaderboard API (`api/`: Rust on `workers-rs` `=0.9.0`, D1).
 - Paid assets, paid fonts, or paid tools: budget is Rp0.
 - Docker, local-only tools: the workflow is cloud-only.
 - `bevy_rapier2d`: possible later if physics-heavy traps (ragdolls, joints) are needed. Keep it as an option, not a default.

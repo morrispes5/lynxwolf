@@ -32,7 +32,7 @@ Set these in GitHub: **Settings > Secrets and variables > Actions**.
 | `CLOUDFLARE_API_TOKEN` | API token with "Cloudflare Pages: Edit" permission for the account | Cloudflare dashboard > My Profile > API Tokens > Create Token (use the "Edit Cloudflare Workers" template or a custom token with Pages Edit) |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID | Cloudflare dashboard, right sidebar on any zone or Workers page |
 
-No other secrets are needed for v1. M5 (leaderboard) may add a Worker token, but that is added later.
+No other secrets are needed. The M5 leaderboard API reuses the same two secrets, but the token needs more rights (section 9).
 
 Rules:
 - Never commit tokens. Never print them in logs.
@@ -148,6 +148,8 @@ Notes:
 | Pages files per site | 20,000 | same |
 | Pages max asset size | 25 MiB | same |
 | Pages preview retention | last 100 deployments; older deleted after 30 days | same |
+| Workers requests (leaderboard API) | 100,000/day, 10 ms CPU per request (checked 7 Dec 2026) | [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) |
+| D1 (leaderboard) | 5 million rows read/day, 100,000 rows written/day, 500 MB per database (checked 7 Dec 2026) | [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) |
 | GitHub Actions | Free for public repos. Check private repo quota | GitHub billing page |
 
 If we hit a limit, the deploy fails with a clear error. Look at Cloudflare's dashboard usage, not just the workflow log.
@@ -165,3 +167,36 @@ If we hit a limit, the deploy fails with a clear error. Look at Cloudflare's das
 - [x] Secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set in GitHub
 - [ ] `ci.yml` merged and green
 - [x] Preview URL opens and the wolf moves in Chrome (headless check; real-laptop FPS check pending)
+
+## 9. Leaderboard API (M5)
+
+The API in `api/` is a Cloudflare Worker named `lynxwolf-api` with a D1 database named `lynxwolf` (design: [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). CI checks and bundles it on every push (job "API fmt, clippy, test, bundle"). The job "Deploy leaderboard API" deploys it from `main` only, and only after the one-time setup below.
+
+**One-time setup (owner, in the browser):**
+
+1. Give the `CLOUDFLARE_API_TOKEN` token these rights as well (Cloudflare dashboard > My Profile > API Tokens > edit the token): **Account > Workers Scripts > Edit** and **Account > D1 > Edit**. Without them the deploy job fails with an authentication error.
+2. Open **Workers & Pages** in the dashboard once. If it asks you to pick a `workers.dev` subdomain, pick one. The API is then at `https://lynxwolf-api.<subdomain>.workers.dev`.
+3. In GitHub, **Settings > Secrets and variables > Actions > Variables**, add the repository variable `LEADERBOARD_API` with the value `on`. This is not a secret. Until it is set, the deploy job is skipped and `main` stays green.
+4. Push to `main` (or re-run the latest `main` workflow). The job finds or creates the D1 database, applies `api/migrations/`, and deploys.
+5. Check: `curl https://lynxwolf-api.<subdomain>.workers.dev/scores?stage=1` returns `{"stage":1,"scores":[]}`.
+
+**Local run** (no Cloudflare account needed; uses a local SQLite file under `api/.wrangler/`):
+
+```bash
+cd api
+npx wrangler d1 migrations apply lynxwolf --local
+npx wrangler dev        # http://127.0.0.1:8787
+```
+
+`wrangler dev` runs `worker-build`, so install it once: `cargo install worker-build --version 0.9.0 --locked`.
+
+**Moderation.** Nothing filters nicknames beyond the allowed characters. To remove a row (needs the token or a logged-in `wrangler`):
+
+```bash
+cd api
+npx wrangler d1 execute lynxwolf --remote --command "DELETE FROM scores WHERE nickname = 'BADNAME'"
+```
+
+**Turning it off.** Set `LEADERBOARD_API` to anything but `on` to stop deploys. To take the API offline, delete the Worker in the dashboard; the game keeps working without it.
+
+**Known limits.** Scores are self-reported by the browser, so they can be faked. Previews and production share this one API, so test posts from a preview land on the real board (remove them as above).
