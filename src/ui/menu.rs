@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
+use crate::art::Art;
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, palette};
 use crate::death::DeathCounter;
@@ -193,6 +194,7 @@ fn draw_stage_select(
 /// Shown once after the last stage. Enter goes back to the stage select.
 fn draw_win_screen(
     mut commands: Commands,
+    art: Option<Res<Art>>,
     counter: Res<DeathCounter>,
     progress: Res<Progress>,
     library: Res<LevelLibrary>,
@@ -218,6 +220,23 @@ fn draw_win_screen(
             Visibility::default(),
         ))
         .with_children(|root| {
+            if let Some(art) = art {
+                for (key, x, flip) in [
+                    ("portraits/wolf_clear", -176.0, false),
+                    ("portraits/sheep_smirk", 176.0, true),
+                ] {
+                    if let Some(image) = art.get(key) {
+                        root.spawn((
+                            Sprite {
+                                image,
+                                flip_x: flip,
+                                ..default()
+                            },
+                            Transform::from_xyz(x, -16.0, 1.0),
+                        ));
+                    }
+                }
+            }
             for (line, scale, color, y) in lines {
                 root.spawn(text(line, scale, color, Anchor::CENTER, Vec2::new(0.0, y)));
             }
