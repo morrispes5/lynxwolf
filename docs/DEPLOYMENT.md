@@ -172,14 +172,14 @@ If we hit a limit, the deploy fails with a clear error. Look at Cloudflare's das
 
 The API in `api/` is a Cloudflare Worker named `lynxwolf-api` with a D1 database named `lynxwolf` (design: [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). CI checks and bundles it on every push (job "API fmt, clippy, test, bundle"). The job "Deploy leaderboard API" deploys it from `main` only, and only after the one-time setup below.
 
-**One-time setup (owner, in the browser):**
+**One-time setup (owner, in the browser).** The same steps, written to hand to an agent that operates the browser, with checks after each: [GO_LIVE_M5.md](./GO_LIVE_M5.md).
 
 1. Give the `CLOUDFLARE_API_TOKEN` token these rights as well (Cloudflare dashboard > My Profile > API Tokens > edit the token): **Account > Workers Scripts > Edit** and **Account > D1 > Edit**. Without them the deploy job fails with an authentication error.
 2. Open **Workers & Pages** in the dashboard once. If it asks you to pick a `workers.dev` subdomain, pick one. The API is then at `https://lynxwolf-api.<subdomain>.workers.dev`.
 3. In GitHub, **Settings > Secrets and variables > Actions > Variables**, add the repository variable `LEADERBOARD_API` with the value `on`. This is not a secret. Until it is set, the deploy job is skipped and `main` stays green.
-4. Push to `main` (or re-run the latest `main` workflow). The job finds or creates the D1 database, applies `api/migrations/`, and deploys.
+4. Run the CI workflow on `main` (Actions > CI > **Run workflow**), or push to `main`. The job finds or creates the D1 database, applies `api/migrations/`, and deploys.
 5. Check: `curl https://lynxwolf-api.<subdomain>.workers.dev/scores?stage=1` returns `{"stage":1,"scores":[]}`.
-6. Add a second repository variable, `LYNXWOLF_API_URL`, with the address from step 5 without a path or trailing slash (`https://lynxwolf-api.<subdomain>.workers.dev`). The web build bakes it in; without it the game has no board (no `L` key, nothing calls the API). Push to `main` again (or re-run the workflow) so production is rebuilt with it.
+6. Add a second repository variable, `LYNXWOLF_API_URL`, with the address from step 5 without a path or trailing slash (`https://lynxwolf-api.<subdomain>.workers.dev`). The web build bakes it in; without it the game has no board (no `L` key, nothing calls the API). Run the CI workflow on `main` again so production is rebuilt with it.
 7. Check in a browser: on https://lynxwolf.pages.dev open Stages and press `L`. The empty board shows "NO SCORES YET. BE THE FIRST.". Clear stage 1, press `L`, then Enter, type a name, Enter: "SENT!" and the name on the board.
 
 **Local run** (no Cloudflare account needed; uses a local SQLite file under `api/.wrangler/`):
@@ -192,7 +192,16 @@ npx wrangler dev        # http://127.0.0.1:8787
 
 `wrangler dev` runs `worker-build`, so install it once: `cargo install worker-build --version 0.9.0 --locked`.
 
-**Moderation.** Nothing filters nicknames beyond the allowed characters. To remove a row (needs the token or a logged-in `wrangler`):
+**Moderation.** A small word filter (`api/src/names.rs`, English and Indonesian) refuses the obvious bad nicknames, in the game and in the API. Anything else is handled by hand with the workflow **Leaderboard moderation** (GitHub > Actions > Leaderboard moderation > Run workflow). It uses the same Cloudflare secrets as the deploy:
+
+| Action | Does |
+|---|---|
+| `list` | Shows the scores of one stage (or all) and the banned nicknames, in the run log. |
+| `remove` | Deletes a nickname's scores (one stage or all). The nickname can post again. |
+| `ban` | Deletes all of a nickname's scores and refuses its future posts (`403`). |
+| `unban` | Lets a banned nickname post again. |
+
+The workflow checks the inputs (nickname `A-Z 0-9 -`, 3 to 10; stage 1 to 10 or `all`) before they reach the SQL. The same can be done from a terminal with a logged-in `wrangler`, for example:
 
 ```bash
 cd api
@@ -201,6 +210,12 @@ npx wrangler d1 execute lynxwolf --remote --command "DELETE FROM scores WHERE ni
 
 **Turning it off.** Set `LEADERBOARD_API` to anything but `on` to stop deploys. To take the API offline, delete the Worker in the dashboard; the game keeps working without it.
 
-**Known limits.** Scores are self-reported by the browser, so they can be faked. Previews and production share this one API; the game only posts from the production page (or from a local game to a local API), so previews can show the board but not write to it. A script can still post from anywhere; remove bad rows as above.
+**Spam limits.** Three layers, so one failing does not open the gate:
+
+- 5 posts per client address per minute (Workers rate limiting binding).
+- 30 stored scores per minute across the whole board (counted in D1, so it holds even if the binding is missing). At that pace D1 stays under its free daily write cap.
+- 100 rows per stage: worse rows past that are deleted on each post, so the database cannot grow without bound.
+
+**Known limits.** Scores are self-reported by the browser, so they can be faked, and nothing in a free Worker can prove a run was played (that would need the server to replay the run, which is out of scope). The checks above stop junk and bound the damage; cheaters are removed or banned with the moderation workflow. Previews and production share this one API; the game only posts from the production page (or from a local game to a local API), so previews can show the board but not write to it. A script can still post from anywhere.
 
 **Local run of the game against the local API:** with `wrangler dev` running, `LYNXWOLF_API_URL=http://127.0.0.1:8787 trunk serve`, then open http://127.0.0.1:8080. Posting is allowed because both are local.

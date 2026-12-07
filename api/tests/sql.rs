@@ -2,12 +2,15 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 use lynxwolf_api::rules::{ScoreRow, TOP_N, ranks_above};
-use lynxwolf_api::sql::{MIGRATION_0001, TOP_SCORES, UPSERT_SCORE};
+use lynxwolf_api::sql::{
+    MIGRATION_0001, MIGRATION_0002, POST_GATE, PRUNE_STAGE, TOP_SCORES, UPSERT_SCORE,
+};
 use rusqlite::{Connection, params};
 
 fn db() -> Connection {
     let conn = Connection::open_in_memory().unwrap();
     conn.execute_batch(MIGRATION_0001).unwrap();
+    conn.execute_batch(MIGRATION_0002).unwrap();
     conn
 }
 
@@ -38,6 +41,7 @@ fn names(rows: &[ScoreRow]) -> Vec<&str> {
 fn migration_can_run_twice() {
     let conn = db();
     conn.execute_batch(MIGRATION_0001).unwrap();
+    conn.execute_batch(MIGRATION_0002).unwrap();
 }
 
 #[test]
@@ -104,4 +108,67 @@ fn top_query_uses_the_rank_index() {
         )
         .unwrap();
     assert!(plan.contains("scores_rank"), "plan was: {plan}");
+}
+
+/// `(recent, banned)` as the Worker reads them.
+fn gate(conn: &Connection, since: i64, nick: &str) -> (u32, u32) {
+    conn.query_row(POST_GATE, params![since, nick], |row| {
+        Ok((row.get(0)?, row.get(1)?))
+    })
+    .unwrap()
+}
+
+#[test]
+fn gate_counts_recent_writes_and_reads_the_ban_list() {
+    let conn = db();
+    post(&conn, 1, "OLD", 1, 9_000, 1_000);
+    post(&conn, 1, "NEW", 1, 9_000, 61_000);
+    post(&conn, 2, "NEWER", 1, 9_000, 62_000);
+    assert_eq!(gate(&conn, 60_000, "LYNX"), (2, 0));
+    conn.execute(
+        "INSERT INTO banned (nickname, created_at) VALUES ('CHEAT', 5)",
+        [],
+    )
+    .unwrap();
+    assert_eq!(gate(&conn, 60_000, "CHEAT"), (2, 1));
+}
+
+#[test]
+fn gate_count_uses_the_index() {
+    let conn = db();
+    let plan: Vec<String> = conn
+        .prepare(&format!("EXPLAIN QUERY PLAN {POST_GATE}"))
+        .unwrap()
+        .query_map(params![0, "LYNX"], |row| row.get::<_, String>(3))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert!(
+        plan.iter().any(|step| step.contains("scores_recent")),
+        "{plan:?}"
+    );
+}
+
+#[test]
+fn prune_keeps_only_the_best_rows_of_that_stage() {
+    let conn = db();
+    for (i, nick) in ["E", "D", "C", "B", "A"].iter().enumerate() {
+        let deaths = i as u32;
+        post(
+            &conn,
+            1,
+            &format!("{nick}{nick}{nick}"),
+            deaths,
+            9_000,
+            i as i64,
+        );
+    }
+    post(&conn, 2, "OTHER", 50, 9_000, 9);
+    conn.execute(PRUNE_STAGE, params![1, 3]).unwrap();
+    assert_eq!(names(&top(&conn, 1)), ["EEE", "DDD", "CCC"]);
+    assert_eq!(
+        names(&top(&conn, 2)),
+        ["OTHER"],
+        "other stages are untouched"
+    );
 }

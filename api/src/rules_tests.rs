@@ -33,6 +33,17 @@ fn nickname_only_uses_glyphs_the_font_has() {
 }
 
 #[test]
+fn bad_words_are_refused_with_a_message_the_font_can_draw() {
+    assert_eq!(
+        normalize_nickname("anjing"),
+        Err(Rejection::NicknameBlocked)
+    );
+    assert_eq!(normalize_nickname("d1ck"), Err(Rejection::NicknameBlocked));
+    let message = Rejection::NicknameBlocked.message().to_ascii_uppercase();
+    assert!(message.chars().all(|c| c.is_ascii_uppercase() || c == ' '));
+}
+
+#[test]
 fn stage_must_exist() {
     assert_eq!(check_stage(0), Err(Rejection::Stage));
     assert_eq!(check_stage(1), Ok(1));

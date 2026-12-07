@@ -118,8 +118,18 @@ fn posting_needs_a_clear_and_a_valid_nickname() {
         Some("NICKNAME MUST BE 3 TO 10 CHARACTERS")
     );
 
-    tap(&mut app, KeyCode::Backspace);
-    type_text(&mut app, &[KeyCode::KeyY, KeyCode::KeyN, KeyCode::KeyX]);
+    // The API's word filter runs in the game too, so a bad name is refused before posting.
+    type_text(&mut app, &[KeyCode::Backspace, KeyCode::Backspace]);
+    type_text(&mut app, &[KeyCode::KeyT, KeyCode::KeyA, KeyCode::KeyI]);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(menu(&app).note.as_deref(), Some("PICK ANOTHER NICKNAME"));
+    assert_eq!(menu(&app).naming.as_deref(), Some("TAI"), "still typing");
+
+    type_text(&mut app, &[KeyCode::Backspace; 3]);
+    type_text(
+        &mut app,
+        &[KeyCode::KeyR, KeyCode::KeyY, KeyCode::KeyN, KeyCode::KeyX],
+    );
     tap(&mut app, KeyCode::Enter);
     assert_eq!(menu(&app).naming, None);
     assert_eq!(records(&app).nickname, "RYNX", "the nickname is remembered");

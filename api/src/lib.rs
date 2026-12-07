@@ -7,6 +7,7 @@
 //! [`rules`] and [`sql`] are plain Rust and build everywhere. The Worker glue only builds
 //! for `wasm32` with the default `worker` feature; the game client turns that feature off.
 
+pub mod names;
 pub mod rules;
 pub mod sql;
 
