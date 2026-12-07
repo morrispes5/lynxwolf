@@ -98,9 +98,10 @@ mod web {
     }
 }
 
-/// Starts the call for `request` in the browser; its answer goes to `inbox`.
+/// Starts the call for `request` in the browser; its answer (with `ticket`, for a fetch)
+/// goes to `inbox`.
 #[cfg(target_arch = "wasm32")]
-pub fn send(api: &str, request: BoardRequest, inbox: Inbox) {
+pub fn send(api: &str, request: BoardRequest, ticket: u64, inbox: Inbox) {
     let api = api.to_owned();
     wasm_bindgen_futures::spawn_local(async move {
         let reply = match request {
@@ -108,6 +109,7 @@ pub fn send(api: &str, request: BoardRequest, inbox: Inbox) {
                 let answer = web::call("GET", &board_url(&api, stage), None, fresh).await;
                 BoardReply::Board {
                     stage,
+                    ticket,
                     result: answer.and_then(|(status, body)| read_board(stage, status, &body)),
                 }
             }
@@ -127,7 +129,7 @@ pub fn send(api: &str, request: BoardRequest, inbox: Inbox) {
 /// Native builds have no `fetch`, and the board is off there ([`page_host`] is `None`).
 /// Nothing answers: the headless tests play the API by pushing replies into the [`Inbox`].
 #[cfg(not(target_arch = "wasm32"))]
-pub fn send(_api: &str, _request: BoardRequest, _inbox: Inbox) {}
+pub fn send(_api: &str, _request: BoardRequest, _ticket: u64, _inbox: Inbox) {}
 
 /// Host (and port) of the page the game runs in. `None` outside a browser.
 pub fn page_host() -> Option<String> {

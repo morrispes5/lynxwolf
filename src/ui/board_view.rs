@@ -90,6 +90,11 @@ fn best_line(best: Option<&BestRun>) -> String {
     }
 }
 
+/// Why the typed nickname was refused, shown under it while typing goes on.
+fn naming_note(menu: &BoardMenu) -> Option<&str> {
+    menu.naming.as_ref().and(menu.note.as_deref())
+}
+
 /// The status line: the nickname being typed, a note, or how the last post went.
 fn status_line(menu: &BoardMenu, submit: &Submit) -> Option<(String, Color)> {
     if let Some(name) = &menu.naming {
@@ -223,6 +228,15 @@ fn draw_board(
         if let Some((line, color)) = status_line(&view.menu, &view.submit) {
             root.spawn(text(line, 1, color, Anchor::CENTER, Vec2::new(0.0, -88.0)));
         }
+        if let Some(note) = naming_note(&view.menu) {
+            root.spawn(text(
+                note.to_owned(),
+                1,
+                palette::AMBER,
+                Anchor::CENTER,
+                Vec2::new(0.0, -102.0),
+            ));
+        }
         let keys = if view.menu.naming.is_some() {
             "TYPE A NAME: A-Z 0-9 -   ENTER: SEND   ESC: CANCEL"
         } else {
@@ -277,6 +291,30 @@ mod tests {
         };
         let (line, _) = status_line(&menu, &Submit::default()).unwrap();
         assert_eq!(line, "NAME: LYNX......");
+    }
+
+    #[test]
+    fn a_refused_nickname_stays_visible_while_typing() {
+        let menu = BoardMenu {
+            stage: 1,
+            naming: Some("AB".into()),
+            note: Some("NICKNAME MUST BE 3 TO 10 CHARACTERS".into()),
+        };
+        let (line, _) = status_line(&menu, &Submit::default()).unwrap();
+        assert_eq!(line, "NAME: AB........", "the name line is still there");
+        assert_eq!(
+            naming_note(&menu),
+            Some("NICKNAME MUST BE 3 TO 10 CHARACTERS")
+        );
+        let not_typing = BoardMenu {
+            naming: None,
+            ..menu
+        };
+        assert_eq!(
+            naming_note(&not_typing),
+            None,
+            "shown by the status line then"
+        );
     }
 
     #[test]

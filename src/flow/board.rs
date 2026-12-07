@@ -2,6 +2,8 @@
 //! left and right switch stages, Enter posts the player's best clear of that stage after
 //! asking for a nickname. Drawing is in `ui::board_view`.
 
+use bevy::input::ButtonState;
+use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 use lynxwolf_api::rules::{NICKNAME_MAX, STAGE_COUNT, Submission, normalize_nickname};
 
@@ -125,32 +127,47 @@ fn open(
     });
 }
 
-/// Read-only inputs of the board screen.
+/// Inputs of the board screen.
 #[derive(bevy::ecs::system::SystemParam)]
-pub(super) struct BoardContext<'w> {
+pub(super) struct BoardContext<'w, 's> {
     config: Res<'w, BoardConfig>,
     library: Res<'w, LevelLibrary>,
     submit: Res<'w, Submit>,
+    /// Raw key events, in order. Typing reads these instead of [`InputState`], which keeps
+    /// one new key per frame: two letters and Enter in one frame must all count.
+    keys: MessageReader<'w, 's, KeyboardInput>,
 }
 
 fn board_menu(
     mut input: ResMut<InputState>,
-    ctx: BoardContext,
+    mut ctx: BoardContext,
     mut menu: ResMut<BoardMenu>,
     mut records: ResMut<Records>,
     mut overlay: ResMut<NextState<Overlay>>,
     mut requests: MessageWriter<BoardRequest>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let key = input.key_pressed.take();
+    // Read every frame, typing or not, so the Enter that starts typing is not read again
+    // as its first key. A held Backspace repeats; held letters do not.
+    let typed: Vec<KeyCode> = ctx
+        .keys
+        .read()
+        .filter(|k| k.state == ButtonState::Pressed)
+        .filter(|k| !k.repeat || k.key_code == KeyCode::Backspace)
+        .map(|k| k.key_code)
+        .collect();
     if menu.naming.is_some() {
         // Every key is a letter here: Space, `A`, `R` or `L` must not also act as a menu key.
         input.clear_presses();
-        if let Some(key) = key {
+        for key in typed {
+            if menu.naming.is_none() {
+                break; // Enter posted or Escape cancelled; later keys are not typing.
+            }
             type_key(key, &mut menu, &mut records, &mut requests, &mut sfx);
         }
         return;
     }
+    input.key_pressed = None;
 
     if std::mem::take(&mut input.back_pressed) {
         overlay.set(Overlay::None);

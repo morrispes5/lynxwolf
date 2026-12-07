@@ -89,6 +89,21 @@ fn restarting_starts_a_new_attempt() {
     assert!(fresh.ticks < 5, "clock restarted: {}", fresh.ticks);
 }
 
+/// Review finding (#9): the reset ran unordered with the level change, so it could land a
+/// frame late and drop the new attempt's first fixed ticks. One fixed tick runs per frame
+/// here, so the count must match the frames exactly.
+#[test]
+fn a_restart_counts_every_tick_of_the_new_attempt() {
+    let mut app = stage_one();
+    tick(&mut app, 30);
+    keys::key(&mut app, KeyCode::KeyR, true);
+    tick(&mut app, 1);
+    assert_eq!(run(&app).ticks, 0, "reset before the next fixed tick");
+    keys::key(&mut app, KeyCode::KeyR, false);
+    tick(&mut app, 10);
+    assert_eq!(run(&app).ticks, 10);
+}
+
 #[test]
 fn pausing_stops_the_clock() {
     let mut app = stage_one();

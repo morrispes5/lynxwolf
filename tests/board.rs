@@ -12,7 +12,7 @@ use bevy::prelude::*;
 
 use lynxwolf::flow::{BoardMenu, GameState, Overlay};
 use lynxwolf::leaderboard::{
-    BoardConfig, BoardReply, BoardState, Boards, Inbox, Submit, SubmitState,
+    BoardConfig, BoardReply, BoardState, Boards, FetchTickets, Inbox, Submit, SubmitState,
 };
 use lynxwolf::run::{BestRun, Records};
 use lynxwolf_api::rules::ScoreRow;
@@ -46,6 +46,14 @@ fn answer(app: &mut App, reply: BoardReply) {
     tick(app, 1);
 }
 
+/// The ticket of the newest board fetch of `stage`.
+fn ticket(app: &App, stage: u32) -> u64 {
+    app.world()
+        .resource::<FetchTickets>()
+        .latest(stage)
+        .expect("a fetch was sent")
+}
+
 fn type_text(app: &mut App, keys: &[KeyCode]) {
     for &k in keys {
         tap(app, k);
@@ -66,10 +74,12 @@ fn l_opens_the_board_of_the_selected_stage_and_shows_the_answer() {
         deaths: 0,
         time_ms: 20_000,
     }];
+    let first = ticket(&app, 1);
     answer(
         &mut app,
         BoardReply::Board {
             stage: 1,
+            ticket: first,
             result: Ok(rows.clone()),
         },
     );
@@ -214,4 +224,82 @@ fn without_an_api_the_l_key_does_nothing() {
     app.insert_resource(BoardConfig::default());
     tap(&mut app, KeyCode::KeyL);
     assert_eq!(overlay(&app), Overlay::None);
+}
+
+fn row(nickname: &str, deaths: u32) -> ScoreRow {
+    ScoreRow {
+        nickname: nickname.into(),
+        deaths,
+        time_ms: 30_000,
+    }
+}
+
+/// Review finding: a slow first load landing after the refresh that follows a post hid the
+/// new score. Answers are applied here newest first, the bad order.
+#[test]
+fn a_late_answer_does_not_replace_a_newer_board() {
+    let mut app = board_app(true);
+    tap(&mut app, KeyCode::KeyL);
+    let first = ticket(&app, 1);
+    // A post went through, so the board is fetched again before the first load answered.
+    answer(
+        &mut app,
+        BoardReply::Submitted {
+            stage: 1,
+            result: Ok(()),
+        },
+    );
+    tick(&mut app, 1); // the refresh goes out the frame after the reply
+    let refresh = ticket(&app, 1);
+    assert_ne!(first, refresh);
+
+    let fresh = vec![row("NEWBIE", 0), row("OLDTIMER", 2)];
+    answer(
+        &mut app,
+        BoardReply::Board {
+            stage: 1,
+            ticket: refresh,
+            result: Ok(fresh.clone()),
+        },
+    );
+    answer(
+        &mut app,
+        BoardReply::Board {
+            stage: 1,
+            ticket: first,
+            result: Err("COULD NOT REACH THE BOARD".into()),
+        },
+    );
+    let boards = app.world().resource::<Boards>().0.clone();
+    assert_eq!(boards.get(&1), Some(&BoardState::Ready(fresh)));
+}
+
+/// Review finding: typing kept one new key per frame, so fast typing lost letters and an
+/// Enter in the same frame posted a cut name. All keys of one frame count, in order.
+#[test]
+fn keys_typed_in_one_frame_all_count() {
+    let mut app = board_app(true);
+    app.world_mut().resource_mut::<Records>().best_runs.insert(
+        1,
+        BestRun {
+            deaths: 1,
+            time_ms: 30_000,
+        },
+    );
+    tap(&mut app, KeyCode::KeyL);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(menu(&app).naming.as_deref(), Some(""));
+
+    let burst = [KeyCode::KeyF, KeyCode::KeyO, KeyCode::KeyX, KeyCode::Enter];
+    for k in burst {
+        keys::key(&mut app, k, true);
+    }
+    tick(&mut app, 1);
+    for k in burst {
+        keys::key(&mut app, k, false);
+    }
+    tick(&mut app, 1);
+    assert_eq!(menu(&app).naming, None, "Enter posted");
+    assert_eq!(records(&app).nickname, "FOX", "no letter was lost");
+    assert_eq!(app.world().resource::<Submit>().state, SubmitState::Sending);
 }
