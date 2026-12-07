@@ -299,3 +299,23 @@ Input is read in one system (`player/input.rs`) and stored in an `InputState` re
 - Target 60 FPS on a mid laptop in Chrome.
 - WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). M4 is at 12.3 MB raw, 3.8 MB gzip: over target, see TECH_STACK section 8.
 - Avoid big allocations in per-frame systems.
+
+## 14. Leaderboard API (M5)
+
+A separate crate in `api/`, deployed as the Cloudflare Worker `lynxwolf-api` with one D1 database, `lynxwolf`. It is not part of the game build: the root `Cargo.toml` has no workspace, and `api/` has its own `Cargo.lock` and `target/`.
+
+```
+game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `scores`
+```
+
+| Route | Does |
+|---|---|
+| `GET /scores?stage=n` | Best 10 runs of stage `n`: `{stage, scores: [{nickname, deaths, time_ms}]}` |
+| `POST /score` | Body `{stage, nickname, deaths, time_ms}`. `201` when stored, `400` with `{error}` when refused, `429` when rate limited |
+
+- `api/src/rules.rs`: what a valid score is (stage 1 to 10, nickname 3 to 10 of `A-Z 0-9 -`, sane deaths and time), the ranking (fewer deaths, then faster time), and the allowed browser origins (production, `*.lynxwolf.pages.dev` previews, local `trunk serve`). Plain Rust, so the game client can reuse it with `default-features = false`.
+- `api/src/sql.rs` and `api/migrations/`: the schema and queries. One row per nickname and stage keeps that nickname's best run, so one player cannot fill a board. Native tests run them on SQLite (`api/tests/sql.rs`).
+- `api/src/worker_glue.rs`: the fetch handler. Only built for `wasm32`.
+- Limits: 5 posts per client address per minute (Workers rate limiting binding; the address is not stored). The board response is cached for 15 s by the browser.
+- **Not anti-cheat.** The game runs in the browser, so anyone can post a made-up score that passes the checks. Remove bad rows by hand (see [DEPLOYMENT.md](./DEPLOYMENT.md) section 9).
+- The game must stay playable when the API is down or blocked: every call is optional (client work is the second M5 task).

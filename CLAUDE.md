@@ -10,7 +10,7 @@ Lynxwolf: an original 2D troll platformer. Rust + Bevy, compiled to WASM, hosted
 
 ## Hard rules
 
-1. **Language:** Rust stable only. No other languages for game code. Small JS is allowed only in `index.html` if Trunk needs it.
+1. **Language:** Rust stable only. No other languages for game code or the leaderboard API. Small JS is allowed only in `index.html` if Trunk needs it.
 2. **Bevy version:** pinned exactly in `Cargo.toml`. Do not bump it unless the task says so.
 3. **Originality:** no copied names, art, levels, or music from other games. Only CC0, original, or generated assets. Record every third-party asset in `assets/CREDITS.md`.
 4. **Budget:** no paid services and no services that need a credit card.
@@ -29,6 +29,11 @@ cargo test --all
 
 # Native run (quick iteration)
 cargo run
+
+# Leaderboard API (M5): its own crate in api/, not part of the root build
+cd api && cargo fmt && cargo clippy --all-targets -- -D warnings \
+  && cargo clippy --target wasm32-unknown-unknown -- -D warnings && cargo test
+cd api && npx wrangler dev   # local Worker + local D1 on http://127.0.0.1:8787
 
 # Web build and local serve
 rustup target add wasm32-unknown-unknown
@@ -65,7 +70,7 @@ trunk build --release  # output in dist/
 ## Things to avoid
 
 - Do not switch to another engine or language without the owner's approval.
-- Do not add a backend, database, or login to v1.
+- Do not add a backend, database, or login, except the M5 leaderboard API in `api/` (Cloudflare Worker + D1, approved by the owner on 7 Dec 2026). It stores a nickname and a score only. No login and no other personal data without the owner's approval.
 - Do not add dependencies that do not build for `wasm32-unknown-unknown`.
 - Do not disable clippy lints to make CI pass. Fix the code.
 - Do not skip or remove tests to get CI green.

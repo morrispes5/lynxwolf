@@ -1,0 +1,42 @@
+[package]
+name = "lynxwolf-api"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+publish = false
+description = "Leaderboard API for Lynxwolf (M5): a Cloudflare Worker on D1."
+license = "MIT OR Apache-2.0"
+
+# `cdylib` is the Worker bundle that `worker-build` turns into JS + WASM. `rlib` lets the
+# game crate reuse `rules` (with `default-features = false`) so the client and the server
+# check nicknames and scores the same way.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["worker"]
+# The Cloudflare Worker glue. Off for the game client, which only needs `rules`.
+worker = ["dep:worker", "dep:serde_json"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", optional = true }
+
+# The Worker runtime only exists on wasm32. On native targets the glue is compiled out, so
+# `cargo test` here runs the pure rules and the SQL checks without the Workers SDK.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+worker = { version = "=0.9.0", features = ["d1"], optional = true }
+
+# Runs the real migration and queries against SQLite (D1 is SQLite) in native tests.
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = "1"
+
+[lints.clippy]
+unwrap_used = "warn"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = true

@@ -96,10 +96,11 @@ Status after M4 (B, C): every task above is built except the optional music. `as
 **Goal:** players can submit a nickname and per-stage score to a shared board.
 
 Tasks:
-- [ ] Confirm the Cloudflare Workers and D1 free tier still applies (see [TECH_STACK.md](./TECH_STACK.md))
-- [ ] Worker endpoint: `POST /score` and `GET /scores?stage=n`
-- [ ] D1 schema: `scores(id, stage, nickname, deaths, time_ms, created_at)`
-- [ ] Input validation and rate limit (basic, per IP via Cloudflare features)
+- [x] Confirm the Cloudflare Workers and D1 free tier still applies (see [TECH_STACK.md](./TECH_STACK.md)): re-checked 7 Dec 2026
+- [x] Worker endpoint: `POST /score` and `GET /scores?stage=n` (Rust on `workers-rs`, `api/`; tested with `wrangler dev`; production deploy waits for the owner's setup in [DEPLOYMENT.md](./DEPLOYMENT.md) section 9)
+- [x] D1 schema: `scores(id, stage, nickname, deaths, time_ms, created_at)`, one best run per nickname and stage
+- [x] Input validation and rate limit (basic, per IP via Cloudflare features): 5 posts per address per minute
+- [ ] Per-attempt stage timer and death count in the game (the save only has lifetime deaths)
 - [ ] Client UI to submit and view top 10
 - [ ] Keep the game playable if the leaderboard is down
 
