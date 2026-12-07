@@ -3,7 +3,7 @@
 //! Gameplay never calls audio code. It either writes an [`Sfx`] message (jump, bale bounce,
 //! menus) or the plugin hears what already happened through public messages and components
 //! (deaths, clears, checkpoints, trap and sheep state, see `cues.rs`). Every sound is
-//! rendered at startup (effects by `synth.rs`, the theme by `music.rs`), so the game ships
+//! rendered at startup (effects by `synth.rs`, the themes by `music/`), so the game ships
 //! no audio files.
 //!
 //! The browser build plays through WebAudio (`web.rs`). The native build is silent: it is
@@ -18,6 +18,7 @@ mod web;
 use bevy::prelude::*;
 
 use crate::death::PlayerDied;
+use crate::level::data::Music;
 use crate::sheep::StageCleared;
 
 /// Every sound effect in the game.
@@ -96,24 +97,36 @@ impl Plugin for AudioPlugin {
             );
         #[cfg(target_arch = "wasm32")]
         app.add_systems(Startup, web::setup)
-            .add_systems(Update, sync_music_volume);
+            .add_systems(Update, sync_music);
     }
 }
 
 /// The theme sits under the effects: this share of the music volume setting.
 pub const MUSIC_LEVEL: f32 = 0.35;
 
-/// Follows the music volume setting.
+/// The theme for what is on screen: the stage's own while a stage is played, the main
+/// theme in the menus.
+pub fn theme_for(playing: bool, stage_music: Music) -> Music {
+    if playing { stage_music } else { Music::Hunt }
+}
+
+/// Follows the music volume setting and the stage's theme.
 #[cfg(target_arch = "wasm32")]
-fn sync_music_volume(
+fn sync_music(
     settings: Option<Res<crate::settings::Settings>>,
+    stage: Option<Res<crate::level::ActiveStage>>,
+    state: Option<Res<State<crate::flow::GameState>>>,
     audio: Option<NonSend<web::WebAudio>>,
+    mut last: Local<Option<(Music, u8)>>,
 ) {
     let (Some(settings), Some(audio)) = (settings, audio) else {
         return;
     };
-    if settings.is_changed() || audio.is_added() {
-        audio.set_music_gain(settings.music_gain() * MUSIC_LEVEL);
+    let playing = state.is_some_and(|s| *s.get() == crate::flow::GameState::Playing);
+    let theme = theme_for(playing, stage.map_or(Music::Hunt, |s| s.music));
+    if *last != Some((theme, settings.music)) {
+        *last = Some((theme, settings.music));
+        audio.set_music(theme, settings.music_gain() * MUSIC_LEVEL);
     }
 }
 
@@ -141,5 +154,17 @@ fn play(
 fn play(mut sfx: MessageReader<Sfx>) {
     for Sfx(cue) in sfx.read() {
         trace!("sfx {cue:?}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menus_play_the_main_theme_and_stages_their_own() {
+        assert_eq!(theme_for(false, Music::Hollow), Music::Hunt);
+        assert_eq!(theme_for(true, Music::Hollow), Music::Hollow);
+        assert_eq!(theme_for(true, Music::Hunt), Music::Hunt);
     }
 }

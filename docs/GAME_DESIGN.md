@@ -329,7 +329,10 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - The browser only allows sound after the first key press or click. The title screen needs one anyway.
 
 ### What M6 plays
-- One background theme everywhere: an eight-bar loop in D minor at 112 BPM (bell melody, plucks, a pulsing bass, a soft pad, an offbeat tick), about 17 seconds, rendered at startup by `src/audio/music.rs`. It plays at 35% of the MUSIC setting, so at equal settings it sits under the effects.
+- Two background themes, rendered at startup by `src/audio/music/` (tunes as note data in `themes.rs`):
+  - `Hunt`, the main theme: an eight-bar loop in D minor at 112 BPM (bell melody, plucks, a pulsing bass, a soft pad, an offbeat tick), about 17 seconds. Menus and stages 1 to 5.
+  - `Hollow`, deeper in the forest: A minor at 92 BPM, long bell notes with a flat second and a raised seventh, one long bass note a bar, a quiet tick, about 21 seconds. Stages 6 to 10.
+- A level file picks its theme with `music: Hunt` or `music: Hollow` (default `Hunt`). Both loops run all the time and a switch crossfades over about a second, so a tune never restarts. Music plays at 35% of the MUSIC setting, so at equal settings it sits under the effects.
 - The theme is the one Codex wrote for PR #11, with three fixes from the port: the script played all four melody bars at once in every bar (its phrase index was computed but never used), so each bar now plays its own notes; notes fade out over 8 ms instead of cutting off; the pad is tuned to whole cycles so the loop has no click.
 
 ---

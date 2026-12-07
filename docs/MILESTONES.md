@@ -122,7 +122,7 @@ Tasks:
 - [x] Background theme: the original D-minor loop from PR #11, rendered at startup in Rust (`src/audio/music.rs`) instead of the 2.9 MB WAV and the JS player PR #11 shipped (both removed from the build). It follows the volume setting
 - [x] Checkpoint sparkle and win screen portraits (PR #11, `assets/art/expressions/`; the stage 10 win screen is not checked in a browser yet)
 - [x] Separate music and sound volumes in Settings (save v4), as GAME_DESIGN section 12 asks. An old save's music volume starts at its one volume, so a muted game stays muted
-- [ ] Music variety: a second theme for later stages, or a short clear sting. Original and generated in code, or CC0 compressed to under 600 KB each, with each license checked by the owner on its OpenGameArt page
+- [x] Music variety: a second original theme, `Hollow` (A minor, 92 BPM, uneasy), for stages 6 to 10, picked by the `music` field of each level file and crossfaded in. The CC0 tracks from PR #11 stay unused: adding one needs a compressed file under 600 KB and the owner's check of its license page
 - [x] Use the rest of the PR #11 art: wolf chomp and chomp accent on the catch, sheep bleat when it bolts, landing dust after a real fall, trophies on the board title, speakers on the volume rows. Not used yet: the retry, warning, checkpoint and mute icons (mute is drawn in danger red, which GAME_DESIGN keeps for things that hurt or lie) and the calm wolf and sheep portraits
 - [ ] More creative stages: ideas from the owner's local playtest (HANDOFF section 2)
 

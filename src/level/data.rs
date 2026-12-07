@@ -42,6 +42,19 @@ pub struct LevelData {
     pub sheep: SheepDef,
     #[serde(default)]
     pub traps: Vec<TrapDef>,
+    /// Background theme while this stage is played.
+    #[serde(default)]
+    pub music: Music,
+}
+
+/// Which background theme a stage plays (`crate::audio::music` has the tunes).
+#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Music {
+    /// The main theme: brisk and cheeky. Also plays in the menus.
+    #[default]
+    Hunt,
+    /// Slower and uneasy, for deeper in the forest.
+    Hollow,
 }
 
 /// The stage's sheep.
