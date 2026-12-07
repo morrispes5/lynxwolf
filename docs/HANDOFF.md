@@ -49,7 +49,7 @@ Nothing is half-built in the code. There are no open pull requests and no known 
   - Gameplay writes `Sfx(Cue)` for jump, bale, and menus. Other cues are heard from public state (`audio/cues.rs`).
   - Every plugin that writes `Sfx` calls `add_message::<Sfx>()`, which is safe to repeat.
 - **Save** (`src/save.rs`):
-  - JSON with `"version": 2`. Web: localStorage key `lynxwolf.save.v1` (the key name kept its old suffix on purpose, so old saves are found). Native: the file `lynxwolf.save.json`.
+  - JSON with `"version": 2`. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
   - `migrate()` upgrades v1 saves. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
   - Always go through `save.rs`.
 - **Dev shortcut** (`src/dev.rs`): `Tab` = next level file, on in debug builds or with `?playtest` in the URL.
