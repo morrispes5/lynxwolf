@@ -179,6 +179,8 @@ The API in `api/` is a Cloudflare Worker named `lynxwolf-api` with a D1 database
 3. In GitHub, **Settings > Secrets and variables > Actions > Variables**, add the repository variable `LEADERBOARD_API` with the value `on`. This is not a secret. Until it is set, the deploy job is skipped and `main` stays green.
 4. Push to `main` (or re-run the latest `main` workflow). The job finds or creates the D1 database, applies `api/migrations/`, and deploys.
 5. Check: `curl https://lynxwolf-api.<subdomain>.workers.dev/scores?stage=1` returns `{"stage":1,"scores":[]}`.
+6. Add a second repository variable, `LYNXWOLF_API_URL`, with the address from step 5 without a path or trailing slash (`https://lynxwolf-api.<subdomain>.workers.dev`). The web build bakes it in; without it the game has no board (no `L` key, nothing calls the API). Push to `main` again (or re-run the workflow) so production is rebuilt with it.
+7. Check in a browser: on https://lynxwolf.pages.dev open Stages and press `L`. The empty board shows "NO SCORES YET. BE THE FIRST.". Clear stage 1, press `L`, then Enter, type a name, Enter: "SENT!" and the name on the board.
 
 **Local run** (no Cloudflare account needed; uses a local SQLite file under `api/.wrangler/`):
 
@@ -199,4 +201,6 @@ npx wrangler d1 execute lynxwolf --remote --command "DELETE FROM scores WHERE ni
 
 **Turning it off.** Set `LEADERBOARD_API` to anything but `on` to stop deploys. To take the API offline, delete the Worker in the dashboard; the game keeps working without it.
 
-**Known limits.** Scores are self-reported by the browser, so they can be faked. Previews and production share this one API, so test posts from a preview land on the real board (remove them as above).
+**Known limits.** Scores are self-reported by the browser, so they can be faked. Previews and production share this one API; the game only posts from the production page (or from a local game to a local API), so previews can show the board but not write to it. A script can still post from anywhere; remove bad rows as above.
+
+**Local run of the game against the local API:** with `wrangler dev` running, `LYNXWOLF_API_URL=http://127.0.0.1:8787 trunk serve`, then open http://127.0.0.1:8080. Posting is allowed because both are local.

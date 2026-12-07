@@ -51,8 +51,12 @@ jobs:
             | tar xz -C "$HOME/.cargo/bin"
           trunk --version
       # Trunk downloads the wasm-bindgen CLI that matches Cargo.lock, and wasm-opt, by itself.
+      # The leaderboard address is baked in at build time (src/leaderboard). With the
+      # repository variable unset, the build has no board and plays exactly as before.
       - name: Build
         run: trunk build --release
+        env:
+          LYNXWOLF_API_URL: ${{ vars.LYNXWOLF_API_URL }}
       - name: Report bundle size
         run: |
           for f in dist/*.wasm dist/*.js; do

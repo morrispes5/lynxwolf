@@ -1,4 +1,5 @@
 use super::*;
+use crate::run::{BestRun, Records};
 use crate::settings::Settings;
 
 /// The example from `docs/ARCHITECTURE.md` section 9.
@@ -42,9 +43,10 @@ fn missing_fields_take_defaults() {
 fn rejects_broken_json_and_unknown_versions() {
     assert!(matches!(decode("{ not json"), Err(SaveError::Format(_))));
     assert!(matches!(decode("\"hello\""), Err(SaveError::Format(_))));
+    let newer = SAVE_VERSION + 1;
     assert_eq!(
-        decode(r#"{ "version": 3 }"#),
-        Err(SaveError::Version(3)),
+        decode(&format!(r#"{{ "version": {newer} }}"#)),
+        Err(SaveError::Version(newer)),
         "a save from a newer build must not be misread"
     );
     assert_eq!(decode(r#"{ "version": 0 }"#), Err(SaveError::Version(0)));
@@ -71,9 +73,14 @@ fn dev_level_deaths_are_not_saved() {
         per_stage: BTreeMap::from([(0, 9), (1, 2)]),
         total: 2,
     };
-    let data = to_save(&Progress::default(), &counter, &Settings::default());
+    let data = to_save(
+        &Progress::default(),
+        &counter,
+        &Settings::default(),
+        &Records::default(),
+    );
     assert_eq!(data.deaths_per_stage, BTreeMap::from([(1, 2)]));
-    let (progress, counter, _) = from_save(data);
+    let (progress, counter, _, _) = from_save(data);
     assert_eq!(progress, Progress::default());
     assert_eq!(counter.stage(1), 2);
     assert_eq!(counter.total, 2);
@@ -109,8 +116,51 @@ fn settings_survive_a_round_trip() {
     settings
         .keys
         .bind(crate::settings::Action::Jump, bevy::prelude::KeyCode::KeyK);
-    let data = to_save(&Progress::default(), &DeathCounter::default(), &settings);
+    let data = to_save(
+        &Progress::default(),
+        &DeathCounter::default(),
+        &settings,
+        &Records::default(),
+    );
     let back = decode(&encode(&data).unwrap()).unwrap();
     assert_eq!(back.settings, settings);
     assert!(encode(&data).unwrap().contains(r#""jump":"KeyK""#));
+}
+
+#[test]
+fn a_v2_save_gains_empty_records() {
+    let v2 = r#"{"version":2,"unlocked_stage":4,"deaths_total":3,"settings":{"volume":2}}"#;
+    let data = decode(v2).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    assert_eq!(data.unlocked_stage, 4);
+    assert_eq!(data.settings.volume, 2);
+    assert_eq!(data.records, Records::default());
+}
+
+#[test]
+fn records_round_trip_and_drop_dev_levels() {
+    let mut records = Records {
+        nickname: "LYNX".into(),
+        ..Records::default()
+    };
+    let run = BestRun {
+        deaths: 2,
+        time_ms: 31_500,
+    };
+    records.best_runs.insert(3, run);
+    records.best_runs.insert(0, run);
+    let data = to_save(
+        &Progress::default(),
+        &DeathCounter::default(),
+        &Settings::default(),
+        &records,
+    );
+    let json = encode(&data).unwrap();
+    let (_, _, _, back) = from_save(decode(&json).unwrap());
+    assert_eq!(back.nickname, "LYNX");
+    assert_eq!(back.best_runs.get(&3), Some(&run));
+    assert!(
+        !back.best_runs.contains_key(&0),
+        "dev level runs are not kept"
+    );
 }

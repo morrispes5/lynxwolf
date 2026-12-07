@@ -3279,10 +3279,20 @@ name = "lynxwolf"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "lynxwolf-api",
  "ron",
  "serde",
  "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
+]
+
+[[package]]
+name = "lynxwolf-api"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

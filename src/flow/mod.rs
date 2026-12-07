@@ -2,6 +2,7 @@
 //! settings) and the logic of the menus. Drawing lives in `ui::menu` and `ui::screens`;
 //! this module has no rendering, so headless tests can drive it.
 
+pub mod board;
 pub mod menus;
 pub mod options;
 
@@ -11,6 +12,7 @@ use crate::audio::{Cue, Sfx};
 use crate::level::{CurrentLevel, LevelLibrary, StageInfo};
 use crate::player::input::InputState;
 use crate::save::Progress;
+pub use board::BoardMenu;
 pub use menus::{MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS};
 pub use options::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
 
@@ -39,13 +41,15 @@ pub enum PlayPhase {
     Paused,
 }
 
-/// A screen on top of whatever is up. Settings open from the title and the pause menu
-/// and go back to it when closed.
+/// A screen on top of whatever is up. Settings open from the title and the pause menu,
+/// the leaderboard from the stage select; each goes back to it when closed.
 #[derive(States, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Overlay {
     #[default]
     None,
     Settings,
+    /// Stage boards (M5).
+    Board,
 }
 
 /// Stage select columns. 10 stages fit in two rows of five.
@@ -81,7 +85,7 @@ impl Plugin for FlowPlugin {
             .add_systems(OnEnter(GameState::StageSelect), (clear_presses, aim_cursor))
             .add_systems(OnEnter(GameState::Playing), clear_presses)
             .add_systems(OnEnter(GameState::Won), clear_presses)
-            .add_plugins((menus::plugin, options::plugin))
+            .add_plugins((menus::plugin, options::plugin, board::plugin))
             .add_systems(
                 Update,
                 (

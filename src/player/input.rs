@@ -28,6 +28,8 @@ pub struct InputState {
     pub confirm_pressed: bool,
     /// Back (Escape) was pressed.
     pub back_pressed: bool,
+    /// Leaderboard key (`L`) was pressed. Only the stage select acts on it.
+    pub board_pressed: bool,
     /// First key pressed since the settings screen last read it, for key remapping.
     pub key_pressed: Option<KeyCode>,
     /// Running stays off until both run keys are up. Set when a stage starts, so a key
@@ -45,6 +47,7 @@ impl InputState {
         self.nav = IVec2::ZERO;
         self.confirm_pressed = false;
         self.back_pressed = false;
+        self.board_pressed = false;
         self.key_pressed = None;
     }
 }
@@ -53,6 +56,7 @@ const RESTART: [KeyCode; 1] = [KeyCode::KeyR];
 const NEXT_LEVEL: [KeyCode; 1] = [KeyCode::Tab];
 const CONFIRM: [KeyCode; 3] = [KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Space];
 const BACK: [KeyCode; 1] = [KeyCode::Escape];
+const BOARD: [KeyCode; 1] = [KeyCode::KeyL];
 
 /// Updates [`InputState`] from the keyboard.
 pub fn read_keyboard(
@@ -81,6 +85,7 @@ pub fn read_keyboard(
     input.next_level_pressed |= keys.any_just_pressed(NEXT_LEVEL);
     input.confirm_pressed |= keys.any_just_pressed(CONFIRM);
     input.back_pressed |= keys.any_just_pressed(BACK);
+    input.board_pressed |= keys.any_just_pressed(BOARD);
     if input.key_pressed.is_none() {
         input.key_pressed = keys.get_just_pressed().next().copied();
     }

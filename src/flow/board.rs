@@ -1,0 +1,255 @@
+//! The board screen (M5): opened with `L` on the stage select. Shows the top 10 of a stage,
+//! left and right switch stages, Enter posts the player's best clear of that stage after
+//! asking for a nickname. Drawing is in `ui::board_view`.
+
+use bevy::prelude::*;
+use lynxwolf_api::rules::{NICKNAME_MAX, STAGE_COUNT, Submission, normalize_nickname};
+
+use super::{GameState, Overlay, StageCursor, clear_presses};
+use crate::audio::{Cue, Sfx};
+use crate::leaderboard::{BoardConfig, BoardRequest, Submit, SubmitState};
+use crate::level::LevelLibrary;
+use crate::player::input::InputState;
+use crate::run::Records;
+
+/// State of the board screen.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct BoardMenu {
+    /// Stage id on screen.
+    pub stage: u32,
+    /// Typing a nickname before posting.
+    pub naming: Option<String>,
+    /// Why Enter did nothing (no clear yet, posting not allowed here, bad nickname).
+    pub note: Option<String>,
+}
+
+pub(super) fn plugin(app: &mut App) {
+    app.init_resource::<BoardMenu>()
+        .add_message::<BoardRequest>()
+        .add_systems(OnEnter(Overlay::Board), (clear_presses, open))
+        .add_systems(OnExit(Overlay::Board), clear_presses)
+        .add_systems(
+            Update,
+            (
+                open_from_stage_select
+                    .run_if(in_state(GameState::StageSelect))
+                    .run_if(in_state(Overlay::None)),
+                board_menu.run_if(in_state(Overlay::Board)),
+            ),
+        );
+}
+
+/// The character a key types into a nickname, if any.
+pub fn key_char(key: KeyCode) -> Option<char> {
+    const LETTERS: [KeyCode; 26] = [
+        KeyCode::KeyA,
+        KeyCode::KeyB,
+        KeyCode::KeyC,
+        KeyCode::KeyD,
+        KeyCode::KeyE,
+        KeyCode::KeyF,
+        KeyCode::KeyG,
+        KeyCode::KeyH,
+        KeyCode::KeyI,
+        KeyCode::KeyJ,
+        KeyCode::KeyK,
+        KeyCode::KeyL,
+        KeyCode::KeyM,
+        KeyCode::KeyN,
+        KeyCode::KeyO,
+        KeyCode::KeyP,
+        KeyCode::KeyQ,
+        KeyCode::KeyR,
+        KeyCode::KeyS,
+        KeyCode::KeyT,
+        KeyCode::KeyU,
+        KeyCode::KeyV,
+        KeyCode::KeyW,
+        KeyCode::KeyX,
+        KeyCode::KeyY,
+        KeyCode::KeyZ,
+    ];
+    const DIGITS: [(KeyCode, KeyCode); 10] = [
+        (KeyCode::Digit0, KeyCode::Numpad0),
+        (KeyCode::Digit1, KeyCode::Numpad1),
+        (KeyCode::Digit2, KeyCode::Numpad2),
+        (KeyCode::Digit3, KeyCode::Numpad3),
+        (KeyCode::Digit4, KeyCode::Numpad4),
+        (KeyCode::Digit5, KeyCode::Numpad5),
+        (KeyCode::Digit6, KeyCode::Numpad6),
+        (KeyCode::Digit7, KeyCode::Numpad7),
+        (KeyCode::Digit8, KeyCode::Numpad8),
+        (KeyCode::Digit9, KeyCode::Numpad9),
+    ];
+    if let Some(i) = LETTERS.iter().position(|&k| k == key) {
+        return char::from_u32('A' as u32 + i as u32);
+    }
+    if let Some(i) = DIGITS.iter().position(|&(a, b)| a == key || b == key) {
+        return char::from_digit(i as u32, 10);
+    }
+    matches!(key, KeyCode::Minus | KeyCode::NumpadSubtract).then_some('-')
+}
+
+/// Stage id after moving `dx` boards left or right, kept within `1..=last`.
+pub fn step_stage(stage: u32, dx: i32, last: u32) -> u32 {
+    (i64::from(stage) + i64::from(dx.signum())).clamp(1, i64::from(last.max(1))) as u32
+}
+
+fn open_from_stage_select(
+    mut input: ResMut<InputState>,
+    config: Option<Res<BoardConfig>>,
+    library: Res<LevelLibrary>,
+    cursor: Res<StageCursor>,
+    mut menu: ResMut<BoardMenu>,
+    mut overlay: ResMut<NextState<Overlay>>,
+) {
+    if !std::mem::take(&mut input.board_pressed) || !config.is_some_and(|c| c.enabled()) {
+        return;
+    }
+    let stage = library.stages().get(cursor.0).map_or(1, |s| s.id);
+    menu.stage = stage.clamp(1, STAGE_COUNT);
+    overlay.set(Overlay::Board);
+}
+
+fn open(
+    mut menu: ResMut<BoardMenu>,
+    mut submit: ResMut<Submit>,
+    mut requests: MessageWriter<BoardRequest>,
+) {
+    menu.naming = None;
+    menu.note = None;
+    *submit = Submit::default();
+    requests.write(BoardRequest::Fetch {
+        stage: menu.stage,
+        fresh: false,
+    });
+}
+
+/// Read-only inputs of the board screen.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct BoardContext<'w> {
+    config: Res<'w, BoardConfig>,
+    library: Res<'w, LevelLibrary>,
+    submit: Res<'w, Submit>,
+}
+
+fn board_menu(
+    mut input: ResMut<InputState>,
+    ctx: BoardContext,
+    mut menu: ResMut<BoardMenu>,
+    mut records: ResMut<Records>,
+    mut overlay: ResMut<NextState<Overlay>>,
+    mut requests: MessageWriter<BoardRequest>,
+    mut sfx: MessageWriter<Sfx>,
+) {
+    let key = input.key_pressed.take();
+    if menu.naming.is_some() {
+        // Every key is a letter here: Space, `A`, `R` or `L` must not also act as a menu key.
+        input.clear_presses();
+        if let Some(key) = key {
+            type_key(key, &mut menu, &mut records, &mut requests, &mut sfx);
+        }
+        return;
+    }
+
+    if std::mem::take(&mut input.back_pressed) {
+        overlay.set(Overlay::None);
+        return;
+    }
+    let nav = std::mem::take(&mut input.nav);
+    if nav.x != 0 {
+        let stage = step_stage(menu.stage, nav.x, ctx.library.last_stage_id());
+        if stage != menu.stage {
+            menu.stage = stage;
+            menu.note = None;
+            requests.write(BoardRequest::Fetch {
+                stage,
+                fresh: false,
+            });
+            sfx.write(Sfx(Cue::MenuMove));
+        }
+    }
+    if std::mem::take(&mut input.confirm_pressed) {
+        let sending = ctx.submit.stage == menu.stage && ctx.submit.state == SubmitState::Sending;
+        if !ctx.config.can_submit {
+            menu.note = Some("POSTING ONLY WORKS ON LYNXWOLF.PAGES.DEV".to_owned());
+        } else if !records.best_runs.contains_key(&menu.stage) {
+            menu.note = Some("CLEAR THIS STAGE FIRST".to_owned());
+        } else if !sending {
+            menu.naming = Some(records.nickname.clone());
+            menu.note = None;
+            sfx.write(Sfx(Cue::MenuPick));
+        }
+    }
+}
+
+/// One key while typing a nickname: a letter, Backspace, Enter to post, Escape to cancel.
+fn type_key(
+    key: KeyCode,
+    menu: &mut BoardMenu,
+    records: &mut Records,
+    requests: &mut MessageWriter<BoardRequest>,
+    sfx: &mut MessageWriter<Sfx>,
+) {
+    let Some(name) = menu.naming.as_mut() else {
+        return;
+    };
+    match key {
+        KeyCode::Escape => menu.naming = None,
+        KeyCode::Backspace => {
+            name.pop();
+        }
+        KeyCode::Enter | KeyCode::NumpadEnter => match normalize_nickname(name) {
+            Ok(nickname) => {
+                let Some(best) = records.best_runs.get(&menu.stage).copied() else {
+                    menu.naming = None;
+                    return;
+                };
+                if records.nickname != nickname {
+                    records.nickname = nickname.clone();
+                }
+                requests.write(BoardRequest::Submit(Submission {
+                    stage: menu.stage,
+                    nickname,
+                    deaths: best.deaths,
+                    time_ms: best.time_ms,
+                }));
+                menu.naming = None;
+                menu.note = None;
+                sfx.write(Sfx(Cue::MenuPick));
+            }
+            Err(why) => menu.note = Some(why.message().to_ascii_uppercase()),
+        },
+        other => {
+            if let Some(c) = key_char(other)
+                && name.chars().count() < NICKNAME_MAX
+            {
+                name.push(c);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keys_type_capitals_digits_and_a_dash() {
+        assert_eq!(key_char(KeyCode::KeyA), Some('A'));
+        assert_eq!(key_char(KeyCode::KeyZ), Some('Z'));
+        assert_eq!(key_char(KeyCode::Digit7), Some('7'));
+        assert_eq!(key_char(KeyCode::Numpad0), Some('0'));
+        assert_eq!(key_char(KeyCode::Minus), Some('-'));
+        assert_eq!(key_char(KeyCode::Space), None);
+        assert_eq!(key_char(KeyCode::Enter), None);
+    }
+
+    #[test]
+    fn stage_steps_stop_at_the_ends() {
+        assert_eq!(step_stage(1, -1, 10), 1);
+        assert_eq!(step_stage(1, 1, 10), 2);
+        assert_eq!(step_stage(10, 1, 10), 10);
+        assert_eq!(step_stage(5, -3, 10), 4, "one board per press");
+    }
+}

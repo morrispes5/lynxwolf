@@ -128,6 +128,8 @@ M3 complete (adds 9 stages, 12 more trap kinds, stage select and win screen): **
 
 M4 complete (adds title, pause and settings screens, the sound synth and WebAudio, trap art): **12.27 MB raw, 3.77 MB gzip** (`gzip -9`), about +250 KB raw over M3. JS glue 103 KB (15 KB gzip). The deploy no longer copies `assets/` (levels and art are built into the binary, nothing loads at runtime), so `dist/` is `index.html`, the JS, the `.wasm`, and `favicon.svg`.
 
+M5 client (adds the run timer, best runs in the save, the board screen, `fetch` through `web-sys`, and the shared rules from `api/`): **12.37 MB raw, 3.80 MB gzip** (`gzip -9`), about +100 KB raw over M4. The leaderboard API is a separate Worker and does not add to this bundle.
+
 M4 size experiments:
 - Moving Bevy's `multi_threaded` feature to native builds only: -21 KB raw, -11 KB gzip. Not worth a second Bevy dependency block; not kept.
 - The size is almost all Bevy's renderer and ECS. The only big cut left would be leaving Bevy's renderer for a smaller one, which is out of scope for v1.

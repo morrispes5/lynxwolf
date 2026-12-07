@@ -12,9 +12,11 @@ use bevy::transform::TransformPlugin;
 
 use lynxwolf::death::DeathPlugin;
 use lynxwolf::flow::{FlowPlugin, GameState};
+use lynxwolf::leaderboard::LeaderboardPlugin;
 use lynxwolf::level::{CurrentLevel, LevelLibrary, LevelPlugin};
 use lynxwolf::physics::PhysicsPlugin;
 use lynxwolf::player::PlayerPlugin;
+use lynxwolf::run::RunPlugin;
 use lynxwolf::save::SavePlugin;
 use lynxwolf::sheep::SheepPlugin;
 use lynxwolf::traps::TrapPlugin;
@@ -34,6 +36,8 @@ pub fn base_app(save: Option<String>) -> App {
             TrapPlugin,
             SheepPlugin,
             LevelPlugin,
+            RunPlugin,
+            LeaderboardPlugin,
             SavePlugin::in_memory(save),
             FlowPlugin {
                 initial: GameState::Playing,

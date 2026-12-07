@@ -29,12 +29,19 @@ bevy = { version = "=0.20.1", default-features = false, features = [
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ron = "0.12"
+# Leaderboard rules (nickname, ranking) shared with the API in api/. Only the plain-Rust
+# rules: the Cloudflare Worker glue stays behind the crate's default `worker` feature.
+lynxwolf-api = { path = "api", default-features = false }
 
 # Browser-only glue: lets Bevy use the web task pool and web-sys APIs.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
-# localStorage for the save file and WebAudio for sound effects. Bevy already depends on
-# web-sys; this only adds features.
+# Leaderboard requests: `fetch` returns a JS promise, awaited on the browser's event loop.
+# Both are already in Bevy's dependency tree; listing them only makes them usable here.
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+# localStorage for the save file, WebAudio for sound effects, and fetch for the leaderboard.
+# Bevy already depends on web-sys; this only adds features.
 web-sys = { version = "0.3", features = [
     "Window",
     "Location",
@@ -49,6 +56,12 @@ web-sys = { version = "0.3", features = [
     "AudioScheduledSourceNode",
     "BaseAudioContext",
     "GainNode",
+    "Headers",
+    "Request",
+    "RequestCache",
+    "RequestInit",
+    "RequestMode",
+    "Response",
 ] }
 
 [lints.clippy]
