@@ -116,11 +116,11 @@ Earlier, the "Done when" line was checked locally. A release build pointed at `w
 
 **Goal:** the game feels more alive: music, small animations, and expressive art, without new downloads or third-party risk.
 
-Owner's wishes (7 Dec 2026): varied background music, more 2D art and supporting assets, more creative stages. Starting point: the art and music pack Codex made in PR #11 (draft). Rules for this milestone: every asset is original or CC0 and listed in `assets/CREDITS.md`; game code stays Rust (no music player in `index.html` JS, no Python in the build); keep the bundle small (no large audio files in git or in the download).
+Owner's wishes (7 Dec 2026): varied background music, more 2D art and supporting assets, more creative stages. Starting point: the art and music pack Codex made in PR #11 (merged 7 Dec 2026: art in `assets/art/expressions/`, ten audio files in `assets/audio/` as a source library). Rules for this milestone: every asset is original or CC0 and listed in `assets/CREDITS.md`; game code stays Rust (no music player in `index.html` JS, no Python in the build); keep the bundle small (no new large audio files in git, none in the download).
 
 Tasks:
-- [x] Background theme: the original D-minor loop from PR #11, rendered at startup in Rust (`src/audio/music.rs`) instead of a 2.9 MB WAV and a JS player. It follows the volume setting
-- [ ] Checkpoint sparkle and win screen portraits (art from PR #11, `assets/art/expressions/`)
+- [x] Background theme: the original D-minor loop from PR #11, rendered at startup in Rust (`src/audio/music.rs`) instead of the 2.9 MB WAV and the JS player PR #11 shipped (both removed from the build). It follows the volume setting
+- [x] Checkpoint sparkle and win screen portraits (PR #11, `assets/art/expressions/`; the stage 10 win screen is not checked in a browser yet)
 - [ ] Separate music and sound volumes in Settings (save v4), as GAME_DESIGN section 12 asks
 - [ ] Music variety: a second theme for later stages, or a short clear sting. Original and generated in code, or CC0 compressed to under 600 KB each, with each license checked by the owner on its OpenGameArt page
 - [ ] Use the rest of the PR #11 art: wolf chomp, sheep bleat, landing dust, icons
