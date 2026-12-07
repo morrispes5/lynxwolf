@@ -10,7 +10,7 @@ Snapshot: 7 December 2026, `main` at `49f108d` (PR #6 merged). Written at the en
 | M2 Traps, data-driven levels | Done. |
 | M3 10 stages, death counter, save | Done. Two agent playtest rounds on 2026-12-06. |
 | M4 Polish | Built, except the optional background music. **Not "done"** until its "Done when" is checked: a first-time human playtester finishes the game without help. |
-| M5 Leaderboard (optional) | Not started. Needs owner approval (backend, Cloudflare Workers + D1). `CLAUDE.md` says no backend in v1. |
+| M5 Leaderboard (optional) | Not started. The owner approved starting it on 7 Dec 2026, with the Worker written in Rust (`workers-rs`) on D1, ranked by fewest deaths, then time. `CLAUDE.md` still says no backend in v1 and needs updating in the M5 PR. The game has no per-stage timer yet, so M5 must add one. |
 
 Merged pull requests, newest first:
 
@@ -25,9 +25,9 @@ Merged pull requests, newest first:
 2. **Check on a real laptop:** 60 FPS in Chrome, and how the sounds sound (volume balance, death, creak). The cloud browser renders on the CPU (SwiftShader: title 59.5 FPS, stages about 17 FPS) and cannot play sound to a person.
 3. **WASM size** is 12.27 MB raw, 3.77 MB gzip, over the PRD target (10 MB raw, 3 MB compressed). Almost all of it is Bevy. Tried: `multi_threaded` native-only saved only 21 KB (not kept). Ideas not tried: drop `bevy_log` in release, `wasm-opt --converge`. Get owner approval before trading features for size.
 4. **Owner decisions** (PRD section 12): background music in v1 or not; trademark check on the name "Lynxwolf"; branch protection on `main`.
-5. Small doc chores: tick "Production deploy live" in MILESTONES M1 after checking the site; [PLAYTEST.md](./PLAYTEST.md) still points at the old preview alias `claude-wonderful-ramanujan-6.lynxwolf.pages.dev`, which should become the production URL with `?playtest`.
+5. Small doc chores: tick "Production deploy live" in MILESTONES M1 after checking the site; [PLAYTEST.md](./PLAYTEST.md) still points at the old preview alias `claude-wonderful-ramanujan-6.lynxwolf.pages.dev`, which should become the production URL with `?playtest` (the old alias still answered HTTP 200 on 7 Dec 2026, but it is tied to a merged branch). [GAME_DESIGN.md](./GAME_DESIGN.md) section 9 says the leaderboard posts to Neon, while TECH_STACK and MILESTONES say D1: D1 is the plan, fix GAME_DESIGN.
 
-Nothing is half-built in the code. There are no open pull requests and no known failing tests.
+Nothing is half-built in the code. No pull request is open apart from the one that adds this file (#7). On `main` at `49f108d`, `cargo fmt --check`, clippy (native) and `cargo test --all` were re-run on 7 Dec 2026: all green, 154 tests passed, 0 failed. Native clippy and tests only; the wasm32 clippy and the Trunk build were last checked by CI on PR #6.
 
 ## 3. How the code is put together (things that are easy to get wrong)
 
