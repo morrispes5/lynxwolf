@@ -775,3 +775,7 @@ When the docs and the code disagree, **the code is right**.
 - Code license: **MIT OR Apache-2.0** (as declared in [`Cargo.toml`](Cargo.toml)).
 
 Made by [Morriz](https://github.com/morrispes5).
+### Contributors
+
+- [@morrispes5](https://github.com/morrispes5)
+- [@yuliaacahyani44-ar](https://github.com/yuliaacahyani44-ar)
