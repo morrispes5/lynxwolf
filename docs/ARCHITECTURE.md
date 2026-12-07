@@ -247,7 +247,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
@@ -256,11 +256,15 @@ Title  ->  StageSelect  ->  Playing(stage n)
     "volume": 7,
     "shake": true,
     "keys": { "left": "KeyA", "right": "KeyD", "jump": "Space" }
+  },
+  "records": {
+    "best_runs": { "1": { "deaths": 2, "time_ms": 41000 } },
+    "nickname": "LYNX"
   }
 }
 ```
 
-- Version 2 added `settings`. Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
+- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5). Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
 - Keys are stored by name (Bevy's `KeyCode` names), and only keys from the remap table are accepted. An unknown name falls back to the default key.
 - `SavePlugin` writes every change in the frame it happens (death, stage cleared) and on game exit. On the web the tab can be reloaded or closed without warning, so nothing is held back. A failed write (storage blocked or full) is retried after 2 s.
 - Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.
@@ -318,4 +322,11 @@ game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `score
 - `api/src/worker_glue.rs`: the fetch handler. Only built for `wasm32`.
 - Limits: 5 posts per client address per minute (Workers rate limiting binding; the address is not stored). The board response is cached for 15 s by the browser.
 - **Not anti-cheat.** The game runs in the browser, so anyone can post a made-up score that passes the checks. Remove bad rows by hand (see [DEPLOYMENT.md](./DEPLOYMENT.md) section 9).
-- The game must stay playable when the API is down or blocked: every call is optional (client work is the second M5 task).
+- The game must stay playable when the API is down or blocked: every call is optional.
+
+**In the game** (M5 part B):
+
+- `src/run.rs`, `RunPlugin`: `StageRun` is the current attempt (deaths, fixed ticks, finished). It restarts when `CurrentLevel` changes (stage load or `R`). Ticks are counted in `FixedUpdate` only while `PlayPhase::Running`, so pauses do not count and the time does not depend on the frame rate. On `StageCleared` the attempt stops and `Records` keeps it if it beats the stage's best. `Records` is saved (save v3).
+- `src/leaderboard/`, `LeaderboardPlugin`: `BoardConfig` (API address from `LYNXWOLF_API_URL` at build time; posting allowed only from the production host, or from a local game to a local API), `BoardRequest` messages, and the `Inbox` where `fetch` answers land (`spawn_local` futures cannot touch the ECS). `Boards` and `Submit` hold what the board screen shows. Native builds have no `fetch`, so the board is off there; tests answer requests by pushing into the `Inbox`.
+- `src/flow/board.rs`: the board screen logic (`Overlay::Board` over the stage select, opened with `L`). `src/ui/board_view.rs` draws it.
+- The game uses `lynxwolf-api` (`api/`) with `default-features = false`, so the nickname rules and the ranking are the same code on both sides.

@@ -47,6 +47,7 @@ Enter stage -> move, jump, read the level -> hit a trap -> die (counter +1) -> r
 | Jump | Up, or Space |
 | Restart stage (costs a death count) | R |
 | Pause / menu | Esc |
+| Leaderboard (stage select only) | L |
 
 A / D and Space can be changed in Settings (one extra key per action); the arrow keys always work. M4 dropped Z and W as jump keys: one remappable key per action is simpler to explain, and W also moves up in menus.
 
@@ -231,7 +232,7 @@ Short and funny, one line max. Pick at random per death:
   - `deaths_per_stage`: map of stage id → count
   - `total_deaths`: number
 - No account needed. Save works offline.
-- Optional leaderboard (M5): post a stage's clear to a Cloudflare Worker that stores it in D1 (see [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). One board per stage, ranked by fewest deaths in the clearing attempt, then the faster time. Not needed for v1.
+- Optional leaderboard (M5): post a stage's clear to a Cloudflare Worker that stores it in D1 (see [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). One board per stage, ranked by fewest deaths in the clearing attempt, then the faster time. Section 10 has the screens. Not needed for v1.
 
 ---
 
@@ -251,6 +252,14 @@ What M4 builds:
 - Pause: Esc during a stage. Resume, Restart stage, Settings, Quit to title. Esc again resumes. Game time stops, so timed traps and the clear countdown wait too.
 - Settings: volume (0 to 10, 0 is mute), screen shake on/off, and the keys for left, right, and jump. Saved at once. No touch-controls size yet, because touch controls are not built.
 - The HUD shows "ESC: PAUSE" top-right instead of a pause icon until touch controls exist.
+
+What M5 adds (leaderboard):
+- Every attempt at a stage is timed in game time (pauses do not count) and counts its own deaths. An attempt starts when the stage loads or is restarted with R; dying and respawning at a checkpoint keeps the attempt. The "CAUGHT!" panel shows the attempt that cleared the stage ("THIS RUN") under the stage's all-time death count.
+- The best clear of each stage (fewest deaths, then faster) is kept in the save, with the last nickname used.
+- Stage select: L opens the board of the selected stage: the top 10, the player's best, and "Enter: post your best". Left and right switch stages. Enter asks for a nickname (3 to 10 of A-Z, 0-9, -; the last one is filled in), Enter again posts. The player's own name is amber on the board.
+- Posting works only on the production page. Preview builds show the board but say where posting works, so test runs do not land on the real board.
+- The L key and the board screen only exist when the build knows the API address. Every failure (offline, blocked, rate limited) is one line of text on the board screen; the game never waits on the network.
+- L can no longer be picked as a remapped key, so it never does two things.
 
 Design notes:
 - Death counter is always visible. This is the main "troll meter" and the funniest thing to show.

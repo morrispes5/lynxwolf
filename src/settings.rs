@@ -121,8 +121,8 @@ impl KeyBindings {
 }
 
 /// Keys that can be bound: (save name, label drawn by the bitmap font). Escape cancels a
-/// rebind, Enter confirms in menus, R restarts and Tab is a dev shortcut, so none of them
-/// is offered; the arrow keys are always bound already.
+/// rebind, Enter confirms in menus, R restarts, L opens the leaderboard and Tab is a dev
+/// shortcut, so none of them is offered; the arrow keys are always bound already.
 const KEYS: &[(KeyCode, &str, &str)] = &[
     (KeyCode::KeyA, "KeyA", "A"),
     (KeyCode::KeyB, "KeyB", "B"),
@@ -135,7 +135,6 @@ const KEYS: &[(KeyCode, &str, &str)] = &[
     (KeyCode::KeyI, "KeyI", "I"),
     (KeyCode::KeyJ, "KeyJ", "J"),
     (KeyCode::KeyK, "KeyK", "K"),
-    (KeyCode::KeyL, "KeyL", "L"),
     (KeyCode::KeyM, "KeyM", "M"),
     (KeyCode::KeyN, "KeyN", "N"),
     (KeyCode::KeyO, "KeyO", "O"),

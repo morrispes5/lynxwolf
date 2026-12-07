@@ -1,0 +1,207 @@
+//! Headless tests for the board screen (M5), played with real key presses against an API
+//! that the test answers by hand.
+
+#[path = "common/keys.rs"]
+mod keys;
+#[path = "common/play.rs"]
+mod play;
+#[path = "common/setup.rs"]
+mod setup;
+
+use bevy::prelude::*;
+
+use lynxwolf::flow::{BoardMenu, GameState, Overlay};
+use lynxwolf::leaderboard::{
+    BoardConfig, BoardReply, BoardState, Boards, Inbox, Submit, SubmitState,
+};
+use lynxwolf::run::{BestRun, Records};
+use lynxwolf_api::rules::ScoreRow;
+use play::{records, stage_one, tap};
+use setup::tick;
+
+/// The stage select with a board, its API answered by the test.
+fn board_app(can_submit: bool) -> App {
+    let mut app = stage_one();
+    app.insert_resource(BoardConfig {
+        api: Some("http://test".into()),
+        can_submit,
+    });
+    app.world_mut()
+        .resource_mut::<NextState<GameState>>()
+        .set(GameState::StageSelect);
+    tick(&mut app, 3);
+    app
+}
+
+fn overlay(app: &App) -> Overlay {
+    *app.world().resource::<State<Overlay>>().get()
+}
+
+fn menu(app: &App) -> BoardMenu {
+    app.world().resource::<BoardMenu>().clone()
+}
+
+fn answer(app: &mut App, reply: BoardReply) {
+    app.world().resource::<Inbox>().push(reply);
+    tick(app, 1);
+}
+
+fn type_text(app: &mut App, keys: &[KeyCode]) {
+    for &k in keys {
+        tap(app, k);
+    }
+}
+
+#[test]
+fn l_opens_the_board_of_the_selected_stage_and_shows_the_answer() {
+    let mut app = board_app(true);
+    tap(&mut app, KeyCode::KeyL);
+    assert_eq!(overlay(&app), Overlay::Board);
+    assert_eq!(menu(&app).stage, 1);
+    let boards = app.world().resource::<Boards>().0.clone();
+    assert_eq!(boards.get(&1), Some(&BoardState::Loading));
+
+    let rows = vec![ScoreRow {
+        nickname: "GREY".into(),
+        deaths: 0,
+        time_ms: 20_000,
+    }];
+    answer(
+        &mut app,
+        BoardReply::Board {
+            stage: 1,
+            result: Ok(rows.clone()),
+        },
+    );
+    let boards = app.world().resource::<Boards>().0.clone();
+    assert_eq!(boards.get(&1), Some(&BoardState::Ready(rows)));
+
+    // Right shows the next stage's board; Escape goes back to the stage select.
+    tap(&mut app, KeyCode::ArrowRight);
+    assert_eq!(menu(&app).stage, 2);
+    tap(&mut app, KeyCode::Escape);
+    assert_eq!(overlay(&app), Overlay::None);
+    let state = *app.world().resource::<State<GameState>>().get();
+    assert_eq!(
+        state,
+        GameState::StageSelect,
+        "Escape closed only the board"
+    );
+}
+
+#[test]
+fn posting_needs_a_clear_and_a_valid_nickname() {
+    let mut app = board_app(true);
+    tap(&mut app, KeyCode::KeyL);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(menu(&app).note.as_deref(), Some("CLEAR THIS STAGE FIRST"));
+    assert_eq!(menu(&app).naming, None);
+
+    let best = BestRun {
+        deaths: 2,
+        time_ms: 41_000,
+    };
+    app.world_mut()
+        .resource_mut::<Records>()
+        .best_runs
+        .insert(1, best);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(menu(&app).naming.as_deref(), Some(""));
+
+    // Letters that are also game and menu keys (R, L, A, Space) only type here.
+    type_text(&mut app, &[KeyCode::KeyR, KeyCode::KeyL, KeyCode::Space]);
+    assert_eq!(menu(&app).naming.as_deref(), Some("RL"));
+    assert_eq!(overlay(&app), Overlay::Board);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(
+        menu(&app).note.as_deref(),
+        Some("NICKNAME MUST BE 3 TO 10 CHARACTERS")
+    );
+
+    tap(&mut app, KeyCode::Backspace);
+    type_text(&mut app, &[KeyCode::KeyY, KeyCode::KeyN, KeyCode::KeyX]);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(menu(&app).naming, None);
+    assert_eq!(records(&app).nickname, "RYNX", "the nickname is remembered");
+    let submit = app.world().resource::<Submit>().clone();
+    assert_eq!(submit.stage, 1);
+    assert_eq!(submit.state, SubmitState::Sending);
+
+    answer(
+        &mut app,
+        BoardReply::Submitted {
+            stage: 1,
+            result: Ok(()),
+        },
+    );
+    let submit = app.world().resource::<Submit>().clone();
+    assert_eq!(submit.state, SubmitState::Sent);
+}
+
+#[test]
+fn a_refused_post_shows_why_and_the_game_goes_on() {
+    let mut app = board_app(true);
+    app.world_mut().resource_mut::<Records>().best_runs.insert(
+        1,
+        BestRun {
+            deaths: 0,
+            time_ms: 9_000,
+        },
+    );
+    app.world_mut().resource_mut::<Records>().nickname = "LYNX".into();
+    tap(&mut app, KeyCode::KeyL);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(
+        menu(&app).naming.as_deref(),
+        Some("LYNX"),
+        "last name filled in"
+    );
+    tap(&mut app, KeyCode::Enter);
+    answer(
+        &mut app,
+        BoardReply::Submitted {
+            stage: 1,
+            result: Err("COULD NOT REACH THE BOARD".into()),
+        },
+    );
+    let submit = app.world().resource::<Submit>().clone();
+    assert_eq!(
+        submit.state,
+        SubmitState::Failed("COULD NOT REACH THE BOARD".into())
+    );
+    tap(&mut app, KeyCode::Escape);
+    tap(&mut app, KeyCode::Enter);
+    let state = *app.world().resource::<State<GameState>>().get();
+    assert_eq!(
+        state,
+        GameState::Playing,
+        "the stage select still starts stages"
+    );
+}
+
+#[test]
+fn preview_pages_can_look_but_not_post() {
+    let mut app = board_app(false);
+    app.world_mut().resource_mut::<Records>().best_runs.insert(
+        1,
+        BestRun {
+            deaths: 0,
+            time_ms: 9_000,
+        },
+    );
+    tap(&mut app, KeyCode::KeyL);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(menu(&app).naming, None);
+    assert_eq!(
+        menu(&app).note.as_deref(),
+        Some("POSTING ONLY WORKS ON LYNXWOLF.PAGES.DEV")
+    );
+}
+
+#[test]
+fn without_an_api_the_l_key_does_nothing() {
+    let mut app = board_app(true);
+    app.insert_resource(BoardConfig::default());
+    tap(&mut app, KeyCode::KeyL);
+    assert_eq!(overlay(&app), Overlay::None);
+}

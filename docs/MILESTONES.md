@@ -100,11 +100,13 @@ Tasks:
 - [x] Worker endpoint: `POST /score` and `GET /scores?stage=n` (Rust on `workers-rs`, `api/`; tested with `wrangler dev`; production deploy waits for the owner's setup in [DEPLOYMENT.md](./DEPLOYMENT.md) section 9)
 - [x] D1 schema: `scores(id, stage, nickname, deaths, time_ms, created_at)`, one best run per nickname and stage
 - [x] Input validation and rate limit (basic, per IP via Cloudflare features): 5 posts per address per minute
-- [ ] Per-attempt stage timer and death count in the game (the save only has lifetime deaths)
-- [ ] Client UI to submit and view top 10
-- [ ] Keep the game playable if the leaderboard is down
+- [x] Per-attempt stage timer and death count in the game (`src/run.rs`; best clear per stage in the save, v3)
+- [x] Client UI to submit and view top 10 (stage select, `L`; posting only from the production page)
+- [x] Keep the game playable if the leaderboard is down (no call blocks; a failure is one line on the board screen; headless tests cover refusals)
 
 **Done when:** a score posted from the game shows up on the board, and the game still runs offline.
+
+**Status (7 Dec 2026):** the "Done when" line was checked locally, not yet in production. A release build pointed at `wrangler dev` (local D1) in headless Chromium posted a stage 1 clear, the board showed it at rank 2, and the save kept the nickname. With the API stopped, the board showed "COULD NOT REACH THE BOARD", the post failed with the same line, and the stage still played. The production check waits for the owner's Cloudflare and GitHub setup in [DEPLOYMENT.md](./DEPLOYMENT.md) section 9.
 
 ---
 

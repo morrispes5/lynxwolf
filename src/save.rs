@@ -6,24 +6,27 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bevy::app::AppExit;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::death::DeathCounter;
 use crate::level::LevelLibrary;
+use crate::run::Records;
 use crate::settings::Settings;
 use crate::sheep::StageCleared;
 
+mod flush;
 mod store;
 
+use flush::{SaveState, flush_save};
 pub use store::{SaveError, SaveStore};
 
 /// localStorage key. The `v1` names the storage slot; the JSON keeps its own version.
 pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// Current save format version. Bump it and add a step to [`migrate`] when the format
-/// changes. Version 2 added [`Settings`].
-pub const SAVE_VERSION: u32 = 2;
+/// changes. Version 2 added [`Settings`]; version 3 added [`Records`] (best runs and the
+/// leaderboard nickname).
+pub const SAVE_VERSION: u32 = 3;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -39,6 +42,7 @@ pub struct SaveData {
     pub deaths_per_stage: BTreeMap<u32, u32>,
     pub cleared: Vec<u32>,
     pub settings: Settings,
+    pub records: Records,
 }
 
 impl Default for SaveData {
@@ -50,6 +54,7 @@ impl Default for SaveData {
             deaths_per_stage: BTreeMap::new(),
             cleared: Vec::new(),
             settings: Settings::default(),
+            records: Records::default(),
         }
     }
 }
@@ -74,6 +79,8 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             // v1 had no settings. `#[serde(default)]` already filled them in with the
             // defaults, so the step only stamps the new version.
             1 => SaveData { version: 2, ..data },
+            // v2 had no records; the default (no best runs, no nickname) is right.
+            2 => SaveData { version: 3, ..data },
             v => return Err(SaveError::Version(v)),
         };
     }
@@ -110,7 +117,7 @@ impl Progress {
 }
 
 /// Splits a save into the game's resources. Dev level ids (0) are dropped.
-pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings) {
+pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings, Records) {
     let mut per_stage = data.deaths_per_stage;
     per_stage.remove(&0);
     let progress = Progress {
@@ -121,11 +128,18 @@ pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings) {
         per_stage,
         total: data.deaths_total,
     };
-    (progress, counter, data.settings)
+    let mut records = data.records;
+    records.best_runs.remove(&0);
+    (progress, counter, data.settings, records)
 }
 
 /// Builds a save from the game's resources. Dev level deaths are not saved.
-pub fn to_save(progress: &Progress, counter: &DeathCounter, settings: &Settings) -> SaveData {
+pub fn to_save(
+    progress: &Progress,
+    counter: &DeathCounter,
+    settings: &Settings,
+    records: &Records,
+) -> SaveData {
     let mut deaths_per_stage = counter.per_stage.clone();
     deaths_per_stage.remove(&0);
     SaveData {
@@ -135,6 +149,7 @@ pub fn to_save(progress: &Progress, counter: &DeathCounter, settings: &Settings)
         deaths_per_stage,
         cleared: progress.cleared.iter().copied().collect(),
         settings: settings.clone(),
+        records: records.clone(),
     }
 }
 
@@ -161,17 +176,6 @@ impl SavePlugin {
     }
 }
 
-/// Write bookkeeping.
-#[derive(Resource, Debug)]
-struct SaveState {
-    /// The last JSON written (or loaded). Equal JSON is not written again.
-    last_written: Option<String>,
-    /// Runs after a failed write; no new attempt until it is finished.
-    retry: Timer,
-    /// Progress, deaths or settings changed since the last successful write.
-    dirty: bool,
-}
-
 impl Plugin for SavePlugin {
     fn build(&self, app: &mut App) {
         // Load now, not in `Startup`, so every plugin sees the saved counts from frame one.
@@ -187,7 +191,7 @@ impl Plugin for SavePlugin {
             }
         };
         let last_written = encode(&loaded).ok();
-        let (progress, counter, settings) = from_save(loaded);
+        let (progress, counter, settings, records) = from_save(loaded);
         // Nothing has failed yet, so no wait.
         let mut retry = Timer::from_seconds(RETRY_AFTER_S, TimerMode::Once);
         retry.finish();
@@ -196,6 +200,7 @@ impl Plugin for SavePlugin {
             .insert_resource(progress)
             .insert_resource(counter)
             .insert_resource(settings)
+            .insert_resource(records)
             .insert_resource(SaveState {
                 last_written,
                 retry,
@@ -215,49 +220,6 @@ fn record_clear(
     // (Tab, or the next stage loading) must not lose the clear.
     for clear in cleared.read().filter(|c| c.counted) {
         progress.clear(clear.stage, library.last_stage_id());
-    }
-}
-
-fn flush_save(
-    time: Res<Time>,
-    exit: MessageReader<AppExit>,
-    progress: Res<Progress>,
-    counter: Res<DeathCounter>,
-    settings: Res<Settings>,
-    mut store: ResMut<SaveStore>,
-    mut state: ResMut<SaveState>,
-) {
-    state.retry.tick(time.delta());
-    if progress.is_changed() || counter.is_changed() || settings.is_changed() {
-        state.dirty = true;
-    }
-    // Every change is written in the frame it happens: a browser tab can be reloaded or
-    // closed at any moment, and the JSON is about 100 bytes, so throttling saves nothing
-    // worth the deaths it loses. Only a failed write waits before trying again.
-    if !state.dirty || !(state.retry.is_finished() || !exit.is_empty()) {
-        return;
-    }
-    let json = match encode(&to_save(&progress, &counter, &settings)) {
-        Ok(json) => json,
-        Err(err) => {
-            error!("save not encoded: {err}");
-            return;
-        }
-    };
-    if state.last_written.as_ref() == Some(&json) {
-        state.dirty = false;
-        return;
-    }
-    match store.write(&json) {
-        Ok(()) => {
-            state.last_written = Some(json);
-            state.dirty = false;
-        }
-        // Stay dirty, so the write is tried again after the retry wait.
-        Err(err) => {
-            warn!("save not written: {err}");
-            state.retry.reset();
-        }
     }
 }
 

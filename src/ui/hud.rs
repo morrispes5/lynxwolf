@@ -12,6 +12,7 @@ use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathCounter;
 use crate::flow::GameState;
 use crate::level::ActiveStage;
+use crate::run::{StageRun, format_time};
 use crate::sheep::StageCleared;
 use crate::ui::font::{GLYPH_HEIGHT, SKULL};
 use crate::ui::text::PixelText;
@@ -44,6 +45,10 @@ struct ClearPanel(Timer);
 
 #[derive(Component, Debug)]
 struct ClearDeathsLabel;
+
+/// Deaths and time of the attempt that caught the sheep: what the leaderboard posts.
+#[derive(Component, Debug)]
+struct ClearRunLabel;
 
 /// How long the clear panel stays up: as long as the level waits before moving on.
 const CLEAR_PANEL_S: f32 = 1.5;
@@ -134,6 +139,12 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                             Anchor::CENTER,
                             Transform::from_xyz(0.0, -22.0, 0.0),
                         ),
+                        (
+                            ClearRunLabel,
+                            PixelText::new("", 1, palette::SHEEP_WHITE),
+                            Anchor::CENTER,
+                            Transform::from_xyz(0.0, -34.0, 0.0),
+                        ),
                     ],
                 ),
             ],
@@ -142,6 +153,7 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
 }
 
 type StageLabelOnly = (With<StageDeathsLabel>, Without<TotalDeathsLabel>);
+type ClearLabels = Or<(With<ClearDeathsLabel>, With<ClearRunLabel>)>;
 type TotalLabelOnly = (With<TotalDeathsLabel>, Without<StageDeathsLabel>);
 
 fn update_counters(
@@ -186,15 +198,25 @@ fn show_clear_panel(
     mut cleared: MessageReader<StageCleared>,
     counter: Res<DeathCounter>,
     stage: Res<ActiveStage>,
+    run: Res<StageRun>,
     mut panels: Query<(&mut ClearPanel, &mut Visibility)>,
-    mut labels: Query<&mut PixelText, With<ClearDeathsLabel>>,
+    mut labels: Query<(&mut PixelText, Has<ClearRunLabel>), ClearLabels>,
 ) {
     let caught = cleared.read().last().copied();
     for (mut panel, mut visibility) in &mut panels {
         if let Some(clear) = caught {
             let deaths = counter.stage(clear.stage);
-            for mut label in &mut labels {
-                set_text(&mut label, format!("{SKULL} {deaths} ON THIS STAGE"));
+            for (mut label, is_run) in &mut labels {
+                let line = if is_run {
+                    format!(
+                        "THIS RUN: {SKULL} {}  {}",
+                        run.deaths,
+                        format_time(run.time_ms())
+                    )
+                } else {
+                    format!("{SKULL} {deaths} ON THIS STAGE, ALL TRIES")
+                };
+                set_text(&mut label, line);
             }
             panel.0.reset();
             *visibility = Visibility::Inherited;

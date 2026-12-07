@@ -9,9 +9,11 @@ use crate::camera::CameraPlugin;
 use crate::config::{FIXED_HZ, VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathPlugin;
 use crate::flow::FlowPlugin;
+use crate::leaderboard::LeaderboardPlugin;
 use crate::level::LevelPlugin;
 use crate::physics::PhysicsPlugin;
 use crate::player::PlayerPlugin;
+use crate::run::RunPlugin;
 use crate::save::SavePlugin;
 use crate::sheep::SheepPlugin;
 use crate::traps::TrapPlugin;
@@ -50,6 +52,8 @@ impl Plugin for AppPlugin {
             TrapPlugin,
             SheepPlugin,
             LevelPlugin,
+            RunPlugin,
+            LeaderboardPlugin,
             CameraPlugin,
             SavePlugin::default(),
             FlowPlugin::default(),
