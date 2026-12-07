@@ -1,7 +1,7 @@
 import math, wave, struct
 from pathlib import Path
 
-out=Path(r'C:\Users\USER\Documents\Codex\2026-12-06\dongdong\outputs\lynxwolf-assets\audio\lynxwolf-main-theme.wav')
+out=Path(__file__).with_name('lynxwolf-main-theme.wav')
 sr=44100; bpm=112; beat=60/bpm; bar=4*beat; bars=16; duration=bar*bars
 # Original synthesized composition: D minor with cheeky chromatic wolf-like motif.
 # Each bar's notes (MIDI pitch, beat offset, duration beats, amplitude, timbre).
