@@ -1,4 +1,5 @@
-//! The settings screen: volume, screen shake, and one remappable key per action.
+//! The settings screen: sound and music volume, screen shake, and one remappable key per
+//! action.
 //! Changes apply at once; the save plugin stores them because [`Settings`] changed.
 
 use bevy::prelude::*;
@@ -11,8 +12,10 @@ use crate::settings::{Action, MAX_VOLUME, Settings};
 /// One line of the settings screen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SettingsRow {
-    /// Left and right step the volume; 0 is mute.
+    /// Left and right step the sound effect volume; 0 is mute.
     Volume,
+    /// Left and right step the music volume; 0 is off.
+    Music,
     /// Left, right, or Enter toggles.
     Shake,
     /// Enter, then the new key.
@@ -20,8 +23,9 @@ pub enum SettingsRow {
     Back,
 }
 
-pub const SETTINGS_ROWS: [SettingsRow; 6] = [
+pub const SETTINGS_ROWS: [SettingsRow; 7] = [
     SettingsRow::Volume,
+    SettingsRow::Music,
     SettingsRow::Shake,
     SettingsRow::Key(Action::Left),
     SettingsRow::Key(Action::Right),
@@ -101,6 +105,10 @@ fn settings_menu(
                 // Plays at the new volume, so the player hears what they picked.
                 sfx.write(Sfx(Cue::MenuMove));
             }
+        }
+        Some(SettingsRow::Music) if nav.x != 0 => {
+            // The theme itself is the feedback: it gets louder or softer at once.
+            settings.music = step_volume(settings.music, nav.x);
         }
         Some(SettingsRow::Shake) if nav.x != 0 || confirm => {
             settings.shake = !settings.shake;

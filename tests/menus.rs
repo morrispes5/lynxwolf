@@ -11,7 +11,9 @@ use bevy::prelude::*;
 
 use keys::key;
 use lynxwolf::audio::{AudioPlugin, Cue, Sfx};
-use lynxwolf::flow::{GameState, MenuCursor, Overlay, PlayPhase, SettingsMenu};
+use lynxwolf::flow::{
+    GameState, MenuCursor, Overlay, PlayPhase, SETTINGS_ROWS, SettingsMenu, SettingsRow,
+};
 use lynxwolf::level::ActiveStage;
 use lynxwolf::save::{SaveStore, decode};
 use lynxwolf::settings::{Action, Settings};
@@ -143,8 +145,12 @@ fn jump_can_be_remapped_and_the_change_is_saved() {
     tap(&mut app, KeyCode::Enter);
     assert_eq!(overlay(&app), Overlay::Settings);
 
-    // Settings: Volume, Shake, Left, Right, Jump.
-    for _ in 0..4 {
+    // Down to the Jump row, wherever the settings list puts it.
+    let jump_row = SETTINGS_ROWS
+        .iter()
+        .position(|r| *r == SettingsRow::Key(Action::Jump))
+        .expect("a jump row");
+    for _ in 0..jump_row {
         tap(&mut app, KeyCode::ArrowDown);
     }
     tap(&mut app, KeyCode::Enter);
@@ -177,14 +183,23 @@ fn jump_can_be_remapped_and_the_change_is_saved() {
 }
 
 #[test]
-fn volume_and_shake_change_from_the_settings_screen() {
+fn volume_music_and_shake_change_from_the_settings_screen() {
     let mut app = title_app();
     tap(&mut app, KeyCode::ArrowDown);
     tap(&mut app, KeyCode::ArrowDown);
     tap(&mut app, KeyCode::Enter);
-    let before = app.world().resource::<Settings>().volume;
+    let before = app.world().resource::<Settings>().clone();
     tap(&mut app, KeyCode::ArrowLeft);
-    assert_eq!(app.world().resource::<Settings>().volume, before - 1);
+    assert_eq!(app.world().resource::<Settings>().volume, before.volume - 1);
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::ArrowRight);
+    let after = app.world().resource::<Settings>().clone();
+    assert_eq!(after.music, before.music + 1, "music has its own row");
+    assert_eq!(
+        after.volume,
+        before.volume - 1,
+        "and leaves the sound alone"
+    );
     tap(&mut app, KeyCode::ArrowDown);
     tap(&mut app, KeyCode::Enter);
     assert!(!app.world().resource::<Settings>().shake);

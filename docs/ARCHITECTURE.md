@@ -247,13 +247,14 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ```json
 {
-  "version": 3,
+  "version": 4,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
   "cleared": [1, 2],
   "settings": {
     "volume": 7,
+    "music": 7,
     "shake": true,
     "keys": { "left": "KeyA", "right": "KeyD", "jump": "Space" }
   },
@@ -264,7 +265,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 }
 ```
 
-- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5). Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
+- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted. Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
 - Keys are stored by name (Bevy's `KeyCode` names), and only keys from the remap table are accepted. An unknown name falls back to the default key.
 - `SavePlugin` writes every change in the frame it happens (death, stage cleared) and on game exit. On the web the tab can be reloaded or closed without warning, so nothing is held back. A failed write (storage blocked or full) is retried after 2 s.
 - Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.

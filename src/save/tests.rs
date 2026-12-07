@@ -110,6 +110,7 @@ fn file_store_round_trips_and_reports_missing_as_empty() {
 fn settings_survive_a_round_trip() {
     let mut settings = Settings {
         volume: 3,
+        music: 1,
         shake: false,
         ..Settings::default()
     };
@@ -134,6 +135,7 @@ fn a_v2_save_gains_empty_records() {
     assert_eq!(data.version, SAVE_VERSION);
     assert_eq!(data.unlocked_stage, 4);
     assert_eq!(data.settings.volume, 2);
+    assert_eq!(data.settings.music, 2, "music starts at the old volume");
     assert_eq!(data.records, Records::default());
 }
 
@@ -163,4 +165,17 @@ fn records_round_trip_and_drop_dev_levels() {
         !back.best_runs.contains_key(&0),
         "dev level runs are not kept"
     );
+}
+
+/// Version 4 split the volume. Music starts where the one volume was, so a player who had
+/// muted the game does not hear the new theme.
+#[test]
+fn a_v3_save_gets_music_at_its_old_volume() {
+    for volume in [0, 5] {
+        let v3 = format!(r#"{{"version":3,"unlocked_stage":2,"settings":{{"volume":{volume}}}}}"#);
+        let data = decode(&v3).unwrap();
+        assert_eq!(data.version, SAVE_VERSION);
+        assert_eq!(data.settings.volume, volume);
+        assert_eq!(data.settings.music, volume);
+    }
 }

@@ -18,6 +18,8 @@ fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> Str
     match row {
         SettingsRow::Volume if settings.volume == 0 => "MUTE".into(),
         SettingsRow::Volume => String::new(),
+        SettingsRow::Music if settings.music == 0 => "OFF".into(),
+        SettingsRow::Music => String::new(),
         SettingsRow::Shake if settings.shake => "ON".into(),
         SettingsRow::Shake => "OFF".into(),
         SettingsRow::Key(action) if menu.waiting == Some(action) => "PRESS A KEY".into(),
@@ -28,7 +30,8 @@ fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> Str
 
 fn row_label(row: SettingsRow) -> String {
     match row {
-        SettingsRow::Volume => "VOLUME".into(),
+        SettingsRow::Volume => "SOUND".into(),
+        SettingsRow::Music => "MUSIC".into(),
         SettingsRow::Shake => "SCREEN SHAKE".into(),
         SettingsRow::Key(action) => action.label().into(),
         SettingsRow::Back => "BACK".into(),
@@ -93,8 +96,13 @@ pub(super) fn draw_settings(
                 Anchor::CENTER_RIGHT,
                 Vec2::new(PANEL_HALF, y),
             ));
-            if *row == SettingsRow::Volume && settings.volume > 0 {
-                spawn_volume_bar(root, settings.volume, y);
+            let level = match row {
+                SettingsRow::Volume => settings.volume,
+                SettingsRow::Music => settings.music,
+                _ => 0,
+            };
+            if level > 0 {
+                spawn_volume_bar(root, level, y);
             }
         }
         let line = if menu.waiting.is_some() && menu.refused {
