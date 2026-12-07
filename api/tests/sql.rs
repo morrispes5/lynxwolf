@@ -3,7 +3,8 @@
 
 use lynxwolf_api::rules::{ScoreRow, TOP_N, ranks_above};
 use lynxwolf_api::sql::{
-    MIGRATION_0001, MIGRATION_0002, POST_GATE, PRUNE_STAGE, TOP_SCORES, UPSERT_SCORE,
+    FORGET_OLD_QUOTA, IS_BANNED, MIGRATION_0001, MIGRATION_0002, MIGRATION_0003, PRUNE_STAGE,
+    RESERVE_WRITE, TOP_SCORES, UPSERT_SCORE,
 };
 use rusqlite::{Connection, params};
 
@@ -11,6 +12,7 @@ fn db() -> Connection {
     let conn = Connection::open_in_memory().unwrap();
     conn.execute_batch(MIGRATION_0001).unwrap();
     conn.execute_batch(MIGRATION_0002).unwrap();
+    conn.execute_batch(MIGRATION_0003).unwrap();
     conn
 }
 
@@ -42,6 +44,7 @@ fn migration_can_run_twice() {
     let conn = db();
     conn.execute_batch(MIGRATION_0001).unwrap();
     conn.execute_batch(MIGRATION_0002).unwrap();
+    conn.execute_batch(MIGRATION_0003).unwrap();
 }
 
 #[test]
@@ -100,53 +103,87 @@ fn schema_refuses_rows_the_rules_would_refuse() {
 #[test]
 fn top_query_uses_the_rank_index() {
     let conn = db();
-    let plan: String = conn
-        .query_row(
-            &format!("EXPLAIN QUERY PLAN {TOP_SCORES}"),
-            params![1, TOP_N],
-            |row| row.get(3),
-        )
-        .unwrap();
-    assert!(plan.contains("scores_rank"), "plan was: {plan}");
-}
-
-/// `(recent, banned)` as the Worker reads them.
-fn gate(conn: &Connection, since: i64, nick: &str) -> (u32, u32) {
-    conn.query_row(POST_GATE, params![since, nick], |row| {
-        Ok((row.get(0)?, row.get(1)?))
-    })
-    .unwrap()
-}
-
-#[test]
-fn gate_counts_recent_writes_and_reads_the_ban_list() {
-    let conn = db();
-    post(&conn, 1, "OLD", 1, 9_000, 1_000);
-    post(&conn, 1, "NEW", 1, 9_000, 61_000);
-    post(&conn, 2, "NEWER", 1, 9_000, 62_000);
-    assert_eq!(gate(&conn, 60_000, "LYNX"), (2, 0));
-    conn.execute(
-        "INSERT INTO banned (nickname, created_at) VALUES ('CHEAT', 5)",
-        [],
-    )
-    .unwrap();
-    assert_eq!(gate(&conn, 60_000, "CHEAT"), (2, 1));
-}
-
-#[test]
-fn gate_count_uses_the_index() {
-    let conn = db();
-    let plan: Vec<String> = conn
-        .prepare(&format!("EXPLAIN QUERY PLAN {POST_GATE}"))
-        .unwrap()
-        .query_map(params![0, "LYNX"], |row| row.get::<_, String>(3))
-        .unwrap()
-        .map(Result::unwrap)
-        .collect();
+    let plan = plan(&conn, TOP_SCORES, params![1, TOP_N]);
     assert!(
-        plan.iter().any(|step| step.contains("scores_recent")),
+        plan.iter().any(|step| step.contains("scores_rank")),
         "{plan:?}"
     );
+    assert!(
+        !plan.iter().any(|step| step.contains("TEMP B-TREE")),
+        "sorted by the index, not in memory: {plan:?}"
+    );
+}
+
+/// The steps of `EXPLAIN QUERY PLAN` for `sql`.
+fn plan(conn: &Connection, sql: &str, binds: impl rusqlite::Params) -> Vec<String> {
+    conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}"))
+        .unwrap()
+        .query_map(binds, |row| row.get::<_, String>(3))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect()
+}
+
+fn ban(conn: &Connection, nick: &str) {
+    conn.execute(
+        "INSERT INTO banned (nickname, created_at) VALUES (?1, 0)",
+        params![nick],
+    )
+    .unwrap();
+}
+
+/// What the Worker gets back from [`RESERVE_WRITE`]: the count, or nothing when full.
+fn reserve(conn: &Connection, minute: i64, limit: u32) -> Option<u32> {
+    conn.query_row(RESERVE_WRITE, params![minute, limit], |row| row.get(0))
+        .ok()
+}
+
+#[test]
+fn the_quota_counts_admissions_not_score_rows() {
+    let conn = db();
+    // Review finding: improving one score again and again kept one row, so a count over
+    // score rows let every post through. The quota counts each admission.
+    assert_eq!(reserve(&conn, 100, 3), Some(1));
+    post(&conn, 1, "LYNX", 9, 9_000, 1);
+    assert_eq!(reserve(&conn, 100, 3), Some(2));
+    post(&conn, 1, "LYNX", 8, 9_000, 2);
+    assert_eq!(reserve(&conn, 100, 3), Some(3));
+    post(&conn, 1, "LYNX", 7, 9_000, 3);
+    assert_eq!(reserve(&conn, 100, 3), None, "the minute is full");
+    assert_eq!(top(&conn, 1).len(), 1, "one row, three admissions");
+    // A full minute stays full (no write), and the next minute starts over.
+    assert_eq!(reserve(&conn, 100, 3), None);
+    assert_eq!(reserve(&conn, 101, 3), Some(1));
+}
+
+#[test]
+fn old_quota_minutes_are_forgotten() {
+    let conn = db();
+    for minute in [10, 11, 12] {
+        reserve(&conn, minute, 5);
+    }
+    conn.execute(FORGET_OLD_QUOTA, params![12]).unwrap();
+    let left: i64 = conn
+        .query_row("SELECT COUNT(*) FROM write_quota", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(left, 1);
+}
+
+#[test]
+fn a_banned_nickname_writes_nothing_and_is_not_shown() {
+    let conn = db();
+    post(&conn, 1, "GOOD", 3, 9_000, 1);
+    post(&conn, 1, "CHEAT", 0, 1_000, 2);
+    ban(&conn, "CHEAT");
+    let banned: u32 = conn
+        .query_row(IS_BANNED, params!["CHEAT"], |row| row.get(0))
+        .unwrap();
+    assert_eq!(banned, 1);
+    // A row written before the ban landed is hidden from the board...
+    assert_eq!(names(&top(&conn, 1)), ["GOOD"]);
+    // ...and the write itself refuses a banned name, even with a better run.
+    post(&conn, 2, "CHEAT", 0, 1_000, 3);
+    assert!(top(&conn, 2).is_empty());
 }
 
 #[test]

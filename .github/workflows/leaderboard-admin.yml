@@ -50,7 +50,9 @@ jobs:
       - name: Check the inputs and build the SQL
         run: |
           set -euo pipefail
-          nick="$(printf '%s' "$NICKNAME" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')"
+          # Trim the ends only, like the API: a space inside (RED FOX) must be refused, not
+          # squeezed into another player's name (REDFOX).
+          nick="$(printf '%s' "$NICKNAME" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '[:lower:]' '[:upper:]')"
           stage="$(printf '%s' "$STAGE" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           [ -n "$stage" ] || stage=all
           if ! [[ "$stage" == all || "$stage" =~ ^([1-9]|10)$ ]]; then

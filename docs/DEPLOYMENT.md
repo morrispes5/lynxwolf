@@ -213,7 +213,7 @@ npx wrangler d1 execute lynxwolf --remote --command "DELETE FROM scores WHERE ni
 **Spam limits.** Three layers, so one failing does not open the gate:
 
 - 5 posts per client address per minute (Workers rate limiting binding).
-- 30 stored scores per minute across the whole board (counted in D1, so it holds even if the binding is missing). At that pace D1 stays under its free daily write cap.
+- 8 admitted posts per minute across the whole board, counted atomically in the D1 table `write_quota`, so it holds even if the binding is missing and even when many posts arrive at once. A post writes at most about 8 D1 rows (an estimate: each index adds a written row), so the worst case is about 92,000 of the free 100,000 rows written a day. After launch, check rows written in the D1 dashboard and adjust `WRITES_PER_MINUTE` in `api/src/rules.rs` if needed.
 - 100 rows per stage: worse rows past that are deleted on each post, so the database cannot grow without bound.
 
 **Known limits.** Scores are self-reported by the browser, so they can be faked, and nothing in a free Worker can prove a run was played (that would need the server to replay the run, which is out of scope). The checks above stop junk and bound the damage; cheaters are removed or banned with the moderation workflow. Previews and production share this one API; the game only posts from the production page (or from a local game to a local API), so previews can show the board but not write to it. A script can still post from anywhere.

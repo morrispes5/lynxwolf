@@ -28,10 +28,13 @@ pub const MAX_BODY_BYTES: usize = 512;
 /// Rows kept per stage. Only the top 10 is shown; the rest are a margin for removals.
 /// Older and worse rows past this are deleted, so spam cannot grow the database.
 pub const KEEP_PER_STAGE: u32 = 100;
-/// Stored scores per minute across the whole board. A backstop for the per-address rate
-/// limiter, in case that binding is missing or bypassed: at this pace D1 stays far under its
-/// free daily write cap (30 x 1,440 = 43,200 of 100,000 rows written).
-pub const WRITES_PER_MINUTE: u32 = 30;
+/// Score posts admitted per minute across the whole board (counted in the `write_quota`
+/// table). A backstop for the per-address rate limiter, in case that binding is missing or
+/// bypassed. A post writes at most about 8 D1 rows (quota 1, a new score with its 2 indexes
+/// 3, pruning one row with its indexes 3, an old quota row 1), so 8 posts a minute stay under
+/// the free cap of 100,000 rows written a day (8 x 1,440 x 8 = 92,160). The per-row count is
+/// an estimate; check `rows_written` in the D1 dashboard after launch.
+pub const WRITES_PER_MINUTE: u32 = 8;
 
 /// Body of `POST /score`.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
