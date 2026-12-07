@@ -1,0 +1,97 @@
+name: Leaderboard moderation
+
+# Run by hand from the Actions tab (only people with write access can). Uses the same
+# Cloudflare secrets as the deploy. See docs/DEPLOYMENT.md section 9.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "list: show scores. remove: delete a nickname's scores. ban: delete them and refuse new posts. unban: allow the nickname again."
+        type: choice
+        options: [list, remove, ban, unban]
+        default: list
+      nickname:
+        description: "Nickname (A-Z, 0-9, -; 3 to 10). Not needed for list."
+        type: string
+        required: false
+      stage:
+        description: "Stage 1 to 10, or all. Used by list and remove."
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leaderboard-admin
+  cancel-in-progress: false
+
+env:
+  WRANGLER_VERSION: "4.171.0"
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  moderate:
+    name: Moderate the leaderboard
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Inputs go through the environment, never straight into the script, so their text
+      # cannot become shell code.
+      ACTION: ${{ inputs.action }}
+      NICKNAME: ${{ inputs.nickname }}
+      STAGE: ${{ inputs.stage }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the inputs and build the SQL
+        run: |
+          set -euo pipefail
+          nick="$(printf '%s' "$NICKNAME" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')"
+          stage="$(printf '%s' "$STAGE" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+          [ -n "$stage" ] || stage=all
+          if ! [[ "$stage" == all || "$stage" =~ ^([1-9]|10)$ ]]; then
+            echo "::error::stage must be 1 to 10 or all"; exit 1
+          fi
+          # The nickname is checked against the same characters the API allows. That keeps
+          # quotes and semicolons out, so it is safe inside the SQL string below.
+          if [ "$ACTION" != list ] && ! [[ "$nick" =~ ^[A-Z0-9-]{3,10}$ ]]; then
+            echo "::error::nickname must be 3 to 10 of A-Z, 0-9 and -"; exit 1
+          fi
+          where_stage=""
+          [ "$stage" = all ] || where_stage=" AND stage = $stage"
+          now_ms="$(date +%s)000"
+          case "$ACTION" in
+            list)
+              if [ "$stage" = all ]; then
+                sql="SELECT stage, nickname, deaths, time_ms FROM scores ORDER BY stage, deaths, time_ms, created_at LIMIT 200"
+              else
+                sql="SELECT stage, nickname, deaths, time_ms FROM scores WHERE stage = $stage ORDER BY deaths, time_ms, created_at LIMIT 100"
+              fi
+              sql="$sql; SELECT nickname AS banned FROM banned ORDER BY nickname" ;;
+            remove) sql="DELETE FROM scores WHERE nickname = '$nick'$where_stage" ;;
+            ban) sql="INSERT OR IGNORE INTO banned (nickname, created_at) VALUES ('$nick', $now_ms); DELETE FROM scores WHERE nickname = '$nick'" ;;
+            unban) sql="DELETE FROM banned WHERE nickname = '$nick'" ;;
+            *) echo "::error::unknown action"; exit 1 ;;
+          esac
+          echo "SQL: $sql"
+          printf '%s' "$sql" > "$RUNNER_TEMP/moderate.sql"
+      - name: Check the Cloudflare secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are needed"; exit 1
+          fi
+      # The database ID is per account, so it is looked up as in the deploy job.
+      - name: Find the D1 database
+        run: |
+          set -euo pipefail
+          id="$(npx --yes "wrangler@${WRANGLER_VERSION}" d1 list --json | jq -r '.[] | select(.name == "lynxwolf") | .uuid')"
+          if [ -z "$id" ]; then
+            echo "::error::no D1 database named lynxwolf yet; deploy the API first"; exit 1
+          fi
+          sed -i "s/00000000-0000-0000-0000-000000000000/${id}/" wrangler.toml
+      - name: Run it
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" d1 execute lynxwolf --remote --command "$(cat "$RUNNER_TEMP/moderate.sql")"

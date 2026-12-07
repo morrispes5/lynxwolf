@@ -6,10 +6,13 @@
 use worker::wasm_bindgen::JsValue;
 use worker::{Context, Date, Env, Method, Request, Response, Result, console_error, event};
 
+use serde::Deserialize;
+
 use crate::rules::{
-    self, Board, BodyRefusal, MAX_BODY_BYTES, Rejection, ScoreRow, Submission, TOP_N,
+    self, Board, BodyRefusal, KEEP_PER_STAGE, MAX_BODY_BYTES, Rejection, ScoreRow, Submission,
+    TOP_N, WRITES_PER_MINUTE,
 };
-use crate::sql::{TOP_SCORES, UPSERT_SCORE};
+use crate::sql::{POST_GATE, PRUNE_STAGE, TOP_SCORES, UPSERT_SCORE};
 
 /// D1 binding name in `wrangler.toml`.
 const DB: &str = "DB";
@@ -95,8 +98,24 @@ async fn post_score(req: &mut Request, env: &Env) -> Result<Response> {
 
     // Date::now() is the Worker's clock. Unix milliseconds fit in an f64 exactly.
     let now_ms = Date::now().as_millis() as f64;
-    env.d1(DB)?
-        .prepare(UPSERT_SCORE)
+    let db = env.d1(DB)?;
+    let gate: Option<Gate> = db
+        .prepare(POST_GATE)
+        .bind(&[
+            JsValue::from_f64(now_ms - 60_000.0),
+            JsValue::from_str(&sub.nickname),
+        ])?
+        .first(None)
+        .await?;
+    let gate = gate.unwrap_or_default();
+    if gate.banned != 0 {
+        return error_json(403, "this nickname is banned");
+    }
+    if gate.recent >= WRITES_PER_MINUTE {
+        return error_json(429, "the board is busy, try again in a minute");
+    }
+
+    db.prepare(UPSERT_SCORE)
         .bind(&[
             num(sub.stage),
             JsValue::from_str(&sub.nickname),
@@ -106,7 +125,24 @@ async fn post_score(req: &mut Request, env: &Env) -> Result<Response> {
         ])?
         .run()
         .await?;
+    // Keeps the stage at KEEP_PER_STAGE rows. A failure here only leaves extra rows, which
+    // the next post removes, so the score that was stored is still reported as stored.
+    if let Err(err) = db
+        .prepare(PRUNE_STAGE)
+        .bind(&[num(sub.stage), num(KEEP_PER_STAGE)])?
+        .run()
+        .await
+    {
+        console_error!("lynxwolf-api: prune failed: {err}");
+    }
     Ok(Response::from_json(&serde_json::json!({ "ok": true }))?.with_status(201))
+}
+
+/// The row [`POST_GATE`] returns.
+#[derive(Deserialize, Default)]
+struct Gate {
+    recent: u32,
+    banned: u32,
 }
 
 /// True when this client may post another score. The key is the client address, which the

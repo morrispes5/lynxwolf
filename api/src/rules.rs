@@ -3,8 +3,10 @@
 //! Plain functions with no Workers or Bevy types, so the Worker, the game client and the
 //! native tests all share one definition.
 //!
-//! These checks keep out typos and nonsense. They are not anti-cheat: the game runs in the
-//! player's browser, so anyone can post any score that passes them.
+//! These checks keep out typos, nonsense and the obvious bad nicknames. They are not
+//! anti-cheat: the game runs in the player's browser, so anyone can post any score that
+//! passes them. What limits the damage is in the Worker: one row per nickname and stage,
+//! [`KEEP_PER_STAGE`] rows per stage, [`WRITES_PER_MINUTE`], and the ban list.
 
 use serde::{Deserialize, Serialize};
 
@@ -23,6 +25,13 @@ pub const MAX_TIME_MS: u32 = 86_400_000;
 pub const TOP_N: u32 = 10;
 /// Largest `POST /score` body the Worker reads. A valid body is under 100 bytes.
 pub const MAX_BODY_BYTES: usize = 512;
+/// Rows kept per stage. Only the top 10 is shown; the rest are a margin for removals.
+/// Older and worse rows past this are deleted, so spam cannot grow the database.
+pub const KEEP_PER_STAGE: u32 = 100;
+/// Stored scores per minute across the whole board. A backstop for the per-address rate
+/// limiter, in case that binding is missing or bypassed: at this pace D1 stays far under its
+/// free daily write cap (30 x 1,440 = 43,200 of 100,000 rows written).
+pub const WRITES_PER_MINUTE: u32 = 30;
 
 /// Body of `POST /score`.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
@@ -57,6 +66,8 @@ pub enum Rejection {
     Stage,
     NicknameLength,
     NicknameChars,
+    /// The word filter in [`crate::names`] refused it.
+    NicknameBlocked,
     Deaths,
     Time,
 }
@@ -68,6 +79,7 @@ impl Rejection {
             Rejection::Stage => "stage must be 1 to 10",
             Rejection::NicknameLength => "nickname must be 3 to 10 characters",
             Rejection::NicknameChars => "nickname may use A-Z, 0-9 and '-' only",
+            Rejection::NicknameBlocked => "pick another nickname",
             Rejection::Deaths => "deaths out of range",
             Rejection::Time => "time out of range",
         }
@@ -78,6 +90,7 @@ impl Rejection {
 ///
 /// The game's bitmap font only has capitals, digits and a few marks, so the board stores
 /// what the font can draw: `A-Z`, `0-9` and `-`, with at least one letter or digit.
+/// Words caught by [`crate::names::is_blocked`] are refused.
 pub fn normalize_nickname(raw: &str) -> Result<String, Rejection> {
     let nick = raw.trim().to_ascii_uppercase();
     let len = nick.chars().count();
@@ -87,6 +100,9 @@ pub fn normalize_nickname(raw: &str) -> Result<String, Rejection> {
     let allowed = |c: char| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '-';
     if !nick.chars().all(allowed) || !nick.chars().any(|c| c.is_ascii_alphanumeric()) {
         return Err(Rejection::NicknameChars);
+    }
+    if crate::names::is_blocked(&nick) {
+        return Err(Rejection::NicknameBlocked);
     }
     Ok(nick)
 }

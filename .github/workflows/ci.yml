@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # "Run workflow" in the Actions tab: rebuilds and redeploys a branch with the current
+  # repository variables (for example after setting LYNXWOLF_API_URL), without a commit.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -73,7 +76,7 @@ jobs:
     needs: build-web
     runs-on: ubuntu-latest
     # Never run with secrets on pull requests from forks.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       deployments: write
@@ -140,7 +143,7 @@ jobs:
   deploy-api:
     name: Deploy leaderboard API
     needs: api
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.LEADERBOARD_API == 'on'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.LEADERBOARD_API == 'on'
     runs-on: ubuntu-latest
     defaults:
       run:
