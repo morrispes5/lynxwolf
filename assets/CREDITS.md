@@ -16,5 +16,7 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers
   written for Lynxwolf (original). No audio files are shipped.
+- Background theme: an eight-bar loop composed for Lynxwolf by Codex as a generator script
+  in PR #11 (original), ported to `src/audio/music.rs` and rendered at startup.
 - Night sky and pine forest backdrop: generated at startup from a fixed seed in
   `src/art/forest.rs` (original).

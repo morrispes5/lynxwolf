@@ -1,14 +1,16 @@
-//! `AudioPlugin`: short generated sound effects.
+//! `AudioPlugin`: short generated sound effects and a looping background theme.
 //!
 //! Gameplay never calls audio code. It either writes an [`Sfx`] message (jump, bale bounce,
 //! menus) or the plugin hears what already happened through public messages and components
 //! (deaths, clears, checkpoints, trap and sheep state, see `cues.rs`). Every sound is
-//! rendered by `synth.rs` at startup, so the game ships no audio files.
+//! rendered at startup (effects by `synth.rs`, the theme by `music.rs`), so the game ships
+//! no audio files.
 //!
 //! The browser build plays through WebAudio (`web.rs`). The native build is silent: it is
 //! for quick iteration and tests, and leaving `bevy_audio` out keeps ALSA out of CI.
 
 pub mod cues;
+pub mod music;
 pub mod synth;
 #[cfg(target_arch = "wasm32")]
 mod web;
@@ -93,7 +95,25 @@ impl Plugin for AudioPlugin {
                     .chain(),
             );
         #[cfg(target_arch = "wasm32")]
-        app.add_systems(Startup, web::setup);
+        app.add_systems(Startup, web::setup)
+            .add_systems(Update, sync_music_volume);
+    }
+}
+
+/// The theme sits under the effects: this share of the player's volume.
+pub const MUSIC_LEVEL: f32 = 0.35;
+
+/// Follows the volume setting (0 mutes the music too).
+#[cfg(target_arch = "wasm32")]
+fn sync_music_volume(
+    settings: Option<Res<crate::settings::Settings>>,
+    audio: Option<NonSend<web::WebAudio>>,
+) {
+    let (Some(settings), Some(audio)) = (settings, audio) else {
+        return;
+    };
+    if settings.is_changed() || audio.is_added() {
+        audio.set_music_gain(settings.gain() * MUSIC_LEVEL);
     }
 }
 

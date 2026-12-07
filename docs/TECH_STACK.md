@@ -16,7 +16,7 @@ Every choice here is made for: **free, no credit card, cloud-only workflow (Clau
 | WASM build | `wasm-bindgen` + Trunk | Trunk handles bundling, HTML, and assets in one command |
 | WASM optimizer | `wasm-opt` (from binaryen), `opt-level = "z"`, LTO | Smaller bundle, faster first load |
 | Art | Pixel art, CC0 packs (Kenney, OpenGameArt) or self-made in Piskel | Free and legal to ship |
-| Sound | jsfxr-style SFX, generated in code (`src/audio/synth.rs`) and played with WebAudio via `web-sys`. CC0 music if needed | Free, no licensing risk, no audio files or decoder in the bundle |
+| Sound | jsfxr-style SFX (`src/audio/synth.rs`) and a looping theme (`src/audio/music.rs`), generated in code and played with WebAudio via `web-sys`. CC0 music only if a track cannot be made in code | Free, no licensing risk, no audio files or decoder in the bundle |
 | Hosting | Cloudflare Pages (static) | Free, unlimited bandwidth on the free plan, preview deploy per branch/PR |
 | Save | Browser `localStorage` (via `web-sys`) | No backend needed for v1 |
 | Leaderboard (M5, optional) | Cloudflare Workers + D1, Worker in Rust (`workers-rs` `=0.9.0`, built with `worker-build` 0.9.0, deployed with Wrangler 4.171.0) | Free tier covers a hobby leaderboard |
