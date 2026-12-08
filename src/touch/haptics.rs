@@ -52,9 +52,17 @@ fn play_buzz(mut buzz: MessageReader<Buzz>) {
     let Some(Buzz(ms)) = buzz.read().last().copied() else {
         return;
     };
-    if let Some(window) = web_sys::window() {
+    let Some(navigator) = web_sys::window().map(|w| w.navigator()) else {
+        return;
+    };
+    // Some browsers (Safari, Firefox on Android) have no `vibrate` at all. Calling the
+    // binding there throws a TypeError out of the frame, so look for the method first.
+    let key = web_sys::wasm_bindgen::JsValue::from_str("vibrate");
+    let has_vibrate =
+        web_sys::js_sys::Reflect::get(&navigator, &key).is_ok_and(|method| method.is_function());
+    if has_vibrate {
         // Returns false when the browser refuses (no user tap yet, or no motor): nothing to do.
-        let _ = window.navigator().vibrate_with_duration(ms);
+        let _ = navigator.vibrate_with_duration(ms);
     }
 }
 
