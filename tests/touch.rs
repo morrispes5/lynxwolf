@@ -15,7 +15,7 @@ use lynxwolf::level::CurrentLevel;
 use lynxwolf::physics::Position;
 use lynxwolf::player::input::InputState;
 use lynxwolf::player::{Player, SpawnPoint};
-use lynxwolf::touch::{InputDevice, ScreenSpace, TouchPad};
+use lynxwolf::touch::{InputDevice, LandscapeRequest, ScreenSpace, TouchPad};
 use setup::{base_app, load, tick};
 use touches::{send, tap_at, touch_down, touch_up};
 
@@ -182,6 +182,9 @@ fn turning_the_phone_upright_pauses_and_ignores_touches() {
     assert_eq!(phase(&app), PlayPhase::Paused);
     tap_at(&mut app, Vec2::new(0.0, 0.0));
     assert_eq!(app.world().resource::<InputState>().tap, None);
+    // The tap asks the page to go sideways instead (fullscreen and a landscape lock).
+    let asked = app.world().resource::<Messages<LandscapeRequest>>().len();
+    assert!(asked > 0, "a tap on the notice asks for landscape");
 }
 
 #[test]

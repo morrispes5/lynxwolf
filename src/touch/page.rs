@@ -30,7 +30,23 @@ pub(super) fn plugin(app: &mut App) {
             read_mouse.in_set(TouchRead).after(super::read_touches),
         )
         .add_message::<FullscreenRequest>()
-        .add_systems(Update, (pause_when_away, ask_for_fullscreen));
+        .add_message::<LandscapeRequest>()
+        .add_systems(
+            Update,
+            (pause_when_away, ask_for_fullscreen, ask_for_landscape),
+        );
+}
+
+/// A tap on the "turn your phone" notice: go fullscreen (if not yet) and lock landscape.
+#[derive(Message, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LandscapeRequest;
+
+/// Like [`ask_for_fullscreen`], but never leaves fullscreen: `index.html` reads
+/// `window.lynxwolfWantsLandscape` on the end of the same tap.
+fn ask_for_landscape(mut requests: MessageReader<LandscapeRequest>) {
+    if requests.read().count() > 0 {
+        raise_flag("lynxwolfWantsLandscape");
+    }
 }
 
 /// Browsers only allow fullscreen from inside a tap or key handler, and the game reads input
@@ -38,25 +54,26 @@ pub(super) fn plugin(app: &mut App) {
 /// (and locks landscape) on the next tap, which is the end of the same tap on the menu.
 fn ask_for_fullscreen(mut requests: MessageReader<FullscreenRequest>) {
     if requests.read().count() > 0 {
-        raise_fullscreen_flag();
+        raise_flag("lynxwolfWantsFullscreen");
     }
 }
 
+/// Sets `window[name] = true` for `index.html` to act on inside the next gesture.
 #[cfg(target_arch = "wasm32")]
-fn raise_fullscreen_flag() {
+fn raise_flag(name: &str) {
     use web_sys::js_sys::Reflect;
     use web_sys::wasm_bindgen::JsValue;
     let Some(window) = web_sys::window() else {
         return;
     };
-    let key = JsValue::from_str("lynxwolfWantsFullscreen");
+    let key = JsValue::from_str(name);
     if let Err(err) = Reflect::set(&window, &key, &JsValue::TRUE) {
-        warn!("fullscreen flag not set: {err:?}");
+        warn!("{name} not set: {err:?}");
     }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn raise_fullscreen_flag() {}
+fn raise_flag(_name: &str) {}
 
 /// The device to assume before the first input: touch on a phone or tablet, so the title
 /// already shows touch prompts. Asks the browser whether the main pointer is coarse (a
