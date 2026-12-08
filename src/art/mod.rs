@@ -7,7 +7,7 @@
 
 mod actors;
 mod backdrop;
-mod checkpoint;
+mod effects;
 mod forest;
 pub mod pix;
 mod terrain;
@@ -20,7 +20,15 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 7] = [
+const SHEETS: [(&str, &str); 9] = [
+    (
+        "actions",
+        include_str!("../../assets/art/expressions/actions.pix"),
+    ),
+    (
+        "icons",
+        include_str!("../../assets/art/expressions/icons.pix"),
+    ),
     (
         "effects",
         include_str!("../../assets/art/expressions/effects.pix"),
@@ -42,12 +50,22 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .into_iter()
         .chain(terrain::KEYS)
         .chain(traps::KEYS)
-        .chain(checkpoint::FRAMES)
-        .chain([LOGO, "portraits/wolf_clear", "portraits/sheep_smirk"])
+        .chain(effects::keys())
+        .chain([
+            LOGO,
+            "portraits/wolf_clear",
+            "portraits/sheep_smirk",
+            ICON_SOUND,
+            ICON_TROPHY,
+        ])
 }
 
 /// The wolf-head emblem (title screen; `favicon.svg` is drawn from it).
 pub const LOGO: &str = "logo/logo";
+/// Next to the sound and music volumes on the settings screen.
+pub const ICON_SOUND: &str = "icons/audio";
+/// Next to the board's title.
+pub const ICON_TROPHY: &str = "icons/trophy";
 
 /// Every decoded sprite, keyed `"<sheet>/<name>"` (for example `"wolf/run_0"`).
 #[derive(Resource, Debug, Default)]
@@ -72,7 +90,7 @@ impl Plugin for ArtPlugin {
             .add_systems(Startup, load_art)
             .add_plugins((
                 actors::plugin,
-                checkpoint::plugin,
+                effects::plugin,
                 terrain::plugin,
                 traps::plugin,
                 backdrop::plugin,
@@ -142,7 +160,7 @@ mod tests {
         // sprite on whole pixels when centered on the hitbox.
         for key in actors::KEYS {
             let s = sprite(key).unwrap();
-            let expected = if key.starts_with("wolf/") {
+            let expected = if key.contains("wolf") {
                 (20, 18)
             } else {
                 (14, 10)

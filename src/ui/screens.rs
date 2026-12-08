@@ -205,3 +205,12 @@ fn draw_pause(
         hint(root, "ARROWS: MOVE   ENTER: PICK   ESC: RESUME");
     });
 }
+
+/// A 16 px icon from the art at `at` (its center), or `None` without art (headless tests).
+pub(super) fn icon(art: Option<&Art>, key: &str, at: Vec2) -> Option<impl Bundle> {
+    let image = art?.get(key)?;
+    Some((
+        Sprite::from_image(image),
+        Transform::from_translation(at.extend(1.0)),
+    ))
+}
