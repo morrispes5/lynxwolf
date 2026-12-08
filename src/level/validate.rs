@@ -14,6 +14,47 @@ pub fn validate(level: &Level) -> Result<(), LevelError> {
         let name = format!("trap #{} ({})", i + 1, trap.kind.id());
         check_trap(level, trap, &name).map_err(LevelError::Invalid)?;
     }
+    for (i, prop) in level.data.decor.iter().enumerate() {
+        let name = format!("decor #{} ({:?})", i + 1, prop.kind);
+        check_decor(level, prop.at, &name).map_err(LevelError::Invalid)?;
+    }
+    Ok(())
+}
+
+/// A prop stands on ground, in open air, and away from anything the player must read:
+/// not in or next to a trap's columns (a fern beside a hidden spike would hide its
+/// telegraph), and not on the spawn, a checkpoint or the sheep.
+fn check_decor(level: &Level, at: Tile, name: &str) -> Result<(), String> {
+    if !inside(level, at) {
+        return Err(format!("{name} at {at:?} is outside the grid"));
+    }
+    let (c, r) = level.from_top(at);
+    if level.layout.is_solid(c, r) || level.layout.is_platform(c, r) {
+        return Err(format!("{name} at {at:?} is not in open air"));
+    }
+    if !solid_below(level, at) {
+        return Err(format!("{name} at {at:?} has no ground to stand on"));
+    }
+    let tile = (c, r);
+    if tile == level.layout.spawn
+        || level.layout.checkpoints.contains(&tile)
+        || at == level.data.sheep.at
+    {
+        return Err(format!(
+            "{name} at {at:?} is on the spawn, a checkpoint or the sheep"
+        ));
+    }
+    for trap in &level.data.traps {
+        let first = trap.at.0.saturating_sub(1);
+        let last = trap.at.0 + trap.width as usize;
+        if (first..=last).contains(&at.0) {
+            return Err(format!(
+                "{name} at {at:?} is next to the {} at {:?}; keep props a column away from traps",
+                trap.kind.id(),
+                trap.at
+            ));
+        }
+    }
     Ok(())
 }
 
@@ -135,6 +176,10 @@ mod tests {
     use super::super::data::parse_level;
 
     fn level_with(traps: &str) -> String {
+        level_with_decor(traps, "")
+    }
+
+    fn level_with_decor(traps: &str, decor: &str) -> String {
         format!(
             r##"LevelData(
     id: 0,
@@ -148,6 +193,7 @@ mod tests {
 "#,
     sheep: (kind: Runner(), at: (8, 3)),
     traps: [{traps}],
+    decor: [{decor}],
 )"##
         )
     }
@@ -167,6 +213,29 @@ mod tests {
         );
         assert!(error("(kind: FlameJet(height: 5), at: (3, 3), telegraph: Clear)").contains("top"));
         assert!(error("(kind: IronGate(), at: (3, 2), telegraph: Clear)").contains("no ground"));
+    }
+
+    fn decor_error(decor: &str) -> String {
+        let spike = "(kind: HiddenSpike(), at: (5, 3), telegraph: Clear)";
+        match parse_level(&level_with_decor(spike, decor)) {
+            Ok(_) => String::new(),
+            Err(err) => err.to_string(),
+        }
+    }
+
+    #[test]
+    fn decor_stands_on_ground_away_from_traps() {
+        assert_eq!(decor_error("(kind: Fern, at: (2, 3))"), "");
+        assert_eq!(decor_error("(kind: Owl, at: (7, 3))"), "");
+        assert!(decor_error("(kind: Rock, at: (3, 2))").contains("no ground"));
+        assert!(decor_error("(kind: Rock, at: (3, 4))").contains("open air"));
+        assert!(decor_error("(kind: Grass, at: (1, 3))").contains("spawn"));
+        assert!(decor_error("(kind: Grass, at: (8, 3))").contains("sheep"));
+        for col in 4..=6 {
+            let e = decor_error(&format!("(kind: Grass, at: ({col}, 3))"));
+            assert!(e.contains("next to"), "{col}: {e}");
+        }
+        assert!(decor_error("(kind: Moss, at: (2, 3))").contains("syntax"));
     }
 
     #[test]

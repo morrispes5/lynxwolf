@@ -44,4 +44,19 @@ LevelData(
         (kind: IronGate(), at: (60, 14), telegraph: Clear),
         (kind: DecoySheep(), at: (64, 14), telegraph: Subtle),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Grass, at: (1, 14)),
+        (kind: Fern, at: (6, 14)),
+        (kind: Stump, at: (19, 14)),
+        (kind: Fern, at: (25, 14)),
+        (kind: Fern, at: (30, 14)),
+        (kind: Fern, at: (34, 14)),
+        (kind: Owl, at: (48, 14)),
+        (kind: Rock, at: (55, 14)),
+        (kind: Fern, at: (62, 14)),
+        (kind: Rock, at: (69, 14)),
+        (kind: Mushrooms, at: (73, 14)),
+        (kind: Stump, at: (79, 14)),
+    ],
 )

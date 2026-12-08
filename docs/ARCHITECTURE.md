@@ -48,9 +48,9 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | `SheepPlugin` | The trickster sheep AI: run, decoy, disguise |
 | `DeathPlugin` | Death counter per stage and total, death events |
 | `SavePlugin` | localStorage read/write for progress and deaths |
-| `AudioPlugin` | Generated SFX and a looping theme (`music.rs`), both rendered at startup: hears game events, plays them through WebAudio |
+| `AudioPlugin` | Generated SFX and two looping themes (`music/`), all rendered at startup: hears game events, plays them through WebAudio |
 | `UiPlugin` | HUD (death counter, stage name) and drawing of every menu screen |
-| `ArtPlugin` | Pixel art over the placeholders, sprite animation, sky and parallax forest (visual only, no gameplay) |
+| `ArtPlugin` | Pixel art over the placeholders, sprite animation, scenery props, sky and parallax forest (visual only, no gameplay) |
 | `FxPlugin` | Not built: the only effect so far, screen shake, lives in `camera/shake.rs` |
 
 Rule: a plugin does not reach into another plugin's internal components. It talks through events or public components.

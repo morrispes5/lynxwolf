@@ -38,4 +38,19 @@ LevelData(
         (kind: FallingCrate(), at: (42, 8), telegraph: Clear),
         (kind: CeilingFangs(), at: (48, 8), width: 2, telegraph: Subtle),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Stump, at: (1, 14)),
+        (kind: Rock, at: (10, 14)),
+        (kind: Grass, at: (16, 14)),
+        (kind: Rock, at: (28, 14)),
+        (kind: Grass, at: (35, 14)),
+        (kind: Grass, at: (39, 14)),
+        (kind: Owl, at: (44, 14)),
+        (kind: Fern, at: (52, 14)),
+        (kind: Fern, at: (57, 14)),
+        (kind: Stump, at: (64, 14)),
+        (kind: Fern, at: (68, 14)),
+        (kind: Grass, at: (73, 14)),
+    ],
 )

@@ -270,6 +270,7 @@ LevelData(
 - **Positions:** `at: (column, row)` in tiles, with row 0 at the **top** of the grid, so you can read positions straight off the sketch.
 - **Traps:** `kind` carries the parameters; any you leave out use the defaults from the GAME_DESIGN.md catalog. `width` (tiles, default 1). `telegraph` is required, and `None` is rejected except for `TrollPlatform`. `reset`: `OnDeath` (default) or `Never`. Kinds: `FakeGround`, `HiddenSpike`, `FallingCrate`, `TrollPlatform`, `FlameJet`, `FogInverter`, `CeilingFangs`, `BounceBale`, `GhostBlocks`, `WindGust`, `FakeCheckpoint`, `IronGate`, `DecoySheep`, `WolfInSheepSkin` (fields: `src/traps/kinds.rs`; notes: GAME_DESIGN.md 7.4).
 - **Sheep:** `Runner(...)` or `WolfDisguise(...)`. A decoy stage uses a `DecoySheep` trap plus a real sheep further on.
+- **Scenery:** optional `decor: [(kind: Fern, at: (5, 14)), ...]`. Kinds: `Grass`, `Fern`, `Rock`, `Mushrooms`, `Stump`, `Owl` (an owl on a stump that blinks). Props have no collision. `at` is the air tile the prop stands in; the tile below must be solid ground. The loader rejects a prop on the spawn, a checkpoint or the sheep, or within one column of any trap (whatever its row), so scenery never hides a telegraph. Every stage has at least five props and at most one owl (`tests/level_parse.rs`).
 - **Music:** optional `music: Hunt` (default, the main theme) or `music: Hollow` (slower and uneasy). Stages 6 to 10 use `Hollow`; `tests/level_parse.rs` checks that split.
 - **Death:** the wolf respawns at the last real checkpoint it touched (or the spawn). Traps with `reset: OnDeath` go back to their start state. `R` reloads the whole stage.
 - **Checks at load (`src/level/validate.rs`) and in `tests/level_parse.rs`:** unknown fields are errors; the sheep and traps must be inside the grid and not inside ground (zones only check their bottom row); the sheep cannot sit inside a `=` platform; `HiddenSpike`, `FlameJet`, and `IronGate` need ground under them; tall traps must fit under the top; a `TrollPlatform`'s whole path must be open air; stage files must be numbered without gaps.
@@ -351,6 +352,7 @@ Use this for every stage before it ships:
 - [ ] The stage can be beaten with no death from a trap that was not telegraphed.
 - [ ] A checkpoint exists before any trap that can kill in one hit.
 - [ ] The sheep behavior matches the stage's Troll moment.
+- [ ] Scenery props do not look like a step, a crate or a trap where they stand.
 - [ ] Target clear time: 60–120 seconds for a first-time player, under 30 seconds for a speedrunner.
 
 ---
