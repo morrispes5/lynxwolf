@@ -1,6 +1,6 @@
 # Handoff: project state for the next session
 
-Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. The owner planned what comes next on 8 Dec 2026: M7 to M12 are in [MILESTONES.md](./MILESTONES.md), with the design in [ROADMAP.md](./ROADMAP.md). **Next: M7, the game in Chrome on Android with an analog stick.** First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
+Snapshot: 8 December 2026, written in PR #20 (merged after #18 and #19, all three at the owner's request). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. The owner planned what comes next on 8 Dec 2026: M7 to M12 are in [MILESTONES.md](./MILESTONES.md), with the design in [ROADMAP.md](./ROADMAP.md). **Next: M7, the game in Chrome on Android with an analog stick.** First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
 ## 1. Where the project is
 
