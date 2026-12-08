@@ -124,9 +124,11 @@ Tasks:
 - [x] Separate music and sound volumes in Settings (save v4), as GAME_DESIGN section 12 asks. An old save's music volume starts at its one volume, so a muted game stays muted
 - [x] Music variety: a second original theme, `Hollow` (A minor, 92 BPM, uneasy), for stages 6 to 10, picked by the `music` field of each level file and crossfaded in. The CC0 tracks from PR #11 stay unused: adding one needs a compressed file under 600 KB and the owner's check of its license page
 - [x] Use the rest of the PR #11 art: wolf chomp and chomp accent on the catch, sheep bleat when it bolts, landing dust after a real fall, trophies on the board title, speakers on the volume rows. Not used yet: the retry, warning, checkpoint and mute icons (mute is drawn in danger red, which GAME_DESIGN keeps for things that hurt or lie) and the calm wolf and sheep portraits
-- [ ] More creative stages: ideas from the owner's local playtest (HANDOFF section 2)
+- [x] More creative stages: reframed by the owner on 8 Dec 2026 as more supporting art (props and small details) built on the PR #11 art, rather than new stage layouts. That work is M7 (PR #19)
 
 **Done when:** the owner plays the production build with sound on and finds the music and new art fit, and `assets/CREDITS.md` lists every new asset.
+
+Status (8 Dec 2026): every task is merged (#14 to #17) and live. The "Done when" waits for the owner's listening check, which the owner moved to later.
 
 ---
 

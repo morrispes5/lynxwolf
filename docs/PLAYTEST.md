@@ -10,7 +10,7 @@ The goal is to find **unfair or broken spots**, not to prove the stages are hard
 ## 1. Setup
 
 1. Open the game:
-   - Preview build of this branch: `https://claude-wonderful-ramanujan-6.lynxwolf.pages.dev/?playtest` (if it does not load, use the newest preview URL from the pull request's bot comment, and add `?playtest`), or
+   - Production build: `https://lynxwolf.pages.dev/?playtest` (to test a pull request instead, use the preview URL from its bot comment and add `?playtest`), or
    - Local build: `trunk serve`, then `http://127.0.0.1:8080`.
    - `?playtest` turns on the `Tab` shortcut below. Without it (the address players get), `Tab` does nothing. A local debug build (`trunk serve`, `cargo run`) always has it.
 2. Use a desktop browser (Chrome or Firefox), window at least 960x540. Write down the browser and OS.

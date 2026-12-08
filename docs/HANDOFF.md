@@ -1,6 +1,6 @@
 # Handoff: project state for the next session
 
-Snapshot: 7 December 2026, `main` at `96f5062` (PR #11, Codex's art and music pack). M5 is live. M6 (music and art) is built in four stacked pull requests, #14 to #17, waiting for the owner to merge them in order (section 2, item 0). First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
+Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. M7 (supporting art) is written in [MILESTONES.md](./MILESTONES.md) by PR #19, whose first task (scenery props) is built and waiting for the owner to merge. First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
 ## 1. Where the project is
 
@@ -11,10 +11,13 @@ Snapshot: 7 December 2026, `main` at `96f5062` (PR #11, Codex's art and music pa
 | M3 10 stages, death counter, save | Done. Two agent playtest rounds on 2026-12-06. |
 | M4 Polish | Built, except the optional background music. **Not "done"** until its "Done when" is checked: a first-time human playtester finishes the game without help. |
 | M5 Leaderboard (optional) | **Done and live** (7 Dec 2026). API at `https://lynxwolf-api.morrispes5.workers.dev` (Rust Worker on D1), board on `L` in stage select. Checked in production: a stage 1 clear posted as `MORRIS` shows at rank 1. That run was scripted by an agent (timed key presses), not played by a human. |
-| M6 Atmosphere | **Built, not merged.** Stacked PRs, merge in order: #14 theme rendered in Rust (and the JS player from #11 removed), #15 separate SOUND and MUSIC volumes (save v4), #16 the rest of the #11 art (landing dust, chomp, bleat, icons), #17 second theme `Hollow` for stages 6 to 10. Left: "more creative stages" (needs the owner's playtest), and the "Done when" (the owner listens and looks). |
+| M6 Atmosphere | **Merged and deployed** (8 Dec 2026): #14 theme rendered in Rust (and the JS player from #11 removed), #15 separate SOUND and MUSIC volumes (save v4), #16 the rest of the #11 art (landing dust, chomp, bleat, icons), #17 second theme `Hollow` for stages 6 to 10. Left: the "Done when" (the owner listens and looks; the owner said on 8 Dec 2026 they will listen later). "More creative stages" was reframed by the owner on 8 Dec 2026 as more supporting art (section 2, item 0). |
+| M7 Supporting art | **Started, PR #19 open** (CI green, not merged): scenery props as level data (grass, ferns, rocks, mushrooms, stumps, one blinking owl per stage). Left: the rest of the PR #11 icons and portraits, the rocky and log/bridge tile biomes, and the owner's look. |
 
 Merged pull requests, newest first:
 
+- #17 M6: second theme `Hollow`, picked per level file. #16 M6: dust, chomp, bleat, icons. #15 M6: SOUND and MUSIC volumes, save v4. #14 M6: theme rendered in Rust, M5 closed. All four merged by the assistant on 8 Dec 2026 at the owner's request.
+- #11 Codex's art and music pack. #13 M5 client review fixes. #12 M5 API review fixes. #10, #9 M5 part B and hardening.
 - #8 M5 (A): leaderboard API (`api/`, Rust Worker on D1), its CI jobs, and docs.
 - #7 Handoff document.
 - #6 M4 (C): telegraph audit (GAME_DESIGN 7.5), size and frame-rate pass (TECH_STACK 8), `Tab` stage skip only in debug builds or with `?playtest`, no `assets/` copy in the deploy, `level/spawn.rs` split.
@@ -24,7 +27,7 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-0. **Merge the M6 stack in order: #14, #15, #16, #17** (the assistant's merge was refused by the session's permission system without an explicit merge request). After each squash merge, the next PR's base must be changed to `main`; if GitHub then shows a conflict, merge `main` into that branch (no force-push), as was done for #13. Before merging, listen on the preview of #17 with sound on: the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
+0. **Owner's direction for what comes after M6 (8 Dec 2026):** creativity should come from more supporting art (props, small details), built on the art Codex made in #11, rather than from new stage layouts. That is M7, written in PR #19 together with its first task (scenery props); merge #19 after this docs PR (they touch MILESTONES in different places and were checked to merge cleanly together). Next M7 tasks: the retry, warning and checkpoint icons and the calm portraits where they fit the color rule, then the two missing tile biomes. The owner will listen to the music later: on production with sound on, the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
 
 1. **Human first-time playtest** (the M4 "Done when"). Guide: [PLAYTEST.md](./PLAYTEST.md). Use the preview or production URL with `?playtest` if the tester needs `Tab` to skip a stuck stage.
 2. **Check on a real laptop:** how the sounds and the new theme sound (volume balance, death, creak, music under the effects). Frame rate: an agent on the owner's computer saw about 179 FPS in Chrome on 7 Dec 2026 (and 1.5 FPS while the window was minimized, which is the browser throttling hidden tabs, not a game bug). The cloud browser renders on the CPU and cannot play sound to a person.
@@ -34,9 +37,9 @@ Merged pull requests, newest first:
 6. **M5 decisions taken without the owner (easy to change):** preview builds can view the board but not post (only `lynxwolf.pages.dev`, or a local page with a local API, may post), so test clears from branches never reach the shared board. `L` opens the board and is no longer a bindable key in settings. If the owner wants otherwise, change `submit_allowed` in `src/leaderboard/mod.rs` and `KEYS` in `src/settings.rs`.
 7. **Next phase, owner's wishes (7 Dec 2026), now M6 in MILESTONES:** after M5 the owner wants to playtest the game in a local (non-cloud) session to find bugs and dull spots, then make it feel more alive: varied background music, more 2D art and supporting assets (possibly generated with an image model; every asset goes in `assets/CREDITS.md`), and more creative stages.
    - For that playtest, unverified from the numbers only: on stage 2 the two `=` platforms (cols 19-23 and 33-35) sit 48 px above the path, and a full jump peaks at about 43 px (`jump_velocity` 230, gravity 620), so they may be out of reach and read as "the jump is broken". The owner cleared stage 2, so it is not blocking.
-8. Small doc chores: [PLAYTEST.md](./PLAYTEST.md) still points at the old preview alias `claude-wonderful-ramanujan-6.lynxwolf.pages.dev`, which should become the production URL with `?playtest` (the old alias still answered HTTP 200 on 7 Dec 2026, but it is tied to a merged branch). (The GAME_DESIGN Neon vs D1 mismatch is fixed in the M5 API PR.)
+8. Small doc chores: none known. (PLAYTEST.md now points at the production URL with `?playtest`, fixed 8 Dec 2026.)
 
-The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`, which only added this file), `cargo fmt --check`, clippy (native) and `cargo test --all` were re-run on 7 Dec 2026: all green, 154 tests passed, 0 failed. The Trunk WASM build passed in CI on PR #7 (CI does not run wasm32 clippy; it was run by hand for the M5 API PR, see section 6).
+The game code is not half-built. On `main` at `02e1b30`, `cargo test --all` was re-run on 8 Dec 2026: 194 passed, 0 failed. CI on that commit passed fmt, clippy, tests, the WASM build, the API job, and both deploys. (CI does not run wasm32 clippy; run it by hand, section 4.)
 
 ## 3. How the code is put together (things that are easy to get wrong)
 
@@ -52,14 +55,14 @@ The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`,
 - **Art** is text (`assets/art/*.pix`), embedded with `include_str!` and decoded on the CPU. **Levels** are RON, embedded by `build.rs`. Nothing is loaded at runtime.
 - **Text** uses an original 3x5 bitmap font (`src/ui/font.rs`, `PixelText`). It has capitals, digits, and `. , ! : ' - /` only (plus the skull and lock icons).
 - **Audio** (`src/audio/`):
-  - A jsfxr-style synth renders 15 cues at startup. A second small synth (`audio/music/`, after M6 is merged) renders two looping themes from note data; a level file picks one with `music:`. Both loops always run, each on its own gain node; switching crossfades.
+  - A jsfxr-style synth renders 15 cues at startup. A second small synth (`audio/music/`) renders two looping themes from note data; a level file picks one with `music:`. Both loops always run, each on its own gain node; switching crossfades.
   - The web build plays them with WebAudio (`web-sys`). `index.html` resumes the AudioContext (`window.lynxwolfAudio`) on the first key or pointer event.
   - The native build is silent, so CI needs no ALSA.
   - Gameplay writes `Sfx(Cue)` for jump, bale, and menus. Other cues are heard from public state (`audio/cues.rs`).
   - Every plugin that writes `Sfx` calls `add_message::<Sfx>()`, which is safe to repeat.
 - **Save** (`src/save.rs`):
-  - JSON with `"version": 3` (v3 added `records`: best clear per stage and the board nickname). After M6 (#15) it is version 4: `settings.music`, which starts at the old `volume` on migration. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
-  - `migrate()` upgrades v1 and v2 saves, one step at a time. Writing lives in `save/flush.rs`. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
+  - JSON with `"version": 4`. v3 added `records` (best clear per stage and the board nickname); v4 (#15) added `settings.music`, which starts at the old `volume` on migration. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
+  - `migrate()` upgrades v1, v2 and v3 saves, one step at a time. Writing lives in `save/flush.rs`. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
   - Always go through `save.rs`.
 - **Dev shortcut** (`src/dev.rs`): `Tab` = next level file, on in debug builds or with `?playtest` in the URL.
 - **Traps** are data: `TrapKind` variant + behavior system + level entries. The telegraph upgrades after 2 deaths on the same trap.
@@ -150,3 +153,15 @@ The game code is not half-built. On `main` at `49f108d` (same code as `448bf15`,
 - The assistant tried to merge #14 after its green CI and was refused by the permission system ("continue until done" is not an explicit merge request).
 - `assets/audio/*.py` (Codex's generators) are still in the repo, outside the Rust-only rule. Owner's call.
 
+**8 Dec 2026, M6 merged, same session.** The owner asked to merge #14 to #17. Each was squash-merged after green CI. Because the PRs were stacked, after each merge the next PR was retargeted to `main`, `main` was merged into its branch (conflicts resolved to the branch's side), and the result was checked to be the same tree as the branch CI had tested before pushing. One catch on #17: the merge brought back `src/audio/music.rs` from `main`, which #17 had moved to `src/audio/music/mod.rs`; it was deleted before the push. CI and both deploys on `main` at `02e1b30` passed.
+
+- Owner, 8 Dec 2026: they will listen to the music later; "more creative stages" means more supporting art, on top of what Codex made; carry on to the next milestone if everything is done. M6 was the last one written, so M7 was written (section 2, item 0).
+- Still not checked by anyone: how the themes sound, the chomp and bleat in play, the stage 10 win screen.
+
+**8 Dec 2026, M7 started, same session.** PR #18 is this docs update. PR #19 adds M7 to MILESTONES and builds scenery props:
+- An optional `decor` list in level files (`src/level/decor.rs`), drawn by `src/art/decor.rs` from `assets/art/decor.pix` (original, muted colors, no red or amber).
+- The validator keeps every prop on ground and one column away from traps, the spawn, checkpoints and the sheep.
+- The props in stages 1 to 10 were first placed by a throwaway script (every few columns, wherever the rules allow, seeded by the stage id), then kept as data.
+- Checked: 199 tests; clippy native and wasm; and in headless Chromium, stages 1 and 2, plus an owl placed next to the stage 1 spawn in a local build only.
+- The first stump drawing looked like the falling crate trap and was redrawn with roots and a moss cap.
+- Not checked: the owl's blink on screen, stages 3 to 10 in a browser, and whether a player reads a rock or stump as a step. The release WASM grew by 25 KB.
