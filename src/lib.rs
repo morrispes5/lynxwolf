@@ -9,6 +9,7 @@ pub mod art;
 pub mod audio;
 pub mod camera;
 pub mod config;
+pub mod crash;
 pub mod death;
 pub mod dev;
 pub mod flow;
@@ -28,5 +29,8 @@ use bevy::prelude::*;
 
 /// Builds and runs the full game app.
 pub fn run() {
-    App::new().add_plugins(app::AppPlugin).run();
+    let mut app = App::new();
+    app.add_plugins(app::AppPlugin);
+    crash::show_panics_on_page();
+    app.run();
 }
