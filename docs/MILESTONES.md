@@ -161,6 +161,7 @@ Tasks:
 - [ ] Light mode on phones: fewer parallax and fog layers (ROADMAP 3.7). Likely not needed now that the layers are drawn at 480x270; decide from the owner's numbers
 - [ ] Faster start. Measured: the first frame comes about 0.5 s after the WASM starts (also with the CPU slowed 6x), so the wait is the download (3.9 MB gzip) and the compile of the 12.6 MB WASM. The loading text now says how much it downloads. Left: a smaller WASM (TECH_STACK section 8 ideas)
 - [ ] The owner's numbers with `?fps` on the title, stage 1 and stage 10, before and after
+- [ ] After PR #25 the owner's phone showed only a black screen (the loading text went away, so the WASM started). Not reproduced in headless Chromium, which renders on the CPU. Added `?debug` (a page panel: GPU, sizes, browser frames, the game's last warnings and errors, shown even when the game's picture is black) and `?direct` (the game drawn straight to the window, as before #25) to compare on the phone (PR #26). Next: the owner's screenshots of `?debug` and `?debug&direct`
 
 **Done when:** the owner opens the production URL on their Android phone, plays stage 1 to its clear and posts a score, using only touch, at a frame rate that feels smooth (about 60 FPS, at least 30 on the busiest stage).
 

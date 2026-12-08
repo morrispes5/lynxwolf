@@ -72,6 +72,58 @@
           (e.lineno || "") + "\n\n" + navigator.userAgent;
         document.body.appendChild(panel);
       });
+      // ?debug (M7): a panel drawn by the page, not by the game, so it shows even when the
+      // game's picture stays black. A phone player sends one screenshot of it: GPU, sizes,
+      // frames the browser drew, and the last warnings and errors the game logged.
+      if (/[?&]debug(=1)?(&|$)/.test(location.search)) {
+        const seen = [];
+        const keep = (kind, args) => {
+          const text = args.map(String).join(" ").replace(/%c/g, "")
+            .replace(/\S*\/src\/\S+:\d+ /, "").replace(/ color: .*$/, "");
+          if (/OrderIndependent|BackgroundMotion|integrity/.test(text)) return;
+          if (kind !== "log" || /WARN|ERROR|panic/.test(text)) {
+            seen.push(kind + ": " + text.slice(0, 220));
+            if (seen.length > 8) seen.shift();
+          }
+        };
+        for (const kind of ["log", "warn", "error"]) {
+          const original = console[kind].bind(console);
+          console[kind] = (...args) => { keep(kind, args); original(...args); };
+        }
+        addEventListener("error", (e) => keep("error", [e.message]));
+        let gpu = "no WebGL2";
+        try {
+          const gl = document.createElement("canvas").getContext("webgl2");
+          const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+          if (gl) gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "hidden";
+        } catch (err) { gpu = "error " + err; }
+        const box = document.createElement("pre");
+        box.style.cssText = "position:fixed;left:0;top:0;right:0;margin:0;padding:6px;" +
+          "z-index:9;background:rgba(0,0,0,.6);color:#7fff7f;font:11px monospace;" +
+          "white-space:pre-wrap;pointer-events:none;";
+        document.body.appendChild(box);
+        const started = performance.now();
+        let frames = 0, last = started, lastFrames = 0, fps = 0;
+        const tick = (now) => {
+          frames++;
+          if (now - last >= 1000) { fps = Math.round((frames - lastFrames) * 1000 / (now - last)); last = now; lastFrames = frames; }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        setInterval(() => {
+          const c = document.getElementById("lynxwolf-canvas");
+          box.textContent = [
+            "lynxwolf debug  " + (/[?&]direct/.test(location.search) ? "render: direct" : "render: canvas"),
+            "gpu: " + gpu,
+            "screen " + innerWidth + "x" + innerHeight + " css, dpr " + devicePixelRatio +
+              ", canvas " + c.width + "x" + c.height,
+            "time " + ((performance.now() - started) / 1000).toFixed(0) + " s, browser frames " +
+              frames + " (" + fps + "/s), loading " + (document.getElementById("loading") ? "yes" : "done"),
+            ...seen,
+            navigator.userAgent,
+          ].join("\n");
+        }, 500);
+      }
       addEventListener("TrunkApplicationStarted", () => {
         document.getElementById("loading").remove();
         document.getElementById("lynxwolf-canvas").focus();

@@ -12,7 +12,7 @@
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
-use bevy::camera::{RenderTarget, ScalingMode};
+use bevy::camera::{RenderTarget, ScalingMode, Viewport};
 use bevy::core_pipeline::tonemapping::{DebandDither, Tonemapping};
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
@@ -30,6 +30,11 @@ const CANVAS_LAYER: usize = 2;
 /// Marks the camera that shows the canvas on the screen.
 #[derive(Component, Debug)]
 pub struct ScreenCamera;
+
+/// Marks the game camera when it draws straight to the window (`?direct`), the way it did
+/// before the canvas. Kept to compare the two on a phone that shows a black screen.
+#[derive(Component, Debug)]
+pub struct DirectView;
 
 /// Marks the sprite that shows the canvas.
 #[derive(Component, Debug)]
@@ -59,6 +64,10 @@ pub(super) fn spawn_cameras(mut commands: Commands, images: Option<ResMut<Assets
         ));
         return;
     };
+    if crate::dev::page_has_flag("direct") {
+        spawn_direct(&mut commands);
+        return;
+    }
     let mut canvas = Image::new_target_texture(size.x, size.y, TextureFormat::Rgba8UnormSrgb, None);
     // Only the GPU reads and writes it; no copy is kept on the CPU.
     canvas.asset_usage = RenderAssetUsages::RENDER_WORLD;
@@ -104,6 +113,33 @@ pub(super) fn spawn_cameras(mut commands: Commands, images: Option<ResMut<Assets
     ));
 }
 
+/// The game camera draws into a viewport of the window; the screen camera draws only the
+/// touch controls over it, without clearing.
+fn spawn_direct(commands: &mut Commands) {
+    commands.spawn((
+        Name::new("Main camera"),
+        MainCamera,
+        DirectView,
+        Camera2d,
+        play_area_projection(),
+        CameraFocus::default(),
+        Msaa::Off,
+    ));
+    commands.spawn((
+        Name::new("Screen camera"),
+        ScreenCamera,
+        Camera2d,
+        Camera {
+            order: 1,
+            clear_color: ClearColorConfig::None,
+            ..default()
+        },
+        play_area_projection(),
+        Msaa::Off,
+        RenderLayers::layer(WINDOW_LAYER),
+    ));
+}
+
 /// Fits the screen camera to the window: one game px is `scale` physical px, over the whole
 /// window, so the touch controls can sit in the side bars. The canvas is placed so its edges
 /// land on whole physical pixels, which keeps every game pixel the same size.
@@ -112,6 +148,7 @@ pub(super) fn fit_to_window(
     windows: Query<&Window, With<PrimaryWindow>>,
     mut cameras: Query<&mut Projection, With<ScreenCamera>>,
     mut canvases: Query<&mut Transform, With<Canvas>>,
+    mut direct: Query<&mut Camera, With<DirectView>>,
     mut initialized: Local<bool>,
 ) {
     // Run once at startup and then only when the window changes size.
@@ -140,6 +177,13 @@ pub(super) fn fit_to_window(
     for mut transform in &mut canvases {
         transform.translation = fit.canvas_offset.extend(transform.translation.z);
     }
+    for mut camera in &mut direct {
+        camera.viewport = Some(Viewport {
+            physical_position: fit.play_at,
+            physical_size: fit.play_size,
+            ..default()
+        });
+    }
 }
 
 /// Where the canvas goes on a window of a given physical size.
@@ -150,6 +194,10 @@ pub struct ScreenFit {
     /// Canvas center relative to the window center, in game px: zero, or a fraction that
     /// moves an odd leftover half pixel to one side.
     pub canvas_offset: Vec2,
+    /// The play area's top left corner on the window, in physical px.
+    pub play_at: UVec2,
+    /// The play area's size on the window, in physical px.
+    pub play_size: UVec2,
 }
 
 impl ScreenFit {
@@ -168,6 +216,8 @@ impl ScreenFit {
             window: physical.as_vec2() / scale,
             // Screen y grows downward, world y upward.
             canvas_offset: Vec2::new(shift.x, -shift.y),
+            play_at: left_over / 2,
+            play_size: play,
         }
     }
 }
@@ -182,6 +232,8 @@ mod tests {
         let even = ScreenFit::new(UVec2::new(2402, 1082));
         assert_eq!(even.window, Vec2::new(600.5, 270.5));
         assert_eq!(even.canvas_offset, Vec2::ZERO);
+        assert_eq!(even.play_at, UVec2::new(241, 1));
+        assert_eq!(even.play_size, UVec2::new(1920, 1080));
         // 1441 - 1440 = 1 left over at 3x: the canvas starts at pixel 0, not 0.5.
         let odd = ScreenFit::new(UVec2::new(1441, 811));
         let left_edge_px = (odd.window.x / 2.0 + odd.canvas_offset.x - 240.0) * 3.0;
