@@ -124,7 +124,7 @@ Tasks:
 - [x] Separate music and sound volumes in Settings (save v4), as GAME_DESIGN section 12 asks. An old save's music volume starts at its one volume, so a muted game stays muted
 - [x] Music variety: a second original theme, `Hollow` (A minor, 92 BPM, uneasy), for stages 6 to 10, picked by the `music` field of each level file and crossfaded in. The CC0 tracks from PR #11 stay unused: adding one needs a compressed file under 600 KB and the owner's check of its license page
 - [x] Use the rest of the PR #11 art: wolf chomp and chomp accent on the catch, sheep bleat when it bolts, landing dust after a real fall, trophies on the board title, speakers on the volume rows. Not used yet: the retry, warning, checkpoint and mute icons (mute is drawn in danger red, which GAME_DESIGN keeps for things that hurt or lie) and the calm wolf and sheep portraits
-- [x] More creative stages: reframed by the owner on 8 Dec 2026 as more supporting art (props and small details) built on the PR #11 art, rather than new stage layouts. That work is M7 (PR #19)
+- [x] More creative stages: reframed by the owner on 8 Dec 2026 as more supporting art (props and small details) built on the PR #11 art, rather than new stage layouts. The props are in M8 (PR #19). On the same day the owner also asked for second routes and secrets, which M10 and M11 plan
 
 **Done when:** the owner plays the production build with sound on and finds the music and new art fit, and `assets/CREDITS.md` lists every new asset.
 
@@ -132,18 +132,125 @@ Status (8 Dec 2026): every task is merged (#14 to #17) and live. The "Done when"
 
 ---
 
-## M7: Supporting art
+## Roadmap after M6 (planned 8 Dec 2026)
 
-**Goal:** the stages feel more lived-in through small original art, without changing how they play.
+The design behind M7 to M12 is in [ROADMAP.md](./ROADMAP.md). In short: Android browser first, then art and stage colors, a tutorial, the systems for routes, catches and secrets, the ten stages reworked with them, and a release polish. Estimates are rough, part-time, and assume the current pace.
 
-Owner's direction (8 Dec 2026): creativity should come from more supporting assets on top of what Codex made in PR #11, not from new stage layouts. Same asset rules as M6.
+---
+
+## M7: Mobile web (Android browser)
+
+**Goal:** the game is fully playable in Chrome on an Android phone, with an analog stick and a jump button on screen, and every menu works by touch. Not a store app. Design: [ROADMAP](./ROADMAP.md) section 3.
 
 Tasks:
-- [x] Scenery props as level data: grass, ferns, rocks, mushrooms, stumps and one blinking owl per stage (`decor` in each level file, art in `assets/art/decor.pix`). No collision. The validator keeps every prop on ground and a column away from any trap, the spawn, checkpoints and the sheep, so a prop never hides a telegraph
-- [ ] The rest of the PR #11 art: the retry, warning and checkpoint icons and the calm wolf and sheep portraits, where they fit the color rule
-- [ ] The two missing tile biomes from GAME_DESIGN section 11 (rocky, log/bridge)
+- [ ] Spike: an analog stick drawn and read in a stage; measure FPS on the owner's Android phone on stages 1 and 10. Adjust the plan if it is far from 60 FPS
+- [ ] `InputDevice` (last used: keyboard or touch) and touch input merged into `InputState`: floating stick with dead zone, jump button with hold, pause button, multi-touch. Headless tests with injected touch events
+- [ ] Controls placed in the side bars when there are bars, otherwise drawn semi-transparent; safe-area insets respected
+- [ ] Prompts follow `InputDevice` (pause icon instead of "ESC: PAUSE", buttons instead of key names)
+- [ ] Menus by tap (and mouse): hit boxes on every row, settings values with - and + halves, stage select and board screen buttons
+- [ ] In-game nickname keyboard for the board
+- [ ] `index.html`: viewport and `touch-action` rules, fullscreen and landscape lock from a gesture, "TURN YOUR PHONE" in portrait, pause when the tab is hidden
+- [ ] Touch settings (size, opacity, swap sides), saved; optional haptics on death and catch
+- [ ] Owner decision on FILL SCREEN scaling (ROADMAP 3.5), then build it or not
+- [ ] Browser check with a phone profile (Playwright, landscape and portrait), then the owner's check on a real phone
 
-**Done when:** the owner plays the production build and finds the stages livelier, and no prop is mistaken for a trap or a platform.
+**Done when:** the owner opens the production URL on their Android phone, plays stage 1 to its clear and posts a score, using only touch.
+
+**Estimate:** 2 to 3 weeks part-time.
+
+---
+
+## M8: Supporting art and stage moods
+
+**Goal:** each stage has its own colors and more life, without changing how it plays. Design: [ROADMAP](./ROADMAP.md) section 4. Owner's direction (8 Dec 2026): creativity comes from more supporting assets on top of the PR #11 art.
+
+Tasks:
+- [x] Scenery props as level data: grass, ferns, rocks, mushrooms, stumps and one blinking owl per stage (`decor` in each level file, art in `assets/art/decor.pix`). No collision. The validator keeps every prop on ground and a column away from any trap, the spawn, checkpoints and the sheep (PR #19, first planned as "M7: Supporting art")
+- [ ] Stage moods: `mood` in level files, ten presets from dusk to full moon, with a test that danger red and help amber stay readable on every mood (also in a deuteranopia simulation)
+- [ ] Biomes: `biome` in level files; rocky and log tile sheets (stages 3, 7, 8, 9)
+- [ ] More decor kinds (lantern post, signpost, vines, moss curtain, tent, pillars, crystals, bones for the cave)
+- [ ] Ambient life: fireflies, leaves, mist, birds that fly off; seeded, at most 40 particles on screen
+- [ ] The rest of the PR #11 art: retry icon, checkpoint icon, calm portraits
+- [ ] New frames: wolf die, sheep looking back, sheep laughing
+
+**Done when:** the owner plays through all ten stages and each one looks different at a glance, and no prop or mood makes a trap harder to read.
+
+**Estimate:** 2 weeks part-time.
+
+---
+
+## M9: Tutorial and hints
+
+**Goal:** a first-time player learns the game by playing stage 1, and gets help when stuck. Design: [ROADMAP](./ROADMAP.md) section 5.
+
+Tasks:
+- [ ] Signs as level data (`signs`), shown as a bubble near the wolf; font gets arrow, stick and button glyphs; a test rejects missing glyphs
+- [ ] Stage 1 reworked as the tutorial (move, high jump, safe gap, amber flag, red spike, the sheep stops at the wall)
+- [ ] Hints after three deaths on the same trap, from a table per trap kind; HINTS setting
+- [ ] Sheep personality: a taunt at stage start, a laugh when the wolf dies nearby, joke lines on the panels
+
+**Done when:** a person who has never played clears stage 1 without help, on a laptop and on a phone.
+
+**Estimate:** 1 to 2 weeks part-time.
+
+---
+
+## M10: Systems for routes, catches and secrets
+
+**Goal:** the building blocks for more than one way through and more than one way to win, plus optional secrets with cutscenes. Built and tested in the dev levels; the ten stages stay as they are until M11. Design: [ROADMAP](./ROADMAP.md) section 6.
+
+Tasks:
+- [ ] Helpful objects as data (`objects`): spring, lever, door, cage, bell, rope. Each gets a behavior system and validation (lever and door ids must pair up)
+- [ ] Catch methods: `StageCleared` carries how (cornered, stomped, caged, lured, crushed); the clear panel shows it; the Runner follows a rung bell
+- [ ] Secret walls: a `%` tile that looks solid, has no collision and fades while the wolf is inside
+- [ ] Cutscenes: RON scripts in `assets/cutscenes/`, embedded at build time; a `Cutscene` play phase (physics waits, the stage timer stops); skip and speed-up; tests for glyphs, art keys and length
+- [ ] Secret spots that start a scene once and mark the secret found
+- [ ] Medals on the stage select (cleared, no deaths, secret, every catch method)
+- [ ] Save v5 (secrets, catches, hints setting, touch settings if M7 did not already add them), with migration and tests
+
+**Done when:** the dev level shows every object, every catch method, a secret wall and a cutscene, and the save keeps them across a reload.
+
+**Estimate:** 3 weeks part-time.
+
+---
+
+## M11: The ten stages, finished
+
+**Goal:** every stage has its mood, a second route, a secret with its scene, and an alternate catch where it fits, while a straight run to the sheep stays easy to find. Design: [ROADMAP](./ROADMAP.md) section 7.
+
+Tasks (one PR per stage, each with a route test and a playtest note):
+- [ ] Stage 1
+- [ ] Stage 2 (also fixes the high planks that may be out of jump reach)
+- [ ] Stage 3
+- [ ] Stage 4
+- [ ] Stage 5
+- [ ] Stage 6
+- [ ] Stage 7
+- [ ] Stage 8
+- [ ] Stage 9
+- [ ] Stage 10, plus the epilogue for all ten secrets
+- [ ] LEVELS.md updated stage by stage
+
+**Done when:** every stage can be cleared by at least two routes in the headless tests and in a browser run, and every secret plays its scene.
+
+**Estimate:** 4 to 6 weeks part-time. Stage design is the slow part.
+
+---
+
+## M12: Release polish
+
+**Goal:** the ten stages are finished, checked by people, and the project is ready for stage 11 to be added. Design: [ROADMAP](./ROADMAP.md) section 8.
+
+Tasks:
+- [ ] Human playtests: one first-time player on a laptop, one on an Android phone (PLAYTEST.md), and tuning from the notes
+- [ ] Owner decision on an assist option; build it if the phone playtest shows it is needed
+- [ ] "Add a stage" guide and template in LEVELS.md
+- [ ] README media (GIF and screenshots, desktop and phone)
+- [ ] Size and frame-rate check against the M6 baseline, recorded in TECH_STACK
+
+**Done when:** both playtesters finish the game, the owner signs off on all ten stages, and a test stage 11 can be added from the guide without Rust changes beyond the two noted in ROADMAP section 8.
+
+**Estimate:** 1 to 2 weeks part-time, plus the time the playtests take.
 
 ---
 

@@ -283,12 +283,12 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ## 11. Input
 
-| Action | Keyboard | Gamepad |
-|--------|----------|---------|
-| Move | Arrow keys, or A / D (remappable) | Left stick / D-pad (not built) |
-| Jump | Up, or Space (remappable) | South button (A) (not built) |
-| Pause | Esc | Start (not built) |
-| Restart stage | R | Select (not built) |
+| Action | Keyboard | Touch (M7, planned) | Gamepad |
+|--------|----------|---------------------|---------|
+| Move | Arrow keys, or A / D (remappable) | Floating analog stick, left side | Left stick / D-pad (not built) |
+| Jump | Up, or Space (remappable) | Jump button, right side (hold for higher) | South button (A) (not built) |
+| Pause | Esc | Pause icon, top right | Start (not built) |
+| Restart stage | R | Pause menu | Select (not built) |
 
 Input is read in one system (`player/input.rs`) and stored in an `InputState` resource. Gameplay systems read that resource only. The arrow keys always work; left, right, and jump each have one more key the player can change in Settings. Menu keys (Enter, Esc, R, Tab, arrows) can not be bound, so a remap can never lock the player out of the menus.
 
@@ -332,3 +332,73 @@ game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `score
 - `src/leaderboard/`, `LeaderboardPlugin`: `BoardConfig` (API address from `LYNXWOLF_API_URL` at build time; posting allowed only from the production host, or from a local game to a local API), `BoardRequest` messages, and the `Inbox` where `fetch` answers land (`spawn_local` futures cannot touch the ECS). `Boards` and `Submit` hold what the board screen shows. Native builds have no `fetch`, so the board is off there; tests answer requests by pushing into the `Inbox`.
 - `src/flow/board.rs`: the board screen logic (`Overlay::Board` over the stage select, opened with `L`). `src/ui/board_view.rs` draws it.
 - The game uses `lynxwolf-api` (`api/`) with `default-features = false`, so the nickname rules and the ranking are the same code on both sides.
+
+## 15. Planned modules (M7 to M12)
+
+Design and reasons: [ROADMAP.md](./ROADMAP.md). Nothing here is built yet. Names are proposals; the PR that builds a part may change them and must update this section.
+
+**Input (M7).**
+- `src/player/touch.rs`: reads Bevy's `Touches` into the same `InputState` the keyboard fills. Gameplay keeps reading only `InputState`.
+  - The stick math is a pure function (`stick_axis(origin, now, radius) -> f32`, with the dead zone), so it gets unit tests.
+  - Each control keeps its own touch id, for multi-touch.
+- `InputDevice` resource (`Keyboard` or `Touch`, the last one used): read by the UI for prompts and for showing the controls.
+- `src/ui/touch_view.rs`: draws the stick, the jump and the pause button. App only, like the rest of `UiPlugin`.
+- Pointer taps on menus: a `MenuHit` component (a rectangle in UI space) on each row. One system turns a tap or a mouse click into the same `nav` and `confirm` presses the keyboard makes, so `flow/` needs no touch-specific code.
+- `index.html` keeps to small JS:
+  - fullscreen and landscape lock inside a user gesture, through a `window.lynxwolfWantsFullscreen` flag that Rust sets;
+  - the existing audio resume.
+
+  Everything else stays in Rust (`web-sys` for `visibilitychange`, `navigator.vibrate`).
+
+**Level data (M8 to M10).** New optional fields in `LevelData`, all `#[serde(default)]`, so old files keep loading:
+
+| Field | Milestone | Shape |
+|---|---|---|
+| `decor` | M8 (built, PR #19) | `[(kind: Fern, at: (col, row))]` |
+| `mood` | M8 | `Dusk`, `Nightfall`, … (presets, colors live in `src/art/moods.rs`) |
+| `biome` | M8 | `Forest`, `Rocky`, `Logs` (picks the tile sheet) |
+| `signs` | M9 | `[(at: (col, row), text: "...")]` |
+| `objects` | M10 | `[(kind: Lever(id: 1), at: (col, row))]`, kinds: `Spring`, `Lever`, `Door`, `Cage`, `Bell`, `Rope` |
+| `catches` | M10 | Which catch methods the stage supports, for the medal count |
+| `secret` | M10 | `(at: (col, row), scene: "stage_03")` |
+| `%` in `tiles_ascii` | M10 | Secret wall: drawn as ground, no collider |
+
+The validator grows with them:
+- sign glyphs must exist in the font;
+- lever and door ids must pair up;
+- objects must stand on ground or hang from a ceiling;
+- the secret's scene must exist;
+- a secret wall must touch ground on one side.
+
+**Gameplay plugins (M9, M10).**
+- `src/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
+- `src/objects/`, `ObjectPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps. A Runner that hears a `BellRung` message walks to it for a while (`sheep/ai.rs` gets a `Lured` state). A cage that lands on a Runner sends `StageCleared { how: Caged }`.
+- `StageCleared` gains a `how: CatchMethod` field. Today's two ways become `Cornered` and `Stomped`.
+- `src/cutscene/`, `CutscenePlugin`:
+  - Scripts are RON in `assets/cutscenes/`, embedded by `build.rs` like levels.
+  - A `PlayPhase::Cutscene` sub-state freezes `FixedUpdate` the same way pause does.
+  - A runner system steps through the script and drives the camera, speech bubbles and emotes through public components.
+  - `RunPlugin` does not count ticks in this phase.
+- `src/secrets.rs`: the secret wall (no `Solid`, a fade marker for art) and the secret spot (`SecretFound` message, starts the scene).
+
+**Art and UI (M8 to M10).**
+- `src/art/moods.rs`: color tables. The backdrop and terrain read the active stage's mood.
+- `src/art/ambient.rs`: seeded particles with a hard cap.
+- `src/ui/bubble.rs`: speech bubbles for signs, hints, taunts and cutscenes.
+- Medal icons on the stage select.
+
+**Save (M7 or M10).** Version 5 adds:
+- `secrets` (stage ids);
+- `catches` (stage id to the methods used);
+- `settings.hints`;
+- `settings.touch`: size, opacity, swap sides, haptics.
+
+Whichever milestone needs it first adds v5; the other adds v6. Migration stays one step at a time, as in section 9.
+
+**Tests.**
+- Touch: headless tests inject `TouchInput` events.
+- Routes: each alternate route is played with scripted keys in `tests/routes.rs`.
+- Cutscenes: scripts are parsed and checked like levels.
+- Moods: a unit test checks the contrast of danger red and help amber on every mood.
+
+**Budget.** About +300 KB of WASM per milestone without the owner's agreement. Measure in every PR that adds code or art. The M6 baseline is 12.45 MB raw.

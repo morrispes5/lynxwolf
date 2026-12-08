@@ -1,6 +1,6 @@
 # CLAUDE.md: Lynxwolf
 
-Instructions for Claude Code working in this repo. Read this first, then [docs/PRD.md](./docs/PRD.md) and [docs/MILESTONES.md](./docs/MILESTONES.md) when the repo has them.
+Instructions for Claude Code working in this repo. Read this first, then [docs/PRD.md](./docs/PRD.md), [docs/MILESTONES.md](./docs/MILESTONES.md) and, for work from M7 on, [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 > Note: this file is a copy from the planning folder. When the repo is created, move `README.md`, `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md`, `MILESTONES.md`, `DEPLOYMENT.md`, `GAME_DESIGN.md`, and `LEVELS.md` into `docs/`, and keep this file at the repo root.
 

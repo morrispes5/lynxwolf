@@ -52,9 +52,10 @@ Enter stage -> move, jump, read the level -> hit a trap -> die (counter +1) -> r
 A / D and Space can be changed in Settings (one extra key per action); the arrow keys always work. M4 dropped Z and W as jump keys: one remappable key per action is simpler to explain, and W also moves up in menus.
 
 ### Touch (phones and tablets)
-- Left third of screen: move left. Middle third: move right. The two zones are split on the left half so the thumb rests on them.
-- Right half: jump button (large). Holding it is the same as pressing it.
-- Top-right: pause icon. The restart button is in the pause menu, not on the main screen, so it is not pressed by accident.
+Planned for M7 (not built yet). The owner asked on 8 Dec 2026 for an analog stick instead of the touch zones first designed here. The new design is in [ROADMAP.md](./ROADMAP.md) section 3:
+- a floating analog stick on the left;
+- a large jump button on the right (hold for the higher jump);
+- a pause icon top right. Restart stays in the pause menu, so it is not pressed by accident.
 
 ### Input rules
 - Jump buffer: a jump pressed up to **0.12 s before landing** still counts.
@@ -298,6 +299,10 @@ Rule: red is only used for things that can hurt you or lie to you. Amber is only
 - Actions over the motion frames (`src/art/actors.rs`): the wolf's four-frame chomp on the catch, the sheep's four-frame bleat when it bolts (the same moment as the bleat sound).
 - Win screen: the wolf (clear pose) and the smirking sheep on each side. Board: a trophy on each side of the title. Settings: a speaker next to each volume that is not 0.
 
+### What M8 adds (started)
+- Scenery props placed by each level file (`decor`): grass, ferns, rocks, mushrooms, stumps, and one owl per stage that blinks every few seconds. Muted moss, stone and bark colors only, never red or amber. They have no collision and stay a column away from traps, so they add life without adding tricks. Art: `assets/art/decor.pix`.
+- Planned next: one color mood per stage, the rocky and log biomes, more prop kinds and ambient life ([ROADMAP.md](./ROADMAP.md) section 4).
+
 ### Color-blind safety
 - Danger red and lit amber differ strongly in brightness, so they stay apart under red-green color blindness (checked with a deuteranopia simulation: luminance 0.20 against 0.57).
 - An unlit real flag and a Clear fake flag both look olive in that simulation. A Clear fake flag therefore also shows a notch cut into its edge, so the hint works by shape. A Subtle fake flag stays color-only on purpose; after it has fooled the player, it upgrades to Clear like every telegraph.
@@ -347,9 +352,6 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - **Target**: 60 FPS on a mid-range phone browser. Keep the number of sprites in view under 200.
 - **Save**: via `web-sys` to `localStorage`. Save every change (each death, each clear) at once: a browser tab can be closed or reloaded without warning, and a save is a few hundred bytes. (Changed in M3 after a playtest lost deaths on reload.)
 
-### What M7 adds
-- Scenery props placed by each level file (`decor`): grass, ferns, rocks, mushrooms, stumps, and one owl per stage that blinks every few seconds. Muted moss, stone and bark colors only, never red or amber. They have no collision and stay a column away from traps, so they add life without adding tricks. Art: `assets/art/decor.pix`.
-
 ---
 
 ## 14. Out of Scope for v1
@@ -365,7 +367,7 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 ## 15. Open Questions
 
 1. Should a decoy hurt, or only cost time? (Current: costs 2 s, not death.)
-2. Do we want a hidden "secret" sheep in each stage for completionists? Not in v1.
+2. Do we want a hidden "secret" sheep in each stage for completionists? Answered 8 Dec 2026: the owner wants one optional secret per stage with a short cutscene. Planned for M10 and M11 ([ROADMAP.md](./ROADMAP.md) section 6.4).
 3. Is the leaderboard worth doing, or is the death counter enough for the joke?
 
 ---
