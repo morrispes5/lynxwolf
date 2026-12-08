@@ -10,18 +10,19 @@ use crate::art::Art;
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, palette};
 use crate::death::DeathCounter;
-use crate::flow::{GameState, SELECT_COLUMNS, StageCursor, is_unlocked};
+use crate::flow::hits::{CELL, STAGES_BACK, STAGES_BOARD, cell_center};
+use crate::flow::{GameState, StageCursor, is_unlocked};
+use crate::leaderboard::BoardConfig;
 use crate::level::LevelLibrary;
 use crate::save::Progress;
 use crate::ui::font::{LOCK, SKULL};
 use crate::ui::hud::total_deaths_text;
+use crate::ui::screens::button;
 use crate::ui::text::PixelText;
+use crate::ui::touch_view::{KeyboardOnly, TouchOnly};
 
 /// In front of the (empty) stage, behind nothing.
 const MENU_Z: f32 = 200.0;
-/// One stage cell, in px. Even sizes keep centered sprites on whole pixels.
-const CELL: Vec2 = Vec2::new(64.0, 48.0);
-const CELL_GAP: f32 = 12.0;
 /// Width of the highlight frame around the selected cell.
 const FRAME: f32 = 2.0;
 
@@ -42,14 +43,6 @@ impl Plugin for MenuPlugin {
         .add_systems(OnExit(GameState::StageSelect), clear_menu)
         .add_systems(OnExit(GameState::Won), clear_menu);
     }
-}
-
-/// Center of stage cell `i` relative to the camera.
-fn cell_center(i: usize) -> Vec2 {
-    let (col, row) = ((i % SELECT_COLUMNS) as f32, (i / SELECT_COLUMNS) as f32);
-    let step = CELL + Vec2::splat(CELL_GAP);
-    let first = -(SELECT_COLUMNS as f32 - 1.0) * step.x / 2.0;
-    Vec2::new(first + col * step.x, 34.0 - row * step.y)
 }
 
 pub(super) fn text(
@@ -77,9 +70,12 @@ fn clear_menu(mut commands: Commands, menus: Query<Entity, With<MenuRoot>>) {
 fn draw_stage_select(
     mut commands: Commands,
     cursor: Res<StageCursor>,
-    library: Res<LevelLibrary>,
-    progress: Res<Progress>,
-    counter: Res<DeathCounter>,
+    (library, progress, counter, config): (
+        Res<LevelLibrary>,
+        Res<Progress>,
+        Res<DeathCounter>,
+        Option<Res<BoardConfig>>,
+    ),
     cameras: Query<Entity, With<MainCamera>>,
     menus: Query<Entity, With<MenuRoot>>,
 ) {
@@ -180,13 +176,30 @@ fn draw_stage_select(
                 Anchor::BOTTOM_LEFT,
                 Vec2::new(-232.0, bottom),
             ));
-            root.spawn(text(
-                "ARROWS: PICK   ENTER: PLAY   ESC: BACK",
-                1,
-                palette::WOLF_GREY,
-                Anchor::BOTTOM_RIGHT,
-                Vec2::new(232.0, bottom),
+            root.spawn((
+                KeyboardOnly,
+                text(
+                    "ARROWS: PICK   ENTER: PLAY   ESC: BACK",
+                    1,
+                    palette::WOLF_GREY,
+                    Anchor::BOTTOM_RIGHT,
+                    Vec2::new(232.0, bottom),
+                ),
             ));
+            root.spawn((
+                TouchOnly,
+                text(
+                    "TAP A STAGE TO PLAY",
+                    1,
+                    palette::WOLF_GREY,
+                    Anchor::BOTTOM_CENTER,
+                    Vec2::new(0.0, bottom),
+                ),
+            ));
+            button(root, &STAGES_BACK);
+            if config.as_ref().is_some_and(|c| c.enabled()) {
+                button(root, &STAGES_BOARD);
+            }
         });
     });
 }
@@ -210,7 +223,6 @@ fn draw_win_screen(
         (cleared.as_str(), 2, palette::WOLF_GREY, 30.0),
         (deaths.as_str(), 2, palette::AMBER, 0.0),
         ("TRUST NOTHING WITH WOOL.", 1, palette::WOLF_GREY, -34.0),
-        ("ENTER: STAGE SELECT", 1, palette::WOLF_GREY, -80.0),
     ];
     commands.entity(camera).with_children(|menu| {
         menu.spawn((
@@ -240,6 +252,21 @@ fn draw_win_screen(
             for (line, scale, color, y) in lines {
                 root.spawn(text(line, scale, color, Anchor::CENTER, Vec2::new(0.0, y)));
             }
+            let at = Vec2::new(0.0, -80.0);
+            root.spawn((
+                KeyboardOnly,
+                text(
+                    "ENTER: STAGE SELECT",
+                    1,
+                    palette::WOLF_GREY,
+                    Anchor::CENTER,
+                    at,
+                ),
+            ));
+            root.spawn((
+                TouchOnly,
+                text("TAP TO GO ON", 1, palette::WOLF_GREY, Anchor::CENTER, at),
+            ));
         });
     });
 }

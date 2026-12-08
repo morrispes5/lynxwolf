@@ -7,11 +7,12 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 use lynxwolf_api::rules::{NICKNAME_MAX, STAGE_COUNT, Submission, normalize_nickname};
 
+use super::hits::{BOARD_BACK, BOARD_NEXT, BOARD_POST, BOARD_PREV, KeyCap, keycap_at};
 use super::{GameState, Overlay, StageCursor, clear_presses};
 use crate::audio::{Cue, Sfx};
 use crate::leaderboard::{BoardConfig, BoardRequest, Submit, SubmitState};
 use crate::level::LevelLibrary;
-use crate::player::input::InputState;
+use crate::player::input::{InputDevice, InputState};
 use crate::run::Records;
 
 /// State of the board screen.
@@ -92,6 +93,35 @@ pub fn key_char(key: KeyCode) -> Option<char> {
     matches!(key, KeyCode::Minus | KeyCode::NumpadSubtract).then_some('-')
 }
 
+/// One key typed into the nickname, from the keyboard or the screen keyboard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Typed {
+    Char(char),
+    Delete,
+    Send,
+    Cancel,
+}
+
+impl Typed {
+    fn from_key(key: KeyCode) -> Option<Self> {
+        match key {
+            KeyCode::Escape => Some(Typed::Cancel),
+            KeyCode::Backspace => Some(Typed::Delete),
+            KeyCode::Enter | KeyCode::NumpadEnter => Some(Typed::Send),
+            other => key_char(other).map(Typed::Char),
+        }
+    }
+
+    fn from_cap(cap: KeyCap) -> Self {
+        match cap {
+            KeyCap::Char(c) => Typed::Char(c),
+            KeyCap::Delete => Typed::Delete,
+            KeyCap::Done => Typed::Send,
+            KeyCap::Cancel => Typed::Cancel,
+        }
+    }
+}
+
 /// Stage id after moving `dx` boards left or right, kept within `1..=last`.
 pub fn step_stage(stage: u32, dx: i32, last: u32) -> u32 {
     (i64::from(stage) + i64::from(dx.signum())).clamp(1, i64::from(last.max(1))) as u32
@@ -133,6 +163,7 @@ pub(super) struct BoardContext<'w, 's> {
     config: Res<'w, BoardConfig>,
     library: Res<'w, LevelLibrary>,
     submit: Res<'w, Submit>,
+    device: Res<'w, InputDevice>,
     /// Raw key events, in order. Typing reads these instead of [`InputState`], which keeps
     /// one new key per frame: two letters and Enter in one frame must all count.
     keys: MessageReader<'w, 's, KeyboardInput>,
@@ -149,14 +180,18 @@ fn board_menu(
 ) {
     // Read every frame, typing or not, so the Enter that starts typing is not read again
     // as its first key. A held Backspace repeats; held letters do not.
-    let typed: Vec<KeyCode> = ctx
+    let mut typed: Vec<Typed> = ctx
         .keys
         .read()
         .filter(|k| k.state == ButtonState::Pressed)
         .filter(|k| !k.repeat || k.key_code == KeyCode::Backspace)
-        .map(|k| k.key_code)
+        .filter_map(|k| Typed::from_key(k.key_code))
         .collect();
+    // Touch players get the screen keyboard and buttons (drawn in `ui::board_view`).
+    let touch = *ctx.device == InputDevice::Touch;
+    let tap = input.tap.take().filter(|_| touch);
     if menu.naming.is_some() {
+        typed.extend(tap.and_then(keycap_at).map(Typed::from_cap));
         // Every key is a letter here: Space, `A`, `R` or `L` must not also act as a menu key.
         input.clear_presses();
         for key in typed {
@@ -168,6 +203,17 @@ fn board_menu(
         return;
     }
     input.key_pressed = None;
+    if let Some(at) = tap {
+        if BOARD_BACK.hit.contains(at) {
+            input.back_pressed = true;
+        } else if BOARD_POST.hit.contains(at) {
+            input.confirm_pressed = true;
+        } else if BOARD_PREV.hit.contains(at) {
+            input.nav = IVec2::new(-1, 0);
+        } else if BOARD_NEXT.hit.contains(at) {
+            input.nav = IVec2::new(1, 0);
+        }
+    }
 
     if std::mem::take(&mut input.back_pressed) {
         overlay.set(Overlay::None);
@@ -202,7 +248,7 @@ fn board_menu(
 
 /// One key while typing a nickname: a letter, Backspace, Enter to post, Escape to cancel.
 fn type_key(
-    key: KeyCode,
+    key: Typed,
     menu: &mut BoardMenu,
     records: &mut Records,
     requests: &mut MessageWriter<BoardRequest>,
@@ -212,11 +258,11 @@ fn type_key(
         return;
     };
     match key {
-        KeyCode::Escape => menu.naming = None,
-        KeyCode::Backspace => {
+        Typed::Cancel => menu.naming = None,
+        Typed::Delete => {
             name.pop();
         }
-        KeyCode::Enter | KeyCode::NumpadEnter => match normalize_nickname(name) {
+        Typed::Send => match normalize_nickname(name) {
             Ok(nickname) => {
                 let Some(best) = records.best_runs.get(&menu.stage).copied() else {
                     menu.naming = None;
@@ -237,10 +283,8 @@ fn type_key(
             }
             Err(why) => menu.note = Some(why.message().to_ascii_uppercase()),
         },
-        other => {
-            if let Some(c) = key_char(other)
-                && name.chars().count() < NICKNAME_MAX
-            {
+        Typed::Char(c) => {
+            if name.chars().count() < NICKNAME_MAX {
                 name.push(c);
             }
         }

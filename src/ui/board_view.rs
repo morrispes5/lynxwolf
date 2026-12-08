@@ -6,15 +6,20 @@ use bevy::sprite::Anchor;
 use lynxwolf_api::rules::{NICKNAME_MAX, ScoreRow};
 
 use super::menu::text;
-use super::screens::{SETTINGS_Z, backdrop, hint, icon, new_root};
+use super::screens::{SETTINGS_Z, backdrop, button, hint, icon, new_root};
+use super::touch_view::{KeyboardOnly, TouchOnly};
 use crate::art::{Art, ICON_TROPHY};
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, palette};
+use crate::flow::hits::{
+    BOARD_BACK, BOARD_NEXT, BOARD_POST, BOARD_PREV, KEY_SIZE, keyboard, keyboard_panel,
+};
 use crate::flow::{BoardMenu, GameState, Overlay};
 use crate::leaderboard::{BoardConfig, BoardState, Boards, Submit, SubmitState};
 use crate::level::LevelLibrary;
 use crate::run::{BestRun, Records, format_time};
 use crate::ui::font::{SKULL, text_width};
+use crate::ui::text::PixelText;
 
 /// Columns, from the panel center.
 const RANK_X: f32 = -120.0;
@@ -60,6 +65,8 @@ fn spawn_hint(
     let line = commands
         .spawn((
             BoardHint,
+            // Touch players get a LEADERBOARD button on the stage select instead.
+            KeyboardOnly,
             text(
                 "L: LEADERBOARD",
                 1,
@@ -246,12 +253,49 @@ fn draw_board(
                 Vec2::new(0.0, -102.0),
             ));
         }
-        let keys = if view.menu.naming.is_some() {
-            "TYPE A NAME: A-Z 0-9 -   ENTER: SEND   ESC: CANCEL"
+        if view.menu.naming.is_some() {
+            spawn_keyboard(root);
+            hint(
+                root,
+                "TYPE A NAME: A-Z 0-9 -   ENTER: SEND   ESC: CANCEL",
+                "TAP THE KEYS. OK SENDS, BACK CANCELS.",
+            );
         } else {
-            "LEFT/RIGHT: STAGE   ENTER: POST YOUR BEST   ESC: BACK"
-        };
-        hint(root, keys);
+            for b in [&BOARD_PREV, &BOARD_NEXT, &BOARD_BACK, &BOARD_POST] {
+                button(root, b);
+            }
+            hint(
+                root,
+                "LEFT/RIGHT: STAGE   ENTER: POST YOUR BEST   ESC: BACK",
+                "",
+            );
+        }
+    });
+}
+
+/// The screen keyboard for touch players, over the lower board rows (`flow::hits`).
+fn spawn_keyboard(root: &mut ChildSpawnerCommands) {
+    let panel = keyboard_panel();
+    root.spawn((
+        TouchOnly,
+        Sprite::from_color(palette::CHARCOAL, panel.half * 2.0),
+        Transform::from_translation(panel.center.extend(3.0)),
+        Visibility::default(),
+    ))
+    .with_children(|keys| {
+        for (cap, at) in keyboard() {
+            // Relative to the panel, in front of it.
+            let at = (at - panel.center).extend(1.0);
+            keys.spawn((
+                Sprite::from_color(palette::STONE, KEY_SIZE),
+                Transform::from_translation(at),
+                children![(
+                    PixelText::new(cap.label(), 1, palette::SHEEP_WHITE),
+                    Anchor::CENTER,
+                    Transform::from_xyz(0.0, 0.0, 1.0),
+                )],
+            ));
+        }
     });
 }
 

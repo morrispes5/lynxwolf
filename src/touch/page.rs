@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use bevy::window::{PrimaryWindow, WindowFocused, WindowOccluded};
 
 use super::{InputDevice, ScreenSpace, TouchRead, controls_live};
-use crate::flow::{Overlay, PlayPhase};
+use crate::flow::{FullscreenRequest, Overlay, PlayPhase};
 use crate::player::input::InputState;
 
 /// True while a touch player holds the phone upright. A running stage pauses and the
@@ -29,8 +29,34 @@ pub(super) fn plugin(app: &mut App) {
             PreUpdate,
             read_mouse.in_set(TouchRead).after(super::read_touches),
         )
-        .add_systems(Update, pause_when_away);
+        .add_message::<FullscreenRequest>()
+        .add_systems(Update, (pause_when_away, ask_for_fullscreen));
 }
+
+/// Browsers only allow fullscreen from inside a tap or key handler, and the game reads input
+/// a frame later. So the game raises a flag on the page, and `index.html` goes fullscreen
+/// (and locks landscape) on the next tap, which is the end of the same tap on the menu.
+fn ask_for_fullscreen(mut requests: MessageReader<FullscreenRequest>) {
+    if requests.read().count() > 0 {
+        raise_fullscreen_flag();
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn raise_fullscreen_flag() {
+    use web_sys::js_sys::Reflect;
+    use web_sys::wasm_bindgen::JsValue;
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let key = JsValue::from_str("lynxwolfWantsFullscreen");
+    if let Err(err) = Reflect::set(&window, &key, &JsValue::TRUE) {
+        warn!("fullscreen flag not set: {err:?}");
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn raise_fullscreen_flag() {}
 
 /// The device to assume before the first input: touch on a phone or tablet, so the title
 /// already shows touch prompts. Asks the browser whether the main pointer is coarse (a

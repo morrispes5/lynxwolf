@@ -4,6 +4,7 @@
 
 use bevy::prelude::*;
 
+use super::hits::settings_row_at;
 use super::{Overlay, clear_presses};
 use crate::audio::{Cue, Sfx};
 use crate::player::input::InputState;
@@ -66,6 +67,27 @@ fn settings_menu(
     mut sfx: MessageWriter<Sfx>,
 ) {
     let key = input.key_pressed.take();
+    // A tap on a row selects it and acts at once: the left half of a value is less, the
+    // right half more. While a key is awaited, any tap keeps the old key.
+    let mut tapped_side = 0;
+    if let Some(at) = input.tap.take() {
+        if menu.waiting.is_some() {
+            menu.waiting = None;
+            menu.refused = false;
+            return;
+        }
+        if let Some((i, side)) = settings_row_at(SETTINGS_ROWS.len(), at) {
+            if menu.cursor != i {
+                menu.cursor = i;
+            }
+            match SETTINGS_ROWS.get(i) {
+                Some(SettingsRow::Volume | SettingsRow::Music | SettingsRow::Shake) => {
+                    tapped_side = side;
+                }
+                _ => input.confirm_pressed = true,
+            }
+        }
+    }
     if let Some(action) = menu.waiting {
         // The key also shows up as a confirm, a move, or a jump. It is only the new key.
         input.clear_presses();
@@ -89,7 +111,10 @@ fn settings_menu(
         overlay.set(Overlay::None);
         return;
     }
-    let nav = std::mem::take(&mut input.nav);
+    let mut nav = std::mem::take(&mut input.nav);
+    if tapped_side != 0 {
+        nav = IVec2::new(tapped_side, 0);
+    }
     let moved = super::menus::step_list(menu.cursor, nav.y, SETTINGS_ROWS.len());
     if moved != menu.cursor {
         menu.cursor = moved;
