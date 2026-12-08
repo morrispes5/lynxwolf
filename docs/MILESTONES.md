@@ -21,7 +21,7 @@ Tasks:
 - [x] Placeholder wolf sprite (a grey rectangle is fine at this stage)
 - [x] GitHub Actions: `fmt`, `clippy`, `test`, WASM build (see [DEPLOYMENT.md](./DEPLOYMENT.md)) (green on PR #1)
 - [x] Cloudflare Pages project connected, preview deploys working (project created by CI on 6 Dec 2026)
-- [ ] Production deploy live at https://lynxwolf.pages.dev (happens on the first merge to `main`)
+- [x] Production deploy live at https://lynxwolf.pages.dev (confirmed in the owner's browser on 7 Dec 2026)
 - [x] Measure WASM size and record in [TECH_STACK.md](./TECH_STACK.md)
 
 **Done when:** the wolf can run and jump on a test level, the CI is green, and the live URL works in Chrome.
@@ -76,7 +76,7 @@ Tasks:
 - [x] Replace placeholder art with pixel art (CC0 or own), including the wolf, sheep, tiles, and fog layers (flame jets, wind, and fog zones stay drawn as shapes)
 - [x] Wolf-head logo on the title screen
 - [x] SFX with jsfxr (jump, death, pickup, sheep trick, stage clear): a jsfxr-style synth in `src/audio/synth.rs` generates every sound, plus trap warnings and menu sounds
-- [ ] Background loop, optional (CC0 or original only): not in v1 (PRD open question 3)
+- [x] Background loop, optional (CC0 or original only): moved to M6, where the owner asked for music (7 Dec 2026)
 - [x] Title screen, pause menu, settings (volume, key remap; also screen shake)
 - [x] Full browser save (save version and migration stub): save version 2 adds settings, v1 saves are migrated
 - [x] Telegraph pass on every trap: add a visual or sound hint where missing (audit table in GAME_DESIGN 7.5; every kind had a visual hint, M4 added the sounds)
@@ -106,7 +106,27 @@ Tasks:
 
 **Done when:** a score posted from the game shows up on the board, and the game still runs offline.
 
-**Status (7 Dec 2026):** the "Done when" line was checked locally, not yet in production. A release build pointed at `wrangler dev` (local D1) in headless Chromium posted a stage 1 clear, the board showed it at rank 2, and the save kept the nickname. With the API stopped, the board showed "COULD NOT REACH THE BOARD", the post failed with the same line, and the stage still played. The production check waits for the owner's Cloudflare and GitHub setup in [DEPLOYMENT.md](./DEPLOYMENT.md) section 9.
+**Status (7 Dec 2026): done.** Live at `https://lynxwolf-api.morrispes5.workers.dev`. In production, stage 1 was cleared on https://lynxwolf.pages.dev (0 deaths, 0:12.41), posted as `MORRIS`, and shown at rank 1 in amber. That clear was played by an agent with timed key presses on the owner's computer, so it is a scripted run, not a human one. Review fixes after go-live: PRs #12 (API write quota, ban in the write) and #13 (client).
+
+Earlier, the "Done when" line was checked locally. A release build pointed at `wrangler dev` (local D1) in headless Chromium posted a stage 1 clear, the board showed it at rank 2, and the save kept the nickname. With the API stopped, the board showed "COULD NOT REACH THE BOARD", the post failed with the same line, and the stage still played. The production check waits for the owner's Cloudflare and GitHub setup in [DEPLOYMENT.md](./DEPLOYMENT.md) section 9.
+
+---
+
+## M6: Atmosphere (music and supporting art)
+
+**Goal:** the game feels more alive: music, small animations, and expressive art, without new downloads or third-party risk.
+
+Owner's wishes (7 Dec 2026): varied background music, more 2D art and supporting assets, more creative stages. Starting point: the art and music pack Codex made in PR #11 (merged 7 Dec 2026: art in `assets/art/expressions/`, ten audio files in `assets/audio/` as a source library). Rules for this milestone: every asset is original or CC0 and listed in `assets/CREDITS.md`; game code stays Rust (no music player in `index.html` JS, no Python in the build); keep the bundle small (no new large audio files in git, none in the download).
+
+Tasks:
+- [x] Background theme: the original D-minor loop from PR #11, rendered at startup in Rust (`src/audio/music.rs`) instead of the 2.9 MB WAV and the JS player PR #11 shipped (both removed from the build). It follows the volume setting
+- [x] Checkpoint sparkle and win screen portraits (PR #11, `assets/art/expressions/`; the stage 10 win screen is not checked in a browser yet)
+- [ ] Separate music and sound volumes in Settings (save v4), as GAME_DESIGN section 12 asks
+- [ ] Music variety: a second theme for later stages, or a short clear sting. Original and generated in code, or CC0 compressed to under 600 KB each, with each license checked by the owner on its OpenGameArt page
+- [ ] Use the rest of the PR #11 art: wolf chomp, sheep bleat, landing dust, icons
+- [ ] More creative stages: ideas from the owner's local playtest (HANDOFF section 2)
+
+**Done when:** the owner plays the production build with sound on and finds the music and new art fit, and `assets/CREDITS.md` lists every new asset.
 
 ---
 

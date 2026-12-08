@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lynxwolf</title>
     <link data-trunk rel="copy-file" href="favicon.svg" />
-    <link data-trunk rel="copy-file" href="assets/audio/lynxwolf-main-theme.wav" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link data-trunk rel="rust" data-bin="lynxwolf" data-wasm-opt="z"
       data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue" />
@@ -57,24 +56,6 @@
           const audio = window.lynxwolfAudio;
           if (audio && audio.state === "suspended") audio.resume();
         }, { capture: true });
-      }
-      // Keep music outside the WASM payload and defer fetching it until the player starts.
-      // Starting inside the gesture handler satisfies browser autoplay policies.
-      const music = new Audio();
-      music.loop = true;
-      music.preload = "none";
-      music.volume = 0.22;
-      window.lynxwolfMusic = music;
-      const startMusic = () => {
-        if (!music.src) music.src = "./lynxwolf-main-theme.wav";
-        music.play().then(() => {
-          removeEventListener("keydown", startMusic, true);
-          removeEventListener("pointerdown", startMusic, true);
-          removeEventListener("touchstart", startMusic, true);
-        }).catch(() => {});
-      };
-      for (const type of ["keydown", "pointerdown", "touchstart"]) {
-        addEventListener(type, startMusic, { capture: true });
       }
     </script>
   </body>

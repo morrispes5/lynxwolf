@@ -21,7 +21,7 @@ Halaman sumber OGA mencantumkan CC0 untuk masing-masing unduhan. Tautan mengarah
 
 ## Implementasi game
 
-`work/assets-m5/index.html` menautkan satu file utama via `copy-file`. Browser mengunduh dan mulai memutarnya pada input pertama (patuh kebijakan autoplay); `preload="none"` menunda fetch sampai pemain mulai. Track di-loop. Volume musik mengikuti pengaturan volume pemain dengan gain maksimum 0,22. Cue pilihan lain tetap berada di folder paket ini untuk playtest/pemilihan berikutnya dan tidak menambah beban load game.
+The game does not ship these files. The main theme is rendered in Rust at startup (`src/audio/music.rs`, a port of `generate_theme.py` with its stacked-melody bug fixed) and follows the player's volume setting. The JS player and the WAV copy that this pack first added to `index.html` were removed, so only one theme plays. The other cues stay here as candidates for later (M6 in `docs/MILESTONES.md`).
 
 ## Verifikasi lokal
 

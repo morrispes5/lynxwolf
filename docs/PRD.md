@@ -109,7 +109,7 @@ These are targets, not promises. Playtest numbers will decide if stages are too 
 
 1. Confirm the name stays "Lynxwolf" for store/branding purposes (no trademark check done yet).
 2. Target stage length and difficulty curve: confirm after the first playable stage.
-3. Do we want background music in v1, or SFX only?
+3. Do we want background music in v1, or SFX only? Answered 7 Dec 2026: the owner wants music, planned in M6 ([MILESTONES.md](./MILESTONES.md)).
 
 ## 13. Milestones
 

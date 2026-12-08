@@ -5,14 +5,16 @@ use web_sys::js_sys::Reflect;
 use web_sys::wasm_bindgen::JsValue;
 use web_sys::{AudioBuffer, AudioContext, AudioContextState, GainNode};
 
-use super::Cue;
 use super::synth::{SAMPLE_RATE, render, voice};
+use super::{Cue, music};
 
 /// The browser's audio context, one master volume, and every cue rendered into a buffer.
 /// WebAudio objects are not `Send`, so this is a non-send resource.
 pub struct WebAudio {
     ctx: AudioContext,
     master: GainNode,
+    /// The theme's own volume, so effects and music can sit at different levels.
+    music: GainNode,
     /// Indexed by `Cue as usize` (the order of [`Cue::ALL`]).
     buffers: Vec<AudioBuffer>,
 }
@@ -38,6 +40,7 @@ impl WebAudio {
             buffer.copy_to_channel(&samples, 0)?;
             buffers.push(buffer);
         }
+        let music = start_music(&ctx)?;
         // index.html resumes this context from inside the first key or pointer handler,
         // which is when browsers allow sound to start.
         if let Some(window) = web_sys::window() {
@@ -46,8 +49,14 @@ impl WebAudio {
         Ok(Self {
             ctx,
             master,
+            music,
             buffers,
         })
+    }
+
+    /// Sets the theme's volume (0.0 to 1.0).
+    pub fn set_music_gain(&self, gain: f32) {
+        self.music.gain().set_value(gain);
     }
 
     /// Plays `cue` at `gain` (0.0 to 1.0).
@@ -75,17 +84,19 @@ impl WebAudio {
     }
 }
 
-/// Keeps the separately loaded title/level music at the same user volume setting.
-pub fn set_music_gain(gain: f32) {
-    let Some(window) = web_sys::window() else {
-        return;
-    };
-    let Ok(music) = Reflect::get(&window, &JsValue::from_str("lynxwolfMusic")) else {
-        return;
-    };
-    let _ = Reflect::set(
-        &music,
-        &JsValue::from_str("volume"),
-        &JsValue::from_f64((gain.clamp(0.0, 1.0) * 0.22) as f64),
-    );
+/// Renders the theme and starts it looping, silent until the music volume is set. The context
+/// starts suspended, so nothing is heard before the first key or click resumes it.
+fn start_music(ctx: &AudioContext) -> Result<GainNode, JsValue> {
+    let gain = ctx.create_gain()?;
+    gain.gain().set_value(0.0);
+    gain.connect_with_audio_node(&ctx.destination())?;
+    let samples = music::render();
+    let buffer = ctx.create_buffer(1, samples.len() as u32, SAMPLE_RATE as f32)?;
+    buffer.copy_to_channel(&samples, 0)?;
+    let source = ctx.create_buffer_source()?;
+    source.set_buffer(Some(&buffer));
+    source.set_loop(true);
+    source.connect_with_audio_node(&gain)?;
+    source.start()?;
+    Ok(gain)
 }
