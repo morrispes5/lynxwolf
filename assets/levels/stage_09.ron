@@ -40,4 +40,20 @@ LevelData(
         (kind: FakeCheckpoint(), at: (81, 13), telegraph: Subtle),
         (kind: DecoySheep(), at: (88, 13), telegraph: Clear),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Grass, at: (1, 14)),
+        (kind: Mushrooms, at: (9, 14)),
+        (kind: Grass, at: (15, 13)),
+        (kind: Rock, at: (21, 13)),
+        (kind: Grass, at: (36, 13)),
+        (kind: Rock, at: (40, 13)),
+        (kind: Owl, at: (48, 13)),
+        (kind: Rock, at: (53, 13)),
+        (kind: Rock, at: (59, 13)),
+        (kind: Grass, at: (64, 13)),
+        (kind: Grass, at: (79, 13)),
+        (kind: Rock, at: (86, 13)),
+        (kind: Rock, at: (91, 13)),
+    ],
 )

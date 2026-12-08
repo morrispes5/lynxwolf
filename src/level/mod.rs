@@ -4,6 +4,7 @@
 pub mod ascii;
 pub mod checkpoint;
 pub mod data;
+pub mod decor;
 pub mod library;
 pub mod markers;
 mod spawn;

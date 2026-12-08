@@ -89,3 +89,15 @@ fn stages_six_to_ten_play_the_hollow_theme() {
         assert_eq!(level.data.music, expected, "{file}");
     }
 }
+
+#[test]
+fn every_stage_has_scenery_and_at_most_one_owl() {
+    use lynxwolf::level::decor::DecorKind;
+    for (file, text) in LEVEL_FILES.iter().filter(|(n, _)| n.starts_with("stage_")) {
+        let level = parse_level(text).unwrap_or_else(|err| panic!("{file}: {err}"));
+        let decor = &level.data.decor;
+        assert!(decor.len() >= 5, "{file}: only {} props", decor.len());
+        let owls = decor.iter().filter(|d| d.kind == DecorKind::Owl).count();
+        assert!(owls <= 1, "{file}: {owls} owls");
+    }
+}

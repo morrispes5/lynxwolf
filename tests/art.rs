@@ -7,6 +7,7 @@ use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
 
 use lynxwolf::art::ArtPlugin;
+use lynxwolf::level::decor::Decor;
 use lynxwolf::level::{Ground, LEVEL_FILES};
 use lynxwolf::player::Player;
 use lynxwolf::traps::Trap;
@@ -111,4 +112,19 @@ fn traps_wear_their_art() {
     // The lab's crate, fangs, gate, ghosts, log, bale, decoy and skin. Flame, wind and
     // fog stay shapes; fake flags and fake ground are drawn by other parts.
     assert_eq!(drawn, 8);
+}
+
+#[test]
+fn every_prop_is_drawn_standing_on_its_tile() {
+    for (file, _) in LEVEL_FILES {
+        let mut app = dressed_app(file);
+        let world = app.world_mut();
+        let mut props = world.query::<(&Decor, &Transform, Option<&Sprite>)>();
+        for (decor, transform, sprite) in props.iter(world) {
+            let sprite = sprite.unwrap_or_else(|| panic!("{file}: {decor:?} has no sprite"));
+            assert_ne!(sprite.image, Handle::default(), "{file}: {decor:?}");
+            // Feet on the top edge of a ground tile.
+            assert_eq!(transform.translation.y % 16.0, 0.0, "{file}: {decor:?}");
+        }
+    }
 }

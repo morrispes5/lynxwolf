@@ -52,4 +52,22 @@ LevelData(
         (kind: FakeCheckpoint(), at: (100, 14), telegraph: Clear),
         (kind: CeilingFangs(), at: (110, 10), telegraph: Clear),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Grass, at: (4, 14)),
+        (kind: Rock, at: (17, 14)),
+        (kind: Fern, at: (24, 14)),
+        (kind: Mushrooms, at: (32, 10)),
+        (kind: Grass, at: (39, 14)),
+        (kind: Fern, at: (43, 14)),
+        (kind: Grass, at: (48, 14)),
+        (kind: Owl, at: (72, 14)),
+        (kind: Grass, at: (80, 14)),
+        (kind: Mushrooms, at: (90, 14)),
+        (kind: Grass, at: (102, 14)),
+        (kind: Grass, at: (106, 7)),
+        (kind: Stump, at: (113, 7)),
+        (kind: Fern, at: (119, 14)),
+        (kind: Grass, at: (125, 14)),
+    ],
 )

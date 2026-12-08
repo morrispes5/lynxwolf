@@ -37,4 +37,18 @@ LevelData(
         (kind: TrollPlatform(path_tiles: 8), at: (35, 15), width: 2, telegraph: Subtle),
         (kind: FogInverter(), at: (70, 14), width: 6, telegraph: Clear),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Grass, at: (1, 14)),
+        (kind: Grass, at: (8, 14)),
+        (kind: Fern, at: (20, 14)),
+        (kind: Stump, at: (33, 14)),
+        (kind: Rock, at: (47, 14)),
+        (kind: Owl, at: (52, 14)),
+        (kind: Fern, at: (59, 14)),
+        (kind: Grass, at: (63, 14)),
+        (kind: Mushrooms, at: (68, 14)),
+        (kind: Grass, at: (77, 14)),
+        (kind: Rock, at: (84, 14)),
+    ],
 )

@@ -26,6 +26,7 @@ use std::fmt;
 use serde::Deserialize;
 
 use super::ascii::{self, AsciiLevel};
+use super::decor::DecorDef;
 use crate::sheep::ai::SheepKind;
 use crate::traps::kinds::{ResetRule, Telegraph, TrapKind};
 
@@ -45,6 +46,9 @@ pub struct LevelData {
     /// Background theme while this stage is played.
     #[serde(default)]
     pub music: Music,
+    /// Scenery props (no collision), see [`super::decor`].
+    #[serde(default)]
+    pub decor: Vec<DecorDef>,
 }
 
 /// Which background theme a stage plays (`crate::audio::music` has the tunes).

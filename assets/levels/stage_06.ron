@@ -41,4 +41,17 @@ LevelData(
         (kind: FlameJet(offset_s: 1.2), at: (70, 14), telegraph: Clear),
         (kind: WindGust(force: -50.0, height: 3, offset_s: 1.5), at: (56, 14), width: 22, telegraph: Clear),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Fern, at: (3, 14)),
+        (kind: Mushrooms, at: (10, 14)),
+        (kind: Stump, at: (18, 14)),
+        (kind: Fern, at: (23, 14)),
+        (kind: Fern, at: (29, 14)),
+        (kind: Owl, at: (33, 14)),
+        (kind: Fern, at: (37, 14)),
+        (kind: Grass, at: (48, 14)),
+        (kind: Mushrooms, at: (53, 14)),
+        (kind: Rock, at: (79, 14)),
+    ],
 )

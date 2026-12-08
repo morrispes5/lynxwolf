@@ -4,13 +4,13 @@ Every third-party asset kept in this repository is listed here with its author, 
 and license. Only CC0 or original assets are allowed (see `CLAUDE.md`).
 
 The audio files in `assets/audio/` (Codex's pack, PR #11) are a source library: the game
-ships none of them. The background theme is rendered in code (`src/audio/music.rs`); the
+ships none of them. The background theme is rendered in code (`src/audio/music/`); the
 other tracks are candidates for M6. The OpenGameArt licenses below were recorded by Codex
 from each page and have not been re-checked since; check a page again before a track ships.
 
 | File | Author | Source | License |
 |------|--------|--------|---------|
-| `assets/audio/lynxwolf-main-theme.wav` | Original composition for Lynxwolf (Codex) | `assets/audio/generate_theme.py`; the game plays the Rust port in `src/audio/music.rs` | CC0 1.0 / public domain |
+| `assets/audio/lynxwolf-main-theme.wav` | Original composition for Lynxwolf (Codex) | `assets/audio/generate_theme.py`; the game plays the Rust port in `src/audio/music/` | CC0 1.0 / public domain |
 | `assets/audio/lynxwolf-clear-sting.wav` | Original composition for Lynxwolf | `assets/audio/generate_clear_sting.py` | CC0 1.0 / public domain |
 | `assets/audio/platformer_0.ogg` | Louswan, “Overworld Theme” | [OpenGameArt](https://opengameart.org/content/overworld-theme-0) | CC0 |
 | `assets/audio/invincible.ogg` | Zane Little Music, “Invincibility [Loop]” | [OpenGameArt](https://opengameart.org/content/invincibility-loop) | CC0 |
@@ -27,6 +27,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Wolf, sheep, ground tiles, trap images and the wolf-head logo: `assets/art/*.pix`,
   pixel art drawn as text for Lynxwolf (original). The tile, trap and logo sheets were laid
   out by small scripts once, then kept and edited as data.
+- Scenery props (grass, fern, rock, mushrooms, stump, owl): `assets/art/decor.pix`, drawn as
+  text for Lynxwolf in M7 (original).
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers
   written for Lynxwolf (original).
@@ -34,6 +36,6 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   checkpoint sparkle, chomp accent): `assets/art/expressions/*.pix`, with PNG and SVG exports
   and `preview.png`, drawn for Lynxwolf by Codex in PR #11 (original).
 - Background theme: an eight-bar loop composed for Lynxwolf by Codex as a generator script
-  in PR #11 (original), ported to `src/audio/music.rs` and rendered at startup.
+  in PR #11 (original), ported to `src/audio/music/` and rendered at startup.
 - Night sky and pine forest backdrop: generated at startup from a fixed seed in
   `src/art/forest.rs` (original).
