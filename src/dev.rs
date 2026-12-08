@@ -1,8 +1,11 @@
-//! Developer shortcuts (`Tab` skips to the next level file, ignoring locks).
+//! Developer shortcuts (`Tab` skips to the next level file, ignoring locks) and the frame
+//! rate readout.
 //!
 //! Players can not skip stages, so the shortcuts are off in release builds. They are on in
 //! debug builds (`cargo run`, `trunk serve`, tests), and on the web when the page address
 //! has `?playtest`, so a playtester on the preview deploy can move past a stuck stage.
+//!
+//! `?fps` in the page address shows the frame rate in a corner (M7: measuring on a phone).
 
 use bevy::prelude::*;
 
@@ -16,23 +19,42 @@ impl Default for DevShortcuts {
     }
 }
 
+/// Whether the frame rate readout is on (`?fps`).
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ShowFps(pub bool);
+
+impl Default for ShowFps {
+    fn default() -> Self {
+        Self(page_has_flag("fps"))
+    }
+}
+
 /// True when a query string (`?a&b=1`) has a bare `playtest` flag or `playtest=1`.
 pub fn query_has_playtest(query: &str) -> bool {
+    query_has_flag(query, "playtest")
+}
+
+/// True when a query string has a bare `flag` or `flag=1`.
+pub fn query_has_flag(query: &str, flag: &str) -> bool {
     query
         .trim_start_matches('?')
         .split('&')
-        .any(|part| part == "playtest" || part == "playtest=1")
+        .any(|part| part == flag || part.strip_prefix(flag) == Some("=1"))
+}
+
+fn page_asks_for_playtest() -> bool {
+    page_has_flag("playtest")
 }
 
 #[cfg(target_arch = "wasm32")]
-fn page_asks_for_playtest() -> bool {
+fn page_has_flag(flag: &str) -> bool {
     web_sys::window()
         .and_then(|w| w.location().search().ok())
-        .is_some_and(|q| query_has_playtest(&q))
+        .is_some_and(|q| query_has_flag(&q, flag))
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn page_asks_for_playtest() -> bool {
+fn page_has_flag(_flag: &str) -> bool {
     false
 }
 
@@ -46,6 +68,8 @@ mod tests {
         assert!(query_has_playtest("?x=2&playtest=1"));
         assert!(!query_has_playtest("?playtesting"));
         assert!(!query_has_playtest(""));
+        assert!(query_has_flag("?playtest&fps", "fps"));
+        assert!(!query_has_flag("?fpsx", "fps"));
     }
 
     #[test]

@@ -1,13 +1,16 @@
 //! `UiPlugin`: on-screen text drawn with our bitmap font, the in-game HUD, and the menus
-//! (stage select and win screen in `menu`, title, pause, and settings in `screens`).
+//! (stage select and win screen in `menu`, title, pause, and settings in `screens`), and the
+//! touch controls (`touch_view`).
 
 mod board_view;
 pub mod font;
+mod fps;
 pub mod hud;
 pub mod menu;
 pub mod screens;
 mod settings_view;
 pub mod text;
+pub mod touch_view;
 
 use bevy::prelude::*;
 
@@ -23,6 +26,8 @@ impl Plugin for UiPlugin {
             menu::MenuPlugin,
             screens::ScreensPlugin,
             board_view::BoardViewPlugin,
+            touch_view::TouchViewPlugin,
+            fps::FpsPlugin,
         ));
     }
 }

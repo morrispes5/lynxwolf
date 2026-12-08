@@ -16,6 +16,7 @@ use crate::run::{StageRun, format_time};
 use crate::sheep::StageCleared;
 use crate::ui::font::{GLYPH_HEIGHT, SKULL};
 use crate::ui::text::PixelText;
+use crate::ui::touch_view::KeyboardOnly;
 
 /// Gap between the screen edge and the HUD, in px.
 const MARGIN: f32 = 6.0;
@@ -111,7 +112,9 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                 ),
                 // GAME_DESIGN 10: the pause control sits top-right. Restart lives in the
                 // pause menu, so it is not hit by accident.
+                // Touch players get the pause button instead (`touch_view`).
                 (
+                    KeyboardOnly,
                     PixelText::new("ESC: PAUSE", 1, palette::WOLF_GREY),
                     Anchor::TOP_RIGHT,
                     Transform::from_xyz(-left, top, 0.0),

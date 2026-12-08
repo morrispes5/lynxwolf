@@ -6,6 +6,15 @@ use bevy::prelude::*;
 
 use crate::settings::{Action, Settings};
 
+/// The device the player used last: prompts and the on-screen controls follow it. Set by
+/// `crate::touch` (a touch switches to `Touch`, any key back to `Keyboard`).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum InputDevice {
+    #[default]
+    Keyboard,
+    Touch,
+}
+
 /// Player intent for the current frame.
 #[derive(Resource, Clone, Copy, Debug, Default)]
 pub struct InputState {
@@ -30,11 +39,17 @@ pub struct InputState {
     pub back_pressed: bool,
     /// Leaderboard key (`L`) was pressed. Only the stage select acts on it.
     pub board_pressed: bool,
+    /// Where the screen was tapped (touch or mouse), in screen space (`crate::touch`):
+    /// game px from the window's center, y up. Menus read it; a running stage does not.
+    pub tap: Option<Vec2>,
     /// First key pressed since the settings screen last read it, for key remapping.
     pub key_pressed: Option<KeyCode>,
-    /// Running stays off until both run keys are up. Set when a stage starts, so a key
-    /// still held from the last stage (or a menu) does not walk the wolf into the first trap.
+    /// Running stays off until both run keys are up and the touch stick is centered. Set
+    /// when a stage starts, so a key or a thumb still held from the last stage (or a menu)
+    /// does not walk the wolf into the first trap.
     pub run_held_off: bool,
+    /// Direction of the on-screen stick (`crate::touch`) last frame: -1, 0 or 1.
+    pub stick_axis: f32,
 }
 
 impl InputState {
@@ -48,6 +63,7 @@ impl InputState {
         self.confirm_pressed = false;
         self.back_pressed = false;
         self.board_pressed = false;
+        self.tap = None;
         self.key_pressed = None;
     }
 }
@@ -70,7 +86,7 @@ pub fn read_keyboard(
     let jump_keys = [KeyCode::ArrowUp, bound.key(Action::Jump)];
     let left = keys.any_pressed(left_keys);
     let right = keys.any_pressed(right_keys);
-    if input.run_held_off && !left && !right {
+    if input.run_held_off && !left && !right && input.stick_axis == 0.0 {
         input.run_held_off = false;
     }
     input.axis = match (left, right) {

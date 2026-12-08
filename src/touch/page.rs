@@ -1,0 +1,105 @@
+//! The page around the game on a phone: the first device guess, the "turn your phone"
+//! rule, and pausing when the player leaves the tab (ROADMAP 3.4).
+
+use bevy::prelude::*;
+use bevy::window::{PrimaryWindow, WindowFocused, WindowOccluded};
+
+use super::{InputDevice, ScreenSpace, TouchRead, controls_live};
+use crate::flow::{Overlay, PlayPhase};
+use crate::player::input::InputState;
+
+/// True while a touch player holds the phone upright. A running stage pauses and the
+/// screen asks to turn the phone; touches do nothing until it is turned.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Portrait(pub bool);
+
+pub(super) fn plugin(app: &mut App) {
+    // Both are registered by the window plugin; added here too so headless tests (no
+    // window) can run these systems. Adding a message twice is safe.
+    app.add_message::<WindowFocused>()
+        .add_message::<WindowOccluded>()
+        .add_systems(
+            PreUpdate,
+            watch_portrait
+                .in_set(TouchRead)
+                .after(super::note_keyboard)
+                .before(super::read_touches),
+        )
+        .add_systems(
+            PreUpdate,
+            read_mouse.in_set(TouchRead).after(super::read_touches),
+        )
+        .add_systems(Update, pause_when_away);
+}
+
+/// The device to assume before the first input: touch on a phone or tablet, so the title
+/// already shows touch prompts. Asks the browser whether the main pointer is coarse (a
+/// finger), which is a capability query, not user-agent sniffing.
+pub(super) fn first_device() -> InputDevice {
+    if coarse_pointer() {
+        InputDevice::Touch
+    } else {
+        InputDevice::Keyboard
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn coarse_pointer() -> bool {
+    web_sys::window()
+        .and_then(|w| w.match_media("(pointer: coarse)").ok().flatten())
+        .is_some_and(|q| q.matches())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn coarse_pointer() -> bool {
+    false
+}
+
+fn watch_portrait(
+    space: Res<ScreenSpace>,
+    device: Res<InputDevice>,
+    mut portrait: ResMut<Portrait>,
+) {
+    let upright = *device == InputDevice::Touch && space.is_portrait();
+    portrait.set_if_neq(Portrait(upright));
+}
+
+/// A left click outside a running stage is a tap, so the menus work with a mouse too.
+/// It does not switch [`InputDevice`]: a mouse comes with a keyboard.
+fn read_mouse(
+    buttons: Option<Res<ButtonInput<MouseButton>>>,
+    windows: Query<&Window, With<PrimaryWindow>>,
+    space: Res<ScreenSpace>,
+    phase: Option<Res<State<PlayPhase>>>,
+    overlay: Option<Res<State<Overlay>>>,
+    mut input: ResMut<InputState>,
+) {
+    if !buttons.is_some_and(|b| b.just_pressed(MouseButton::Left)) {
+        return;
+    }
+    if controls_live(phase.as_deref(), overlay.as_deref()) {
+        return;
+    }
+    if let Some(at) = windows.single().ok().and_then(Window::cursor_position) {
+        input.tap = Some(space.to_screen(at));
+    }
+}
+
+/// Pauses a running stage when the page goes into the background (a call, another app,
+/// another tab) or the phone is turned upright, so neither costs a death.
+fn pause_when_away(
+    mut focus: MessageReader<WindowFocused>,
+    mut occluded: MessageReader<WindowOccluded>,
+    portrait: Res<Portrait>,
+    phase: Option<Res<State<PlayPhase>>>,
+    next: Option<ResMut<NextState<PlayPhase>>>,
+) {
+    let left = focus.read().any(|f| !f.focused) | occluded.read().any(|o| o.occluded);
+    let running = phase.is_some_and(|p| *p.get() == PlayPhase::Running);
+    if running
+        && (left || portrait.0)
+        && let Some(mut next) = next
+    {
+        next.set(PlayPhase::Paused);
+    }
+}
