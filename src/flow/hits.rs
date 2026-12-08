@@ -69,9 +69,9 @@ pub fn list_row_at(top: f32, len: usize, at: Vec2) -> Option<usize> {
 /// Labels start this far left of the center, values end this far right.
 pub const SETTINGS_PANEL_HALF: f32 = 110.0;
 /// Center of the first settings row.
-pub const SETTINGS_TOP: f32 = 56.0;
+pub const SETTINGS_TOP: f32 = 68.0;
 /// Distance between two settings rows.
-pub const SETTINGS_STEP: f32 = 20.0;
+pub const SETTINGS_STEP: f32 = 16.0;
 
 pub fn settings_row_y(i: usize) -> f32 {
     SETTINGS_TOP - i as f32 * SETTINGS_STEP
@@ -213,9 +213,9 @@ mod tests {
 
     #[test]
     fn settings_rows_know_their_halves() {
-        assert_eq!(settings_row_at(7, Vec2::new(-50.0, 56.0)), Some((0, -1)));
-        assert_eq!(settings_row_at(7, Vec2::new(50.0, 36.0)), Some((1, 1)));
-        assert_eq!(settings_row_at(7, Vec2::new(150.0, 36.0)), None);
+        assert_eq!(settings_row_at(11, Vec2::new(-50.0, 68.0)), Some((0, -1)));
+        assert_eq!(settings_row_at(11, Vec2::new(50.0, 52.0)), Some((1, 1)));
+        assert_eq!(settings_row_at(11, Vec2::new(150.0, 52.0)), None);
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # Handoff: project state for the next session
 
-Snapshot: 8 December 2026, written in PR #20 (merged after #18 and #19, all three at the owner's request). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. The owner planned what comes next on 8 Dec 2026: M7 to M12 are in [MILESTONES.md](./MILESTONES.md), with the design in [ROADMAP.md](./ROADMAP.md). **Next: M7, the game in Chrome on Android with an analog stick.** First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
+Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR). M5 is live. M6 (music and art) is merged and deployed; what is left of it is the owner's listening check. **M7 (the game in Chrome on Android) is built and merged (#21 to #23)**; what is left is the owner's check on a real phone and the FILL SCREEN decision (section 2, item 0). The plan for M7 to M12 is in [MILESTONES.md](./MILESTONES.md), with the design in [ROADMAP.md](./ROADMAP.md). **Next after the phone check: M8 (stage moods).** First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
 ## 1. Where the project is
 
@@ -11,13 +11,15 @@ Snapshot: 8 December 2026, written in PR #20 (merged after #18 and #19, all thre
 | M3 10 stages, death counter, save | Done. Two agent playtest rounds on 2026-12-06. |
 | M4 Polish | Built, except the optional background music. **Not "done"** until its "Done when" is checked: a first-time human playtester finishes the game without help. |
 | M5 Leaderboard (optional) | **Done and live** (7 Dec 2026). API at `https://lynxwolf-api.morrispes5.workers.dev` (Rust Worker on D1), board on `L` in stage select. Checked in production: a stage 1 clear posted as `MORRIS` shows at rank 1. That run was scripted by an agent (timed key presses), not played by a human. |
-| M6 Atmosphere | **Merged and deployed** (8 Dec 2026): #14 theme rendered in Rust (and the JS player from #11 removed), #15 separate SOUND and MUSIC volumes (save v4), #16 the rest of the #11 art (landing dust, chomp, bleat, icons), #17 second theme `Hollow` for stages 6 to 10. Left: the "Done when" (the owner listens and looks; the owner said on 8 Dec 2026 they will listen later). "More creative stages" was reframed by the owner on 8 Dec 2026 as more supporting art (section 2, item 0). |
-| M7 Mobile web (Android browser) | **Next, not started.** Floating analog stick, jump button, tappable menus, in-game nickname keyboard, fullscreen in landscape. Start with the FPS spike on the owner's phone (ROADMAP 3.7). |
+| M6 Atmosphere | **Merged and deployed** (8 Dec 2026): #14 theme rendered in Rust (and the JS player from #11 removed), #15 separate SOUND and MUSIC volumes (save v4), #16 the rest of the #11 art (landing dust, chomp, bleat, icons), #17 second theme `Hollow` for stages 6 to 10. Left: the "Done when" (the owner listens and looks; the owner said on 8 Dec 2026 they will listen later). "More creative stages" was reframed by the owner on 8 Dec 2026 as more supporting art (section 2, item 1). |
+| M7 Mobile web (Android browser) | **Built and merged** (8 Dec 2026, #21 to #23): floating analog stick, jump and pause buttons in the side bars, every menu by tap and mouse, the in-game nickname keyboard, FULLSCREEN with landscape lock, "TURN YOUR PHONE", pause when the tab is hidden, touch settings and haptics (save v5). Checked headless and in a phone-sized headless Chromium. **Not "done"** until the owner plays stage 1 to its clear and posts a score on their Android phone using only touch, and measures FPS on stages 1 and 10 with `?fps`. |
 | M8 Supporting art and moods | **Started:** scenery props (PR #19). Left: a mood per stage, rocky and log biomes, more props, ambient life, the rest of the PR #11 art, new frames. |
 | M9 to M12 | **Planned:** tutorial and hints; systems for objects, catch methods, secrets, cutscenes and medals; the ten stages reworked one PR each; release polish. |
 
 Merged pull requests, newest first:
 
+- #23 M7: touch settings (size, opacity, sides, vibration), save v5, haptics, docs. #22 M7: menus by tap and click, screen keyboard for the board, FULLSCREEN. #21 M7: touch controls (stick, jump, pause), second camera for the controls, page rules, `?fps`. All three merged by the assistant on 8 Dec 2026 at the owner's request.
+- #20 handoff and roadmap docs. #19 scenery props. #18 docs.
 - #17 M6: second theme `Hollow`, picked per level file. #16 M6: dust, chomp, bleat, icons. #15 M6: SOUND and MUSIC volumes, save v4. #14 M6: theme rendered in Rust, M5 closed. All four merged by the assistant on 8 Dec 2026 at the owner's request.
 - #11 Codex's art and music pack. #13 M5 client review fixes. #12 M5 API review fixes. #10, #9 M5 part B and hardening.
 - #8 M5 (A): leaderboard API (`api/`, Rust Worker on D1), its CI jobs, and docs.
@@ -29,24 +31,30 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-0. **Roadmap (owner, 8 Dec 2026):** M7 to M12, designed in [ROADMAP.md](./ROADMAP.md).
+0. **M7 owner check (needs the owner's Android phone):**
+   - Open the production URL in Chrome, hold the phone sideways, tap FULLSCREEN on the title, play stage 1 to its clear with touch only, then post the score from the stage select (LEADERBOARD button, the game's own keyboard). That is the M7 "Done when".
+   - Add `?fps` to the address (with `?playtest` too if needed: `?playtest&fps`) and note the FPS on stage 1 and stage 10. ROADMAP 3.7 asks for about 60; if it is far below, say so and the plan changes before M8 (fewer parallax rows on phones, no fog drift).
+   - Try the settings: TOUCH CONTROL SIZE, OPACITY, TOUCH SIDES, VIBRATION (a buzz on a death and a catch).
+   - Decide FILL SCREEN (ROADMAP 3.5): on a phone whose height is not a multiple of 270 the game shows smaller with bars. Yes means a stretch with nearest-neighbour sampling, which bends "pixel-perfect"; no means nothing to build.
+   - Haptics are on by default (ROADMAP 10 item 4 listed it as open); say if you want them off.
+1. **Roadmap (owner, 8 Dec 2026):** M7 to M12, designed in [ROADMAP.md](./ROADMAP.md).
    - Order: Android browser first (M7), then more supporting art and one color mood per stage (M8), a tutorial (M9), and the systems for routes, more ways to catch the sheep, secrets and cutscenes (M10).
    - Then the ten stages are reworked with them (M11), then polish (M12).
    - Finish the ten stages properly before adding stage 11.
    - Decisions still open for the owner are in ROADMAP section 10: FILL SCREEN scaling on phones, the story draft, an assist option, and the haptics default.
    - The owner will listen to the music later: on production with sound on, the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
 
-1. **Human first-time playtest** (the M4 "Done when"). Guide: [PLAYTEST.md](./PLAYTEST.md). Use the preview or production URL with `?playtest` if the tester needs `Tab` to skip a stuck stage.
-2. **Check on a real laptop:** how the sounds and the new theme sound (volume balance, death, creak, music under the effects). Frame rate: an agent on the owner's computer saw about 179 FPS in Chrome on 7 Dec 2026 (and 1.5 FPS while the window was minimized, which is the browser throttling hidden tabs, not a game bug). The cloud browser renders on the CPU and cannot play sound to a person.
-3. **WASM size** is 12.37 MB raw, 3.80 MB gzip with the M5 client (12.27 / 3.77 at M4), over the PRD target (10 MB raw, 3 MB compressed). Almost all of it is Bevy. Tried: `multi_threaded` native-only saved only 21 KB (not kept). Ideas not tried: drop `bevy_log` in release, `wasm-opt --converge`. Get owner approval before trading features for size.
-4. **Owner decisions** (PRD section 12): trademark check on the name "Lynxwolf"; branch protection on `main`. Music: decided, the owner wants it (M6). Whether to keep the scripted `MORRIS` score on the public board (remove it with the moderation workflow, action `remove`).
-5. **M5 is live.** D1 "rows written" against the free cap (100,000 a day) is checked by a scheduled task the owner set for 9 Dec 2026, 20:00 WIB, on their computer. If it is close to the cap, lower `WRITES_PER_MINUTE` in `api/src/rules.rs`.
-6. **M5 decisions taken without the owner (easy to change):** preview builds can view the board but not post (only `lynxwolf.pages.dev`, or a local page with a local API, may post), so test clears from branches never reach the shared board. `L` opens the board and is no longer a bindable key in settings. If the owner wants otherwise, change `submit_allowed` in `src/leaderboard/mod.rs` and `KEYS` in `src/settings.rs`.
-7. **Next phase, owner's wishes (7 Dec 2026), now M6 in MILESTONES:** after M5 the owner wants to playtest the game in a local (non-cloud) session to find bugs and dull spots, then make it feel more alive: varied background music, more 2D art and supporting assets (possibly generated with an image model; every asset goes in `assets/CREDITS.md`), and more creative stages.
+2. **Human first-time playtest** (the M4 "Done when"). Guide: [PLAYTEST.md](./PLAYTEST.md). Use the preview or production URL with `?playtest` if the tester needs `Tab` to skip a stuck stage.
+3. **Check on a real laptop:** how the sounds and the new theme sound (volume balance, death, creak, music under the effects). Frame rate: an agent on the owner's computer saw about 179 FPS in Chrome on 7 Dec 2026 (and 1.5 FPS while the window was minimized, which is the browser throttling hidden tabs, not a game bug). The cloud browser renders on the CPU and cannot play sound to a person.
+4. **WASM size** is 12.60 MB raw, 3.86 MB gzip with M7 (12.37 / 3.80 with the M5 client, 12.27 / 3.77 at M4), over the PRD target (10 MB raw, 3 MB compressed). Almost all of it is Bevy. Tried: `multi_threaded` native-only saved only 21 KB (not kept). Ideas not tried: drop `bevy_log` in release, `wasm-opt --converge`. Get owner approval before trading features for size.
+5. **Owner decisions** (PRD section 12): trademark check on the name "Lynxwolf"; branch protection on `main`. Music: decided, the owner wants it (M6). Whether to keep the scripted `MORRIS` score on the public board (remove it with the moderation workflow, action `remove`).
+6. **M5 is live.** D1 "rows written" against the free cap (100,000 a day) is checked by a scheduled task the owner set for 9 Dec 2026, 20:00 WIB, on their computer. If it is close to the cap, lower `WRITES_PER_MINUTE` in `api/src/rules.rs`.
+7. **M5 decisions taken without the owner (easy to change):** preview builds can view the board but not post (only `lynxwolf.pages.dev`, or a local page with a local API, may post), so test clears from branches never reach the shared board. `L` opens the board and is no longer a bindable key in settings. If the owner wants otherwise, change `submit_allowed` in `src/leaderboard/mod.rs` and `KEYS` in `src/settings.rs`.
+8. **Next phase, owner's wishes (7 Dec 2026), now M6 in MILESTONES:** after M5 the owner wants to playtest the game in a local (non-cloud) session to find bugs and dull spots, then make it feel more alive: varied background music, more 2D art and supporting assets (possibly generated with an image model; every asset goes in `assets/CREDITS.md`), and more creative stages.
    - For that playtest, unverified from the numbers only: on stage 2 the two `=` platforms (cols 19-23 and 33-35) sit 48 px above the path, and a full jump peaks at about 43 px (`jump_velocity` 230, gravity 620), so they may be out of reach and read as "the jump is broken". The owner cleared stage 2, so it is not blocking.
-8. Small doc chores: none known. (PLAYTEST.md now points at the production URL with `?playtest`, fixed 8 Dec 2026.)
+9. Small doc chores: none known. (PLAYTEST.md now points at the production URL with `?playtest`, fixed 8 Dec 2026.)
 
-The game code is not half-built. On `main` at `02e1b30`, `cargo test --all` was re-run on 8 Dec 2026: 194 passed, 0 failed. CI on that commit passed fmt, clippy, tests, the WASM build, the API job, and both deploys. (CI does not run wasm32 clippy; run it by hand, section 4.)
+The game code is not half-built. On the PR #23 branch, `cargo test --all` was re-run on 8 Dec 2026: 238 passed, 0 failed, with clippy clean on native and wasm32. (CI does not run wasm32 clippy; run it by hand, section 4.)
 
 ## 3. How the code is put together (things that are easy to get wrong)
 
@@ -68,10 +76,17 @@ The game code is not half-built. On `main` at `02e1b30`, `cargo test --all` was 
   - Gameplay writes `Sfx(Cue)` for jump, bale, and menus. Other cues are heard from public state (`audio/cues.rs`).
   - Every plugin that writes `Sfx` calls `add_message::<Sfx>()`, which is safe to repeat.
 - **Save** (`src/save.rs`):
-  - JSON with `"version": 4`. v3 added `records` (best clear per stage and the board nickname); v4 (#15) added `settings.music`, which starts at the old `volume` on migration. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
-  - `migrate()` upgrades v1, v2 and v3 saves, one step at a time. Writing lives in `save/flush.rs`. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
+  - JSON with `"version": 5`. v3 added `records` (best clear per stage and the board nickname); v4 (#15) added `settings.music`, which starts at the old `volume` on migration; v5 (#23) added `settings.touch` (`src/settings/touch.rs`), which starts at the defaults. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
+  - `migrate()` upgrades v1 to v4 saves, one step at a time. Writing lives in `save/flush.rs`. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
   - Always go through `save.rs`.
-- **Dev shortcut** (`src/dev.rs`): `Tab` = next level file, on in debug builds or with `?playtest` in the URL.
+- **Dev shortcut** (`src/dev.rs`): `Tab` = next level file, on in debug builds or with `?playtest` in the URL. `?fps` shows a frame-rate readout (`ui/fps.rs`), in any build.
+- **Touch (M7, `src/touch/`, `src/ui/touch_view.rs`, `src/flow/hits.rs`):**
+  - `ScreenSpace` is the whole window in game px (origin at the center, y up), the same space as the gameplay camera. Touches are converted with `to_screen` (logical px / (integer scale / scale factor)). The controls are drawn by a second `Camera2d` (order 1, render layer 1) that covers the whole window, so they can sit in the side bars.
+  - `read_touches` runs in `PreUpdate` right after `read_keyboard` and adds to the same `InputState`. A touch that starts while the stage is not running (menus, pause, overlays) becomes `InputState::tap`, a point in game px. Each menu turns a tap into the presses the keyboard makes, using the hit boxes in `flow/hits.rs`, which the drawing uses too. Change a menu's layout there, not in `ui/`.
+  - `InputDevice` (last device used) picks the prompts: `KeyboardOnly` and `TouchOnly` markers are shown or hidden in `PostUpdate`. The first guess on the web is `(pointer: coarse)`.
+  - Fullscreen: the game sets `window.lynxwolfWantsFullscreen`, and `index.html` calls `requestFullscreen` and the landscape lock on the end of the same tap. Browsers refuse fullscreen outside a gesture, so it can not be done from Rust.
+  - Headless Chromium's device-pixel-ratio emulation is unreliable (CDP and `--force-device-scale-factor` disagree on the canvas size), so browser checks were done at DPR 1; the high-DPR mapping is covered by unit tests in `touch/layout.rs`. Do not "fix" the game for what the emulator shows.
+  - Haptics go through a `Buzz` message (`touch/haptics.rs`); only the wasm build calls `navigator.vibrate`.
 - **Traps** are data: `TrapKind` variant + behavior system + level entries. The telegraph upgrades after 2 deaths on the same trap.
 - **Leaderboard API** (`api/`, ARCHITECTURE section 14):
   - Its own crate, not a workspace member: run its checks from `api/` (section 4). The root `cargo test --all` does not cover it.
@@ -162,7 +177,7 @@ The game code is not half-built. On `main` at `02e1b30`, `cargo test --all` was 
 
 **8 Dec 2026, M6 merged, same session.** The owner asked to merge #14 to #17. Each was squash-merged after green CI. Because the PRs were stacked, after each merge the next PR was retargeted to `main`, `main` was merged into its branch (conflicts resolved to the branch's side), and the result was checked to be the same tree as the branch CI had tested before pushing. One catch on #17: the merge brought back `src/audio/music.rs` from `main`, which #17 had moved to `src/audio/music/mod.rs`; it was deleted before the push. CI and both deploys on `main` at `02e1b30` passed.
 
-- Owner, 8 Dec 2026: they will listen to the music later; "more creative stages" means more supporting art, on top of what Codex made; carry on to the next milestone if everything is done. M6 was the last one written, so M7 was written (section 2, item 0).
+- Owner, 8 Dec 2026: they will listen to the music later; "more creative stages" means more supporting art, on top of what Codex made; carry on to the next milestone if everything is done. M6 was the last one written, so M7 was written (section 2, item 1).
 - Still not checked by anyone: how the themes sound, the chomp and bleat in play, the stage 10 win screen.
 
 **8 Dec 2026, M7 started, same session.** PR #18 is this docs update. PR #19 adds M7 to MILESTONES and builds scenery props:
@@ -181,3 +196,13 @@ The game code is not half-built. On `main` at `02e1b30`, `cargo test --all` was 
 - a fresh README.
 
 The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decisions) and M7 to M12 in MILESTONES. Planned modules are in ARCHITECTURE section 15, the goal and risks in the PRD, and the README was refreshed. PR #19's "M7: Supporting art" became M8, so M7 is mobile, as the owner ordered. Nothing in the roadmap is built yet except the props from #19.
+
+**8 Dec 2026, M7 built, new session.** The owner asked to continue from this handoff straight into M7, re-check the work against the PRD, update the handoff and README, merge, and report back. Built as three PRs, each merged by the assistant after green CI and a Codex review with no findings:
+
+- #21: `src/touch/` (floating stick with a 25% dead zone and full speed past it, jump with hold, pause, multi-touch by touch id), the second camera that draws the controls in the side bars (35% opacity when they must cover the play area), `InputDevice` and the prompts that follow it, "TURN YOUR PHONE" in portrait, pause when the tab is hidden or loses focus, the `index.html` viewport, `touch-action` and safe-area rules, and `?fps`.
+- #22: every menu by tap and by mouse (title, pause, settings with - and + halves, stage select, win screen, board), on-screen buttons for touch players (BACK, LEADERBOARD, POST MY BEST, stage arrows), the nickname keyboard drawn with the bitmap font, and FULLSCREEN on the title for touch players.
+- #23: touch settings (TOUCH CONTROL SIZE small/medium/large, TOUCH CONTROL OPACITY low/medium/high, TOUCH SIDES, VIBRATION) saved as save v5, haptics on a death and a catch, and these docs.
+- Checked: the whole root suite and clippy (native and wasm32) on each PR; in headless Chromium at 839x412 with real touch events through the DevTools protocol: the controls in the bars, the stick under the thumb, the wolf running and jumping, the pause button, the portrait notice, the title, stage select, settings by taps, and the settings screen with the touch rows. The release WASM grew by about 0.1 MB over M6 (README size table).
+- Not checked: a real phone (frame rate, how the stick feels, real fullscreen and the landscape lock, the buzz), and the board's screen keyboard in a browser against a live API (it is covered by `tests/tap_menus.rs`).
+- Choices made without the owner (easy to change): the whole side opposite the stick counts as jump, not only the drawn circle, so a thumb that lands a little off still jumps; the touch rows show on a laptop too, so a player can set them before picking up a phone; tapping a key row on a phone waits for a key, and any tap cancels it; TOUCH CONTROL OPACITY only changes controls that cover the play area (in the side bars they stay at 80% so they are easy to find).
+
