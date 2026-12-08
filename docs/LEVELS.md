@@ -33,6 +33,8 @@ Sketches are about 40 columns wide (tiles). Real stages can be wider. The camera
 | 9 | Fake Flag Ridge | Hilltop | Trust nothing | `fake_checkpoint`, `troll_platform`, `iron_gate` | Decoy | The "checkpoint" is a trap |
 | 10 | The Sheep Who Wasn't | Night clearing | Everything | All of the above | All three, in sequence | The sheep is a wolf, then a doll, then a sheep |
 
+> Planned rework (M9 to M11, [ROADMAP.md](./ROADMAP.md) sections 5 to 7): stage 1 becomes the tutorial, and every stage gets a second route, an optional secret with a short cutscene, its own color mood, and an alternate way to catch the sheep where it fits. The stage sections below describe the stages as they are now; each M11 PR updates its own section.
+
 Difficulty curve: stages 1–2 teach, 3–4 introduce a single trick, 5–7 combine two mechanics, 8–9 test trust, 10 is the finale. Each stage should be beatable in under 2 minutes by a player who knows the traps.
 
 ---
@@ -270,6 +272,7 @@ LevelData(
 - **Positions:** `at: (column, row)` in tiles, with row 0 at the **top** of the grid, so you can read positions straight off the sketch.
 - **Traps:** `kind` carries the parameters; any you leave out use the defaults from the GAME_DESIGN.md catalog. `width` (tiles, default 1). `telegraph` is required, and `None` is rejected except for `TrollPlatform`. `reset`: `OnDeath` (default) or `Never`. Kinds: `FakeGround`, `HiddenSpike`, `FallingCrate`, `TrollPlatform`, `FlameJet`, `FogInverter`, `CeilingFangs`, `BounceBale`, `GhostBlocks`, `WindGust`, `FakeCheckpoint`, `IronGate`, `DecoySheep`, `WolfInSheepSkin` (fields: `src/traps/kinds.rs`; notes: GAME_DESIGN.md 7.4).
 - **Sheep:** `Runner(...)` or `WolfDisguise(...)`. A decoy stage uses a `DecoySheep` trap plus a real sheep further on.
+- **Planned fields** (M8 to M10): `mood`, `biome`, `signs`, `objects`, `catches`, `secret`, and a `%` secret-wall tile. Shapes in [ARCHITECTURE.md](./ARCHITECTURE.md) section 15.
 - **Scenery:** optional `decor: [(kind: Fern, at: (5, 14)), ...]`. Kinds: `Grass`, `Fern`, `Rock`, `Mushrooms`, `Stump`, `Owl` (an owl on a stump that blinks). Props have no collision. `at` is the air tile the prop stands in; the tile below must be solid ground. The loader rejects a prop on the spawn, a checkpoint or the sheep, or within one column of any trap (whatever its row), so scenery never hides a telegraph. Every stage has at least five props and at most one owl (`tests/level_parse.rs`).
 - **Music:** optional `music: Hunt` (default, the main theme) or `music: Hollow` (slower and uneasy). Stages 6 to 10 use `Hollow`; `tests/level_parse.rs` checks that split.
 - **Death:** the wolf respawns at the last real checkpoint it touched (or the spawn). Traps with `reset: OnDeath` go back to their start state. `R` reloads the whole stage.

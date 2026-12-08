@@ -77,10 +77,17 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M1 | Setup, wolf movement, deploy pipeline | Done |
 | M2 | Data-driven levels and the trap system | Done |
 | M3 | All 10 stages, death counter, save, stage select | Done |
-| M4 | Pixel art, generated sound, title/pause/settings, accessibility pass | Built (background music is intentionally not in v1) |
-| M5 | Online leaderboard (Rust Worker + D1) and run timer | Built; production rollout depends on the Cloudflare setup in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) §9 |
+| M4 | Pixel art, generated sound, title/pause/settings, accessibility pass | Built (music moved to M6). A first-time human playtest is still open |
+| M5 | Online leaderboard (Rust Worker + D1) and run timer | Done and live |
+| M6 | Music (two original themes, rendered in Rust), separate music volume, more art | Built and live; waiting for the owner's listening check |
+| M7 | Android browser: analog stick, jump button, tappable menus | Next |
+| M8 | Supporting art: scenery props (built), a color mood per stage, new biomes, ambient life | Started |
+| M9 | Tutorial (stage 1), hints after repeated deaths, sheep taunts | Planned |
+| M10 | Helpful objects, more ways to catch the sheep, secret walls, cutscenes, medals | Planned |
+| M11 | The ten stages reworked: second routes, one secret and scene per stage | Planned |
+| M12 | Human playtests (laptop and phone), tuning, "add a stage" guide | Planned |
 
-*Status as of 7 December 2026.* Details and open items: [`docs/MILESTONES.md`](docs/MILESTONES.md), [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 8 December 2026.* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -90,7 +97,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 
 ### Controls
 
-Keyboard only for now (touch and gamepad are not built yet).
+Keyboard only for now. Touch controls for phones (a floating analog stick, a jump button and tappable menus) are the next milestone, M7; gamepad is not planned yet.
 
 | Action | Keys |
 |---|---|
@@ -309,8 +316,8 @@ The rule of the house: **one plugin per feature**, and a plugin never reaches in
 | `LeaderboardPlugin` | Board requests through `fetch`, results go through an inbox | [`src/leaderboard/`](src/leaderboard) |
 | `CameraPlugin` | Pixel-perfect camera, smooth follow, level clamp, screen shake | [`src/camera/`](src/camera) |
 | `UiPlugin` | HUD and every menu, drawn with the bitmap font | [`src/ui/`](src/ui) |
-| `ArtPlugin` | Dresses the placeholder rectangles with pixel art, animates the wolf and sheep, parallax forest | [`src/art/`](src/art) |
-| `AudioPlugin` | Synthesises 15 sound cues, plays them with Web Audio (silent on native) | [`src/audio/`](src/audio) |
+| `ArtPlugin` | Dresses the placeholder rectangles with pixel art, animates the wolf and sheep, one-shot effects, scenery props, parallax forest | [`src/art/`](src/art) |
+| `AudioPlugin` | Synthesises 15 sound cues and two music themes at startup, plays them with Web Audio (silent on native) | [`src/audio/`](src/audio) |
 
 `ArtPlugin` is added **last** and gameplay never reads art. Gameplay spawns plain coloured rectangles, so headless tests need no textures and no window.
 
@@ -336,7 +343,7 @@ lynxwolf/
 ├── build.rs                     # Embeds assets/levels/*.ron into the binary
 ├── index.html, Trunk.toml       # Web entry point and Trunk config
 ├── assets/
-│   ├── art/                     # wolf.pix, sheep.pix, tiles.pix, traps.pix, logo.pix
+│   ├── art/                     # wolf, sheep, tiles, traps, logo, decor (.pix); expressions/ (PR #11 art)
 │   ├── levels/                  # stage_01..stage_10.ron + dev levels (sandbox, trap_lab)
 │   └── CREDITS.md
 ├── src/
@@ -349,8 +356,8 @@ lynxwolf/
 │   ├── sheep/                   # ai.rs (runner state machine), catch logic
 │   ├── flow/                    # states, menus, settings screen, board screen
 │   ├── ui/                      # bitmap font, HUD, menu and screen drawing
-│   ├── art/                     # .pix parser, actors, terrain, traps, generated forest and sky
-│   ├── audio/                   # synth.rs, cues.rs, web.rs (Web Audio)
+│   ├── art/                     # .pix parser, actors, effects, decor, terrain, traps, forest and sky
+│   ├── audio/                   # synth.rs, cues.rs, music/ (themes as note data), web.rs (Web Audio)
 │   ├── camera/                  # follow, integer scaling, shake
 │   ├── leaderboard/             # config, board state, fetch client
 │   ├── save.rs, save/           # save format, localStorage / file / memory stores, flush
@@ -695,7 +702,8 @@ Measured by the project (see [`docs/TECH_STACK.md`](docs/TECH_STACK.md) §8):
 |---|---|---|
 | Bevy `2d` feature group, `opt-level = "z"`, thin LTO | 16.3 MB | 5.0 MB |
 | Trimmed features, `opt-level = "z"`, fat LTO | 11.5 MB | 3.5 MB |
-| **Current build (all milestones, leaderboard client included)** | **12.37 MB** | **3.80 MB** |
+| M5 build (leaderboard client included) | 12.37 MB | 3.80 MB |
+| **Current build (M6: music and art, 8 Dec 2026)** | **12.45 MB** | **3.82 MB** |
 
 Almost all of it is Bevy's renderer and ECS. Trimming Bevy's features was the biggest single win. The project's own target was 10 MB raw and 3 MB compressed, so it is over by a small margin; ideas not tried yet are dropping `bevy_log` in release builds and `wasm-opt --converge`.
 
@@ -711,7 +719,7 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 
 1. **Write the plan before any code.** A PRD, a tech-stack document (with free-tier limits checked against the real docs), an architecture document, a game-design document, a level-by-level design document, deployment notes and milestones. All of it is in [`docs/`](docs).
 2. **Write the rules for the agent.** [`CLAUDE.md`](CLAUDE.md) holds the hard rules: Rust only, Bevy version pinned, only original or CC0 assets, no paid services, no secrets in the repo, levels and traps are data, fixed timestep, no `unwrap` in gameplay, no disabling lints to make CI pass.
-3. **Work in milestones.** M1 a wolf that moves and a live URL. M2 data-driven levels and the first traps. M3 ten stages, the death counter and saving. M4 art, sound and polish. M5 the leaderboard. Each milestone ends with something playable.
+3. **Work in milestones.** M1 a wolf that moves and a live URL. M2 data-driven levels and the first traps. M3 ten stages, the death counter and saving. M4 art, sound and polish. M5 the leaderboard. M6 music and more art. Each milestone ends with something playable. The next six are planned in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 4. **One focused PR per task, CI green before merge.** Formatting, clippy with `-D warnings` and the tests must pass, and every branch gets a preview URL to click through.
 5. **Test the game, not just the code.** Headless tests drive the real game with simulated key presses. Two rounds of agent playtests found unfair spots (for example an iron gate that crushed a running wolf every time) and fixed them. Browser screenshots caught UI bugs that tests did not.
 6. **Keep a handoff document.** [`docs/HANDOFF.md`](docs/HANDOFF.md) records where the project is, what is open, which decisions were taken, and which traps (literally) to avoid, so a new session can pick up without guessing.
@@ -731,20 +739,25 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 
 **Known limitations**
 
-- Keyboard only. Touch controls and gamepad support are designed but not built, so the game is not playable on a phone yet.
-- No music. Sound effects only (generated).
-- The WASM bundle is above the original size target (12.37 MB raw, 3.80 MB gzip).
-- 60 FPS on a real GPU and the balance of the sounds still need a human check on a real laptop.
-- Leaderboard scores are self-reported by the browser and can be faked. There is no word filter on nicknames.
-- Only one biome is drawn (forest floor and planks). The rocky and log-bridge biomes, and the die, bleat and chomp animation frames, are planned.
+- Keyboard only, so the game is not playable on a phone yet (M7 fixes that).
+- The WASM bundle is above the original size target (12.45 MB raw, 3.82 MB gzip).
+- 60 FPS on a real GPU was seen once (about 179 FPS in Chrome on the owner's computer); the sound balance and the music still need a human listen.
+- Leaderboard scores are self-reported by the browser and can be faked. A word filter and a moderation workflow limit the damage, but there is no replay check.
+- Only one tile biome is drawn (forest floor and planks). The rocky and log biomes are planned in M8.
+- No first-time human playtest yet.
 
-**Ideas for later**
+**Roadmap (planned 8 December 2026)**
 
-- A first-time human playtest (guide: [`docs/PLAYTEST.md`](docs/PLAYTEST.md)) and difficulty tuning from it.
-- Touch controls and gamepad input.
-- Background music (original or CC0 only).
-- A smaller renderer or further size work.
-- Optional secret ending for a zero-death clear of stage 10.
+| Milestone | What the player gets |
+|---|---|
+| M7 Mobile web | Play in Chrome on Android: floating analog stick, jump button, tap menus, fullscreen in landscape |
+| M8 Supporting art | Each stage has its own colors (one night, from dusk to full moon), new biomes, more props, fireflies and birds |
+| M9 Tutorial | Stage 1 teaches by playing, with signs that show keys or touch icons; hints after repeated deaths; a sheep that taunts |
+| M10 Systems | Springs, levers, doors, cages, bells; more ways to catch the sheep; secret walls; short cutscenes; medals |
+| M11 Ten stages, finished | Every stage gets a second route and an optional secret with a scene. Find all ten secrets for a different ending |
+| M12 Release polish | Playtests on a laptop and a phone, tuning, and a guide that makes stage 11 a data file |
+
+The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ---
 
@@ -757,7 +770,8 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | [`docs/LEVELS.md`](docs/LEVELS.md) | The ten stages and the level file format |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Plugins, level loading, trap system, save format, leaderboard API |
 | [`docs/TECH_STACK.md`](docs/TECH_STACK.md) | Every tool choice, free-tier limits, measured WASM sizes |
-| [`docs/MILESTONES.md`](docs/MILESTONES.md) | M1 to M5 with tasks and "done when" checks |
+| [`docs/MILESTONES.md`](docs/MILESTONES.md) | M1 to M12 with tasks and "done when" checks |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Design plan for M7 to M12: mobile controls, stage moods, tutorial, routes, secrets and cutscenes |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | GitHub Actions, Cloudflare Pages, the API setup, rollback |
 | [`docs/PLAYTEST.md`](docs/PLAYTEST.md) | How to playtest and what to write down |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current state, open items, workflow, engine gotchas |
@@ -770,7 +784,7 @@ When the docs and the code disagree, **the code is right**.
 ## Credits and license
 
 - Built with [Rust](https://www.rust-lang.org), [Bevy](https://bevyengine.org), [Trunk](https://trunkrs.dev), [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen), [Cloudflare Pages, Workers and D1](https://www.cloudflare.com), and [workers-rs](https://github.com/cloudflare/workers-rs).
-- **Every asset is original.** The wolf, sheep, tiles, traps and logo are pixel art drawn as text in this repo, all sound effects are synthesised at startup, and the font is an original bitmap font. No third-party assets are shipped. See [`assets/CREDITS.md`](assets/CREDITS.md).
+- **Every shipped asset is original.** The wolf, sheep, tiles, traps, props and logo are pixel art drawn as text in this repo (the expression art was made for the game in PR #11), the sound effects and both music themes are synthesised at startup, and the font is an original bitmap font. The repo also keeps a few CC0 music tracks as a source library; the game does not ship them. See [`assets/CREDITS.md`](assets/CREDITS.md).
 - Lynxwolf is an original game. It borrows the *genre* ("troll platformer"), not the characters, levels, art or music of any existing game.
 - Code license: **MIT OR Apache-2.0** (as declared in [`Cargo.toml`](Cargo.toml)).
 

@@ -1,4 +1,4 @@
-// Scenery props (M7), drawn by hand as text for Lynxwolf (original). Muted forest
+// Scenery props (PR #19), drawn by hand as text for Lynxwolf (original). Muted forest
 // colors only: red means danger and amber means help (GAME_DESIGN section 11), so no
 // prop uses either. Even widths keep a prop on whole pixels when centered on a tile.
 k #1a1b20

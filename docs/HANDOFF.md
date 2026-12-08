@@ -1,6 +1,6 @@
 # Handoff: project state for the next session
 
-Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. M7 (supporting art) is written in [MILESTONES.md](./MILESTONES.md) by PR #19, whose first task (scenery props) is built and waiting for the owner to merge. First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
+Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. The owner planned what comes next on 8 Dec 2026: M7 to M12 are in [MILESTONES.md](./MILESTONES.md), with the design in [ROADMAP.md](./ROADMAP.md). **Next: M7, the game in Chrome on Android with an analog stick.** First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
 ## 1. Where the project is
 
@@ -12,7 +12,9 @@ Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music a
 | M4 Polish | Built, except the optional background music. **Not "done"** until its "Done when" is checked: a first-time human playtester finishes the game without help. |
 | M5 Leaderboard (optional) | **Done and live** (7 Dec 2026). API at `https://lynxwolf-api.morrispes5.workers.dev` (Rust Worker on D1), board on `L` in stage select. Checked in production: a stage 1 clear posted as `MORRIS` shows at rank 1. That run was scripted by an agent (timed key presses), not played by a human. |
 | M6 Atmosphere | **Merged and deployed** (8 Dec 2026): #14 theme rendered in Rust (and the JS player from #11 removed), #15 separate SOUND and MUSIC volumes (save v4), #16 the rest of the #11 art (landing dust, chomp, bleat, icons), #17 second theme `Hollow` for stages 6 to 10. Left: the "Done when" (the owner listens and looks; the owner said on 8 Dec 2026 they will listen later). "More creative stages" was reframed by the owner on 8 Dec 2026 as more supporting art (section 2, item 0). |
-| M7 Supporting art | **Started, PR #19 open** (CI green, not merged): scenery props as level data (grass, ferns, rocks, mushrooms, stumps, one blinking owl per stage). Left: the rest of the PR #11 icons and portraits, the rocky and log/bridge tile biomes, and the owner's look. |
+| M7 Mobile web (Android browser) | **Next, not started.** Floating analog stick, jump button, tappable menus, in-game nickname keyboard, fullscreen in landscape. Start with the FPS spike on the owner's phone (ROADMAP 3.7). |
+| M8 Supporting art and moods | **Started:** scenery props (PR #19). Left: a mood per stage, rocky and log biomes, more props, ambient life, the rest of the PR #11 art, new frames. |
+| M9 to M12 | **Planned:** tutorial and hints; systems for objects, catch methods, secrets, cutscenes and medals; the ten stages reworked one PR each; release polish. |
 
 Merged pull requests, newest first:
 
@@ -27,7 +29,12 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-0. **Owner's direction for what comes after M6 (8 Dec 2026):** creativity should come from more supporting art (props, small details), built on the art Codex made in #11, rather than from new stage layouts. That is M7, written in PR #19 together with its first task (scenery props); merge #19 after this docs PR (they touch MILESTONES in different places and were checked to merge cleanly together). Next M7 tasks: the retry, warning and checkpoint icons and the calm portraits where they fit the color rule, then the two missing tile biomes. The owner will listen to the music later: on production with sound on, the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
+0. **Roadmap (owner, 8 Dec 2026):** M7 to M12, designed in [ROADMAP.md](./ROADMAP.md).
+   - Order: Android browser first (M7), then more supporting art and one color mood per stage (M8), a tutorial (M9), and the systems for routes, more ways to catch the sheep, secrets and cutscenes (M10).
+   - Then the ten stages are reworked with them (M11), then polish (M12).
+   - Finish the ten stages properly before adding stage 11.
+   - Decisions still open for the owner are in ROADMAP section 10: FILL SCREEN scaling on phones, the story draft, an assist option, and the haptics default.
+   - The owner will listen to the music later: on production with sound on, the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
 
 1. **Human first-time playtest** (the M4 "Done when"). Guide: [PLAYTEST.md](./PLAYTEST.md). Use the preview or production URL with `?playtest` if the tester needs `Tab` to skip a stuck stage.
 2. **Check on a real laptop:** how the sounds and the new theme sound (volume balance, death, creak, music under the effects). Frame rate: an agent on the owner's computer saw about 179 FPS in Chrome on 7 Dec 2026 (and 1.5 FPS while the window was minimized, which is the browser throttling hidden tabs, not a game bug). The cloud browser renders on the CPU and cannot play sound to a person.
@@ -165,3 +172,12 @@ The game code is not half-built. On `main` at `02e1b30`, `cargo test --all` was 
 - Checked: 199 tests; clippy native and wasm; and in headless Chromium, stages 1 and 2, plus an owl placed next to the stage 1 spawn in a local build only.
 - The first stump drawing looked like the falling crate trap and was redrawn with roots and a moss cap.
 - Not checked: the owl's blink on screen, stages 3 to 10 in a browser, and whether a player reads a rock or stump as a step. The release WASM grew by 25 KB.
+
+**8 Dec 2026, roadmap, same session.** The owner asked for:
+- the game on Android in the browser, with an analog stick (not the Play Store);
+- then more assets;
+- more variety: colors per stage, a tutorial, more than one way to finish a stage, and optional hidden spots with a cutscene;
+- the ten stages finished before more are added;
+- a fresh README.
+
+The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decisions) and M7 to M12 in MILESTONES. Planned modules are in ARCHITECTURE section 15, the goal and risks in the PRD, and the README was refreshed. PR #19's "M7: Supporting art" became M8, so M7 is mobile, as the owner ordered. Nothing in the roadmap is built yet except the props from #19.

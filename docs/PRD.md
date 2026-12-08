@@ -20,10 +20,11 @@ The game runs as WebAssembly (WASM) built from Rust and Bevy, hosted on Cloudfla
 | G2 | Fun "troll" feel: traps are surprising but fair in hindsight | Playtesters say "oh, I should have seen that" rather than "that's unfair" at least most of the time |
 | G3 | Built and deployed entirely from the cloud, Rp0 budget | Repo, CI, and hosting all run on free tiers, and there is no local toolchain requirement |
 | G4 | Clean base to extend (levels as data, traps as components) | Adding a new stage or trap needs no engine code changes |
+| G5 | Playable in Chrome on an Android phone (added 8 Dec 2026, M7) | The owner clears stage 1 and posts a score on their phone using only touch: analog stick, jump button, tappable menus |
 
 ## 3. Non-goals (v1)
 
-- No mobile or touch controls (keyboard and gamepad only; touch is a possible v2 item).
+- No native mobile app and no app store release. (Touch controls in the mobile browser were a non-goal for v1; the owner made them the next milestone on 8 Dec 2026, M7.)
 - No multiplayer, accounts, or cloud save. Save is browser-local.
 - No copy of existing franchises: no Mario-style names, sprites, levels, music, or enemy designs. Everything is original.
 - No level editor in v1. Levels are hand-written data files.
@@ -104,6 +105,8 @@ These are targets, not promises. Playtest numbers will decide if stages are too 
 | Free tier limits (Cloudflare) | Deploys or builds blocked | Limits are documented in [DEPLOYMENT.md](./DEPLOYMENT.md); monitor usage |
 | No credit card for some services | Cannot sign up | Stick to services that work without card. Verify each one before depending on it |
 | Scope creep (leaderboard, editor, mobile) | Never ships | M5 and all "Could" items are optional. v1 ends at M4 |
+| Phone too slow for the game (M7) | Android is unplayable | Measure on the owner's phone in the first M7 PR, before the controls are polished; cut background layers or particles on touch devices if needed |
+| Stage rework takes longer than planned (M11) | The roadmap stalls | One PR per stage, each playable on its own; the straight route stays as it is |
 
 ## 12. Open questions
 
@@ -120,3 +123,5 @@ Summarized here, full detail in [MILESTONES.md](./MILESTONES.md):
 - **M3:** 10 stages and death counter.
 - **M4:** polish: art, sound, menu, browser save.
 - **M5 (optional):** leaderboard.
+- **M6:** music and supporting art.
+- **M7 to M12** (planned 8 Dec 2026, design in [ROADMAP.md](./ROADMAP.md)): Android browser controls, stage moods and art, tutorial, routes and secrets systems, the ten stages reworked, release polish.

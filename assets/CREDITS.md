@@ -28,7 +28,7 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   pixel art drawn as text for Lynxwolf (original). The tile, trap and logo sheets were laid
   out by small scripts once, then kept and edited as data.
 - Scenery props (grass, fern, rock, mushrooms, stump, owl): `assets/art/decor.pix`, drawn as
-  text for Lynxwolf in M7 (original).
+  text for Lynxwolf (original, PR #19).
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers
   written for Lynxwolf (original).
