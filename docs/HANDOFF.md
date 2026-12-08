@@ -1,6 +1,6 @@
 # Handoff: project state for the next session
 
-Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. M6 is the last milestone in [MILESTONES.md](./MILESTONES.md): there is no M7 yet. First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
+Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music and art) is merged (#14 to #17) and deployed; what is left of it is the owner's listening check. M7 (supporting art) is written in [MILESTONES.md](./MILESTONES.md) by PR #19, whose first task (scenery props) is built and waiting for the owner to merge. First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
 ## 1. Where the project is
 
@@ -12,6 +12,7 @@ Snapshot: 8 December 2026, `main` at `02e1b30` (PR #17). M5 is live. M6 (music a
 | M4 Polish | Built, except the optional background music. **Not "done"** until its "Done when" is checked: a first-time human playtester finishes the game without help. |
 | M5 Leaderboard (optional) | **Done and live** (7 Dec 2026). API at `https://lynxwolf-api.morrispes5.workers.dev` (Rust Worker on D1), board on `L` in stage select. Checked in production: a stage 1 clear posted as `MORRIS` shows at rank 1. That run was scripted by an agent (timed key presses), not played by a human. |
 | M6 Atmosphere | **Merged and deployed** (8 Dec 2026): #14 theme rendered in Rust (and the JS player from #11 removed), #15 separate SOUND and MUSIC volumes (save v4), #16 the rest of the #11 art (landing dust, chomp, bleat, icons), #17 second theme `Hollow` for stages 6 to 10. Left: the "Done when" (the owner listens and looks; the owner said on 8 Dec 2026 they will listen later). "More creative stages" was reframed by the owner on 8 Dec 2026 as more supporting art (section 2, item 0). |
+| M7 Supporting art | **Started, PR #19 open** (CI green, not merged): scenery props as level data (grass, ferns, rocks, mushrooms, stumps, one blinking owl per stage). Left: the rest of the PR #11 icons and portraits, the rocky and log/bridge tile biomes, and the owner's look. |
 
 Merged pull requests, newest first:
 
@@ -26,7 +27,7 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-0. **Owner's direction for what comes after M6 (8 Dec 2026):** creativity should come from more supporting art (props, small details), built on the art Codex made in #11, rather than from new stage layouts. There is no M7 in MILESTONES yet; write one before starting larger work. The owner will listen to the music later: on production with sound on, the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
+0. **Owner's direction for what comes after M6 (8 Dec 2026):** creativity should come from more supporting art (props, small details), built on the art Codex made in #11, rather than from new stage layouts. That is M7, written in PR #19 together with its first task (scenery props); merge #19 after this docs PR (they touch MILESTONES in different places and were checked to merge cleanly together). Next M7 tasks: the retry, warning and checkpoint icons and the calm portraits where they fit the color rule, then the two missing tile biomes. The owner will listen to the music later: on production with sound on, the title plays `Hunt`; add `?playtest` to the address and press `Tab` five times in a stage to reach stage 6 and `Hollow`.
 
 1. **Human first-time playtest** (the M4 "Done when"). Guide: [PLAYTEST.md](./PLAYTEST.md). Use the preview or production URL with `?playtest` if the tester needs `Tab` to skip a stuck stage.
 2. **Check on a real laptop:** how the sounds and the new theme sound (volume balance, death, creak, music under the effects). Frame rate: an agent on the owner's computer saw about 179 FPS in Chrome on 7 Dec 2026 (and 1.5 FPS while the window was minimized, which is the browser throttling hidden tabs, not a game bug). The cloud browser renders on the CPU and cannot play sound to a person.
@@ -154,5 +155,13 @@ The game code is not half-built. On `main` at `02e1b30`, `cargo test --all` was 
 
 **8 Dec 2026, M6 merged, same session.** The owner asked to merge #14 to #17. Each was squash-merged after green CI. Because the PRs were stacked, after each merge the next PR was retargeted to `main`, `main` was merged into its branch (conflicts resolved to the branch's side), and the result was checked to be the same tree as the branch CI had tested before pushing. One catch on #17: the merge brought back `src/audio/music.rs` from `main`, which #17 had moved to `src/audio/music/mod.rs`; it was deleted before the push. CI and both deploys on `main` at `02e1b30` passed.
 
-- Owner, 8 Dec 2026: they will listen to the music later; "more creative stages" means more supporting art, on top of what Codex made; carry on to the next milestone if everything is done. M6 is the last one written, so the next session should write M7 first (section 2, item 0).
+- Owner, 8 Dec 2026: they will listen to the music later; "more creative stages" means more supporting art, on top of what Codex made; carry on to the next milestone if everything is done. M6 was the last one written, so M7 was written (section 2, item 0).
 - Still not checked by anyone: how the themes sound, the chomp and bleat in play, the stage 10 win screen.
+
+**8 Dec 2026, M7 started, same session.** PR #18 is this docs update. PR #19 adds M7 to MILESTONES and builds scenery props:
+- An optional `decor` list in level files (`src/level/decor.rs`), drawn by `src/art/decor.rs` from `assets/art/decor.pix` (original, muted colors, no red or amber).
+- The validator keeps every prop on ground and one column away from traps, the spawn, checkpoints and the sheep.
+- The props in stages 1 to 10 were first placed by a throwaway script (every few columns, wherever the rules allow, seeded by the stage id), then kept as data.
+- Checked: 199 tests; clippy native and wasm; and in headless Chromium, stages 1 and 2, plus an owl placed next to the stage 1 spawn in a local build only.
+- The first stump drawing looked like the falling crate trap and was redrawn with roots and a moss cap.
+- Not checked: the owl's blink on screen, stages 3 to 10 in a browser, and whether a player reads a rock or stump as a step. The release WASM grew by 25 KB.
