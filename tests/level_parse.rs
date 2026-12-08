@@ -72,3 +72,20 @@ fn levels_md_example_is_valid() {
     let example = &block[code_start..code_start + code_len];
     parse_level(example).unwrap_or_else(|err| panic!("LEVELS.md example: {err}"));
 }
+
+/// The second half of the game, deeper in the forest, has its own slower theme.
+#[test]
+fn stages_six_to_ten_play_the_hollow_theme() {
+    use lynxwolf::level::data::Music;
+    for (file, text) in LEVEL_FILES {
+        let Ok(level) = parse_level(text) else {
+            continue;
+        };
+        let id = level.data.id;
+        if !file.starts_with("stage_") {
+            continue;
+        }
+        let expected = if id >= 6 { Music::Hollow } else { Music::Hunt };
+        assert_eq!(level.data.music, expected, "{file}");
+    }
+}

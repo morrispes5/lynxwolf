@@ -54,6 +54,8 @@ pub struct ActiveStage {
     /// True for real stages (`stage_XX.ron`). Dev levels such as the sandbox do not count
     /// toward the total deaths or the save file.
     pub counted: bool,
+    /// The stage's background theme.
+    pub music: data::Music,
 }
 
 /// Index into [`LevelLibrary`] of the level being played. Changing it (or marking it
@@ -201,6 +203,7 @@ fn load_level(
         id: entry.level.data.id,
         name: entry.level.data.name.clone(),
         counted: entry.file.starts_with("stage_"),
+        music: entry.level.data.music,
     });
     spawn_level(&mut commands, &mut targets.bounds, &entry.level, &tuning);
 }

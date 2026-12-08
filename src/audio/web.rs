@@ -7,14 +7,16 @@ use web_sys::{AudioBuffer, AudioContext, AudioContextState, GainNode};
 
 use super::synth::{SAMPLE_RATE, render, voice};
 use super::{Cue, music};
+use crate::level::data::Music;
 
 /// The browser's audio context, one master volume, and every cue rendered into a buffer.
 /// WebAudio objects are not `Send`, so this is a non-send resource.
 pub struct WebAudio {
     ctx: AudioContext,
     master: GainNode,
-    /// The theme's own volume, so effects and music can sit at different levels.
-    music: GainNode,
+    /// Each theme's own volume, indexed by [`theme_slot`]. Both loops run all the time;
+    /// switching fades one in and the other out, so a switch never restarts a tune.
+    music: [GainNode; 2],
     /// Indexed by `Cue as usize` (the order of [`Cue::ALL`]).
     buffers: Vec<AudioBuffer>,
 }
@@ -40,7 +42,10 @@ impl WebAudio {
             buffer.copy_to_channel(&samples, 0)?;
             buffers.push(buffer);
         }
-        let music = start_music(&ctx)?;
+        let music = [
+            start_music(&ctx, &music::HUNT)?,
+            start_music(&ctx, &music::HOLLOW)?,
+        ];
         // index.html resumes this context from inside the first key or pointer handler,
         // which is when browsers allow sound to start.
         if let Some(window) = web_sys::window() {
@@ -55,8 +60,17 @@ impl WebAudio {
     }
 
     /// Sets the theme's volume (0.0 to 1.0).
-    pub fn set_music_gain(&self, gain: f32) {
-        self.music.gain().set_value(gain);
+    /// Fades `theme` to `gain` (0.0 to 1.0) and the other theme out.
+    pub fn set_music(&self, theme: Music, gain: f32) {
+        let now = self.ctx.current_time();
+        for (slot, node) in self.music.iter().enumerate() {
+            let target = if slot == theme_slot(theme) { gain } else { 0.0 };
+            // About a second to settle: a crossfade, not a cut.
+            if let Err(err) = node.gain().set_target_at_time(target, now, FADE_S) {
+                warn!("music fade: {err:?}");
+                node.gain().set_value(target);
+            }
+        }
     }
 
     /// Plays `cue` at `gain` (0.0 to 1.0).
@@ -84,13 +98,23 @@ impl WebAudio {
     }
 }
 
-/// Renders the theme and starts it looping, silent until the music volume is set. The context
+/// Renders a theme and starts it looping, silent until the music volume is set. The context
 /// starts suspended, so nothing is heard before the first key or click resumes it.
-fn start_music(ctx: &AudioContext) -> Result<GainNode, JsValue> {
+/// Time constant of the crossfade between themes, in seconds.
+const FADE_S: f64 = 0.3;
+
+fn theme_slot(theme: Music) -> usize {
+    match theme {
+        Music::Hunt => 0,
+        Music::Hollow => 1,
+    }
+}
+
+fn start_music(ctx: &AudioContext, theme: &music::Theme) -> Result<GainNode, JsValue> {
     let gain = ctx.create_gain()?;
     gain.gain().set_value(0.0);
     gain.connect_with_audio_node(&ctx.destination())?;
-    let samples = music::render();
+    let samples = music::render(theme);
     let buffer = ctx.create_buffer(1, samples.len() as u32, SAMPLE_RATE as f32)?;
     buffer.copy_to_channel(&samples, 0)?;
     let source = ctx.create_buffer_source()?;
