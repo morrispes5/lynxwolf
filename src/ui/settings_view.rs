@@ -8,11 +8,9 @@ use super::screens::{SETTINGS_Z, SettingsRoot, backdrop, hint, icon, new_root};
 use crate::art::{Art, ICON_SOUND};
 use crate::camera::MainCamera;
 use crate::config::palette;
+use crate::flow::hits::{SETTINGS_PANEL_HALF as PANEL_HALF, settings_row_y};
 use crate::flow::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
 use crate::settings::{MAX_VOLUME, Settings, key_label};
-
-/// Labels start at the left edge of the panel, values end at the right.
-const PANEL_HALF: f32 = 110.0;
 
 /// The value column of a settings row.
 fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> String {
@@ -71,7 +69,7 @@ pub(super) fn draw_settings(
             Vec2::new(0.0, 92.0),
         ));
         for (i, row) in SETTINGS_ROWS.iter().enumerate() {
-            let y = 56.0 - i as f32 * 20.0;
+            let y = settings_row_y(i);
             let selected = i == menu.cursor;
             if selected {
                 root.spawn((
@@ -112,14 +110,23 @@ pub(super) fn draw_settings(
                 }
             }
         }
-        let line = if menu.waiting.is_some() && menu.refused {
-            "THAT KEY IS TAKEN BY THE MENUS. TRY ANOTHER, OR ESC."
+        let (keys, touch) = if menu.waiting.is_some() && menu.refused {
+            (
+                "THAT KEY IS TAKEN BY THE MENUS. TRY ANOTHER, OR ESC.",
+                "THAT KEY IS TAKEN. TRY ANOTHER, OR TAP TO KEEP THE OLD ONE.",
+            )
         } else if menu.waiting.is_some() {
-            "PRESS THE NEW KEY, OR ESC TO KEEP THE OLD ONE."
+            (
+                "PRESS THE NEW KEY, OR ESC TO KEEP THE OLD ONE.",
+                "PRESS THE NEW KEY, OR TAP TO KEEP THE OLD ONE.",
+            )
         } else {
-            "ARROWS: MOVE AND CHANGE   ENTER: PICK   ESC: BACK"
+            (
+                "ARROWS: MOVE AND CHANGE   ENTER: PICK   ESC: BACK",
+                "TAP A ROW. LEFT HALF: LESS, RIGHT HALF: MORE.",
+            )
         };
-        hint(root, line);
+        hint(root, keys, touch);
     });
 }
 

@@ -65,6 +65,26 @@
       // Browsers keep audio muted until the player interacts with the page. The game reads
       // keys a frame later, outside the key handler, so its AudioContext (published as
       // window.lynxwolfAudio by src/audio/web.rs) is resumed from the handler itself.
+      // Fullscreen and landscape (M7). Browsers allow them only inside a user gesture, and
+      // the game reads a tap a frame after it lands, so picking FULLSCREEN on the title only
+      // raises window.lynxwolfWantsFullscreen (src/touch/page.rs); the end of that same tap
+      // (or the next one) does the real request here. Picking it again leaves fullscreen.
+      for (const type of ["touchend", "pointerup", "keyup"]) {
+        addEventListener(type, () => {
+          if (!window.lynxwolfWantsFullscreen) return;
+          window.lynxwolfWantsFullscreen = false;
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+            return;
+          }
+          const root = document.documentElement;
+          if (!root.requestFullscreen) return;
+          root.requestFullscreen({ navigationUI: "hide" })
+            // Android Chrome locks the orientation only in fullscreen; others refuse quietly.
+            .then(() => screen.orientation && screen.orientation.lock("landscape"))
+            .catch(() => {});
+        }, { capture: true });
+      }
       for (const type of ["keydown", "pointerdown", "touchstart"]) {
         addEventListener(type, () => {
           const audio = window.lynxwolfAudio;

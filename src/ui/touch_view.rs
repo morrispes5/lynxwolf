@@ -6,7 +6,7 @@
 //! It uses the game's pixel size, so the controls are pixel art like everything else.
 
 use bevy::asset::RenderAssetUsages;
-use bevy::camera::visibility::RenderLayers;
+use bevy::camera::visibility::{RenderLayers, VisibilitySystems};
 use bevy::camera::{ClearColorConfig, ScalingMode};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
@@ -42,6 +42,10 @@ struct NoticeBackdrop;
 #[derive(Component, Debug)]
 pub struct KeyboardOnly;
 
+/// Something shown only to touch players (a button, a tap hint).
+#[derive(Component, Debug)]
+pub struct TouchOnly;
+
 /// Radii the control images were last drawn at, to redraw only on a change.
 #[derive(Resource, Debug, Default, PartialEq)]
 struct DrawnRadii(Option<[u32; 3]>);
@@ -54,13 +58,13 @@ impl Plugin for TouchViewPlugin {
             .add_systems(Startup, spawn_overlay)
             .add_systems(
                 Update,
-                (
-                    fit_overlay,
-                    redraw_controls,
-                    place_controls,
-                    show_notice,
-                    key_hints,
-                ),
+                (fit_overlay, redraw_controls, place_controls, show_notice),
+            )
+            // After the menus are drawn and before visibility spreads to children, so a
+            // freshly drawn hint never shows for the wrong device for a frame.
+            .add_systems(
+                PostUpdate,
+                device_hints.before(VisibilitySystems::VisibilityPropagate),
             );
     }
 }
@@ -242,14 +246,21 @@ fn show_notice(portrait: Res<Portrait>, mut notices: Query<&mut Visibility, With
     }
 }
 
-/// Hides keyboard hints from touch players.
-fn key_hints(device: Res<InputDevice>, mut hints: Query<&mut Visibility, With<KeyboardOnly>>) {
-    let wanted = match *device {
-        InputDevice::Keyboard => Visibility::Inherited,
-        InputDevice::Touch => Visibility::Hidden,
-    };
-    for mut visibility in &mut hints {
-        visibility.set_if_neq(wanted);
+/// Anything shown to one device only.
+type DeviceHint = Or<(With<KeyboardOnly>, With<TouchOnly>)>;
+
+/// Shows keyboard hints to keyboard players and buttons and tap hints to touch players.
+fn device_hints(
+    device: Res<InputDevice>,
+    mut hints: Query<(&mut Visibility, Has<KeyboardOnly>), DeviceHint>,
+) {
+    let keyboard = *device == InputDevice::Keyboard;
+    for (mut visibility, for_keyboard) in &mut hints {
+        visibility.set_if_neq(if for_keyboard == keyboard {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
     }
 }
 

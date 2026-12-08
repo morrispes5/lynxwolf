@@ -3,10 +3,11 @@
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
+use super::hits::{PAUSE_LIST_TOP, TITLE_LIST_TOP, list_row_at};
 use super::{GameState, Overlay, PlayPhase, clear_presses, is_unlocked};
 use crate::audio::{Cue, Sfx};
 use crate::level::{CurrentLevel, LevelLibrary, StageInfo};
-use crate::player::input::InputState;
+use crate::player::input::{InputDevice, InputState};
 use crate::save::Progress;
 
 /// One line of a list menu.
@@ -20,6 +21,8 @@ pub enum MenuItem {
     Resume,
     Restart,
     QuitToTitle,
+    /// Touch players only: fullscreen and landscape (`index.html` does it on the next tap).
+    Fullscreen,
 }
 
 impl MenuItem {
@@ -32,12 +35,33 @@ impl MenuItem {
             MenuItem::Resume => "RESUME",
             MenuItem::Restart => "RESTART STAGE",
             MenuItem::QuitToTitle => "QUIT TO TITLE",
+            MenuItem::Fullscreen => "FULLSCREEN",
         }
     }
 }
 
 /// `docs/GAME_DESIGN.md` 11: Title (Play, Stages, Settings).
 pub const TITLE_ITEMS: [MenuItem; 3] = [MenuItem::Play, MenuItem::Stages, MenuItem::Settings];
+/// The title for touch players adds FULLSCREEN (ROADMAP 3.4): a phone browser only goes
+/// fullscreen from a tap.
+const TITLE_ITEMS_TOUCH: [MenuItem; 4] = [
+    MenuItem::Play,
+    MenuItem::Stages,
+    MenuItem::Settings,
+    MenuItem::Fullscreen,
+];
+
+/// The title menu for the device in use.
+pub fn title_items(device: InputDevice) -> &'static [MenuItem] {
+    match device {
+        InputDevice::Keyboard => &TITLE_ITEMS,
+        InputDevice::Touch => &TITLE_ITEMS_TOUCH,
+    }
+}
+
+/// Asks the page to go fullscreen (or back) on the next tap. Read by `crate::touch`.
+#[derive(Message, Clone, Copy, Debug, Default)]
+pub struct FullscreenRequest;
 /// Pause (Resume, Restart stage, Quit to title), plus Settings, so keys and volume can be
 /// fixed without leaving the stage.
 pub const PAUSE_ITEMS: [MenuItem; 4] = [
@@ -52,7 +76,8 @@ pub const PAUSE_ITEMS: [MenuItem; 4] = [
 pub struct MenuCursor(pub usize);
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(GameState::Title), (clear_presses, reset_cursor))
+    app.add_message::<FullscreenRequest>()
+        .add_systems(OnEnter(GameState::Title), (clear_presses, reset_cursor))
         .add_systems(
             OnEnter(PlayPhase::Paused),
             (clear_presses, reset_cursor, stop_time),
@@ -96,15 +121,27 @@ fn start_time(mut time: ResMut<Time<Virtual>>) {
     time.unpause();
 }
 
-/// Moves the cursor and returns the item picked this frame, if any.
+/// Moves the cursor and returns the item picked this frame, if any. A tap on a line picks
+/// it at once; `top` is where the list is drawn (`hits`).
 fn pick(
     input: &mut InputState,
     // `ResMut`, not `&mut MenuCursor`: borrowing it mutably would mark it changed every
     // frame, and the menu redraws on change.
     cursor: &mut ResMut<MenuCursor>,
     items: &[MenuItem],
+    top: f32,
     sfx: &mut MessageWriter<Sfx>,
 ) -> Option<MenuItem> {
+    if let Some(i) = input
+        .tap
+        .take()
+        .and_then(|at| list_row_at(top, items.len(), at))
+    {
+        if cursor.0 != i {
+            cursor.0 = i;
+        }
+        input.confirm_pressed = true;
+    }
     let nav = std::mem::take(&mut input.nav);
     let moved = step_list(cursor.0, nav.y, items.len());
     if moved != cursor.0 {
@@ -127,10 +164,12 @@ struct MenuExits<'w> {
     next: ResMut<'w, NextState<GameState>>,
     overlay: ResMut<'w, NextState<Overlay>>,
     sfx: MessageWriter<'w, Sfx>,
+    fullscreen: MessageWriter<'w, FullscreenRequest>,
 }
 
 fn title_menu(
     mut input: ResMut<InputState>,
+    device: Res<InputDevice>,
     mut cursor: ResMut<MenuCursor>,
     library: Res<LevelLibrary>,
     progress: Res<Progress>,
@@ -139,7 +178,18 @@ fn title_menu(
 ) {
     // Nothing to go back to from the title.
     input.back_pressed = false;
-    match pick(&mut input, &mut cursor, &TITLE_ITEMS, &mut exits.sfx) {
+    let items = title_items(*device);
+    // The list got shorter (a key after a touch): keep the cursor on it.
+    if cursor.0 >= items.len() {
+        cursor.0 = items.len() - 1;
+    }
+    match pick(
+        &mut input,
+        &mut cursor,
+        items,
+        TITLE_LIST_TOP,
+        &mut exits.sfx,
+    ) {
         Some(MenuItem::Play) => {
             let stages = library.stages();
             if let Some(stage) = stage_to_play(&stages, &progress).and_then(|i| stages.get(i)) {
@@ -149,6 +199,9 @@ fn title_menu(
         }
         Some(MenuItem::Stages) => exits.next.set(GameState::StageSelect),
         Some(MenuItem::Settings) => exits.overlay.set(Overlay::Settings),
+        Some(MenuItem::Fullscreen) => {
+            exits.fullscreen.write(FullscreenRequest);
+        }
         _ => {}
     }
 }
@@ -172,7 +225,13 @@ fn pause_menu(
         phase.set(PlayPhase::Running);
         return;
     }
-    match pick(&mut input, &mut cursor, &PAUSE_ITEMS, &mut exits.sfx) {
+    match pick(
+        &mut input,
+        &mut cursor,
+        &PAUSE_ITEMS,
+        PAUSE_LIST_TOP,
+        &mut exits.sfx,
+    ) {
         Some(MenuItem::Resume) => phase.set(PlayPhase::Running),
         Some(MenuItem::Restart) => {
             current.set_changed();

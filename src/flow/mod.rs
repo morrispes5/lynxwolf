@@ -3,6 +3,7 @@
 //! this module has no rendering, so headless tests can drive it.
 
 pub mod board;
+pub mod hits;
 pub mod menus;
 pub mod options;
 
@@ -10,10 +11,12 @@ use bevy::prelude::*;
 
 use crate::audio::{Cue, Sfx};
 use crate::level::{CurrentLevel, LevelLibrary, StageInfo};
-use crate::player::input::InputState;
+use crate::player::input::{InputDevice, InputState};
 use crate::save::Progress;
 pub use board::BoardMenu;
-pub use menus::{MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS};
+pub use hits::SELECT_COLUMNS;
+use hits::{STAGES_BACK, STAGES_BOARD, cell_at};
+pub use menus::{FullscreenRequest, MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS, title_items};
 pub use options::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
 
 /// The screen the game is on.
@@ -52,9 +55,6 @@ pub enum Overlay {
     Board,
 }
 
-/// Stage select columns. 10 stages fit in two rows of five.
-pub const SELECT_COLUMNS: usize = 5;
-
 /// Position of the stage select cursor in [`LevelLibrary::stages`].
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct StageCursor(pub usize);
@@ -81,6 +81,7 @@ impl Plugin for FlowPlugin {
             .add_message::<Sfx>()
             .init_resource::<StageCursor>()
             .init_resource::<MenuCursor>()
+            .init_resource::<InputDevice>()
             .init_resource::<SettingsMenu>()
             .add_systems(OnEnter(GameState::StageSelect), (clear_presses, aim_cursor))
             .add_systems(OnEnter(GameState::Playing), clear_presses)
@@ -144,7 +145,7 @@ fn aim_cursor(
 }
 
 fn stage_select(
-    mut input: ResMut<InputState>,
+    (mut input, device): (ResMut<InputState>, Res<InputDevice>),
     library: Res<LevelLibrary>,
     progress: Res<Progress>,
     mut cursor: ResMut<StageCursor>,
@@ -152,11 +153,26 @@ fn stage_select(
     mut next: ResMut<NextState<GameState>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
+    let stages = library.stages();
+    // A tap on a cell picks that stage and plays it if it is open. The buttons are drawn
+    // for touch players only, so only their taps count.
+    if let Some(at) = input.tap.take() {
+        let touch = *device == InputDevice::Touch;
+        if touch && STAGES_BACK.hit.contains(at) {
+            input.back_pressed = true;
+        } else if touch && STAGES_BOARD.hit.contains(at) {
+            input.board_pressed = true;
+        } else if let Some(i) = cell_at(stages.len(), at) {
+            if cursor.0 != i {
+                cursor.0 = i;
+            }
+            input.confirm_pressed = true;
+        }
+    }
     if std::mem::take(&mut input.back_pressed) {
         next.set(GameState::Title);
         return;
     }
-    let stages = library.stages();
     let nav = std::mem::take(&mut input.nav);
     if nav != IVec2::ZERO
         && cursor.set_if_neq(StageCursor(move_cursor(cursor.0, nav, stages.len())))
@@ -178,7 +194,11 @@ fn stage_select(
 }
 
 fn win_screen(mut input: ResMut<InputState>, mut next: ResMut<NextState<GameState>>) {
-    if std::mem::take(&mut input.confirm_pressed) || std::mem::take(&mut input.back_pressed) {
+    let tapped = input.tap.take().is_some();
+    if tapped
+        || std::mem::take(&mut input.confirm_pressed)
+        || std::mem::take(&mut input.back_pressed)
+    {
         next.set(GameState::StageSelect);
     }
 }

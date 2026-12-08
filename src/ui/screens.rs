@@ -9,14 +9,16 @@ use super::settings_view::draw_settings;
 use crate::art::{Art, LOGO};
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
-use crate::flow::{GameState, MenuCursor, MenuItem, Overlay, PAUSE_ITEMS, PlayPhase, TITLE_ITEMS};
+use crate::flow::hits::{Button, LIST_BAR, PAUSE_LIST_TOP, TITLE_LIST_TOP, list_row_y};
+use crate::flow::{GameState, MenuCursor, MenuItem, Overlay, PAUSE_ITEMS, PlayPhase, title_items};
+use crate::player::input::InputDevice;
+use crate::ui::text::PixelText;
+use crate::ui::touch_view::{KeyboardOnly, TouchOnly};
 
 /// Above the stage select (200) and the HUD (100). Settings go over the pause menu.
 const TITLE_Z: f32 = 200.0;
 const PAUSE_Z: f32 = 250.0;
 pub(super) const SETTINGS_Z: f32 = 300.0;
-/// Highlight bar behind the selected line.
-const BAR: Vec2 = Vec2::new(176.0, 14.0);
 
 #[derive(Component, Debug)]
 struct TitleRoot;
@@ -88,11 +90,11 @@ pub(super) fn backdrop(alpha: f32) -> impl Bundle {
 /// A vertical list of menu items, the selected one on a bar.
 fn spawn_list(root: &mut ChildSpawnerCommands, items: &[MenuItem], cursor: usize, top: f32) {
     for (i, item) in items.iter().enumerate() {
-        let y = top - i as f32 * 18.0;
+        let y = list_row_y(top, i);
         let selected = i == cursor;
         if selected {
             root.spawn((
-                Sprite::from_color(palette::STONE, BAR),
+                Sprite::from_color(palette::STONE, LIST_BAR),
                 Transform::from_xyz(0.0, y, 0.5),
             ));
         }
@@ -111,24 +113,45 @@ fn spawn_list(root: &mut ChildSpawnerCommands, items: &[MenuItem], cursor: usize
     }
 }
 
-pub(super) fn hint(root: &mut ChildSpawnerCommands, line: &str) {
-    root.spawn(text(
-        line,
-        1,
-        palette::WOLF_GREY,
-        Anchor::BOTTOM_CENTER,
-        Vec2::new(0.0, -VIEW_HEIGHT / 2.0 + 10.0),
+/// The hint line at the bottom: `keys` for keyboard players, `touch` for touch players.
+pub(super) fn hint(root: &mut ChildSpawnerCommands, keys: &str, touch: &str) {
+    let at = Vec2::new(0.0, -VIEW_HEIGHT / 2.0 + 10.0);
+    root.spawn((
+        KeyboardOnly,
+        text(keys, 1, palette::WOLF_GREY, Anchor::BOTTOM_CENTER, at),
+    ));
+    root.spawn((
+        TouchOnly,
+        text(touch, 1, palette::WOLF_GREY, Anchor::BOTTOM_CENTER, at),
+    ));
+}
+
+/// A button for touch players: its label on a box the size of its hit box (`flow::hits`).
+pub(super) fn button(root: &mut ChildSpawnerCommands, button: &Button) {
+    let hit = button.hit;
+    root.spawn((
+        TouchOnly,
+        Sprite::from_color(palette::STONE, hit.half * 2.0),
+        Transform::from_translation(hit.center.extend(2.0)),
+        Visibility::default(),
+        children![(
+            PixelText::new(button.label, 1, palette::SHEEP_WHITE),
+            Anchor::CENTER,
+            Transform::from_xyz(0.0, 0.0, 1.0),
+        )],
     ));
 }
 
 fn draw_title(
     mut commands: Commands,
     cursor: Res<MenuCursor>,
+    device: Res<InputDevice>,
     art: Option<Res<Art>>,
     cameras: Query<Entity, With<MainCamera>>,
     roots: Query<Entity, With<TitleRoot>>,
 ) {
-    if !cursor.is_changed() && !roots.is_empty() {
+    // The list has one more line for touch players, so the device redraws it too.
+    if !cursor.is_changed() && !device.is_changed() && !roots.is_empty() {
         return;
     }
     let Some(camera) = cameras.iter().next() else {
@@ -168,8 +191,8 @@ fn draw_title(
             Anchor::CENTER,
             Vec2::new(0.0, 6.0),
         ));
-        spawn_list(root, &TITLE_ITEMS, cursor.0, -24.0);
-        hint(root, "ARROWS: MOVE   ENTER: PICK");
+        spawn_list(root, title_items(*device), cursor.0, TITLE_LIST_TOP);
+        hint(root, "ARROWS: MOVE   ENTER: PICK", "TAP TO PICK");
     });
 }
 
@@ -201,8 +224,12 @@ fn draw_pause(
             Anchor::CENTER,
             Vec2::new(0.0, 52.0),
         ));
-        spawn_list(root, &PAUSE_ITEMS, cursor.0, 14.0);
-        hint(root, "ARROWS: MOVE   ENTER: PICK   ESC: RESUME");
+        spawn_list(root, &PAUSE_ITEMS, cursor.0, PAUSE_LIST_TOP);
+        hint(
+            root,
+            "ARROWS: MOVE   ENTER: PICK   ESC: RESUME",
+            "TAP TO PICK",
+        );
     });
 }
 
