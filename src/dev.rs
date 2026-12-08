@@ -6,6 +6,8 @@
 //! has `?playtest`, so a playtester on the preview deploy can move past a stuck stage.
 //!
 //! `?fps` in the page address shows the frame rate in a corner (M7: measuring on a phone).
+//! `?debug` shows a page panel (`index.html`) and `?direct` draws the game straight to the
+//! window, the way it was drawn before the canvas (`camera::screen`), to compare on a phone.
 
 use bevy::prelude::*;
 
@@ -46,15 +48,17 @@ fn page_asks_for_playtest() -> bool {
     page_has_flag("playtest")
 }
 
+/// True when the page address has a bare `flag` or `flag=1` (always false off the web).
 #[cfg(target_arch = "wasm32")]
-fn page_has_flag(flag: &str) -> bool {
+pub fn page_has_flag(flag: &str) -> bool {
     web_sys::window()
         .and_then(|w| w.location().search().ok())
         .is_some_and(|q| query_has_flag(&q, flag))
 }
 
+/// True when the page address has a bare `flag` or `flag=1` (always false off the web).
 #[cfg(not(target_arch = "wasm32"))]
-fn page_has_flag(_flag: &str) -> bool {
+pub fn page_has_flag(_flag: &str) -> bool {
     false
 }
 
