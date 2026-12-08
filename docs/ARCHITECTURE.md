@@ -81,8 +81,17 @@ lynxwolf/
 │   ├── flow/
 │   │   ├── mod.rs              # FlowPlugin: GameState, PlayPhase, Overlay, stage select
 │   │   ├── menus.rs            # Title and pause menus (lists), pausing game time
-│   │   └── options.rs          # Settings screen: volume, shake, key remap
+│   │   ├── options.rs          # Settings screen: volume, shake, key remap, touch controls
+│   │   ├── board.rs            # Board screen (M5): fetch, nickname entry, posting
+│   │   └── hits.rs             # Hit boxes of every menu row and button, for taps and clicks (M7)
 │   ├── settings.rs             # Settings (saved): volume, shake, key bindings
+│   ├── settings/touch.rs       # Touch control settings: size, opacity, sides, vibration (M7)
+│   ├── touch/                  # TouchPlugin (M7): phones
+│   │   ├── mod.rs              # Touches into InputState: floating stick, jump, pause; taps for menus
+│   │   ├── layout.rs           # ScreenSpace (window in game px) and where the controls sit
+│   │   ├── stick.rs            # The floating stick: dead zone, drag, axis
+│   │   ├── page.rs             # First device guess, portrait rule, pause when away, fullscreen flag
+│   │   └── haptics.rs          # Buzz on a death and a catch (navigator.vibrate)
 │   ├── camera/
 │   │   ├── mod.rs              # Pixel-perfect camera, follow, letterbox
 │   │   └── shake.rs            # Screen shake on heavy deaths
@@ -143,7 +152,8 @@ lynxwolf/
 │   │   ├── hud.rs
 │   │   ├── menu.rs             # Stage select and win screen
 │   │   ├── screens.rs          # Title and pause
-│   │   └── settings_view.rs    # Settings screen
+│   │   ├── settings_view.rs    # Settings screen
+│   │   └── touch_view.rs       # Touch controls on a second camera, portrait notice, prompts by device
 │   └── fx.rs
 └── tests/
     ├── level_parse.rs          # Every level file parses and passes the design rules
@@ -152,6 +162,9 @@ lynxwolf/
     ├── routes.rs               # Key-press routes: stage 6 gust, bales, gates, ghost pits
     ├── progress.rs             # Save, unlock rules, stage list, full run to the win screen
     ├── menus.rs                # Title, pause (time stops), settings and key remap, sounds
+    ├── touch.rs                # Injected touches: stick, jump, pause, multi-touch, portrait
+    ├── tap_menus.rs            # Every menu played with taps, screen keyboard
+    ├── touch_settings.rs       # Touch settings change the controls; haptics
     └── art.rs                  # ArtPlugin dresses every level, also after a level switch
 ```
 
@@ -247,7 +260,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ```json
 {
-  "version": 4,
+  "version": 5,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
@@ -256,7 +269,8 @@ Title  ->  StageSelect  ->  Playing(stage n)
     "volume": 7,
     "music": 7,
     "shake": true,
-    "keys": { "left": "KeyA", "right": "KeyD", "jump": "Space" }
+    "keys": { "left": "KeyA", "right": "KeyD", "jump": "Space" },
+    "touch": { "size": 1, "opacity": 1, "swap": false, "vibrate": true }
   },
   "records": {
     "best_runs": { "1": { "deaths": 2, "time_ms": 41000 } },
@@ -265,7 +279,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 }
 ```
 
-- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted. Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
+- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted; version 5 added `settings.touch` (M7: control size and opacity as steps 0 to 2, stick side, vibration), which starts at the defaults. Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
 - Keys are stored by name (Bevy's `KeyCode` names), and only keys from the remap table are accepted. An unknown name falls back to the default key.
 - `SavePlugin` writes every change in the frame it happens (death, stage cleared) and on game exit. On the web the tab can be reloaded or closed without warning, so nothing is held back. A failed write (storage blocked or full) is retried after 2 s.
 - Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.
@@ -283,14 +297,14 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ## 11. Input
 
-| Action | Keyboard | Touch (M7, planned) | Gamepad |
-|--------|----------|---------------------|---------|
-| Move | Arrow keys, or A / D (remappable) | Floating analog stick, left side | Left stick / D-pad (not built) |
-| Jump | Up, or Space (remappable) | Jump button, right side (hold for higher) | South button (A) (not built) |
+| Action | Keyboard | Touch (M7) | Gamepad |
+|--------|----------|------------|---------|
+| Move | Arrow keys, or A / D (remappable) | Floating analog stick, left 45% (right with TOUCH SIDES) | Left stick / D-pad (not built) |
+| Jump | Up, or Space (remappable) | Jump button; the whole other side counts (hold for higher) | South button (A) (not built) |
 | Pause | Esc | Pause icon, top right | Start (not built) |
 | Restart stage | R | Pause menu | Select (not built) |
 
-Input is read in one system (`player/input.rs`) and stored in an `InputState` resource. Gameplay systems read that resource only. The arrow keys always work; left, right, and jump each have one more key the player can change in Settings. Menu keys (Enter, Esc, R, Tab, arrows) can not be bound, so a remap can never lock the player out of the menus.
+Input is read in one system (`player/input.rs`) and stored in an `InputState` resource; `touch/` adds the stick, jump and pause to the same resource right after it, and menu taps go to `InputState::tap` (a point in game px), which each menu turns into the presses the keyboard makes. Gameplay systems read that resource only. The arrow keys always work; left, right, and jump each have one more key the player can change in Settings. Menu keys (Enter, Esc, R, Tab, arrows) can not be bound, so a remap can never lock the player out of the menus.
 
 ## 12. Testing strategy
 
@@ -335,20 +349,12 @@ game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `score
 
 ## 15. Planned modules (M7 to M12)
 
-Design and reasons: [ROADMAP.md](./ROADMAP.md). Nothing here is built yet. Names are proposals; the PR that builds a part may change them and must update this section.
+Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input and the M8 decor. Names are proposals; the PR that builds a part may change them and must update this section.
 
-**Input (M7).**
-- `src/player/touch.rs`: reads Bevy's `Touches` into the same `InputState` the keyboard fills. Gameplay keeps reading only `InputState`.
-  - The stick math is a pure function (`stick_axis(origin, now, radius) -> f32`, with the dead zone), so it gets unit tests.
-  - Each control keeps its own touch id, for multi-touch.
-- `InputDevice` resource (`Keyboard` or `Touch`, the last one used): read by the UI for prompts and for showing the controls.
-- `src/ui/touch_view.rs`: draws the stick, the jump and the pause button. App only, like the rest of `UiPlugin`.
-- Pointer taps on menus: a `MenuHit` component (a rectangle in UI space) on each row. One system turns a tap or a mouse click into the same `nav` and `confirm` presses the keyboard makes, so `flow/` needs no touch-specific code.
-- `index.html` keeps to small JS:
-  - fullscreen and landscape lock inside a user gesture, through a `window.lynxwolfWantsFullscreen` flag that Rust sets;
-  - the existing audio resume.
-
-  Everything else stays in Rust (`web-sys` for `visibilitychange`, `navigator.vibrate`).
+**Input (M7): built** (PRs #21 to #23); the module list in section 4 is what was built. Changes from the plan:
+- Touches are read from `TouchInput` messages (`src/touch/`), not from `Touches`, so the order of events inside one frame is kept and headless tests can inject them.
+- Menu taps use plain hit boxes in `flow/hits.rs` that both the menus and their drawing read, instead of a `MenuHit` component, because the menus are redrawn from scratch on every change.
+- The controls are drawn by a second camera over the whole window (`ui/touch_view.rs`), so they can sit in the side bars outside the 480x270 play area.
 
 **Level data (M8 to M10).** New optional fields in `LevelData`, all `#[serde(default)]`, so old files keep loading:
 
@@ -387,13 +393,10 @@ The validator grows with them:
 - `src/ui/bubble.rs`: speech bubbles for signs, hints, taunts and cutscenes.
 - Medal icons on the stage select.
 
-**Save (M7 or M10).** Version 5 adds:
+**Save (M10).** Version 5 (M7, built) added `settings.touch`. Version 6 adds:
 - `secrets` (stage ids);
 - `catches` (stage id to the methods used);
-- `settings.hints`;
-- `settings.touch`: size, opacity, swap sides, haptics.
-
-Whichever milestone needs it first adds v5; the other adds v6. Migration stays one step at a time, as in section 9.
+- `settings.hints` (M9 may add it first, as its own version). Migration stays one step at a time, as in section 9.
 
 **Tests.**
 - Touch: headless tests inject `TouchInput` events.

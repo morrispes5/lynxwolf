@@ -1,8 +1,12 @@
-//! Player settings: sound and music volume, screen shake and the remappable keys. Saved
-//! with the progress (`save.rs`); edited on the settings screen (`flow::options`).
+//! Player settings: sound and music volume, screen shake, the remappable keys and the touch
+//! controls. Saved with the progress (`save.rs`); edited on the settings screen
+//! (`flow::options`).
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
+
+mod touch;
+pub use touch::{MAX_TOUCH_STEP, TouchSettings};
 
 /// Highest volume step. Volume runs 0..=`MAX_VOLUME` so the settings screen can show it
 /// as a short bar and arrow keys move it one step at a time.
@@ -19,6 +23,8 @@ pub struct Settings {
     /// Shake the camera when the wolf dies. Off for players who get motion sick.
     pub shake: bool,
     pub keys: KeyBindings,
+    /// The on-screen controls on phones. Added in save version 5.
+    pub touch: TouchSettings,
 }
 
 impl Default for Settings {
@@ -28,6 +34,7 @@ impl Default for Settings {
             music: 7,
             shake: true,
             keys: KeyBindings::default(),
+            touch: TouchSettings::default(),
         }
     }
 }

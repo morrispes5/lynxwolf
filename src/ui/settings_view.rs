@@ -23,8 +23,19 @@ fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> Str
         SettingsRow::Shake => "OFF".into(),
         SettingsRow::Key(action) if menu.waiting == Some(action) => "PRESS A KEY".into(),
         SettingsRow::Key(action) => key_label(settings.keys.key(action)).into(),
+        SettingsRow::TouchSize => step_name(settings.touch.size, ["SMALL", "MEDIUM", "LARGE"]),
+        SettingsRow::TouchOpacity => step_name(settings.touch.opacity, ["LOW", "MEDIUM", "HIGH"]),
+        SettingsRow::TouchSwap if settings.touch.swap => "STICK RIGHT".into(),
+        SettingsRow::TouchSwap => "STICK LEFT".into(),
+        SettingsRow::Vibrate if settings.touch.vibrate => "ON".into(),
+        SettingsRow::Vibrate => "OFF".into(),
         SettingsRow::Back => String::new(),
     }
+}
+
+/// The name of a touch setting step (0, 1, 2); out of range reads as the last.
+fn step_name(step: u8, names: [&str; 3]) -> String {
+    names[usize::from(step.min(2))].into()
 }
 
 fn row_label(row: SettingsRow) -> String {
@@ -33,6 +44,10 @@ fn row_label(row: SettingsRow) -> String {
         SettingsRow::Music => "MUSIC".into(),
         SettingsRow::Shake => "SCREEN SHAKE".into(),
         SettingsRow::Key(action) => action.label().into(),
+        SettingsRow::TouchSize => "TOUCH CONTROL SIZE".into(),
+        SettingsRow::TouchOpacity => "TOUCH CONTROL OPACITY".into(),
+        SettingsRow::TouchSwap => "TOUCH SIDES".into(),
+        SettingsRow::Vibrate => "VIBRATION".into(),
         SettingsRow::Back => "BACK".into(),
     }
 }
@@ -66,7 +81,7 @@ pub(super) fn draw_settings(
             3,
             palette::SHEEP_WHITE,
             Anchor::CENTER,
-            Vec2::new(0.0, 92.0),
+            Vec2::new(0.0, 98.0),
         ));
         for (i, row) in SETTINGS_ROWS.iter().enumerate() {
             let y = settings_row_y(i);

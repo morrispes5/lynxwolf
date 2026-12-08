@@ -143,16 +143,16 @@ The design behind M7 to M12 is in [ROADMAP.md](./ROADMAP.md). In short: Android 
 **Goal:** the game is fully playable in Chrome on an Android phone, with an analog stick and a jump button on screen, and every menu works by touch. Not a store app. Design: [ROADMAP](./ROADMAP.md) section 3.
 
 Tasks:
-- [ ] Spike: an analog stick drawn and read in a stage; measure FPS on the owner's Android phone on stages 1 and 10. Adjust the plan if it is far from 60 FPS
-- [ ] `InputDevice` (last used: keyboard or touch) and touch input merged into `InputState`: floating stick with dead zone, jump button with hold, pause button, multi-touch. Headless tests with injected touch events
-- [ ] Controls placed in the side bars when there are bars, otherwise drawn semi-transparent; safe-area insets respected
-- [ ] Prompts follow `InputDevice` (pause icon instead of "ESC: PAUSE", buttons instead of key names)
-- [ ] Menus by tap (and mouse): hit boxes on every row, settings values with - and + halves, stage select and board screen buttons
-- [ ] In-game nickname keyboard for the board
-- [ ] `index.html`: viewport and `touch-action` rules, fullscreen and landscape lock from a gesture, "TURN YOUR PHONE" in portrait, pause when the tab is hidden
-- [ ] Touch settings (size, opacity, swap sides), saved; optional haptics on death and catch
+- [ ] Spike: an analog stick drawn and read in a stage; measure FPS on the owner's Android phone on stages 1 and 10. Adjust the plan if it is far from 60 FPS. The stick and the `?fps` readout are built (PR #21); **the measurement needs the owner's phone**
+- [x] `InputDevice` (last used: keyboard or touch) and touch input merged into `InputState`: floating stick with dead zone, jump button with hold, pause button, multi-touch. Headless tests with injected touch events (PR #21)
+- [x] Controls placed in the side bars when there are bars, otherwise drawn semi-transparent; safe-area insets respected (PR #21)
+- [x] Prompts follow `InputDevice` (pause icon instead of "ESC: PAUSE", buttons instead of key names) (PRs #21, #22)
+- [x] Menus by tap (and mouse): hit boxes on every row, settings values with - and + halves, stage select and board screen buttons (PR #22)
+- [x] In-game nickname keyboard for the board (PR #22)
+- [x] `index.html`: viewport and `touch-action` rules, fullscreen and landscape lock from a gesture, "TURN YOUR PHONE" in portrait, pause when the tab is hidden (PRs #21, #22)
+- [x] Touch settings (size, opacity, swap sides), saved (save v5); optional haptics on death and catch, default on (PR #23)
 - [ ] Owner decision on FILL SCREEN scaling (ROADMAP 3.5), then build it or not
-- [ ] Browser check with a phone profile (Playwright, landscape and portrait), then the owner's check on a real phone
+- [ ] Browser check with a phone profile (Playwright, landscape and portrait), then the owner's check on a real phone. The Playwright check is done (PRs #21 to #23); **the real phone is the owner's**
 
 **Done when:** the owner opens the production URL on their Android phone, plays stage 1 to its clear and posts a score, using only touch.
 

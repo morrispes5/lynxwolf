@@ -6,6 +6,7 @@
 //! Drawing is in `ui::touch_view`; this module has no rendering, so headless tests inject
 //! `TouchInput` messages and check the result.
 
+pub mod haptics;
 pub mod layout;
 mod page;
 pub mod stick;
@@ -18,6 +19,7 @@ use crate::camera::integer_scale;
 use crate::flow::{Overlay, PlayPhase};
 pub use crate::player::input::InputDevice;
 use crate::player::input::{InputState, read_keyboard};
+use crate::settings::Settings;
 pub use layout::{Circle, ScreenSpace, TouchLayout, TouchOptions};
 pub use page::Portrait;
 pub use stick::Stick;
@@ -55,7 +57,8 @@ impl Plugin for TouchPlugin {
                     .in_set(TouchRead)
                     .after(read_keyboard),
             )
-            .add_plugins(page::plugin);
+            .add_systems(PreUpdate, follow_settings.before(TouchRead))
+            .add_plugins((page::plugin, haptics::plugin));
     }
 }
 
@@ -71,6 +74,19 @@ fn measure_window(windows: Query<&Window, With<PrimaryWindow>>, mut space: ResMu
     }
     let measured = ScreenSpace::new(physical, integer_scale(physical), window.scale_factor());
     space.set_if_neq(measured);
+}
+
+/// Copies the player's touch settings (saved with the progress) into [`TouchOptions`].
+fn follow_settings(settings: Option<Res<Settings>>, mut options: ResMut<TouchOptions>) {
+    let Some(settings) = settings.filter(|s| s.is_changed()) else {
+        return;
+    };
+    let touch = settings.touch;
+    options.set_if_neq(TouchOptions {
+        size: touch.size_factor(),
+        opacity: touch.alpha(),
+        swap: touch.swap,
+    });
 }
 
 /// Any key switches the prompts back to the keyboard.

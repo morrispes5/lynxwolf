@@ -317,4 +317,4 @@ Every stage keeps a straight path to the sheep that a player who skips everythin
 1. **FILL SCREEN scaling on phones** (section 3.5): yes or no.
 2. **The story draft** (section 6.4): keep the "Wolf Prank Club" and the dinner ending, or something else.
 3. **An assist option and how it treats the leaderboard** (section 8): decide after the phone playtest.
-4. **Haptics default** (section 3.4): on or off.
+4. **Haptics default** (section 3.4): on or off. Built as on (PR #23, as section 3.4 proposed); one line in `TouchSettings::default` changes it.

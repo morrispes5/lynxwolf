@@ -1,6 +1,6 @@
 use super::*;
 use crate::run::{BestRun, Records};
-use crate::settings::Settings;
+use crate::settings::{Settings, TouchSettings};
 
 /// The example from `docs/ARCHITECTURE.md` section 9.
 const DOC_EXAMPLE: &str = r#"{
@@ -178,4 +178,35 @@ fn a_v3_save_gets_music_at_its_old_volume() {
         assert_eq!(data.settings.volume, volume);
         assert_eq!(data.settings.music, volume);
     }
+}
+
+/// Version 5 added the touch controls' settings; an older save gets the defaults.
+#[test]
+fn a_v4_save_gets_default_touch_settings() {
+    let v4 = r#"{"version":4,"unlocked_stage":3,"settings":{"volume":4,"music":2}}"#;
+    let data = decode(v4).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    assert_eq!(data.settings.music, 2);
+    assert_eq!(data.settings.touch, TouchSettings::default());
+}
+
+#[test]
+fn touch_settings_round_trip() {
+    let settings = Settings {
+        touch: TouchSettings {
+            size: 2,
+            opacity: 0,
+            swap: true,
+            vibrate: false,
+        },
+        ..Settings::default()
+    };
+    let data = to_save(
+        &Progress::default(),
+        &DeathCounter::default(),
+        &settings,
+        &Records::default(),
+    );
+    let back = decode(&encode(&data).unwrap()).unwrap();
+    assert_eq!(back.settings.touch, settings.touch);
 }

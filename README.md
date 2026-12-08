@@ -80,14 +80,14 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M4 | Pixel art, generated sound, title/pause/settings, accessibility pass | Built (music moved to M6). A first-time human playtest is still open |
 | M5 | Online leaderboard (Rust Worker + D1) and run timer | Done and live |
 | M6 | Music (two original themes, rendered in Rust), separate music volume, more art | Built and live; waiting for the owner's listening check |
-| M7 | Android browser: analog stick, jump button, tappable menus | Next |
+| M7 | Android browser: analog stick, jump button, tappable menus | Built and live; waiting for the owner's check on a real phone |
 | M8 | Supporting art: scenery props (built), a color mood per stage, new biomes, ambient life | Started |
 | M9 | Tutorial (stage 1), hints after repeated deaths, sheep taunts | Planned |
 | M10 | Helpful objects, more ways to catch the sheep, secret walls, cutscenes, medals | Planned |
 | M11 | The ten stages reworked: second routes, one secret and scene per stage | Planned |
 | M12 | Human playtests (laptop and phone), tuning, "add a stage" guide | Planned |
 
-*Status as of 8 December 2026.* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 8 December 2026 (M7 merged).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -97,7 +97,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 
 ### Controls
 
-Keyboard only for now. Touch controls for phones (a floating analog stick, a jump button and tappable menus) are the next milestone, M7; gamepad is not planned yet.
+Keyboard on a computer, touch on a phone (M7). Gamepad is not planned yet.
 
 | Action | Keys |
 |---|---|
@@ -110,6 +110,18 @@ Keyboard only for now. Touch controls for phones (a floating analog stick, a jum
 | Skip to the next level file (playtest shortcut) | `Tab`, only in debug builds or with `?playtest` in the URL |
 
 The arrow keys always work. Left, right and jump each have **one extra key you can remap** in *Settings*. Menu keys (`Enter`, `Esc`, `R`, `Tab`, `L`) cannot be bound, so a remap can never lock you out of the menus.
+
+**On a phone** (built for Chrome on Android; hold the phone sideways):
+
+| Action | Touch |
+|---|---|
+| Move | Put a thumb anywhere on the left part of the screen and slide it: a stick appears under it |
+| Jump (hold for a higher jump) | Tap the right side; the round button marks it |
+| Pause (resume, restart, settings, quit) | The small button at the top right |
+| Menus | Tap a line. On settings, the left half of a value means less and the right half more |
+| Leaderboard | The LEADERBOARD button on the stage select; type the nickname on the keyboard drawn by the game |
+
+*Settings* has TOUCH CONTROL SIZE, TOUCH CONTROL OPACITY, TOUCH SIDES (stick on the right for left-handed players) and VIBRATION (a short buzz on a death and a catch). The title has a FULLSCREEN line on phones, which also locks landscape. A mouse works in every menu too.
 
 ### The rules of the forest
 
@@ -703,7 +715,8 @@ Measured by the project (see [`docs/TECH_STACK.md`](docs/TECH_STACK.md) §8):
 | Bevy `2d` feature group, `opt-level = "z"`, thin LTO | 16.3 MB | 5.0 MB |
 | Trimmed features, `opt-level = "z"`, fat LTO | 11.5 MB | 3.5 MB |
 | M5 build (leaderboard client included) | 12.37 MB | 3.80 MB |
-| **Current build (M6: music and art, 8 Dec 2026)** | **12.45 MB** | **3.82 MB** |
+| M6 build (music and art) | 12.45 MB | 3.82 MB |
+| **Current build (M7: phone controls, 8 Dec 2026)** | **12.60 MB** | **3.86 MB** |
 
 Almost all of it is Bevy's renderer and ECS. Trimming Bevy's features was the biggest single win. The project's own target was 10 MB raw and 3 MB compressed, so it is over by a small margin; ideas not tried yet are dropping `bevy_log` in release builds and `wasm-opt --converge`.
 
@@ -739,8 +752,8 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 
 **Known limitations**
 
-- Keyboard only, so the game is not playable on a phone yet (M7 fixes that).
-- The WASM bundle is above the original size target (12.45 MB raw, 3.82 MB gzip).
+- Phone play (M7) has been checked in a phone-sized headless browser only. Nobody has played it on a real phone yet, so its frame rate on a phone is unknown. iPhone is not a goal.
+- The WASM bundle is above the original size target (12.60 MB raw, 3.86 MB gzip).
 - 60 FPS on a real GPU was seen once (about 179 FPS in Chrome on the owner's computer); the sound balance and the music still need a human listen.
 - Leaderboard scores are self-reported by the browser and can be faked. A word filter and a moderation workflow limit the damage, but there is no replay check.
 - Only one tile biome is drawn (forest floor and planks). The rocky and log biomes are planned in M8.
