@@ -25,8 +25,8 @@ pub use store::{SaveError, SaveStore};
 pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// Current save format version. Bump it and add a step to [`migrate`] when the format
 /// changes. Version 2 added [`Settings`]; version 3 added [`Records`] (best runs and the
-/// leaderboard nickname).
-pub const SAVE_VERSION: u32 = 3;
+/// leaderboard nickname); version 4 added the music volume.
+pub const SAVE_VERSION: u32 = 4;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -81,6 +81,13 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             1 => SaveData { version: 2, ..data },
             // v2 had no records; the default (no best runs, no nickname) is right.
             2 => SaveData { version: 3, ..data },
+            // v3 had one volume for everything. Music starts at that volume, so a player
+            // who had muted the game does not hear the new theme.
+            3 => {
+                let mut data = SaveData { version: 4, ..data };
+                data.settings.music = data.settings.volume;
+                data
+            }
             v => return Err(SaveError::Version(v)),
         };
     }

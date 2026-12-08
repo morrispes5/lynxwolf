@@ -1,5 +1,5 @@
-//! Player settings: volume, screen shake and the remappable keys. Saved with the
-//! progress (`save.rs`, format version 2); edited on the settings screen (`flow::menus`).
+//! Player settings: sound and music volume, screen shake and the remappable keys. Saved
+//! with the progress (`save.rs`); edited on the settings screen (`flow::options`).
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -12,8 +12,10 @@ pub const MAX_VOLUME: u8 = 10;
 #[derive(Resource, Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(default)]
 pub struct Settings {
-    /// 0 is silent, [`MAX_VOLUME`] is full.
+    /// Sound effects. 0 is silent, [`MAX_VOLUME`] is full.
     pub volume: u8,
+    /// The background theme, on the same scale. Added in save version 4.
+    pub music: u8,
     /// Shake the camera when the wolf dies. Off for players who get motion sick.
     pub shake: bool,
     pub keys: KeyBindings,
@@ -23,6 +25,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             volume: 7,
+            music: 7,
             shake: true,
             keys: KeyBindings::default(),
         }
@@ -30,10 +33,19 @@ impl Default for Settings {
 }
 
 impl Settings {
-    /// Volume as a gain factor, 0.0 to 1.0.
+    /// Sound effect volume as a gain factor, 0.0 to 1.0.
     pub fn gain(&self) -> f32 {
-        f32::from(self.volume.min(MAX_VOLUME)) / f32::from(MAX_VOLUME)
+        step_gain(self.volume)
     }
+
+    /// Music volume as a gain factor, 0.0 to 1.0.
+    pub fn music_gain(&self) -> f32 {
+        step_gain(self.music)
+    }
+}
+
+fn step_gain(step: u8) -> f32 {
+    f32::from(step.min(MAX_VOLUME)) / f32::from(MAX_VOLUME)
 }
 
 /// An action the player can rebind. The arrow keys always work as well, so a bad binding
@@ -250,6 +262,10 @@ mod tests {
         };
         assert_eq!(s.gain(), 0.0);
         s.volume = MAX_VOLUME;
+        assert_eq!(s.gain(), 1.0);
+        assert_eq!(s.music_gain(), 0.7, "music has its own volume");
+        s.music = 0;
+        assert_eq!(s.music_gain(), 0.0);
         assert_eq!(s.gain(), 1.0);
     }
 }

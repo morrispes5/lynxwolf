@@ -100,10 +100,10 @@ impl Plugin for AudioPlugin {
     }
 }
 
-/// The theme sits under the effects: this share of the player's volume.
+/// The theme sits under the effects: this share of the music volume setting.
 pub const MUSIC_LEVEL: f32 = 0.35;
 
-/// Follows the volume setting (0 mutes the music too).
+/// Follows the music volume setting.
 #[cfg(target_arch = "wasm32")]
 fn sync_music_volume(
     settings: Option<Res<crate::settings::Settings>>,
@@ -113,7 +113,7 @@ fn sync_music_volume(
         return;
     };
     if settings.is_changed() || audio.is_added() {
-        audio.set_music_gain(settings.gain() * MUSIC_LEVEL);
+        audio.set_music_gain(settings.music_gain() * MUSIC_LEVEL);
     }
 }
 
