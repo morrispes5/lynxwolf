@@ -58,6 +58,20 @@
       // keyboard focus so arrow keys and Space go to the game instead of scrolling the page.
       // A long press would open the browser's context menu over the jump button.
       addEventListener("contextmenu", (e) => e.preventDefault());
+      // A JS exception thrown through the game stops it as hard as a Rust panic does, but
+      // only the console sees it. Show it on the page, like src/crash.rs does for panics,
+      // so a player on a phone can send a screenshot. A panic's own panel comes first.
+      addEventListener("error", (e) => {
+        if (document.getElementById("crash")) return;
+        const panel = document.createElement("pre");
+        panel.id = "crash";
+        panel.style.cssText = "position:fixed;inset:0;margin:0;padding:16px;overflow:auto;" +
+          "z-index:10;background:#121217;color:#ffb326;font:13px monospace;white-space:pre-wrap;";
+        panel.textContent = "Lynxwolf crashed. Please send a screenshot of this to the " +
+          "developer.\n\n" + (e.message || e.error) + "\n" + (e.filename || "") + ":" +
+          (e.lineno || "") + "\n\n" + navigator.userAgent;
+        document.body.appendChild(panel);
+      });
       addEventListener("TrunkApplicationStarted", () => {
         document.getElementById("loading").remove();
         document.getElementById("lynxwolf-canvas").focus();

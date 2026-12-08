@@ -47,6 +47,10 @@ wasm-bindgen-futures = "0.4"
 # Bevy already depends on web-sys; this only adds features.
 web-sys = { version = "0.3", features = [
     "Window",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "Node",
     "Location",
     "MediaQueryList",
     "Navigator",
