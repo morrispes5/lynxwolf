@@ -18,7 +18,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::window::{PrimaryWindow, WindowResized};
 
-use super::{CameraFocus, MainCamera, integer_scale};
+use super::{CameraFocus, MainCamera, screen_scale};
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH};
 
 /// Render layer of things drawn over the whole window in game px, centered (the touch
@@ -154,16 +154,18 @@ pub struct ScreenFit {
 
 impl ScreenFit {
     pub fn new(physical: UVec2) -> Self {
-        let scale = integer_scale(physical);
-        let play = UVec2::new(VIEW_WIDTH as u32, VIEW_HEIGHT as u32) * scale;
+        let scale = screen_scale(physical);
+        let play = (Vec2::new(VIEW_WIDTH, VIEW_HEIGHT) * scale)
+            .round()
+            .as_uvec2();
         let left_over = physical.saturating_sub(play);
         // Centered exactly, the canvas would start at left_over / 2, which is half a pixel
         // when left_over is odd. Start it at the whole pixel just before.
         let exact = left_over.as_vec2() / 2.0;
         let whole = (left_over / 2).as_vec2();
-        let shift = (whole - exact) / scale as f32;
+        let shift = (whole - exact) / scale;
         Self {
-            window: physical.as_vec2() / scale as f32,
+            window: physical.as_vec2() / scale,
             // Screen y grows downward, world y upward.
             canvas_offset: Vec2::new(shift.x, -shift.y),
         }
@@ -189,5 +191,14 @@ mod tests {
             (bottom_edge_px - 1.0).abs() < 1e-3,
             "the odd pixel goes to the bottom"
         );
+    }
+
+    #[test]
+    fn a_window_smaller_than_the_play_area_still_shows_all_of_it() {
+        // 960x240: the play area shrinks to 270 -> 240 rows instead of losing its top and
+        // bottom (the HUD sits near the top).
+        let fit = ScreenFit::new(UVec2::new(960, 240));
+        assert!(fit.window.y >= 270.0 - 1e-3, "shows {}", fit.window);
+        assert!(fit.window.x >= 480.0);
     }
 }

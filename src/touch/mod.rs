@@ -15,7 +15,7 @@ use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use crate::camera::integer_scale;
+use crate::camera::screen_scale;
 use crate::flow::{Overlay, PlayPhase};
 pub use crate::player::input::InputDevice;
 use crate::player::input::{InputState, read_keyboard};
@@ -72,7 +72,7 @@ fn measure_window(windows: Query<&Window, With<PrimaryWindow>>, mut space: ResMu
     if physical.x == 0 || physical.y == 0 {
         return;
     }
-    let measured = ScreenSpace::new(physical, integer_scale(physical), window.scale_factor());
+    let measured = ScreenSpace::new(physical, screen_scale(physical), window.scale_factor());
     space.set_if_neq(measured);
 }
 

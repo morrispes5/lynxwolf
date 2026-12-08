@@ -64,6 +64,17 @@ pub fn integer_scale(window: UVec2) -> u32 {
     (sx.min(sy).floor() as u32).max(1)
 }
 
+/// Physical px per game px on screen: [`integer_scale`], or less than 1 in a window too
+/// small for the play area, so the whole play area still shows (a little blurred).
+pub fn screen_scale(window: UVec2) -> f32 {
+    let fit = (window.as_vec2() / Vec2::new(VIEW_WIDTH, VIEW_HEIGHT)).min_element();
+    if fit < 1.0 && fit > 0.0 {
+        fit
+    } else {
+        integer_scale(window) as f32
+    }
+}
+
 /// Clamps a camera center so the view never shows space outside the level.
 /// If the level is smaller than the view on an axis, the level is centered on that axis.
 pub fn clamp_to_bounds(center: Vec2, bounds: &LevelBounds) -> Vec2 {
@@ -118,6 +129,13 @@ mod tests {
         assert_eq!(integer_scale(UVec2::new(1920, 1080)), 4);
         assert_eq!(integer_scale(UVec2::new(1366, 768)), 2);
         assert_eq!(integer_scale(UVec2::new(100, 100)), 1);
+    }
+
+    #[test]
+    fn a_small_window_shrinks_the_play_area_to_fit() {
+        assert_eq!(screen_scale(UVec2::new(1920, 1080)), 4.0);
+        assert_eq!(screen_scale(UVec2::new(960, 240)), 240.0 / 270.0);
+        assert_eq!(screen_scale(UVec2::new(240, 540)), 0.5);
     }
 
     #[test]
