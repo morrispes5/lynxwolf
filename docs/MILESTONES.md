@@ -130,6 +130,21 @@ Tasks:
 
 ---
 
+## M7: Supporting art
+
+**Goal:** the stages feel more lived-in through small original art, without changing how they play.
+
+Owner's direction (8 Dec 2026): creativity should come from more supporting assets on top of what Codex made in PR #11, not from new stage layouts. Same asset rules as M6.
+
+Tasks:
+- [x] Scenery props as level data: grass, ferns, rocks, mushrooms, stumps and one blinking owl per stage (`decor` in each level file, art in `assets/art/decor.pix`). No collision. The validator keeps every prop on ground and a column away from any trap, the spawn, checkpoints and the sheep, so a prop never hides a telegraph
+- [ ] The rest of the PR #11 art: the retry, warning and checkpoint icons and the calm wolf and sheep portraits, where they fit the color rule
+- [ ] The two missing tile biomes from GAME_DESIGN section 11 (rocky, log/bridge)
+
+**Done when:** the owner plays the production build and finds the stages livelier, and no prop is mistaken for a trap or a platform.
+
+---
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)

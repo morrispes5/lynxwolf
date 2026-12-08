@@ -37,4 +37,15 @@ LevelData(
         (kind: HiddenSpike(), at: (34, 14), telegraph: Subtle),
         (kind: HiddenSpike(), at: (37, 14), telegraph: Subtle),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Stump, at: (1, 14)),
+        (kind: Grass, at: (7, 14)),
+        (kind: Fern, at: (19, 14)),
+        (kind: Fern, at: (25, 14)),
+        (kind: Owl, at: (31, 14)),
+        (kind: Grass, at: (40, 14)),
+        (kind: Rock, at: (49, 14)),
+        (kind: Grass, at: (57, 14)),
+    ],
 )

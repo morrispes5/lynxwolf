@@ -347,6 +347,9 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - **Target**: 60 FPS on a mid-range phone browser. Keep the number of sprites in view under 200.
 - **Save**: via `web-sys` to `localStorage`. Save every change (each death, each clear) at once: a browser tab can be closed or reloaded without warning, and a save is a few hundred bytes. (Changed in M3 after a playtest lost deaths on reload.)
 
+### What M7 adds
+- Scenery props placed by each level file (`decor`): grass, ferns, rocks, mushrooms, stumps, and one owl per stage that blinks every few seconds. Muted moss, stone and bark colors only, never red or amber. They have no collision and stay a column away from traps, so they add life without adding tricks. Art: `assets/art/decor.pix`.
+
 ---
 
 ## 14. Out of Scope for v1

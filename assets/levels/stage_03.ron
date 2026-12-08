@@ -41,4 +41,17 @@ LevelData(
         (kind: FallingCrate(), at: (39, 9), telegraph: Clear),
         (kind: DecoySheep(), at: (60, 14), telegraph: Subtle),
     ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Grass, at: (1, 14)),
+        (kind: Fern, at: (5, 14)),
+        (kind: Rock, at: (24, 14)),
+        (kind: Fern, at: (28, 14)),
+        (kind: Mushrooms, at: (34, 14)),
+        (kind: Owl, at: (42, 11)),
+        (kind: Mushrooms, at: (46, 11)),
+        (kind: Fern, at: (54, 14)),
+        (kind: Mushrooms, at: (62, 14)),
+        (kind: Grass, at: (70, 14)),
+    ],
 )

@@ -3,10 +3,12 @@
 //! Gameplay spawns plain colored rectangles, so it runs headless in tests with no
 //! textures. This plugin, added only by the real app, decodes the `.pix` art at startup
 //! and "dresses" those entities when they appear: it swaps in images, animates the wolf
-//! and the sheep, tiles the ground and builds the parallax forest behind the level.
+//! and the sheep, tiles the ground, places the scenery props and builds the parallax
+//! forest behind the level.
 
 mod actors;
 mod backdrop;
+mod decor;
 mod effects;
 mod forest;
 pub mod pix;
@@ -20,7 +22,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 9] = [
+const SHEETS: [(&str, &str); 10] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -42,6 +44,7 @@ const SHEETS: [(&str, &str); 9] = [
     ("tiles", include_str!("../../assets/art/tiles.pix")),
     ("traps", include_str!("../../assets/art/traps.pix")),
     ("logo", include_str!("../../assets/art/logo.pix")),
+    ("decor", include_str!("../../assets/art/decor.pix")),
 ];
 
 /// Every sprite some system asks for by name.
@@ -51,6 +54,7 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(terrain::KEYS)
         .chain(traps::KEYS)
         .chain(effects::keys())
+        .chain(decor::KEYS)
         .chain([
             LOGO,
             "portraits/wolf_clear",
@@ -94,6 +98,7 @@ impl Plugin for ArtPlugin {
                 terrain::plugin,
                 traps::plugin,
                 backdrop::plugin,
+                decor::plugin,
             ));
     }
 }
@@ -170,6 +175,15 @@ mod tests {
         for key in terrain::KEYS.into_iter().chain(traps::KEYS) {
             let s = sprite(key).unwrap();
             assert_eq!(s.width, 16, "{key}");
+        }
+        // Props are centered on a tile: an even width keeps them on whole pixels.
+        for key in decor::KEYS {
+            let s = sprite(key).unwrap();
+            assert!(
+                s.width.is_multiple_of(2) && s.width <= 16,
+                "{key} is {} wide",
+                s.width
+            );
         }
     }
 

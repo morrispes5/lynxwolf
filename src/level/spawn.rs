@@ -1,10 +1,11 @@
-//! Spawning a parsed level: sky, ground runs, platforms, checkpoints, traps, the sheep,
-//! and the wolf.
+//! Spawning a parsed level: sky, ground runs, platforms, checkpoints, traps, props, the
+//! sheep, and the wolf.
 
 use bevy::prelude::*;
 
 use super::checkpoint::spawn_checkpoint;
 use super::data::Level;
+use super::decor::Decor;
 use super::{Ground, LevelBounds, Plank, Sky, StageEntity, ascii, tile_center};
 use crate::config::{TILE_SIZE, palette};
 use crate::physics::{OneWay, Position, Solid};
@@ -14,6 +15,9 @@ use crate::traps::{TrapPlacement, spawn_trap};
 
 /// Drawn thickness of a one-way platform, in px.
 const PLANK_PX: f32 = 4.0;
+
+/// Props sit in front of the ground (z 0) and behind traps, checkpoints and actors.
+const DECOR_Z: f32 = 0.25;
 
 pub(super) fn spawn_level(
     commands: &mut Commands,
@@ -93,6 +97,18 @@ pub(super) fn spawn_level(
                 floor_y: floor_below(layout, col, row, trap.width),
             },
         );
+    }
+
+    for prop in &level.data.decor {
+        let (col, row) = level.from_top(prop.at);
+        let feet = tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0);
+        commands.spawn((
+            Name::new("Decor"),
+            StageEntity,
+            Decor(prop.kind),
+            Transform::from_translation(feet.extend(DECOR_Z)),
+            Visibility::default(),
+        ));
     }
 
     let (col, row) = level.from_top(level.data.sheep.at);
