@@ -16,6 +16,7 @@ use crate::player::PlayerPlugin;
 use crate::run::RunPlugin;
 use crate::save::SavePlugin;
 use crate::sheep::SheepPlugin;
+use crate::touch::TouchPlugin;
 use crate::traps::TrapPlugin;
 use crate::ui::UiPlugin;
 
@@ -49,6 +50,7 @@ impl Plugin for AppPlugin {
             PhysicsPlugin,
             DeathPlugin,
             PlayerPlugin,
+            TouchPlugin,
             TrapPlugin,
             SheepPlugin,
             LevelPlugin,

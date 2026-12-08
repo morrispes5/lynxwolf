@@ -20,6 +20,7 @@ pub mod run;
 pub mod save;
 pub mod settings;
 pub mod sheep;
+pub mod touch;
 pub mod traps;
 pub mod ui;
 

@@ -19,6 +19,7 @@ use lynxwolf::player::PlayerPlugin;
 use lynxwolf::run::RunPlugin;
 use lynxwolf::save::SavePlugin;
 use lynxwolf::sheep::SheepPlugin;
+use lynxwolf::touch::TouchPlugin;
 use lynxwolf::traps::TrapPlugin;
 
 /// The game plugins with nothing loaded yet, so a test can add more plugins first.
@@ -33,6 +34,7 @@ pub fn base_app(save: Option<String>) -> App {
             PhysicsPlugin,
             DeathPlugin,
             PlayerPlugin,
+            TouchPlugin,
             TrapPlugin,
             SheepPlugin,
             LevelPlugin,

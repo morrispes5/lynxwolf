@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Phones (M7): no pinch or double-tap zoom, and the page may use the whole screen,
+         notch included; the game itself stays inside the safe area (#game below). -->
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Lynxwolf</title>
     <link data-trunk rel="copy-file" href="favicon.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -15,17 +18,26 @@
         height: 100%;
         background: #121217;
         overflow: hidden;
+        /* No text selection, long-press menu or tap highlight on phones. */
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
       }
       /* Bevy fits the canvas to this container (fit_canvas_to_parent), so it must not
          size itself from the canvas. */
       #game {
         position: fixed;
-        inset: 0;
+        /* Inside the safe area, so a notch or rounded corner never covers a control. */
+        inset: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+          env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
       }
       canvas {
         display: block;
         outline: none;
         image-rendering: pixelated;
+        /* Touches are the game's input: no scrolling, pinch zoom or double-tap zoom. */
+        touch-action: none;
       }
       #loading {
         position: fixed;
@@ -44,6 +56,8 @@
     <script>
       // Hide the loading text once Trunk has started the WASM app, and give the canvas
       // keyboard focus so arrow keys and Space go to the game instead of scrolling the page.
+      // A long press would open the browser's context menu over the jump button.
+      addEventListener("contextmenu", (e) => e.preventDefault());
       addEventListener("TrunkApplicationStarted", () => {
         document.getElementById("loading").remove();
         document.getElementById("lynxwolf-canvas").focus();
