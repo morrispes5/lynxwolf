@@ -52,7 +52,7 @@
   </head>
   <body>
     <div id="game"><canvas id="lynxwolf-canvas" tabindex="0"></canvas></div>
-    <div id="loading">loading lynxwolf…</div>
+    <div id="loading">loading lynxwolf… (about 4 MB the first time)</div>
     <script>
       // Hide the loading text once Trunk has started the WASM app, and give the canvas
       // keyboard focus so arrow keys and Space go to the game instead of scrolling the page.
@@ -83,20 +83,30 @@
       // the game reads a tap a frame after it lands, so picking FULLSCREEN on the title only
       // raises window.lynxwolfWantsFullscreen (src/touch/page.rs); the end of that same tap
       // (or the next one) does the real request here. Picking it again leaves fullscreen.
+      // A tap on the "turn your phone" notice raises lynxwolfWantsLandscape instead: it
+      // only goes in (fullscreen and the lock), so a phone with auto-rotate off can play.
+      const goSideways = () => {
+        const lock = () => screen.orientation && screen.orientation.lock("landscape");
+        if (document.fullscreenElement) return Promise.resolve().then(lock);
+        const root = document.documentElement;
+        if (!root.requestFullscreen) return Promise.resolve();
+        // Android Chrome locks the orientation only in fullscreen; others refuse quietly.
+        return root.requestFullscreen({ navigationUI: "hide" }).then(lock);
+      };
       for (const type of ["touchend", "pointerup", "keyup"]) {
         addEventListener(type, () => {
+          if (window.lynxwolfWantsLandscape) {
+            window.lynxwolfWantsLandscape = false;
+            goSideways().catch(() => {});
+            return;
+          }
           if (!window.lynxwolfWantsFullscreen) return;
           window.lynxwolfWantsFullscreen = false;
           if (document.fullscreenElement) {
             document.exitFullscreen().catch(() => {});
             return;
           }
-          const root = document.documentElement;
-          if (!root.requestFullscreen) return;
-          root.requestFullscreen({ navigationUI: "hide" })
-            // Android Chrome locks the orientation only in fullscreen; others refuse quietly.
-            .then(() => screen.orientation && screen.orientation.lock("landscape"))
-            .catch(() => {});
+          goSideways().catch(() => {});
         }, { capture: true });
       }
       for (const type of ["keydown", "pointerdown", "touchstart"]) {

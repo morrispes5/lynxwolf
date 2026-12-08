@@ -1,27 +1,24 @@
 //! Draws the touch controls (stick, jump, pause) and the "turn your phone" notice. The
 //! logic is in `crate::touch`.
 //!
-//! The controls may sit in the side bars, outside the play area's viewport, so they get a
-//! second camera that covers the whole window (render layer 1) and draws after the game.
-//! It uses the game's pixel size, so the controls are pixel art like everything else.
+//! The controls may sit in the side bars, outside the play area, so they are drawn by the
+//! screen camera (`camera::screen`), which covers the whole window at the game's pixel size,
+//! on top of the canvas. So the controls are pixel art like everything else.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::{RenderLayers, VisibilitySystems};
-use bevy::camera::{ClearColorConfig, ScalingMode};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::sprite::Anchor;
 
+use crate::camera::screen::WINDOW_LAYER;
 use crate::config::palette;
 use crate::flow::{Overlay, PlayPhase};
 use crate::touch::{InputDevice, Portrait, ScreenSpace, TouchPad, controls_live};
 use crate::ui::text::PixelText;
 
-/// Render layer of everything drawn over the whole window.
-const LAYER: usize = 1;
-
-#[derive(Component, Debug)]
-struct OverlayCamera;
+/// Drawn over the whole window by the screen camera (`camera::screen`).
+const LAYER: usize = WINDOW_LAYER;
 
 /// Which control a sprite draws.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,19 +71,6 @@ fn layer() -> RenderLayers {
 }
 
 fn spawn_overlay(mut commands: Commands) {
-    commands.spawn((
-        Name::new("Overlay camera"),
-        OverlayCamera,
-        Camera2d,
-        Camera {
-            // After the game camera, and without clearing what it drew.
-            order: 1,
-            clear_color: ClearColorConfig::None,
-            ..default()
-        },
-        Msaa::Off,
-        layer(),
-    ));
     for control in [
         Control::StickBase,
         Control::StickKnob,
@@ -118,7 +102,7 @@ fn spawn_overlay(mut commands: Commands) {
             ));
             for (line, scale, color, y) in [
                 ("TURN YOUR PHONE", 2, palette::SHEEP_WHITE, 8.0),
-                ("THE WOLF NEEDS ROOM TO RUN.", 1, palette::AMBER, -10.0),
+                ("OR TAP TO PLAY IT SIDEWAYS", 1, palette::AMBER, -10.0),
             ] {
                 notice.spawn((
                     PixelText::new(line, scale, color),
@@ -130,25 +114,12 @@ fn spawn_overlay(mut commands: Commands) {
         });
 }
 
-/// One game px of the overlay is one game px of the play area, over the whole window.
-fn fit_overlay(
-    space: Res<ScreenSpace>,
-    mut cameras: Query<&mut Projection, With<OverlayCamera>>,
-    mut backdrops: Query<&mut Sprite, With<NoticeBackdrop>>,
-) {
+/// The notice's backdrop covers the whole window.
+fn fit_overlay(space: Res<ScreenSpace>, mut backdrops: Query<&mut Sprite, With<NoticeBackdrop>>) {
     if !space.is_changed() {
         return;
     }
     let size = space.half * 2.0;
-    for mut projection in &mut cameras {
-        if let Projection::Orthographic(ortho) = projection.as_mut() {
-            ortho.scaling_mode = ScalingMode::Fixed {
-                width: size.x,
-                height: size.y,
-            };
-            ortho.scale = 1.0;
-        }
-    }
     for mut sprite in &mut backdrops {
         sprite.custom_size = Some(size + Vec2::splat(2.0));
     }

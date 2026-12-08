@@ -153,8 +153,16 @@ Tasks:
 - [x] Touch settings (size, opacity, swap sides), saved (save v5); optional haptics on death and catch, default on (PR #23)
 - [ ] Owner decision on FILL SCREEN scaling (ROADMAP 3.5), then build it or not
 - [ ] Browser check with a phone profile (Playwright, landscape and portrait), then the owner's check on a real phone. The Playwright check is done (PRs #21 to #23); **the real phone is the owner's**
+- [x] A crash shows its message on the page, so a phone player can send a screenshot (PR #24)
 
-**Done when:** the owner opens the production URL on their Android phone, plays stage 1 to its clear and posts a score, using only touch.
+**Phone performance (reopened 8 Dec 2026).** The owner opened production on an Android phone and on a laptop: slow to load, a very low frame rate, art that takes long to show; only the music ran smoothly. The owner chose to fix it for phones ("option A"): the game must be playable on phones as well as PCs. Measured in headless Chromium: 47 draw calls per stage frame (not the problem), the game's own systems are a small part of a frame, and the frame rate falls hard when the CPU is slowed 6x. The likely cost: every layer (sky, pine rows, fog) is drawn at the full screen resolution (about 2400x1080 on the owner's phone), not at 480x270.
+- [x] Render the play area into a 480x270 texture, then scale that up to the screen (ARCHITECTURE section 10 always planned this). One camera draws at the window's size, without tonemapping. Headless Chromium at 1920x1080: stage 1 went from 3.0 to 7.0 FPS, and a stage now costs the same as the title (PR #25)
+- [x] A tap on "TURN YOUR PHONE" goes fullscreen and locks landscape, so a phone with auto-rotate off is not stuck there (PR #25)
+- [ ] Light mode on phones: fewer parallax and fog layers (ROADMAP 3.7). Likely not needed now that the layers are drawn at 480x270; decide from the owner's numbers
+- [ ] Faster start. Measured: the first frame comes about 0.5 s after the WASM starts (also with the CPU slowed 6x), so the wait is the download (3.9 MB gzip) and the compile of the 12.6 MB WASM. The loading text now says how much it downloads. Left: a smaller WASM (TECH_STACK section 8 ideas)
+- [ ] The owner's numbers with `?fps` on the title, stage 1 and stage 10, before and after
+
+**Done when:** the owner opens the production URL on their Android phone, plays stage 1 to its clear and posts a score, using only touch, at a frame rate that feels smooth (about 60 FPS, at least 30 on the busiest stage).
 
 **Estimate:** 2 to 3 weeks part-time.
 

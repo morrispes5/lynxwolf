@@ -93,7 +93,8 @@ lynxwolf/
 │   │   ├── page.rs             # First device guess, portrait rule, pause when away, fullscreen flag
 │   │   └── haptics.rs          # Buzz on a death and a catch (navigator.vibrate)
 │   ├── camera/
-│   │   ├── mod.rs              # Pixel-perfect camera, follow, letterbox
+│   │   ├── mod.rs              # Camera follow, clamped to the level
+│   │   ├── screen.rs           # 480x270 canvas, screen camera, letterbox
 │   │   └── shake.rs            # Screen shake on heavy deaths
 │   ├── level/
 │   │   ├── mod.rs              # LevelPlugin: load, spawn, restart, advance
@@ -288,7 +289,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ## 10. Rendering and assets
 
-- 2D camera, pixel-perfect: set the render target to a fixed low resolution (for example 320x180 or 480x270) and scale up with integer scaling. This keeps pixel art sharp.
+- 2D camera, pixel-perfect (`src/camera/screen.rs`, built in M7 after the phone report): the game camera draws into a 480x270 texture (the canvas). The screen camera, the only one at the window's size, shows the canvas at a whole-number scale with its edges on whole physical pixels, and draws the touch controls (render layer 1) over the whole window. Window-sized cameras skip tonemapping and dithering. Do not add a second window-sized camera or draw layers at the window's size: every full-window pass costs a phone as much as a whole layer.
 - Gameplay spawns plain colored rectangles, so headless tests need no textures. `ArtPlugin` (added only in `app.rs`) "dresses" them when they appear: it swaps in images, animates the wolf and the sheep from their motion, splits ground runs into tiles and builds the backdrop. Gameplay never reads art.
 - Never remove a placeholder's `Sprite` to hide it: Bevy 0.20 draws sprites through a `Mesh2d` it attaches once, and that mesh keeps drawing the old rectangle after the `Sprite` is gone. Shrink it to `custom_size = Some(Vec2::ZERO)` instead (`tests/art.rs` checks this).
 - Art is text (`assets/art/*.pix`: palette lines, then `= name` and rows of palette characters) embedded with `include_str!` and decoded on the CPU at startup. No image decoder feature, no extra web requests, and unit tests check every frame the code names exists at the right size.
@@ -354,7 +355,7 @@ Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input and t
 **Input (M7): built** (PRs #21 to #23); the module list in section 4 is what was built. Changes from the plan:
 - Touches are read from `TouchInput` messages (`src/touch/`), not from `Touches`, so the order of events inside one frame is kept and headless tests can inject them.
 - Menu taps use plain hit boxes in `flow/hits.rs` that both the menus and their drawing read, instead of a `MenuHit` component, because the menus are redrawn from scratch on every change.
-- The controls are drawn by a second camera over the whole window (`ui/touch_view.rs`), so they can sit in the side bars outside the 480x270 play area.
+- The controls are drawn by the screen camera over the whole window (`camera/screen.rs`, layer 1; first a camera of their own, merged after the phone report), so they can sit in the side bars outside the 480x270 play area.
 
 **Level data (M8 to M10).** New optional fields in `LevelData`, all `#[serde(default)]`, so old files keep loading:
 

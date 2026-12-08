@@ -1,11 +1,11 @@
-//! Pixel-perfect 2D camera: integer upscaling of the 480x270 play area, letterboxed,
-//! following the wolf and clamped to the level.
+//! Pixel-perfect 2D camera: the 480x270 play area is drawn into a texture and shown at a
+//! whole-number scale, letterboxed (`screen.rs`). The game camera follows the wolf and is
+//! clamped to the level.
 
+pub mod screen;
 pub mod shake;
 
-use bevy::camera::{ScalingMode, Viewport};
 use bevy::prelude::*;
-use bevy::window::{PrimaryWindow, WindowResized};
 
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH};
 use crate::death::PlayerDied;
@@ -39,8 +39,11 @@ impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<PlayerDied>()
             .init_resource::<Shake>()
-            .add_systems(Startup, spawn_camera)
-            .add_systems(Update, (fit_to_window, (start_shake, tick_shake).chain()))
+            .add_systems(Startup, screen::spawn_cameras)
+            .add_systems(
+                Update,
+                (screen::fit_to_window, (start_shake, tick_shake).chain()),
+            )
             .add_systems(
                 PostUpdate,
                 follow_player
@@ -61,6 +64,17 @@ pub fn integer_scale(window: UVec2) -> u32 {
     (sx.min(sy).floor() as u32).max(1)
 }
 
+/// Physical px per game px on screen: [`integer_scale`], or less than 1 in a window too
+/// small for the play area, so the whole play area still shows (a little blurred).
+pub fn screen_scale(window: UVec2) -> f32 {
+    let fit = (window.as_vec2() / Vec2::new(VIEW_WIDTH, VIEW_HEIGHT)).min_element();
+    if fit < 1.0 && fit > 0.0 {
+        fit
+    } else {
+        integer_scale(window) as f32
+    }
+}
+
 /// Clamps a camera center so the view never shows space outside the level.
 /// If the level is smaller than the view on an axis, the level is centered on that axis.
 pub fn clamp_to_bounds(center: Vec2, bounds: &LevelBounds) -> Vec2 {
@@ -75,62 +89,6 @@ pub fn clamp_to_bounds(center: Vec2, bounds: &LevelBounds) -> Vec2 {
         }
     };
     Vec2::new(axis(center.x, lo.x, hi.x), axis(center.y, lo.y, hi.y))
-}
-
-fn spawn_camera(mut commands: Commands) {
-    commands.spawn((
-        Name::new("Main camera"),
-        MainCamera,
-        Camera2d,
-        CameraFocus::default(),
-        Msaa::Off,
-    ));
-}
-
-fn fit_to_window(
-    mut resized: MessageReader<WindowResized>,
-    windows: Query<&Window, With<PrimaryWindow>>,
-    mut cameras: Query<(&mut Camera, &mut Projection), With<MainCamera>>,
-    mut initialized: Local<bool>,
-) {
-    // Run once at startup and then only when the window changes size.
-    let changed = resized.read().count() > 0;
-    if *initialized && !changed {
-        return;
-    }
-    let Ok(window) = windows.single() else {
-        return;
-    };
-    let physical = window.physical_size();
-    if physical.x == 0 || physical.y == 0 {
-        return;
-    }
-    *initialized = true;
-
-    let scale = integer_scale(physical);
-    let size = UVec2::new(VIEW_WIDTH as u32, VIEW_HEIGHT as u32) * scale;
-    let size = size.min(physical);
-    let position = (physical - size) / 2;
-
-    for (mut camera, mut projection) in &mut cameras {
-        camera.viewport = Some(Viewport {
-            physical_position: position,
-            physical_size: size,
-            ..default()
-        });
-        if let Projection::Orthographic(ortho) = projection.as_mut() {
-            // Always show exactly the 480x270 play area in the viewport. Bevy sizes the
-            // projection from the *logical* viewport, so deriving zoom from physical pixels
-            // would zoom in on HiDPI screens (device pixel ratio > 1). The viewport itself is
-            // an integer multiple of the play area in physical pixels, which keeps every game
-            // pixel the same size on screen.
-            ortho.scaling_mode = ScalingMode::Fixed {
-                width: VIEW_WIDTH,
-                height: VIEW_HEIGHT,
-            };
-            ortho.scale = 1.0;
-        }
-    }
 }
 
 fn follow_player(
@@ -171,6 +129,13 @@ mod tests {
         assert_eq!(integer_scale(UVec2::new(1920, 1080)), 4);
         assert_eq!(integer_scale(UVec2::new(1366, 768)), 2);
         assert_eq!(integer_scale(UVec2::new(100, 100)), 1);
+    }
+
+    #[test]
+    fn a_small_window_shrinks_the_play_area_to_fit() {
+        assert_eq!(screen_scale(UVec2::new(1920, 1080)), 4.0);
+        assert_eq!(screen_scale(UVec2::new(960, 240)), 240.0 / 270.0);
+        assert_eq!(screen_scale(UVec2::new(240, 540)), 0.5);
     }
 
     #[test]

@@ -36,8 +36,8 @@ impl Default for ScreenSpace {
 impl ScreenSpace {
     /// The screen space of a window `physical` pixels big, drawn at `scale` physical px per
     /// game px, with `scale_factor` physical px per logical px.
-    pub fn new(physical: UVec2, scale: u32, scale_factor: f32) -> Self {
-        let scale = scale.max(1) as f32;
+    pub fn new(physical: UVec2, scale: f32, scale_factor: f32) -> Self {
+        let scale = scale.max(0.01);
         Self {
             half: physical.as_vec2() / scale / 2.0,
             logical_per_px: scale / scale_factor.max(0.1),
@@ -202,7 +202,7 @@ mod tests {
 
     /// A 1080 x 2400 phone held sideways, device pixel ratio 2.625: 4x with side bars.
     fn phone() -> ScreenSpace {
-        ScreenSpace::new(UVec2::new(2400, 1080), 4, 2.625)
+        ScreenSpace::new(UVec2::new(2400, 1080), 4.0, 2.625)
     }
 
     #[test]
@@ -233,7 +233,7 @@ mod tests {
     #[test]
     fn without_bars_the_controls_go_see_through() {
         // 1280 x 720 at 2x: the play area fills the width, no bars.
-        let space = ScreenSpace::new(UVec2::new(960, 540), 2, 2.0);
+        let space = ScreenSpace::new(UVec2::new(960, 540), 2.0, 2.0);
         let layout = TouchLayout::new(&space, &TouchOptions::default());
         assert!(layout.over_play);
         assert_eq!(layout.alpha, 0.35);

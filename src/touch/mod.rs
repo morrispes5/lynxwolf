@@ -15,13 +15,13 @@ use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use crate::camera::integer_scale;
+use crate::camera::screen_scale;
 use crate::flow::{Overlay, PlayPhase};
 pub use crate::player::input::InputDevice;
 use crate::player::input::{InputState, read_keyboard};
 use crate::settings::Settings;
 pub use layout::{Circle, ScreenSpace, TouchLayout, TouchOptions};
-pub use page::Portrait;
+pub use page::{LandscapeRequest, Portrait};
 pub use stick::Stick;
 
 /// The controls' state: which finger does what, and where the controls are.
@@ -72,7 +72,7 @@ fn measure_window(windows: Query<&Window, With<PrimaryWindow>>, mut space: ResMu
     if physical.x == 0 || physical.y == 0 {
         return;
     }
-    let measured = ScreenSpace::new(physical, integer_scale(physical), window.scale_factor());
+    let measured = ScreenSpace::new(physical, screen_scale(physical), window.scale_factor());
     space.set_if_neq(measured);
 }
 
@@ -120,6 +120,7 @@ fn read_touches(
     mut pad: ResMut<TouchPad>,
     mut input: ResMut<InputState>,
     mut device: ResMut<InputDevice>,
+    mut landscape: MessageWriter<page::LandscapeRequest>,
 ) {
     let layout = TouchLayout::new(&ctx.space, &ctx.options);
     let live = controls_live(ctx.phase.as_deref(), ctx.overlay.as_deref()) && !ctx.portrait.0;
@@ -134,11 +135,13 @@ fn read_touches(
         match touch.phase {
             TouchPhase::Started => {
                 device.set_if_neq(InputDevice::Touch);
-                if !live {
-                    // Menus (and the portrait notice) read taps; nothing else to do here.
-                    if !ctx.portrait.0 {
-                        input.tap = Some(at);
-                    }
+                if ctx.portrait.0 {
+                    // The notice says a tap turns the game sideways (fullscreen and a
+                    // landscape lock), for phones whose auto-rotate is off.
+                    landscape.write(page::LandscapeRequest);
+                } else if !live {
+                    // Menus read taps; nothing else to do here.
+                    input.tap = Some(at);
                 } else if layout.pause.contains(at) {
                     input.back_pressed = true;
                 } else if layout.in_stick_zone(at) {
