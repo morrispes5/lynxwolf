@@ -6,14 +6,20 @@
 //! rendered at startup (effects by `synth.rs`, the themes by `music/`), so the game ships
 //! no audio files.
 //!
-//! The browser build plays through WebAudio (`web.rs`). The native build is silent: it is
-//! for quick iteration and tests, and leaving `bevy_audio` out keeps ALSA out of CI.
+//! The browser build plays through WebAudio (`web.rs`), the Android app through `bevy_audio`
+//! (`android.rs`). The desktop build is silent: it is for quick iteration and tests, and
+//! leaving `bevy_audio` out there keeps ALSA out of CI.
 
+#[cfg(target_os = "android")]
+mod android;
 pub mod cues;
 pub mod music;
 pub mod synth;
+pub mod wav;
 #[cfg(target_arch = "wasm32")]
 mod web;
+#[cfg(target_os = "android")]
+use android::play;
 
 use bevy::prelude::*;
 
@@ -98,6 +104,9 @@ impl Plugin for AudioPlugin {
         #[cfg(target_arch = "wasm32")]
         app.add_systems(Startup, web::setup)
             .add_systems(Update, sync_music);
+        #[cfg(target_os = "android")]
+        app.add_systems(Startup, android::setup)
+            .add_systems(Update, android::sync_music);
     }
 }
 
@@ -133,26 +142,33 @@ fn sync_music(
 /// Plays each cue asked for this frame once: three spikes popping together are one sound.
 #[cfg(target_arch = "wasm32")]
 fn play(
-    mut sfx: MessageReader<Sfx>,
+    sfx: MessageReader<Sfx>,
     settings: Option<Res<crate::settings::Settings>>,
     audio: Option<NonSend<web::WebAudio>>,
 ) {
-    let mut cues: Vec<Cue> = sfx.read().map(|s| s.0).collect();
+    let cues = this_frames_cues(sfx);
     let Some(audio) = audio else {
         return;
     };
-    cues.sort_by_key(|c| *c as u8);
-    cues.dedup();
     let gain = settings.map_or(1.0, |s| s.gain());
     for cue in cues {
         audio.play(cue, gain);
     }
 }
 
-/// Native builds are silent; the cues are still read so they do not pile up.
-#[cfg(not(target_arch = "wasm32"))]
-fn play(mut sfx: MessageReader<Sfx>) {
-    for Sfx(cue) in sfx.read() {
+/// The cues asked for this frame, each once: three spikes popping together are one sound.
+/// Always reads them all, so they do not pile up when there is no sound.
+fn this_frames_cues(mut sfx: MessageReader<Sfx>) -> Vec<Cue> {
+    let mut cues: Vec<Cue> = sfx.read().map(|s| s.0).collect();
+    cues.sort_by_key(|c| *c as u8);
+    cues.dedup();
+    cues
+}
+
+/// Desktop builds are silent; the cues are still read so they do not pile up.
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
+fn play(sfx: MessageReader<Sfx>) {
+    for cue in this_frames_cues(sfx) {
         trace!("sfx {cue:?}");
     }
 }
