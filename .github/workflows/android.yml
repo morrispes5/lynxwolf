@@ -1,9 +1,10 @@
 name: Android
 
 # Builds the Android app (android/, M7 owner decision 9 Dec 2026) and puts it on the
-# "android-latest" pre-release. That APK is signed with a key made for this run only: the
-# APK players install is signed again with the project's own key, which is kept outside
-# GitHub (docs/DEPLOYMENT.md, "Android app"). So an update installs over the last one.
+# "android-latest" pre-release. It is signed with the project key from the
+# ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets when the owner has set them,
+# so an update installs over the last one. Without them, with a key made for this run only:
+# then a player must uninstall the old app first (docs/DEPLOYMENT.md, "Android app").
 on:
   push:
     branches: [main, "ccr-*"]
@@ -20,6 +21,8 @@ on:
 
 permissions:
   contents: write
+  # To start CI again on main, which puts the new APK on the site.
+  actions: write
 
 concurrency:
   group: android-${{ github.ref }}
@@ -54,13 +57,22 @@ jobs:
         working-directory: android
         env:
           LYNXWOLF_API_URL: ${{ vars.LYNXWOLF_API_URL }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
-          export CARGO_APK_RELEASE_KEYSTORE="$RUNNER_TEMP/run.keystore"
-          export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="run-only-$GITHUB_RUN_ID"
-          keytool -genkeypair -keystore "$CARGO_APK_RELEASE_KEYSTORE" \
-            -storepass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" -keypass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" \
-            -alias run -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Lynxwolf CI"
+          export CARGO_APK_RELEASE_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$CARGO_APK_RELEASE_KEYSTORE"
+            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
+            echo "Signed with the project key" >> "$GITHUB_STEP_SUMMARY"
+          else
+            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="run-only-$GITHUB_RUN_ID"
+            keytool -genkeypair -keystore "$CARGO_APK_RELEASE_KEYSTORE" \
+              -storepass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" -keypass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" \
+              -alias run -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lynxwolf CI"
+            echo "Signed with a key for this run only: uninstall the old app before installing" >> "$GITHUB_STEP_SUMMARY"
+          fi
           cargo apk build --release
           ls -la target/release/apk
           echo "APK $(wc -c < target/release/apk/lynxwolf.apk) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -68,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Built from ${GITHUB_SHA} (${GITHUB_REF_NAME}). Signed with a key for this run only; players get the copy signed with the project key."
+          notes="Built from ${GITHUB_SHA} (${GITHUB_REF_NAME}) by run ${GITHUB_RUN_ID}."
           if ! gh release view android-latest >/dev/null 2>&1; then
             gh release create android-latest --prerelease --target "$GITHUB_SHA" \
               --title "Android app (latest build)" --notes "$notes"
@@ -76,3 +88,10 @@ jobs:
             gh release edit android-latest --notes "$notes"
           fi
           gh release upload android-latest android/target/release/apk/lynxwolf.apk --clobber
+      # The site serves the APK (ci.yml, "Add the Android app"); redeploy it so phones get
+      # this build, not the one before.
+      - name: Redeploy the site
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main

@@ -31,7 +31,8 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-0. **M7 owner check (needs the owner's Android phone):**
+0. **Android app (owner decision, 9 Dec 2026):** the phone browser stayed black on the owner's phone, so phones get an APK from the site (`/lynxwolf.apk`, DEPLOYMENT section 10). Open: the owner installs it and plays stage 1; the leaderboard in the app (no native HTTP client yet); the owner sets the signing key secrets so updates install over the last one. The browser notes below still apply to PCs and to phone browsers that work.
+   **M7 owner check (needs the owner's Android phone):**
    - Open the production URL in Chrome, hold the phone sideways, tap FULLSCREEN on the title, play stage 1 to its clear with touch only, then post the score from the stage select (LEADERBOARD button, the game's own keyboard). That is the M7 "Done when".
    - Add `?fps` to the address (with `?playtest` too if needed: `?playtest&fps`) and note the FPS on stage 1 and stage 10. ROADMAP 3.7 asks for about 60; if it is far below, say so and the plan changes before M8 (fewer parallax rows on phones, no fog drift).
    - Try the settings: TOUCH CONTROL SIZE, OPACITY, TOUCH SIDES, VIBRATION (a buzz on a death and a catch).
@@ -218,3 +219,8 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 
 - After #25 the owner's phone showed only a black screen; the loading text was gone, so the WASM had started. It does not happen in headless Chromium (Pixel 7 profile, portrait then landscape, four ANGLE back ends, all SwiftShader underneath), and a real phone GPU cannot be run here; free device clouds need an account or a card. PR #26 adds `?debug` (a panel drawn by the page, not the game: GPU name, sizes, browser frames, the game's last warnings and errors) and `?direct` (the game camera draws straight to a window viewport as before #25; the touch controls on a camera over it). Ask the owner for one screenshot of `?debug` and one of `?debug&direct`: black in canvas mode only points at the canvas texture on that GPU; black in both points elsewhere (an error in the panel, or browser frames stuck).
 - In headless Chromium with a DPR 2.625 profile the canvas's backing store stays at the CSS size (839x412), so the 2400x1080 figure above is an estimate; the `?debug` panel shows the real one on the owner's phone.
+
+**9 Dec 2026, Android app, same session.** The owner opened `?debug` and `?debug&direct` on their phone: both black, for minutes (so the page panel did not show either; the cause may be outside the game). The owner closed the phone browser and asked for a download instead, then M8.
+
+- PR #27: `android/` (NativeActivity, no Java), sound through `bevy_audio` on Android only, the APK workflow, the site serving `lynxwolf.apk`, and a card on Android phones that offers the app first. Checked: the Android build compiles and passes clippy here; the CI APK has `ANativeActivity_onCreate` and `android_main`, needs only system libraries (`libaaudio` for sound), and its manifest is landscape, launcher, `dev.lynxwolf.game`. Not checked: running it on a phone or an emulator (none here).
+- The owner asked for the APK on Google Drive. The Drive connector uploads at most about 7 MB and the APK is 22 MB, so it is served by the site; the owner's Drive has a "Lynxwolf (Android)" folder with a note that links to it. Uploading a signing key to Drive was refused by the session's safety check, so no project key exists yet (DEPLOYMENT section 10 says how to make one).

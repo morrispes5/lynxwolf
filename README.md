@@ -12,7 +12,7 @@ Written in Rust with [Bevy](https://bevyengine.org), compiled to WebAssembly, an
 ![WASM](https://img.shields.io/badge/target-wasm32-654ff0)
 ![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green)
 
-**[▶ Play in your browser](https://lynxwolf.pages.dev)**
+**[▶ Play in your browser](https://lynxwolf.pages.dev)** · **[Android app (APK)](https://lynxwolf.pages.dev/lynxwolf.apk)**
 
 </div>
 
@@ -80,14 +80,14 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M4 | Pixel art, generated sound, title/pause/settings, accessibility pass | Built (music moved to M6). A first-time human playtest is still open |
 | M5 | Online leaderboard (Rust Worker + D1) and run timer | Done and live |
 | M6 | Music (two original themes, rendered in Rust), separate music volume, more art | Built and live; waiting for the owner's listening check |
-| M7 | Android browser: analog stick, jump button, tappable menus | Built and live; waiting for the owner's check on a real phone |
+| M7 | Android: analog stick, jump button, tappable menus; on phones as an app (APK) | Touch controls done. The browser stayed black on the owner's phone, so phones get an Android app (owner, 9 Dec 2026); waiting for the owner's install |
 | M8 | Supporting art: scenery props (built), a color mood per stage, new biomes, ambient life | Started |
 | M9 | Tutorial (stage 1), hints after repeated deaths, sheep taunts | Planned |
 | M10 | Helpful objects, more ways to catch the sheep, secret walls, cutscenes, medals | Planned |
 | M11 | The ten stages reworked: second routes, one secret and scene per stage | Planned |
 | M12 | Human playtests (laptop and phone), tuning, "add a stage" guide | Planned |
 
-*Status as of 8 December 2026 (M7 merged).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 9 December 2026 (Android app).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 

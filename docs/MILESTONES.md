@@ -163,7 +163,16 @@ Tasks:
 - [ ] The owner's numbers with `?fps` on the title, stage 1 and stage 10, before and after
 - [ ] After PR #25 the owner's phone showed only a black screen (the loading text went away, so the WASM started). Not reproduced in headless Chromium, which renders on the CPU. Added `?debug` (a page panel: GPU, sizes, browser frames, the game's last warnings and errors, shown even when the game's picture is black) and `?direct` (the game drawn straight to the window, as before #25) to compare on the phone (PR #26). Next: the owner's screenshots of `?debug` and `?debug&direct`
 
-**Done when:** the owner opens the production URL on their Android phone, plays stage 1 to its clear and posts a score, using only touch, at a frame rate that feels smooth (about 60 FPS, at least 30 on the busiest stage).
+**Android app (owner decision, 9 Dec 2026).** Every address (`?debug`, `?debug&direct`) stayed black on the owner's phone, for minutes. The owner closed the phone browser as the way to play: phones get the game as an Android app, downloaded from the site. The browser build stays as it is for PCs, and phone browsers can still try it.
+- [x] `android/` crate: the same game through NativeActivity (`#[bevy_main]`, no Java or Kotlin), for 64-bit and 32-bit ARM. Saves in the app's data folder, starts in touch mode, no FULLSCREEN item (PR #27)
+- [x] Sound in the app: the generated effects and themes through `bevy_audio` (AAudio) as in-memory WAV (PR #27)
+- [x] `.github/workflows/android.yml` builds the APK with cargo-apk and puts it on the `android-latest` pre-release; the site deploy adds it as `/lynxwolf.apk` (PR #27)
+- [x] On an Android phone the site offers the app first, with "or try it in the browser" (PR #27)
+- [ ] The leaderboard in the app (the native build has no HTTP client yet; the board says it can not reach the server)
+- [ ] A project signing key in the `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD` secrets (owner): until then each build has its own key, and an update needs the old app uninstalled first, which loses its progress
+- [ ] The owner installs the APK and plays stage 1
+
+**Done when:** the owner installs the app from the site on their Android phone and plays stage 1 to its clear using only touch, at a frame rate that feels smooth (about 60 FPS, at least 30 on the busiest stage). Posting a score from the app is a follow-up (above).
 
 **Estimate:** 2 to 3 weeks part-time.
 
