@@ -297,7 +297,7 @@ Every stage keeps a straight path to the sheep that a player who skips everythin
   - a checklist (telegraphs, two routes, secret, mood, decor, hints);
   - the tests a new stage must pass.
 
-  Adding stage 11 should then be one level file and one cutscene file: `build.rs` already embeds every file in `assets/levels/`. Two places do assume ten stages and must change with it: the stage range in `api/src/rules.rs` (the leaderboard) and the win screen after stage 10. *M12 note:* the win screen turned out to follow the last stage file already (`LevelLibrary::last_stage_id`), so `STAGE_COUNT` is the only change; `tests/level_parse.rs` fails until it matches the stage files.
+  Adding stage 11 should then be one level file and one cutscene file: `build.rs` already embeds every file in `assets/levels/`. Two places do assume ten stages and must change with it: the stage range in `api/src/rules.rs` (the leaderboard) and the win screen after stage 10. *M12 note:* the win screen turned out to follow the last stage file already (`LevelLibrary::last_stage_id`), so `STAGE_COUNT` is the only Rust change; `tests/level_parse.rs` fails until it matches the stage files. The D1 table's `CHECK (stage BETWEEN 1 AND 10)` was a third place: the first stage after 10 adds the migration in `docs/stage_range_migration.sql`, which drops the upper bound for good.
 - **README media:** a GIF and screenshots (desktop and phone).
 - **WASM size check** against the M6 baseline (12.45 MB raw). Each milestone should stay within about +300 KB unless the owner agrees.
 

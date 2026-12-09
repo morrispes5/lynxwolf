@@ -266,7 +266,7 @@ Tasks (one PR per stage, each with a route test and a playtest note):
 Tasks:
 - [ ] Human playtests: one first-time player on a laptop, one on an Android phone (PLAYTEST.md), and tuning from the notes
 - [ ] Owner decision on an assist option; build it if the phone playtest shows it is needed
-- [x] "Add a stage" guide and template in LEVELS.md (`docs/stage_template.ron`, `docs/cutscene_template.ron`). Tried with a scratch stage 11: only `STAGE_COUNT` in `api/src/rules.rs` had to change, and a test fails until it does
+- [x] "Add a stage" guide and template in LEVELS.md (`docs/stage_template.ron`, `docs/cutscene_template.ron`). Tried with a scratch stage 11: the game needed only `STAGE_COUNT` in `api/src/rules.rs`, and a test fails until it changes. The leaderboard's D1 table also only takes stages 1 to 10 (found in review), so the first stage after 10 also needs `docs/stage_range_migration.sql` copied into `api/migrations/`; `api/tests/sql.rs` fails until it is
 - [x] README media (GIF and screenshots, desktop and phone) in `docs/media/`
 - [x] Size and frame-rate check against the M6 baseline, recorded in TECH_STACK (13.37 MB raw, about +190 KB per milestone since M7; stages at the M4 frame rate in the software renderer)
 
