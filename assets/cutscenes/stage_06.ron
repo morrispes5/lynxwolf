@@ -1,0 +1,8 @@
+// Stage 6 secret (ROADMAP 7): the lantern schedule, kept in a cellar behind the tent.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. THE LANTERN SCHEDULE. TOP SECRET.", secs: 2.5),
+    Show(art: "scrapbook/page_06", secs: 2.5),
+    Say(who: Owl, text: "RULE ONE: LIGHT THEM LATE.", secs: 2.0),
+    Say(who: Wolf, text: "WHY LATE?", secs: 1.2),
+    Say(who: Owl, text: "SO YOU WALK INTO THE FIRE IN THE DARK. HOO.", secs: 3.0),
+])

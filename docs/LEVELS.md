@@ -194,6 +194,8 @@ W.............................................................
 
 Notes: the jets fire from the floor (`^`). Wind gusts push the wolf right, so the wolf must use the gust to clear the second gap.
 
+
+**M11 second route, secret and alternate catch.** The grid moved up four rows to fit a cellar below the camp (every `at` moved with it; the wide pit is now six tiles deep). Second route: a spring at col 50 throws the wolf onto the lane's roof, out of the flames and the headwind; a hole at cols 76-77 drops back into the lane by the dead end. Secret: fall into the first pit (cols 15-17) and steer left. Its left side is a secret wall, and the cellar behind the tent holds the lantern schedule (scene `stage_06`, "LIGHT THEM LATE"). Steps lead back up through planks at cols 9-11. Alternate catch: a lever on the roof past the hole drops a cage on the sheep while it still idles at col 74 (`Caged`). The lane's headwind now ends at col 71 to leave room for the cage. `tests/second_routes.rs` plays the roof, the cellar and its steps, and the cage.
 ---
 
 ## Stage 7: Ghost Hall
@@ -215,6 +217,8 @@ W........................................................
 
 Notes: `g` is a ghost block. `]` is an iron gate. Both use the same telegraph rule.
 
+
+**M11 second route, secret and alternate catch.** Planks one row up (row 13, cols 37-39 and 42-44) cross the second pit without the ghost timing; a hop from the second one lands on the plank at cols 46-48, and walking off its end comes down past the pit. From that plank, a jump over the gap reaches a room over the hall: its left face is a secret wall, and the flock rehearses its wolf act there (scene `stage_07`). Alternate catch: scare the sheep to the far wall, step back to the lever at col 74, and the cage under the shelf drops on it (`Caged`). `tests/second_routes.rs` plays all three.
 ---
 
 ## Stage 8: Fang Ceiling
@@ -236,6 +240,8 @@ W.........................................................
 
 Notes: `v` is a ceiling fang. Each fang has a `drip` telegraph (a drop of water, then the fang drops). The drip is the only clue.
 
+
+**M11 second route, secret and alternate catch.** The grid moved up three rows (the ceiling above was solid) to fit a tunnel under the floor. The second pit (cols 31-33) no longer drops out of the level: it opens into the tunnel, which runs under the crate at col 42 and the fangs at 48-49. A step at cols 58-59 leads up through planks at cols 57-60. The tunnel's right end (col 63) is a secret wall; the flock's knitting circle meets in the alcove behind it (scene `stage_08`). Alternate catch: a crate on a short rope hangs over the disguise. Jump at it from the left and bite the rope, and the crate drops on it (`Crushed`). `tests/second_routes.rs` plays all three.
 ---
 
 ## Stage 9: Fake Flag Ridge

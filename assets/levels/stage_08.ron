@@ -3,6 +3,14 @@
 // - Three `ceiling_fangs`: a drip falls first, then the fangs (0.6 s later). The first one
 //   is Clear (a bright drip); the other two are Subtle (a faint drip). Keep moving.
 // - Two `falling_crate`s (Clear: rope) drop when you pass under them and stay as blocks.
+// - Second route (M11): the second pit (cols 31-33) no longer drops out of the level.
+//   It opens into a tunnel under the floor, out of reach of the crate at col 42 and the
+//   fangs at 48-49; a step at cols 58-59 leads up through the planks at cols 57-60.
+//   The grid moved up three rows to fit it (the ceiling above was solid).
+// - Secret: the tunnel's right end (col 63) is a secret wall; the flock's knitting
+//   circle meets in the alcove behind it.
+// - Alternate catch: a crate on a short rope hangs over the disguise. Jump at it from
+//   the left and bite the rope, and the crate drops on it.
 // - The sheep is a wolf in disguise in the low pocket at the end. Side touches bite; jump
 //   and land on its head.
 //
@@ -19,9 +27,6 @@ LevelData(
 ################################################################################
 ################################################################################
 ################################################################################
-################################################################################
-################################################################################
-################################################################################
 #...............................................................################
 #...............................................................################
 #...............................................................################
@@ -29,12 +34,15 @@ LevelData(
 #..............................................................................#
 #..............................................................................#
 #.W..............C..................C..........................................#
-#############...###############...##############################################
-#############...###############...##############################################
+#############...###############...#######################====###################
+#############...###############................................%.....###########
+#############...###############...........................##...%.....###########
+#############...###############...........................##...%.....###########
+#############...################################################################
 "#,
     sheep: (
         kind: WolfDisguise(),
-        at: (72, 14),
+        at: (72, 11),
         // Said when the wolf first sees the sheep (ROADMAP 5.3).
         taunts: [
             "DRIP. DRIP. DRIP.",
@@ -42,49 +50,58 @@ LevelData(
         ],
     ),
     traps: [
-        (kind: CeilingFangs(), at: (8, 8), telegraph: Clear),
-        (kind: FallingCrate(), at: (21, 8), telegraph: Clear),
-        (kind: CeilingFangs(), at: (26, 8), telegraph: Subtle),
-        (kind: FallingCrate(), at: (42, 8), telegraph: Clear),
-        (kind: CeilingFangs(), at: (48, 8), width: 2, telegraph: Subtle),
+        (kind: CeilingFangs(), at: (8, 5), telegraph: Clear),
+        (kind: FallingCrate(), at: (21, 5), telegraph: Clear),
+        (kind: CeilingFangs(), at: (26, 5), telegraph: Subtle),
+        (kind: FallingCrate(), at: (42, 5), telegraph: Clear),
+        (kind: CeilingFangs(), at: (48, 5), width: 2, telegraph: Subtle),
     ],
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
-        (kind: Stump, at: (1, 14)),
-        (kind: Rock, at: (10, 14)),
-        (kind: Grass, at: (16, 14)),
-        (kind: Rock, at: (28, 14)),
-        (kind: Grass, at: (35, 14)),
-        (kind: Grass, at: (39, 14)),
-        (kind: Owl, at: (44, 14)),
-        (kind: Fern, at: (52, 14)),
-        (kind: Fern, at: (57, 14)),
-        (kind: Stump, at: (64, 14)),
-        (kind: Fern, at: (68, 14)),
-        (kind: Grass, at: (73, 14)),
+        (kind: Stump, at: (1, 11)),
+        (kind: Rock, at: (10, 11)),
+        (kind: Grass, at: (16, 11)),
+        (kind: Rock, at: (28, 11)),
+        (kind: Grass, at: (35, 11)),
+        (kind: Grass, at: (39, 11)),
+        (kind: Owl, at: (44, 11)),
+        (kind: Fern, at: (52, 11)),
+        (kind: Fern, at: (53, 11)),
+        (kind: Stump, at: (64, 11)),
+        (kind: Fern, at: (68, 11)),
+        (kind: Grass, at: (73, 11)),
         // The cave: moss and vines hang from the ceiling, crystals and old bones on the floor.
-        (kind: Moss, at: (3, 8)),
-        (kind: Moss, at: (14, 8)),
-        (kind: Moss, at: (33, 8)),
-        (kind: Moss, at: (37, 8)),
-        (kind: Moss, at: (55, 8)),
-        (kind: Moss, at: (60, 8)),
-        (kind: Vines, at: (66, 11)),
-        (kind: Vines, at: (74, 11)),
-        (kind: Crystals, at: (4, 14)),
-        (kind: Crystals, at: (30, 14)),
-        (kind: Crystals, at: (46, 14)),
-        (kind: Crystals, at: (61, 14)),
-        (kind: Crystals, at: (77, 14)),
-        (kind: Bones, at: (12, 14)),
-        (kind: Bones, at: (38, 14)),
-        (kind: Bones, at: (55, 14)),
-        (kind: Bones, at: (70, 14)),
+        (kind: Moss, at: (3, 5)),
+        (kind: Moss, at: (14, 5)),
+        (kind: Moss, at: (33, 5)),
+        (kind: Moss, at: (37, 5)),
+        (kind: Moss, at: (55, 5)),
+        (kind: Moss, at: (60, 5)),
+        (kind: Vines, at: (66, 8)),
+        (kind: Vines, at: (74, 8)),
+        (kind: Crystals, at: (4, 11)),
+        (kind: Crystals, at: (30, 11)),
+        (kind: Crystals, at: (46, 11)),
+        (kind: Crystals, at: (61, 11)),
+        (kind: Crystals, at: (77, 11)),
+        (kind: Bones, at: (12, 11)),
+        (kind: Bones, at: (38, 11)),
+        (kind: Bones, at: (55, 11)),
+        (kind: Bones, at: (70, 11)),
         // M8 extra (PR #40).
-        (kind: Moss, at: (13, 8)),
-        (kind: Cobweb, at: (31, 8)),
-        (kind: Cobweb, at: (54, 8)),
-        (kind: Cobweb, at: (62, 8)),
-        (kind: Moss, at: (71, 11)),
+        (kind: Moss, at: (13, 5)),
+        (kind: Cobweb, at: (31, 5)),
+        (kind: Cobweb, at: (54, 5)),
+        (kind: Cobweb, at: (62, 5)),
+        (kind: Moss, at: (71, 8)),
+        // The knitting circle's alcove, off the tunnel.
+        (kind: Bones, at: (65, 15)),
+        (kind: Lantern, at: (67, 15)),
     ],
+    objects: [
+        (kind: Rope(length: 1), at: (72, 8)),
+    ],
+    catches: [Crushed],
+    // The eighth scrapbook page: the knitting circle, in an alcove off the tunnel.
+    secret: Some((at: (66, 14), scene: "stage_08")),
 )

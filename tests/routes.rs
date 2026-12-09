@@ -52,7 +52,7 @@ fn jump_the_wide_pit(with_gust: bool) -> (Vec2, u32) {
         tick(&mut app, 1);
     }
     // Running start from the edge of the pit (col 40; the pit is cols 41-46).
-    let edge = standing_in(&app, (40, 14));
+    let edge = standing_in(&app, (40, 10));
     teleport_wolf(&mut app, edge);
     key(&mut app, KeyCode::ArrowRight, true);
     tick(&mut app, 1);
@@ -61,7 +61,9 @@ fn jump_the_wide_pit(with_gust: bool) -> (Vec2, u32) {
     key(&mut app, KeyCode::Space, false);
     tick(&mut app, 20);
     key(&mut app, KeyCode::ArrowRight, false);
-    tick(&mut app, 5);
+    // The pit is six tiles deep since M11 (stage 6 moved up for its cellar): give a miss
+    // time to reach the bottom.
+    tick(&mut app, 45);
     let deaths = app
         .world()
         .resource::<DeathCounter>()

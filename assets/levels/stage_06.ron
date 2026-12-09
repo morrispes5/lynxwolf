@@ -6,7 +6,15 @@
 //   (Clear: leaves blow first) pushes right and it carries you over. Wait at col 37-38,
 //   outside the gust: inside it, the push toward the pit is as strong as your run.
 // - The lane (cols 54-81) has a low ceiling, so you cannot jump over the jets, and a
-//   second gust blows against you.
+//   second gust blows against you (cols 56-71).
+// - Second route (M11): a spring at col 50 throws the wolf onto the lane's roof, out of
+//   the flames and the headwind. A hole at cols 76-77 drops back into the lane by the
+//   dead end. The grid moved up four rows to fit the cellar below.
+// - Secret: fall into the first pit (cols 15-17) and steer left: its left side is a
+//   secret wall, and the cellar behind the tent holds the lantern schedule. Steps lead
+//   up through the planks at cols 9-11.
+// - Alternate catch: a lever on the roof, past the hole, drops a cage on the sheep while
+//   it still idles at its start (col 74). The headwind ends at col 71 to leave room.
 // - The sheep is a Runner in the lane. It runs to the dead end at the right wall.
 //
 // `at` is (column, row from the top of tiles_ascii).
@@ -22,21 +30,21 @@ LevelData(
 #.................................................................................#
 #.................................................................................#
 #.................................................................................#
-#.................................................................................#
-#.................................................................................#
-#.................................................................................#
-#.................................................................................#
-#.....................................................#############################
-#.....................................................#############################
+#.....................................................######################..#####
+#.....................................................######################..#####
 #.................................................................................#
 #.................................................................................#
 #.W.................C............................C................................#
+#########===###...#######################......####################################
+#########.....%...#######################......####################################
+#########.##..%...#######################......####################################
+#########.##..%...#######################......####################################
 ###############...#######################......####################################
 ###############...#######################......####################################
 "#,
     sheep: (
         kind: Runner(),
-        at: (74, 14),
+        at: (74, 10),
         // Said when the wolf first sees the sheep (ROADMAP 5.3).
         taunts: [
             "IT'S WARM HERE. TOO WARM.",
@@ -44,30 +52,40 @@ LevelData(
         ],
     ),
     traps: [
-        (kind: FlameJet(), at: (8, 14), telegraph: Clear),
-        (kind: WindGust(force: 80.0), at: (39, 14), width: 8, telegraph: Clear),
-        (kind: FlameJet(), at: (62, 14), telegraph: Clear),
-        (kind: FlameJet(offset_s: 1.2), at: (70, 14), telegraph: Clear),
-        (kind: WindGust(force: -50.0, height: 3, offset_s: 1.5), at: (56, 14), width: 22, telegraph: Clear),
+        (kind: FlameJet(), at: (8, 10), telegraph: Clear),
+        (kind: WindGust(force: 80.0), at: (39, 10), width: 8, telegraph: Clear),
+        (kind: FlameJet(), at: (62, 10), telegraph: Clear),
+        (kind: FlameJet(offset_s: 1.2), at: (70, 10), telegraph: Clear),
+        (kind: WindGust(force: -50.0, height: 3, offset_s: 1.5), at: (56, 10), width: 16, telegraph: Clear),
     ],
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
-        (kind: Fern, at: (3, 14)),
-        (kind: Mushrooms, at: (10, 14)),
-        (kind: Stump, at: (18, 14)),
-        (kind: Fern, at: (23, 14)),
-        (kind: Fern, at: (29, 14)),
-        (kind: Owl, at: (33, 14)),
-        (kind: Fern, at: (37, 14)),
-        (kind: Grass, at: (48, 14)),
-        (kind: Mushrooms, at: (53, 14)),
-        (kind: Rock, at: (79, 14)),
+        (kind: Fern, at: (6, 10)),
+        (kind: Mushrooms, at: (3, 10)),
+        (kind: Stump, at: (18, 10)),
+        (kind: Fern, at: (23, 10)),
+        (kind: Fern, at: (29, 10)),
+        (kind: Owl, at: (33, 10)),
+        (kind: Fern, at: (37, 10)),
+        (kind: Grass, at: (48, 10)),
+        (kind: Mushrooms, at: (53, 10)),
+        (kind: Rock, at: (79, 10)),
         // The camp: pale lanterns (not amber: amber means help) and a tent.
-        (kind: Lantern, at: (5, 14)),
-        (kind: Tent, at: (13, 14)),
-        (kind: Lantern, at: (21, 14)),
-        (kind: Lantern, at: (27, 14)),
-        (kind: Signpost, at: (35, 14)),
-        (kind: Lantern, at: (50, 14)),
+        (kind: Lantern, at: (5, 10)),
+        (kind: Tent, at: (13, 10)),
+        (kind: Lantern, at: (21, 10)),
+        (kind: Lantern, at: (27, 10)),
+        (kind: Signpost, at: (35, 10)),
+        (kind: Lantern, at: (52, 10)),
+        // The cellar behind the tent, where the lanterns are planned.
+        (kind: Lantern, at: (13, 14)),
     ],
+    objects: [
+        (kind: Spring, at: (50, 10)),
+        (kind: Lever(id: 1), at: (80, 5)),
+        (kind: Cage(id: 1), at: (74, 8)),
+    ],
+    catches: [Caged],
+    // The sixth scrapbook page: the lantern schedule, in the cellar behind the tent.
+    secret: Some((at: (12, 13), scene: "stage_06")),
 )

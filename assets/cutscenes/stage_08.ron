@@ -1,0 +1,8 @@
+// Stage 8 secret (ROADMAP 7): the knitting circle, in an alcove off the tunnel.
+Scene(steps: [
+    Say(who: Flock, text: "KNIT ONE, PURL ONE, KNIT ONE...", secs: 2.5),
+    Show(art: "scrapbook/page_08", secs: 2.5),
+    Say(who: Sheep, text: "IT'S A WOLF COSTUME. SIZE: YOU.", secs: 2.5),
+    Say(who: Wolf, text: "WHY MY SIZE?", secs: 1.5),
+    Say(who: Flock, text: "...NO REASON. KNIT FASTER.", secs: 2.5),
+])
