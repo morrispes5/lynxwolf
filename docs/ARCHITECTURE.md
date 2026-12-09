@@ -388,6 +388,7 @@ The validator grows with them:
   - A `PlayCutscene(name)` message starts one: `ActiveScene` holds it and the game enters `PlayPhase::Cutscene`, which pauses `Time<Virtual>` like the pause menu. `FixedUpdate` stops, so physics, traps and the stage timer (`RunPlugin`) wait.
   - `run_scene` steps the script on real time: jump held is 4x, confirm or a tap ends the current line, Esc or a tap on the top bar skips. A `Pan` step sets `camera::CameraTarget`, which the camera follows instead of the wolf (the camera follows on real time).
   - `secret.rs`: the stage's page (`SecretSpot`). Touching it despawns it, sends `SecretFound { stage, counted }`, plays `Cue::Secret` and asks for the level's scene.
+  - `epilogue.rs` (M11): when the last stage is cleared and the save holds every page (`LevelLibrary::secret_stage_ids`), `advance_after_clear` asks for the `epilogue` scene instead of going to `GameState::Won`; `EpiloguePlaying` marks it, and its end (or skip) goes on to the win screen.
   - The level side: `%` tiles parse to `AsciiLevel::secrets` and spawn as `Ground` with a `SecretWall` marker and no `Solid`; `level/secret.rs` holds `SecretDef` and the checks.
   - Drawn by `src/ui/cutscene_view.rs` (bars, box, portrait, typed line, pictures at 3x) and `src/art/secrets.rs` (the crack, the fade, the page).
 **Art and UI (M8 to M10).**

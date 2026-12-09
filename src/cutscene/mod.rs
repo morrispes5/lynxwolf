@@ -5,6 +5,7 @@
 //! up; Esc (or the pause button) skips it.
 
 pub mod data;
+pub mod epilogue;
 pub mod secret;
 
 use std::collections::HashMap;
@@ -19,6 +20,7 @@ use crate::level::LevelBounds;
 use crate::physics::PhysicsSet;
 use crate::player::input::InputState;
 pub use data::{Scene, Speaker, Step, parse_scene};
+pub use epilogue::{EpiloguePlaying, every_page_found, start_epilogue};
 pub use secret::{SecretFound, SecretSpot, spawn_secret};
 
 include!(concat!(env!("OUT_DIR"), "/cutscenes.rs"));
@@ -93,6 +95,7 @@ impl Plugin for CutscenePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(CutsceneLibrary::load())
             .init_resource::<ActiveScene>()
+            .init_resource::<EpiloguePlaying>()
             .init_resource::<CameraTarget>()
             .add_message::<PlayCutscene>()
             .add_message::<SecretFound>()
@@ -107,7 +110,10 @@ impl Plugin for CutscenePlugin {
                     time.pause()
                 }),
             )
-            .add_systems(OnExit(PlayPhase::Cutscene), end_scene)
+            .add_systems(
+                OnExit(PlayPhase::Cutscene),
+                (end_scene, epilogue::finish_epilogue),
+            )
             .add_systems(
                 Update,
                 (

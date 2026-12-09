@@ -1,0 +1,8 @@
+// Stage 9 secret (ROADMAP 7): the betting results, pinned up in a cave in the cliff.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. YOU FOUND THE RESULTS BOARD.", secs: 2.5),
+    Show(art: "scrapbook/page_09", secs: 2.5),
+    Say(who: Owl, text: "EVERY STAGE, THE BETS ON YOU GO UP.", secs: 2.5),
+    Say(who: Wolf, text: "SO THEY THINK I'LL WIN?", secs: 1.8),
+    Say(who: Owl, text: "THEY THINK YOU'LL FALL. FUNNIER EACH TIME.", secs: 3.0),
+])

@@ -16,11 +16,13 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::config::TILE_SIZE;
+use crate::cutscene::{EpiloguePlaying, PlayCutscene, start_epilogue};
 use crate::dev::DevShortcuts;
 use crate::flow::{GameState, PlayPhase};
 use crate::physics::PhysicsSet;
 use crate::player::input::InputState;
 use crate::player::tuning::MovementTuning;
+use crate::save::Progress;
 use crate::sheep::StageCleared;
 use checkpoint::{color_flags, touch_checkpoints};
 pub use library::{LEVEL_FILES, LevelLibrary, LibraryEntry, StageInfo};
@@ -149,6 +151,14 @@ fn handle_level_keys(
     }
 }
 
+/// What the last stage's clear needs to decide on the epilogue.
+#[derive(SystemParam)]
+struct EpilogueParams<'w> {
+    progress: Option<Res<'w, Progress>>,
+    playing: ResMut<'w, EpiloguePlaying>,
+    scenes: MessageWriter<'w, PlayCutscene>,
+}
+
 fn advance_after_clear(
     time: Res<Time>,
     mut cleared: MessageReader<StageCleared>,
@@ -156,6 +166,7 @@ fn advance_after_clear(
     library: Res<LevelLibrary>,
     mut current: ResMut<CurrentLevel>,
     mut next_state: ResMut<NextState<GameState>>,
+    mut epilogue: EpilogueParams,
 ) {
     if cleared.read().count() > 0 && delay.0.is_none() {
         info!("stage cleared");
@@ -167,8 +178,17 @@ fn advance_after_clear(
         delay.0 = None;
         let next = library.next_stage(current.0);
         if library.is_stage(current.0) && next == current.0 {
-            // The last stage: the game is won.
-            next_state.set(GameState::Won);
+            // The last stage: the game is won, after the epilogue if every page was found
+            // (`crate::cutscene::epilogue` goes on to the win screen when it ends).
+            let progress = epilogue.progress.as_deref();
+            if !start_epilogue(
+                &library,
+                progress,
+                &mut epilogue.playing,
+                &mut epilogue.scenes,
+            ) {
+                next_state.set(GameState::Won);
+            }
         } else {
             current.0 = next;
             current.set_changed();

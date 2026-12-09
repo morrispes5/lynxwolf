@@ -263,6 +263,8 @@ W............................................................
 
 Notes: `F` is a fake flag (red), `C` is a real checkpoint (amber). A fake flag does not save, so death sends the wolf to the previous real checkpoint.
 
+**M11 second route, secret and alternate catch.** The grid moved up two rows. Second route: planks two rows up (row 10, cols 69-71 and 74-76) cross the last pit for anyone who would rather not ride the troll log. Secret: fall into the first pit next to the cliff (or just hug the cliff face on the way down) and steer left. The cliff face (col 24, rows 13-14) is a secret wall, and the cave behind it holds the betting results (scene `stage_09`). The page is over a one-tile step; from the step, a jump goes up through the planks at cols 21-23 back onto the ridge. Alternate catch: the bell at col 85, between the fake flag and the decoy, lures the real sheep back from the far wall (`Lured`). `tests/second_routes_late.rs` plays the planks, the cave and its way out, and the bell.
+
 ---
 
 ## Stage 10: The Sheep Who Wasn't
@@ -281,6 +283,8 @@ W.............................................................................
 ```
 
 Notes: this stage is the test. Keep the traps fair. Every trap should have been seen in an earlier stage.
+
+**M11 second routes, secret, alternate catch and epilogue.** Two choices in each third. First third: a full jump from the start lands on planks (row 13) over the spike and the fake ground; a tap jump stays on the ground, as stage 1 taught. Middle: from the rock top the bale throws you onto, a plank road (row 11, five planks from col 41 to col 67) runs over the disguised wolf, the flame, the troll log's pit and the fog. The fog is three tiles tall now, so the road stays out of it. Last third: plank stairs after the real flag (rows 13, 11 and 9, cols 101 to 105) climb onto the rock shelf over the fangs. Secret: the rock is hollow; walk left into its right face (col 38, rows 13-14) after coming down, and the tenth page, a dinner invitation, is inside (scene `stage_10`). Alternate catch: a crate on a rope hangs from a new shelf (row 10) over the last sheep; bite the rope and it lands on the sheep (`Crushed`). With all ten pages in the save, clearing this stage plays the dinner epilogue (`assets/cutscenes/epilogue.ron`, picture `scrapbook/dinner`) before the win screen. `tests/second_routes_late.rs` plays the three routes, the page and the rope; `tests/cutscenes.rs` checks the epilogue.
 
 ---
 

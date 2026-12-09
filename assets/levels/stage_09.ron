@@ -3,6 +3,13 @@
 // - Two `fake_checkpoint` flags (Subtle: they look real and even light up) at cols 38 and
 //   81. They save nothing: a death sends you back to the last real flag (cols 20 and 52).
 // - Two `troll_platform` logs over the pits and two `iron_gate`s on the ridge.
+// - Second route (M11): planks two rows up (row 10) over the last pit, the ridge top,
+//   for anyone who would rather not ride the log. The grid moved up two rows.
+// - Secret: fall into the first pit and steer left. The cliff face (col 24) is a secret
+//   wall with a cave behind it, under the ridge; a step leads up through the planks at
+//   cols 21-23.
+// - Alternate catch: the bell at col 85, between the fake flag and the decoy. Ring it and
+//   wait, and the sheep walks back from the far wall.
 // - The sheep at col 88 is a decoy (Clear this time: the seam shows). The real one, a
 //   Runner, waits at the far wall.
 //
@@ -24,17 +31,17 @@ LevelData(
 #..............................................................................................#
 #..............................................................................................#
 #..............................................................................................#
-#..............................................................................................#
-#..............................................................................................#
-#..............................................................................................#
+#....................................................................===..===..................#
 #...................C...............................C..........................................#
-#.W........##############..........##########...###################............#################
+#.W........##########===#..........##########...###################............#################
+#####################...%..........##########...###################............#################
+#####################.#.%..........##########...###################............#################
 #########################..........##########...###################............#################
 #########################..........##########...###################............#################
 "#,
     sheep: (
         kind: Runner(),
-        at: (93, 13),
+        at: (93, 11),
         // Said when the wolf first sees the sheep (ROADMAP 5.3).
         taunts: [
             "THAT FLAG LOOKS SAFE, RIGHT?",
@@ -42,33 +49,39 @@ LevelData(
         ],
     ),
     traps: [
-        (kind: IronGate(), at: (7, 14), telegraph: Clear),
-        (kind: TrollPlatform(path_tiles: 6), at: (25, 14), width: 2, telegraph: Subtle),
-        (kind: FakeCheckpoint(), at: (38, 13), telegraph: Subtle),
-        (kind: IronGate(), at: (42, 13), telegraph: Clear),
-        (kind: TrollPlatform(path_tiles: 8), at: (67, 14), width: 2, telegraph: Subtle),
-        (kind: FakeCheckpoint(), at: (81, 13), telegraph: Subtle),
-        (kind: DecoySheep(), at: (88, 13), telegraph: Clear),
+        (kind: IronGate(), at: (7, 12), telegraph: Clear),
+        (kind: TrollPlatform(path_tiles: 6), at: (25, 12), width: 2, telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (38, 11), telegraph: Subtle),
+        (kind: IronGate(), at: (42, 11), telegraph: Clear),
+        (kind: TrollPlatform(path_tiles: 8), at: (67, 12), width: 2, telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (81, 11), telegraph: Subtle),
+        (kind: DecoySheep(), at: (88, 11), telegraph: Clear),
     ],
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
-        (kind: Grass, at: (1, 14)),
-        (kind: Mushrooms, at: (9, 14)),
-        (kind: Grass, at: (15, 13)),
-        (kind: Rock, at: (21, 13)),
-        (kind: Grass, at: (36, 13)),
-        (kind: Rock, at: (40, 13)),
-        (kind: Owl, at: (48, 13)),
-        (kind: Rock, at: (53, 13)),
-        (kind: Rock, at: (59, 13)),
-        (kind: Grass, at: (64, 13)),
-        (kind: Grass, at: (79, 13)),
-        (kind: Rock, at: (86, 13)),
-        (kind: Rock, at: (91, 13)),
+        (kind: Grass, at: (1, 12)),
+        (kind: Mushrooms, at: (9, 12)),
+        (kind: Grass, at: (15, 11)),
+        (kind: Rock, at: (18, 11)),
+        (kind: Grass, at: (36, 11)),
+        (kind: Rock, at: (40, 11)),
+        (kind: Owl, at: (48, 11)),
+        (kind: Rock, at: (53, 11)),
+        (kind: Rock, at: (59, 11)),
+        (kind: Grass, at: (64, 11)),
+        (kind: Grass, at: (79, 11)),
+        (kind: Rock, at: (86, 11)),
+        (kind: Rock, at: (91, 11)),
         // M8 extra (PR #40).
-        (kind: Cairn, at: (13, 13)),
-        (kind: Snag, at: (55, 13)),
-        (kind: Cairn, at: (84, 13)),
-        (kind: Drift, at: (92, 13)),
+        (kind: Cairn, at: (13, 11)),
+        (kind: Snag, at: (55, 11)),
+        (kind: Cairn, at: (84, 11)),
+        (kind: Drift, at: (92, 11)),
     ],
+    objects: [
+        (kind: Bell, at: (85, 11)),
+    ],
+    catches: [Lured],
+    // The ninth scrapbook page: the betting results, kept in a cave in the cliff.
+    secret: Some((at: (21, 14), scene: "stage_09")),
 )

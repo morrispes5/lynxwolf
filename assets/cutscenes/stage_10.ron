@@ -1,0 +1,9 @@
+// Stage 10 secret (ROADMAP 7): the tenth page, inside the rock the bale throws you onto.
+// It is an invitation; the dinner itself is the epilogue, once all ten pages are found.
+Scene(steps: [
+    Say(who: Sheep, text: "OH. YOU FOUND THE LAST PAGE.", secs: 2.5),
+    Show(art: "scrapbook/page_10", secs: 2.5),
+    Say(who: Owl, text: "HOO. AN INVITATION. DINNER, AFTER THE LAST SHEEP.", secs: 3.0),
+    Say(who: Wolf, text: "WHAT'S FOR DINNER?", secs: 1.8),
+    Say(who: Flock, text: "FIND ALL TEN PAGES AND SEE.", secs: 2.5),
+])

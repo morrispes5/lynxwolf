@@ -1,0 +1,9 @@
+// The dinner epilogue (ROADMAP 7): plays after the last stage, once all ten scrapbook pages
+// are found. The whole prank was a dinner invitation; the menu is not what the wolf hoped.
+Scene(steps: [
+    Say(who: Flock, text: "SURPRISE! YOU FOUND EVERY PAGE.", secs: 2.5),
+    Show(art: "scrapbook/dinner", secs: 2.5),
+    Say(who: Sheep, text: "SIT DOWN. WE MADE YOUR FAVORITE.", secs: 2.5),
+    Say(who: Wolf, text: "...SALAD?", secs: 1.5, face: Some("portraits/wolf_clear")),
+    Say(who: Owl, text: "HOO. THE BETS ON THAT WERE VERY GOOD.", secs: 3.0),
+])

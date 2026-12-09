@@ -88,6 +88,18 @@ impl LevelLibrary {
         stages
     }
 
+    /// Ids of the real stages that hide a secret page, in id order.
+    pub fn secret_stage_ids(&self) -> Vec<u32> {
+        let mut ids: Vec<u32> = self
+            .0
+            .iter()
+            .filter(|e| e.file.starts_with("stage_") && e.level.data.secret.is_some())
+            .map(|e| e.level.data.id)
+            .collect();
+        ids.sort_unstable();
+        ids
+    }
+
     /// True when the level at `index` is a real stage, not a dev level.
     pub fn is_stage(&self, index: usize) -> bool {
         self.0
