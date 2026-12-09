@@ -32,7 +32,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 14] = [
+const SHEETS: [(&str, &str); 15] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -59,6 +59,7 @@ const SHEETS: [(&str, &str); 14] = [
     ("decor", include_str!("../../assets/art/decor.pix")),
     ("ambient", include_str!("../../assets/art/ambient.pix")),
     ("objects", include_str!("../../assets/art/objects.pix")),
+    ("medals", include_str!("../../assets/art/medals.pix")),
 ];
 
 /// The base sheets and the Wild Trails coats.
@@ -80,6 +81,10 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain([
             secrets::CRACK,
             secrets::PAGE,
+            "medals/cleared",
+            "medals/flawless",
+            "medals/secret",
+            "medals/ways",
             LOGO,
             "portraits/wolf_clear",
             "portraits/sheep_smirk",

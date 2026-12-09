@@ -9,6 +9,7 @@ mod fps;
 pub mod hint_view;
 pub mod hud;
 pub mod joke_view;
+pub mod medals;
 pub mod menu;
 pub mod screens;
 mod settings_view;
@@ -16,6 +17,7 @@ pub mod sign_view;
 pub mod text;
 mod title_scene;
 pub mod touch_view;
+mod win_view;
 
 use bevy::prelude::*;
 

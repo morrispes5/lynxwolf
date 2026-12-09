@@ -1,0 +1,53 @@
+// Stage select medals (M10, ROADMAP 6.5), drawn as text for Lynxwolf (original). Each is
+// 9x9. Amber and cream only: medals are good news, never danger red.
+k #1a1b20
+g #8d8a99
+a #ffb000
+b #b07a00
+w #f2f2f2
+c #e9dfc4
+d #b9ad8f
+// Cleared: a flag on its pole.
+= cleared
+.kkkkk...
+.kaaaak..
+.kaaaabk.
+.kaabbk..
+.kgkkk...
+.kgk.....
+.kgk.....
+.kgk.....
+kkkkk....
+// No deaths in one attempt: a star.
+= flawless
+....k....
+...kwk...
+kkkkwkkkk
+kwwwwwwwk
+.kwwwwwk.
+..kwwwk..
+.kwwkwwk.
+.kwk.kwk.
+.kk...kk.
+// Secret found: a scrapbook page.
+= secret
+.kkkkkk..
+.kcccckk.
+.kcccdck.
+.kcdddck.
+.kcccccck
+.kcdddcck
+.kcccccck
+.kccccdck
+.kkkkkkkk
+// Every way to catch the sheep: a paw print.
+= ways
+.kk...kk.
+kaak.kaak
+kaak.kaak
+.kkkkkkk.
+..kaaak..
+.kaaaaak.
+.kaaaaak.
+.kbaaabk.
+..kkkkk..

@@ -10,6 +10,7 @@ use crate::level::{ActiveStage, StageEntity};
 use crate::physics::aabb::Aabb;
 use crate::physics::{Body, Position};
 use crate::player::Player;
+use crate::save::Progress;
 
 /// The page's box: what the wolf has to touch.
 pub const PAGE_HALF: Vec2 = Vec2::new(6.0, 7.5);
@@ -49,7 +50,7 @@ pub(super) fn find_secret(
     mut commands: Commands,
     wolves: Query<(&Position, &Body), With<Player>>,
     spots: Query<(Entity, &Position, &SecretSpot)>,
-    stage: Res<ActiveStage>,
+    (stage, progress): (Res<ActiveStage>, Option<Res<Progress>>),
     mut found: MessageWriter<SecretFound>,
     mut scenes: MessageWriter<PlayCutscene>,
     mut sfx: MessageWriter<Sfx>,
@@ -57,6 +58,11 @@ pub(super) fn find_secret(
     let Some(wolf) = wolves.iter().next().map(|(p, b)| Aabb::new(p.0, b.half)) else {
         return;
     };
+    // A page found on an earlier visit stays as a faded reminder (`crate::art`); its scene
+    // played once already.
+    if already_found(&stage, progress.as_deref()) {
+        return;
+    }
     for (entity, pos, spot) in &spots {
         if wolf.overlaps(&Aabb::new(pos.0, PAGE_HALF)) {
             commands.entity(entity).despawn();
@@ -67,5 +73,33 @@ pub(super) fn find_secret(
             scenes.write(PlayCutscene(spot.scene.clone()));
             sfx.write(Sfx(Cue::Secret));
         }
+    }
+}
+
+/// True when this stage's secret is in the save. Dev levels are never saved, so their page
+/// always plays.
+pub fn already_found(stage: &ActiveStage, progress: Option<&Progress>) -> bool {
+    stage.counted && progress.is_some_and(|p| p.secrets.contains(&stage.id))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_saved_stage_page_counts_as_found() {
+        let mut progress = Progress::default();
+        progress.secrets.insert(3);
+        let stage = |id, counted| ActiveStage {
+            id,
+            counted,
+            ..default()
+        };
+        assert!(already_found(&stage(3, true), Some(&progress)));
+        assert!(!already_found(&stage(4, true), Some(&progress)));
+        assert!(!already_found(&stage(3, true), None));
+        // A dev level always plays its page, whatever the save holds for its id.
+        progress.secrets.insert(0);
+        assert!(!already_found(&stage(0, false), Some(&progress)));
     }
 }

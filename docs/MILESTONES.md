@@ -225,10 +225,12 @@ Tasks:
 - [x] Secret walls: a `%` tile that looks solid, has no collision and fades while the wolf is inside
 - [x] Cutscenes: RON scripts in `assets/cutscenes/`, embedded at build time; a `Cutscene` play phase (physics waits, the stage timer stops); skip and speed-up; tests for glyphs, art keys and length
 - [x] Secret spots that start a scene once and mark the secret found (shown in `secret_lab.ron`; saving it comes with save v8)
-- [ ] Medals on the stage select (cleared, no deaths, secret, every catch method)
-- [ ] Save version 8 (secrets, catches; touch settings came in v5, hints in v6, the coat in v7), with migration and tests
+- [x] Medals on the stage select (cleared, no deaths, secret, every catch method). A stage shows only the medals it can give; the selected stage lists its ways and its secret
+- [x] Save version 8 (secrets, catches; touch settings came in v5, hints in v6, the coat in v7), with migration and tests. A page found on an earlier visit stays faded and does not replay its scene
 
 **Done when:** the dev level shows every object, every catch method, a secret wall and a cutscene, and the save keeps them across a reload.
+
+**State (9 Dec 2026):** all tasks merged (PR #41 to #44). Object Lab shows the objects and four of the five catch methods (the fifth, `Stomped`, is any disguise stage); Secret Lab shows a secret wall and a cutscene; `tests/progress.rs` checks that the save keeps catches and secrets across a reload. The real stages get their secrets and alternate catches in M11.
 
 **Estimate:** 3 weeks part-time.
 

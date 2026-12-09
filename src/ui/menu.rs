@@ -3,33 +3,35 @@
 //!
 //! Menus are camera children, like the HUD, so they stay put whatever the camera did last.
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
-use crate::art::mood_extras::dawn_image;
-use crate::art::{Art, ICON_CHECKPOINT};
+use crate::art::Art;
 use crate::camera::MainCamera;
-use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
+use crate::config::{VIEW_HEIGHT, palette};
 use crate::death::DeathCounter;
 use crate::flow::hits::{CELL, STAGES_BACK, STAGES_BOARD, cell_center};
 use crate::flow::{GameState, StageCursor, is_unlocked};
 use crate::leaderboard::BoardConfig;
 use crate::level::LevelLibrary;
+use crate::run::Records;
 use crate::save::Progress;
 use crate::ui::font::{LOCK, SKULL};
 use crate::ui::hud::total_deaths_text;
+use crate::ui::medals::{extras_line, medals, spawn_medals};
 use crate::ui::screens::button;
 use crate::ui::text::PixelText;
 use crate::ui::touch_view::{KeyboardOnly, TouchOnly};
 
 /// In front of the (empty) stage, behind nothing.
-const MENU_Z: f32 = 200.0;
+pub(super) const MENU_Z: f32 = 200.0;
 /// Width of the highlight frame around the selected cell.
 const FRAME: f32 = 2.0;
 
 /// Root of whichever menu is on screen.
 #[derive(Component, Debug)]
-struct MenuRoot;
+pub(super) struct MenuRoot;
 
 /// Draws the menus for their game states.
 pub struct MenuPlugin;
@@ -40,7 +42,7 @@ impl Plugin for MenuPlugin {
             Update,
             draw_stage_select.run_if(in_state(GameState::StageSelect)),
         )
-        .add_systems(OnEnter(GameState::Won), draw_win_screen)
+        .add_systems(OnEnter(GameState::Won), super::win_view::draw_win_screen)
         .add_systems(OnExit(GameState::StageSelect), clear_menu)
         .add_systems(OnExit(GameState::Won), clear_menu);
     }
@@ -66,22 +68,34 @@ fn clear_menu(mut commands: Commands, menus: Query<Entity, With<MenuRoot>>) {
     }
 }
 
+/// What the stage select shows.
+#[derive(SystemParam)]
+struct StageData<'w> {
+    library: Res<'w, LevelLibrary>,
+    progress: Res<'w, Progress>,
+    counter: Res<'w, DeathCounter>,
+    config: Option<Res<'w, BoardConfig>>,
+    records: Option<Res<'w, Records>>,
+}
+
 /// Redraws the whole stage select when the cursor moves. Ten cells of text are cheap to
 /// rebuild, and one code path is easier to keep right than per-cell updates.
 fn draw_stage_select(
     mut commands: Commands,
     cursor: Res<StageCursor>,
-    (library, progress, counter, config): (
-        Res<LevelLibrary>,
-        Res<Progress>,
-        Res<DeathCounter>,
-        Option<Res<BoardConfig>>,
-    ),
+    StageData {
+        library,
+        progress,
+        counter,
+        config,
+        records,
+    }: StageData,
     art: Option<Res<Art>>,
     cameras: Query<Entity, With<MainCamera>>,
     menus: Query<Entity, With<MenuRoot>>,
 ) {
-    if !cursor.is_changed() && !progress.is_changed() && !menus.is_empty() {
+    let records_changed = records.as_ref().is_some_and(|r| r.is_changed());
+    if !cursor.is_changed() && !progress.is_changed() && !records_changed && !menus.is_empty() {
         return;
     }
     let Some(camera) = cameras.iter().next() else {
@@ -92,6 +106,8 @@ fn draw_stage_select(
     }
 
     let stages = library.stages();
+    let no_records = Records::default();
+    let records = records.as_deref().unwrap_or(&no_records);
     let top = VIEW_HEIGHT / 2.0 - 12.0;
     let bottom = -VIEW_HEIGHT / 2.0 + 10.0;
     commands.entity(camera).with_children(|menu| {
@@ -144,15 +160,12 @@ fn draw_stage_select(
                     (stage.id.to_string(), palette::SHEEP_WHITE)
                 };
                 root.spawn(text(label, 3, color, Anchor::CENTER, center));
-                // A small flag in the corner of a cleared stage, besides its amber number.
-                if open && progress.cleared.contains(&stage.id) {
-                    let at = center + CELL / 2.0 - Vec2::splat(9.0);
-                    if let Some(image) = art.as_deref().and_then(|a| a.get(ICON_CHECKPOINT)) {
-                        root.spawn((
-                            Sprite::from_image(image),
-                            Transform::from_translation(at.extend(1.0)),
-                        ));
-                    }
+                // The medal row along the bottom of an open stage's cell.
+                if open
+                    && let (Some(art), Some(entry)) = (art.as_deref(), library.0.get(stage.index))
+                {
+                    let row = medals(stage.id, &entry.level.data, &progress, records);
+                    spawn_medals(root, center, &row, art);
                 }
             }
 
@@ -178,6 +191,16 @@ fn draw_stage_select(
                         Anchor::TOP_CENTER,
                         Vec2::new(0.0, -74.0),
                     ));
+                    if let Some(entry) = library.0.get(stage.index) {
+                        let line = extras_line(stage.id, &entry.level.data, &progress);
+                        root.spawn(text(
+                            line,
+                            1,
+                            palette::WOLF_GREY,
+                            Anchor::TOP_CENTER,
+                            Vec2::new(0.0, -94.0),
+                        ));
+                    }
                 }
             }
 
@@ -214,102 +237,4 @@ fn draw_stage_select(
             }
         });
     });
-}
-
-/// Shown once after the last stage, over the dawn after the night of ten stages. Enter
-/// goes back to the stage select.
-fn draw_win_screen(
-    mut commands: Commands,
-    art: Option<Res<Art>>,
-    mut images: ResMut<Assets<Image>>,
-    counter: Res<DeathCounter>,
-    progress: Res<Progress>,
-    library: Res<LevelLibrary>,
-    cameras: Query<Entity, With<MainCamera>>,
-) {
-    let Some(camera) = cameras.iter().next() else {
-        return;
-    };
-    let deaths = format!("{SKULL} TOTAL DEATHS: {}", counter.total);
-    let cleared = cleared_line(progress.cleared.len(), library.stages().len());
-    let lines = [
-        ("THE SHEEP WAS REAL", 3, palette::SHEEP_WHITE, 60.0),
-        (cleared.as_str(), 2, palette::WOLF_GREY, 30.0),
-        (deaths.as_str(), 2, palette::AMBER, 0.0),
-        ("TRUST NOTHING WITH WOOL.", 1, palette::WOLF_GREY, -34.0),
-    ];
-    commands.entity(camera).with_children(|menu| {
-        menu.spawn((
-            Name::new("Win screen"),
-            MenuRoot,
-            Transform::from_xyz(0.0, 0.0, MENU_Z),
-            Visibility::default(),
-        ))
-        .with_children(|root| {
-            root.spawn((
-                Sprite {
-                    image: images.add(dawn_image()),
-                    custom_size: Some(Vec2::new(VIEW_WIDTH, VIEW_HEIGHT)),
-                    ..default()
-                },
-                Transform::from_xyz(0.0, 0.0, -0.5),
-            ));
-            if let Some(art) = art {
-                for (key, x, flip) in [
-                    ("portraits/wolf_clear", -176.0, false),
-                    ("portraits/sheep_smirk", 176.0, true),
-                ] {
-                    if let Some(image) = art.get(key) {
-                        root.spawn((
-                            Sprite {
-                                image,
-                                flip_x: flip,
-                                ..default()
-                            },
-                            Transform::from_xyz(x, -16.0, 1.0),
-                        ));
-                    }
-                }
-            }
-            for (line, scale, color, y) in lines {
-                root.spawn(text(line, scale, color, Anchor::CENTER, Vec2::new(0.0, y)));
-            }
-            let at = Vec2::new(0.0, -80.0);
-            root.spawn((
-                KeyboardOnly,
-                text(
-                    "ENTER: STAGE SELECT",
-                    1,
-                    palette::WOLF_GREY,
-                    Anchor::CENTER,
-                    at,
-                ),
-            ));
-            root.spawn((
-                TouchOnly,
-                text("TAP TO GO ON", 1, palette::WOLF_GREY, Anchor::CENTER, at),
-            ));
-        });
-    });
-}
-
-/// The win screen's progress line. Only claims every stage when the save says so: the
-/// playtest shortcut (Tab, see `crate::dev`) can reach the last stage without clearing the others.
-fn cleared_line(cleared: usize, stages: usize) -> String {
-    if cleared >= stages {
-        "ALL STAGES CLEARED".to_string()
-    } else {
-        format!("{cleared} OF {stages} STAGES CLEARED")
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::cleared_line;
-
-    #[test]
-    fn win_line_counts_real_clears() {
-        assert_eq!(cleared_line(10, 10), "ALL STAGES CLEARED");
-        assert_eq!(cleared_line(4, 10), "4 OF 10 STAGES CLEARED");
-    }
 }
