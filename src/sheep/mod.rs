@@ -2,6 +2,7 @@
 //! touching a runner, or landing on a wolf in disguise.
 
 pub mod ai;
+pub mod jokes;
 
 use bevy::prelude::*;
 
@@ -53,22 +54,24 @@ impl Plugin for SheepPlugin {
 }
 
 /// Spawns the sheep standing on the floor of tile center `tile`.
-pub fn spawn_sheep(commands: &mut Commands, kind: SheepKind, tile: Vec2) {
+pub fn spawn_sheep(commands: &mut Commands, kind: SheepKind, tile: Vec2) -> Entity {
     let home = tile - Vec2::new(0.0, (TILE_SIZE - SHEEP_SIZE.y) / 2.0);
-    commands.spawn((
-        Name::new("Sheep"),
-        StageEntity,
-        Sheep { kind, home },
-        SheepBrain::default(),
-        Body {
-            half: SHEEP_SIZE / 2.0,
-        },
-        Gravity,
-        Position(home),
-        PreviousPosition(home),
-        Sprite::from_color(palette::SHEEP_WHITE, SHEEP_SIZE),
-        Transform::from_translation(home.extend(5.0)),
-    ));
+    commands
+        .spawn((
+            Name::new("Sheep"),
+            StageEntity,
+            Sheep { kind, home },
+            SheepBrain::default(),
+            Body {
+                half: SHEEP_SIZE / 2.0,
+            },
+            Gravity,
+            Position(home),
+            PreviousPosition(home),
+            Sprite::from_color(palette::SHEEP_WHITE, SHEEP_SIZE),
+            Transform::from_translation(home.extend(5.0)),
+        ))
+        .id()
 }
 
 /// True if there is no floor just past the sheep's front foot, so walking on means falling.

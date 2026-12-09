@@ -218,7 +218,7 @@ In the level files: `Runner(...)` and `WolfDisguise(reveal_px: 24.0)` are the go
 - The end screen shows: deaths in this stage, total deaths so far, and a joke line.
 
 ### 8.3 Joke lines (examples)
-Short and funny, one line max. Pick at random per death:
+Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs`; a death joke shows for 2 s in the sky under the hint line, a clear joke under the CAUGHT panel, and each stage's sheep also has its own taunts, said the first time it comes into view):
 - "Sheep didn't even wait for you."
 - "That was not a sheep. That was a sock with ambitions."
 - "Trust nothing with wool."

@@ -33,7 +33,8 @@ pub struct HintViewPlugin;
 
 impl Plugin for HintViewPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (show_hint, fade_hint).chain());
+        // Fade first: a line that ends this frame is gone before a new one replaces it.
+        app.add_systems(Update, (fade_hint, show_hint).chain());
     }
 }
 

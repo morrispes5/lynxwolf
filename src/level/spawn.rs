@@ -11,6 +11,7 @@ use super::{Ground, LevelBounds, Plank, Sky, StageEntity, ascii, tile_center};
 use crate::config::{TILE_SIZE, palette};
 use crate::physics::{OneWay, Position, Solid};
 use crate::player::{spawn_player, tuning::MovementTuning};
+use crate::sheep::jokes::Taunts;
 use crate::sheep::spawn_sheep;
 use crate::traps::{TrapPlacement, spawn_trap};
 
@@ -128,7 +129,10 @@ pub(super) fn spawn_level(
     }
 
     let (col, row) = level.from_top(level.data.sheep.at);
-    spawn_sheep(commands, level.data.sheep.kind, tile_center(col, row));
+    let sheep = spawn_sheep(commands, level.data.sheep.kind, tile_center(col, row));
+    commands
+        .entity(sheep)
+        .insert(Taunts(level.data.sheep.taunts.clone()));
 
     // The wolf stands with its feet on the bottom of the spawn tile.
     let (col, row) = layout.spawn;

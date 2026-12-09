@@ -34,7 +34,15 @@ LevelData(
 #####################...##########################################
 #####################...##########################################
 "#,
-    sheep: (kind: Runner(), at: (58, 14)),
+    sheep: (
+        kind: Runner(),
+        at: (58, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "BOING. YOU'LL SEE.",
+            "THE SWAMP SAYS HI.",
+        ],
+    ),
     traps: [
         (kind: BounceBale(), at: (7, 14), telegraph: Clear),
         (kind: HiddenSpike(), at: (10, 10), telegraph: Subtle),

@@ -36,7 +36,15 @@ LevelData(
 ########...........################.............######################################
 ########...........################.............######################################
 "#,
-    sheep: (kind: Runner(), at: (78, 14)),
+    sheep: (
+        kind: Runner(),
+        at: (78, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "BOO. JUST KIDDING. OR AM I?",
+            "THE GATE LIKES YOU. A LOT.",
+        ],
+    ),
     traps: [
         (kind: GhostBlocks(), at: (9, 15), width: 3, telegraph: Clear),
         (kind: GhostBlocks(offset_s: 2.0), at: (13, 15), width: 3, telegraph: Clear),

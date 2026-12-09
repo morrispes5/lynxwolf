@@ -1,0 +1,150 @@
+//! Tests for the sheep's taunts and the joke lines.
+
+use bevy::transform::TransformPlugin;
+
+use super::*;
+use crate::camera::CameraFollow;
+use crate::death::DeathCause;
+use crate::physics::Position;
+use crate::sheep::ai::SheepKind;
+
+fn app() -> App {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, TransformPlugin))
+        .add_message::<PlayerDied>()
+        .add_message::<StageCleared>()
+        .insert_resource(LevelBounds {
+            min: Vec2::ZERO,
+            max: Vec2::new(2000.0, 270.0),
+        })
+        .add_plugins(JokeViewPlugin);
+    app.world_mut()
+        .spawn((MainCamera, Transform::from_xyz(240.0, 135.0, 0.0)));
+    app
+}
+
+fn spawn_sheep(app: &mut App, x: f32) -> Entity {
+    let kind: SheepKind = ron::from_str("Runner()").unwrap();
+    app.world_mut()
+        .spawn((
+            Sheep {
+                kind,
+                home: Vec2::new(x, 40.0),
+            },
+            Taunts(vec!["BAA. THAT MEANS NO.".into(), "CATCH ME?".into()]),
+            Position(Vec2::new(x, 40.0)),
+            Transform::from_xyz(x, 40.0, 5.0),
+        ))
+        .id()
+}
+
+fn lines(app: &mut App, kind: JokeKind) -> Vec<String> {
+    let world = app.world_mut();
+    world
+        .query::<&JokeLine>()
+        .iter(world)
+        .filter(|l| l.kind == kind)
+        .map(|l| l.text.clone())
+        .collect()
+}
+
+#[test]
+fn the_sheep_taunts_once_when_it_comes_into_view() {
+    let mut app = app();
+    let sheep = spawn_sheep(&mut app, 1500.0);
+    app.update();
+    app.update();
+    assert!(
+        lines(&mut app, JokeKind::Taunt).is_empty(),
+        "off screen: no taunt"
+    );
+
+    app.world_mut().get_mut::<Position>(sheep).unwrap().0.x = 300.0;
+    app.update();
+    app.update();
+    let taunts = lines(&mut app, JokeKind::Taunt);
+    assert_eq!(taunts.len(), 1);
+    assert!(["BAA. THAT MEANS NO.", "CATCH ME?"].contains(&taunts[0].as_str()));
+
+    // Out of view and back: no second taunt in the same load.
+    for x in [1500.0, 300.0] {
+        app.world_mut().get_mut::<Position>(sheep).unwrap().0.x = x;
+        app.update();
+        app.update();
+    }
+    assert_eq!(lines(&mut app, JokeKind::Taunt).len(), 1);
+}
+
+#[test]
+fn deaths_show_one_joke_and_a_catch_replaces_it() {
+    let mut app = app();
+    for _ in 0..3 {
+        app.world_mut().write_message(PlayerDied {
+            cause: DeathCause::Bitten,
+        });
+        app.update();
+    }
+    let deaths = lines(&mut app, JokeKind::Death);
+    assert_eq!(deaths.len(), 1, "a new death joke replaces the last");
+    assert!(DEATH_JOKES.contains(&deaths[0].as_str()));
+
+    app.world_mut().write_message(StageCleared {
+        stage: 1,
+        counted: true,
+    });
+    app.update();
+    assert!(lines(&mut app, JokeKind::Death).is_empty());
+    let clear = lines(&mut app, JokeKind::Clear);
+    assert_eq!(clear.len(), 1);
+    assert!(CLEAR_JOKES.contains(&clear[0].as_str()));
+}
+
+#[test]
+fn in_view_keeps_a_margin_from_the_edges() {
+    assert!(in_view(Vec2::ZERO));
+    assert!(in_view(Vec2::new(VIEW_WIDTH / 2.0 - 60.0, 0.0)));
+    assert!(!in_view(Vec2::new(VIEW_WIDTH / 2.0 - 10.0, 0.0)));
+    assert!(!in_view(Vec2::new(0.0, VIEW_HEIGHT)));
+}
+
+/// Codex review on PR #38: on a stage's first frame the camera is still at the origin
+/// until it follows the wolf, so a sheep near the origin looked "in view" and used up its
+/// taunt. The check now runs after the camera has moved.
+#[test]
+fn a_sheep_spawned_with_the_stage_waits_for_the_camera() {
+    let mut app = app();
+    app.update();
+    // The wolf (and so the camera) is far from the sheep once the camera follows it.
+    app.add_systems(
+        PostUpdate,
+        (|mut cams: Query<&mut Transform, With<MainCamera>>| {
+            for mut cam in &mut cams {
+                cam.translation.x = 1800.0;
+            }
+        })
+        .in_set(CameraFollow),
+    );
+    // The sheep appears next to where the camera was before following.
+    spawn_sheep(&mut app, 260.0);
+    app.update();
+    app.update();
+    assert!(lines(&mut app, JokeKind::Taunt).is_empty());
+}
+
+/// Codex review on PR #38: a taunt between two deaths must not let the death joke repeat.
+#[test]
+fn each_pool_remembers_its_own_last_line() {
+    let time = Time::<()>::default();
+    for seed in 0..50u64 {
+        let mut deck = Deck::default();
+        deck.0.insert(JokeKind::Death, JokeDeck::new(seed));
+        deck.0.insert(JokeKind::Taunt, JokeDeck::new(seed));
+        let mut last = None;
+        for _ in 0..20 {
+            let death = deck.pick(JokeKind::Death, DEATH_JOKES.len(), &time);
+            assert_ne!(Some(death), last, "seed {seed}");
+            last = Some(death);
+            deck.pick(JokeKind::Taunt, 2, &time);
+        }
+    }
+}

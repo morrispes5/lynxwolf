@@ -393,7 +393,7 @@ The validator grows with them:
 - `src/art/moods.rs`: color tables. The backdrop and terrain read the active stage's mood.
 - `src/art/ambient.rs` (built, M8): the seeded plan and motion as pure functions, with a hard cap of 40 on screen; `ambient_draw.rs` spawns the sprites on stage load and moves them in `PostUpdate`.
 - `src/art/mood_extras.rs` (built, M8): the extras on top of a mood as pure data: the light tint on tiles and props, the `Ridge` star field, the cave flag for `Cavern` (drawn by `forest.rs`), and the `Dawn` image behind the win screen.
-- `src/ui/sign_view.rs` (built, M9): the bubble over the sign the wolf is near, with the words for the current device. Hints, taunts and cutscenes may share its panel drawing when they are built.
+- `src/ui/sign_view.rs` (built, M9): the bubble over the sign the wolf is near, with the words for the current device. Its `spawn_panel` draws every bubble: the hint line (`hint_view.rs`), the sheep's taunts and the joke lines (`joke_view.rs`), and later the cutscenes.
 - Medal icons on the stage select.
 
 **Save (M10).** Version 5 (M7, built) added `settings.touch`. Version 6 adds:

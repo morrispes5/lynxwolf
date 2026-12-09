@@ -61,6 +61,24 @@ pub fn panel_size(words: &str) -> Vec2 {
     text + PAD * 2.0
 }
 
+/// The parts of a bubble, as children of `parts`' entity: a 1 px `border`, a dark panel
+/// and the words, centered on the entity. Signs, taunts and jokes all use it.
+pub fn spawn_panel(parts: &mut ChildSpawnerCommands, words: &str, border: Color) {
+    let panel = panel_size(words);
+    parts.spawn((
+        Sprite::from_color(border, panel + 2.0),
+        Transform::default(),
+    ));
+    parts.spawn((
+        Sprite::from_color(palette::SHADOW, panel),
+        Transform::from_xyz(0.0, 0.0, 0.1),
+    ));
+    parts.spawn((
+        PixelText::new(words, 1, palette::SHEEP_WHITE),
+        Transform::from_xyz(0.0, 0.0, 0.2),
+    ));
+}
+
 /// Sideways shift that keeps a bubble of `width` over a post at `post_x` inside the level.
 pub fn keep_inside(post_x: f32, width: f32, bounds: &LevelBounds) -> f32 {
     let half = width / 2.0 + 1.0 + EDGE;
@@ -126,20 +144,7 @@ fn show_bubbles(
         commands
             .entity(entity)
             .despawn_children()
-            .with_children(|parts| {
-                parts.spawn((
-                    Sprite::from_color(palette::WOLF_GREY, panel + 2.0),
-                    Transform::default(),
-                ));
-                parts.spawn((
-                    Sprite::from_color(palette::SHADOW, panel),
-                    Transform::from_xyz(0.0, 0.0, 0.1),
-                ));
-                parts.spawn((
-                    PixelText::new(words, 1, palette::SHEEP_WHITE),
-                    Transform::from_xyz(0.0, 0.0, 0.2),
-                ));
-            });
+            .with_children(|parts| spawn_panel(parts, words, palette::WOLF_GREY));
     }
 }
 

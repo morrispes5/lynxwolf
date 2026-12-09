@@ -33,7 +33,15 @@ LevelData(
 ########..##..##..##..####################################################
 #######........................###########################################
 "#,
-    sheep: (kind: Runner(), at: (69, 14)),
+    sheep: (
+        kind: Runner(),
+        at: (69, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "THAT BRIDGE IS FINE. PROBABLY.",
+            "I HAVE A TWIN. SORT OF.",
+        ],
+    ),
     traps: [
         (kind: FakeGround(), at: (8, 15), width: 2, telegraph: Subtle),
         (kind: FakeGround(), at: (12, 15), width: 2, telegraph: Subtle),
