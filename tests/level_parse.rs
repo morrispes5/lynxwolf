@@ -139,3 +139,28 @@ fn stages_use_the_planned_biomes() {
         assert_eq!(level.data.biome, expected, "{file}");
     }
 }
+
+#[test]
+fn every_stage_sheep_has_taunts() {
+    // ROADMAP 5.3: the sheep taunts when the wolf first sees it, from a pool per stage.
+    for (file, text) in LEVEL_FILES.iter().filter(|(n, _)| n.starts_with("stage_")) {
+        let level = parse_level(text).unwrap_or_else(|err| panic!("{file}: {err}"));
+        assert!(
+            level.data.sheep.taunts.len() >= 2,
+            "{file}: give the sheep at least two taunts"
+        );
+    }
+}
+
+#[test]
+fn a_taunt_the_font_cannot_draw_is_rejected() {
+    let text = LEVEL_FILES
+        .iter()
+        .find(|(n, _)| *n == "stage_01.ron")
+        .map(|(_, t)| *t)
+        .unwrap();
+    let broken = text.replacen("BAA. THAT MEANS NO.", "BAA (NO)", 1);
+    assert_ne!(broken, text);
+    let err = parse_level(&broken).unwrap_err().to_string();
+    assert!(err.contains("taunt"), "{err}");
+}

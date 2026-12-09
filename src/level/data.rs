@@ -119,12 +119,16 @@ pub enum Music {
 }
 
 /// The stage's sheep.
-#[derive(Deserialize, Clone, Copy, Debug)]
+#[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct SheepDef {
     pub kind: SheepKind,
     /// Tile (column, row from top) the sheep stands in.
     pub at: (usize, usize),
+    /// Lines the sheep says when the wolf first sees it; one is picked per attempt
+    /// (`crate::sheep::jokes`). Only glyphs the font has.
+    #[serde(default)]
+    pub taunts: Vec<String>,
 }
 
 /// One placed trap.

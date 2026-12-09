@@ -32,7 +32,15 @@ LevelData(
 #########################..........##########...###################............#################
 #########################..........##########...###################............#################
 "#,
-    sheep: (kind: Runner(), at: (93, 13)),
+    sheep: (
+        kind: Runner(),
+        at: (93, 13),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "THAT FLAG LOOKS SAFE, RIGHT?",
+            "NICE VIEW. LONG WAY DOWN.",
+        ],
+    ),
     traps: [
         (kind: IronGate(), at: (7, 14), telegraph: Clear),
         (kind: TrollPlatform(path_tiles: 6), at: (25, 14), width: 2, telegraph: Subtle),

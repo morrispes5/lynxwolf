@@ -91,6 +91,10 @@ fn check_sign(level: &Level, sign: &SignDef, name: &str) -> Result<(), String> {
 }
 
 fn check_sheep(level: &Level) -> Result<(), LevelError> {
+    for taunt in &level.data.sheep.taunts {
+        check_words(taunt)
+            .map_err(|why| LevelError::Invalid(format!("sheep taunt {taunt:?} {why}")))?;
+    }
     let at = level.data.sheep.at;
     if !inside(level, at) {
         let (w, h) = (level.layout.width, level.layout.height);

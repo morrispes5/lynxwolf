@@ -1,12 +1,13 @@
 //! `UiPlugin`: on-screen text drawn with our bitmap font, the in-game HUD, and the menus
 //! (stage select and win screen in `menu`, title, pause, and settings in `screens`), and the
-//! touch controls (`touch_view`), the tutorial sign bubbles (`sign_view`) and the hint line (`hint_view`).
+//! touch controls (`touch_view`), the tutorial sign bubbles (`sign_view`) the hint line (`hint_view`) and the sheep's taunts and jokes (`joke_view`).
 
 mod board_view;
 pub mod font;
 mod fps;
 pub mod hint_view;
 pub mod hud;
+pub mod joke_view;
 pub mod menu;
 pub mod screens;
 mod settings_view;
@@ -32,6 +33,7 @@ impl Plugin for UiPlugin {
             fps::FpsPlugin,
             sign_view::SignViewPlugin,
             hint_view::HintViewPlugin,
+            joke_view::JokeViewPlugin,
         ));
     }
 }

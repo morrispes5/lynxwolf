@@ -34,7 +34,15 @@ LevelData(
 ###############...#######################......####################################
 ###############...#######################......####################################
 "#,
-    sheep: (kind: Runner(), at: (74, 14)),
+    sheep: (
+        kind: Runner(),
+        at: (74, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "IT'S WARM HERE. TOO WARM.",
+            "HOLD ON TO YOUR FUR.",
+        ],
+    ),
     traps: [
         (kind: FlameJet(), at: (8, 14), telegraph: Clear),
         (kind: WindGust(force: 80.0), at: (39, 14), width: 8, telegraph: Clear),

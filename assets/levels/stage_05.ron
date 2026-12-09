@@ -31,7 +31,15 @@ LevelData(
 ##########..........###############............#######################################
 ##########..........###############............#######################################
 "#,
-    sheep: (kind: WolfDisguise(), at: (80, 14)),
+    sheep: (
+        kind: WolfDisguise(),
+        at: (80, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "JUST A NORMAL SHEEP. BAA.",
+            "LOST IN THE FOG? LEFT IS... WAIT.",
+        ],
+    ),
     traps: [
         (kind: TrollPlatform(path_tiles: 6), at: (10, 15), width: 2, telegraph: Subtle),
         (kind: FogInverter(), at: (26, 14), width: 5, telegraph: Clear),

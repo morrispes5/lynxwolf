@@ -34,7 +34,15 @@ LevelData(
 #############....####################################..........##################.........########################################
 #############....####################################..........##################.........########################################
 "#,
-    sheep: (kind: WolfDisguise(), at: (124, 14)),
+    sheep: (
+        kind: WolfDisguise(),
+        at: (124, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "IT'S ME. THE REAL ONE. PROMISE.",
+            "EVERYTHING HERE IS A SHEEP. TRUST ME.",
+        ],
+    ),
     traps: [
         (kind: HiddenSpike(), at: (8, 14), telegraph: Clear),
         (kind: FakeGround(), at: (13, 15), width: 3, telegraph: Clear),

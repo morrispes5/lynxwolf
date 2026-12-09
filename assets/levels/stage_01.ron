@@ -33,7 +33,15 @@ LevelData(
 #####################....####################...################
 #############################################...################
 "#,
-    sheep: (kind: Runner(), at: (54, 14)),
+    sheep: (
+        kind: Runner(),
+        at: (54, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "CATCH ME? I'M FASTER THAN YOU.",
+            "BAA. THAT MEANS NO.",
+        ],
+    ),
     traps: [
         (kind: HiddenSpike(), at: (36, 14), width: 2, telegraph: Clear),
     ],
