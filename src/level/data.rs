@@ -27,6 +27,7 @@ use serde::Deserialize;
 
 use super::ascii::{self, AsciiLevel};
 use super::decor::DecorDef;
+use super::signs::SignDef;
 use crate::sheep::ai::SheepKind;
 use crate::traps::kinds::{ResetRule, Telegraph, TrapKind};
 
@@ -55,6 +56,9 @@ pub struct LevelData {
     /// Which ground tiles the stage is drawn with (`crate::art::terrain`).
     #[serde(default)]
     pub biome: Biome,
+    /// Tutorial signs, see [`super::signs`].
+    #[serde(default)]
+    pub signs: Vec<SignDef>,
 }
 
 /// The ground's look. It changes only the tile art: collision and traps are the same.

@@ -15,6 +15,15 @@ pub const SKULL: char = '\u{2620}';
 /// A padlock, for locked stages. Drawn 5 px wide.
 pub const LOCK: char = '\u{1F512}';
 
+/// Arrow keys and the touch controls, for the tutorial signs. Each is drawn 5 px wide.
+pub const ARROW_LEFT: char = '\u{2190}';
+pub const ARROW_RIGHT: char = '\u{2192}';
+pub const ARROW_UP: char = '\u{2191}';
+/// The touch stick: a ring with its knob.
+pub const STICK: char = '\u{25CE}';
+/// The touch jump button: a filled disc.
+pub const BUTTON: char = '\u{25CF}';
+
 /// One glyph: its width in font pixels and five rows, top first. In each row the
 /// leftmost pixel is the highest of the `width` low bits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,7 +39,23 @@ const fn g3(rows: [u8; 5]) -> Glyph {
 /// Looks up a glyph. Lowercase letters use the uppercase shape; unknown characters
 /// become `?` so a typo in a stage name shows up instead of vanishing.
 pub fn glyph(c: char) -> Glyph {
-    match c.to_ascii_uppercase() {
+    lookup(c).unwrap_or(QUESTION)
+}
+
+/// Whether the font draws `c` itself, rather than the `?` stand-in. Level files use this
+/// to reject sign text the font cannot show.
+pub fn has_glyph(c: char) -> bool {
+    lookup(c).is_some()
+}
+
+const QUESTION: Glyph = g3([0b110, 0b001, 0b010, 0b000, 0b010]);
+
+const fn g5(rows: [u8; 5]) -> Glyph {
+    Glyph { width: 5, rows }
+}
+
+fn lookup(c: char) -> Option<Glyph> {
+    let g = match c.to_ascii_uppercase() {
         'A' => g3([0b010, 0b101, 0b111, 0b101, 0b101]),
         'B' => g3([0b110, 0b101, 0b110, 0b101, 0b110]),
         'C' => g3([0b011, 0b100, 0b100, 0b100, 0b011]),
@@ -107,8 +132,15 @@ pub fn glyph(c: char) -> Glyph {
             width: 5,
             rows: [0b01110, 0b10001, 0b11111, 0b11011, 0b11111],
         },
-        _ => g3([0b110, 0b001, 0b010, 0b000, 0b010]),
-    }
+        ARROW_LEFT => g5([0b00100, 0b01000, 0b11111, 0b01000, 0b00100]),
+        ARROW_RIGHT => g5([0b00100, 0b00010, 0b11111, 0b00010, 0b00100]),
+        ARROW_UP => g5([0b00100, 0b01110, 0b10101, 0b00100, 0b00100]),
+        STICK => g5([0b01110, 0b10001, 0b10101, 0b10001, 0b01110]),
+        BUTTON => g5([0b01110, 0b11111, 0b11111, 0b11111, 0b01110]),
+        '?' => QUESTION,
+        _ => return None,
+    };
+    Some(g)
 }
 
 /// Width of `text` in font pixels, without scaling or shadow.
@@ -203,85 +235,5 @@ fn fill(bitmap: &mut Bitmap, x: u32, y: u32, size: u32, color: [u8; 4]) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const WHITE: [u8; 4] = [255; 4];
-    const BLACK: [u8; 4] = [0, 0, 0, 255];
-    const CLEAR: [u8; 4] = [0; 4];
-
-    fn plain(scale: u32) -> TextStyle {
-        TextStyle {
-            scale,
-            color: WHITE,
-            shadow: None,
-        }
-    }
-
-    #[test]
-    fn width_counts_glyphs_and_gaps() {
-        assert_eq!(text_width(""), 0);
-        assert_eq!(text_width("A"), 3);
-        assert_eq!(text_width("AB"), 7);
-        assert_eq!(text_width("M1"), 5 + 1 + 3);
-        assert_eq!(text_width(&SKULL.to_string()), 5);
-    }
-
-    #[test]
-    fn lowercase_and_unknown_characters_fall_back() {
-        assert_eq!(glyph('a'), glyph('A'));
-        assert_eq!(glyph('~'), glyph('?'));
-    }
-
-    #[test]
-    fn glyph_rows_fit_their_width() {
-        let all = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!:'-/?";
-        for c in all.chars().chain([SKULL, LOCK]) {
-            let g = glyph(c);
-            for row in g.rows {
-                assert!(u32::from(row) < 1 << g.width, "{c:?} row too wide");
-            }
-        }
-    }
-
-    #[test]
-    fn draws_the_letter_i() {
-        let bmp = rasterize("I", plain(1));
-        // 3x5 padded to even: 4x6.
-        assert_eq!((bmp.width, bmp.height), (4, 6));
-        // Top bar is full, the stem is only in the middle column.
-        for x in 0..3 {
-            assert_eq!(bmp.pixel(x, 0), Some(WHITE));
-        }
-        assert_eq!(bmp.pixel(0, 2), Some(CLEAR));
-        assert_eq!(bmp.pixel(1, 2), Some(WHITE));
-        // Padding stays transparent.
-        assert_eq!(bmp.pixel(3, 0), Some(CLEAR));
-        assert_eq!(bmp.pixel(4, 0), None);
-    }
-
-    #[test]
-    fn scale_makes_blocks() {
-        let bmp = rasterize(".", plain(2));
-        // The dot is the bottom-left font pixel: a 2x2 block at (0, 8).
-        assert_eq!(bmp.pixel(0, 8), Some(WHITE));
-        assert_eq!(bmp.pixel(1, 9), Some(WHITE));
-        assert_eq!(bmp.pixel(0, 7), Some(CLEAR));
-    }
-
-    #[test]
-    fn shadow_sits_under_and_behind_the_letters() {
-        let style = TextStyle {
-            scale: 1,
-            color: WHITE,
-            shadow: Some(BLACK),
-        };
-        let bmp = rasterize(".", style);
-        assert_eq!(bmp.pixel(0, 4), Some(WHITE));
-        assert_eq!(bmp.pixel(1, 5), Some(BLACK));
-        // Where shadow and letter overlap, the letter wins.
-        let bmp = rasterize("I", style);
-        assert_eq!(bmp.pixel(1, 1), Some(WHITE));
-        assert_eq!(bmp.pixel(3, 1), Some(BLACK));
-    }
-}
+#[path = "font_tests.rs"]
+mod tests;

@@ -37,7 +37,6 @@ LevelData(
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
         (kind: Fern, at: (1, 14)),
-        (kind: Signpost, at: (4, 14)),
         (kind: Grass, at: (7, 14)),
         (kind: Rock, at: (16, 14)),
         (kind: Rock, at: (21, 11)),
@@ -46,5 +45,12 @@ LevelData(
         (kind: Grass, at: (47, 14)),
         (kind: Grass, at: (51, 14)),
         (kind: Mushrooms, at: (58, 14)),
+    ],
+    // Tutorial signs (ROADMAP 5.1): the words show while the wolf stands near the post.
+    // The keys are the default bindings; touch players get the stick and button icons.
+    signs: [
+        (at: (4, 14), text: "\u{2190} \u{2192}: MOVE   SPACE: JUMP", touch: Some("\u{25CE}: MOVE   \u{25CF}: JUMP")),
+        (at: (26, 14), text: "RED: IT HURTS"),
+        (at: (34, 14), text: "AMBER FLAG: YOU COME BACK HERE"),
     ],
 )
