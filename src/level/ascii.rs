@@ -30,6 +30,8 @@ pub struct AsciiLevel {
     pub platforms: Vec<SolidRun>,
     /// Checkpoint tiles, counted from the bottom-left, in reading order.
     pub checkpoints: Vec<(usize, usize)>,
+    /// Secret walls (`%`): drawn as ground, but the wolf walks through them.
+    pub secrets: Vec<SolidRun>,
 }
 
 impl AsciiLevel {
@@ -81,7 +83,8 @@ impl std::error::Error for ParseError {}
 
 /// Parses a layout. Lines are top to bottom; blank lines and lines starting with `;` are ignored.
 ///
-/// Tiles: `#` solid, `=` one-way platform, `.` or space air, `W` wolf spawn, `C` checkpoint.
+/// Tiles: `#` solid, `=` one-way platform, `%` secret wall, `.` or space air, `W` wolf spawn,
+/// `C` checkpoint.
 pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let rows: Vec<&str> = text
         .lines()
@@ -98,6 +101,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let mut solids = Vec::new();
     let mut platforms = Vec::new();
     let mut checkpoints = Vec::new();
+    let mut secrets = Vec::new();
 
     for (line_idx, line) in rows.iter().enumerate() {
         let row = height - 1 - line_idx;
@@ -105,10 +109,10 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
         let mut run: Option<(char, usize)> = None;
         let mut flush = |run: &mut Option<(char, usize)>, end: usize| {
             if let Some((kind, start)) = run.take() {
-                let out = if kind == '#' {
-                    &mut solids
-                } else {
-                    &mut platforms
+                let out = match kind {
+                    '#' => &mut solids,
+                    '%' => &mut secrets,
+                    _ => &mut platforms,
                 };
                 out.push(SolidRun {
                     col: start,
@@ -120,7 +124,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
         let mut col = 0;
         for ch in line.chars() {
             match ch {
-                '#' | '=' => {
+                '#' | '=' | '%' => {
                     if run.is_some_and(|(kind, _)| kind != ch) {
                         flush(&mut run, col);
                     }
@@ -158,6 +162,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
         solids,
         platforms,
         checkpoints,
+        secrets,
     })
 }
 
@@ -207,6 +212,21 @@ mod tests {
     fn skips_comments_and_blank_lines() {
         let level = parse("; test\n\nW\n#\n").unwrap();
         assert_eq!(level.height, 2);
+    }
+
+    #[test]
+    fn secret_walls_are_their_own_runs() {
+        let level = parse("W.%%#\n#####\n").unwrap();
+        assert_eq!(
+            level.secrets,
+            vec![SolidRun {
+                col: 2,
+                row: 1,
+                len: 2
+            }]
+        );
+        assert!(!level.is_solid(2, 1), "no collider");
+        assert!(level.is_solid(4, 1));
     }
 
     #[test]

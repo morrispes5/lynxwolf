@@ -27,6 +27,7 @@ use serde::Deserialize;
 
 use super::ascii::{self, AsciiLevel};
 use super::decor::DecorDef;
+use super::secret::SecretDef;
 use super::signs::SignDef;
 use crate::objects::ObjectDef;
 use crate::sheep::CatchMethod;
@@ -68,6 +69,9 @@ pub struct LevelData {
     /// (`LevelData::catch_methods`).
     #[serde(default)]
     pub catches: Vec<CatchMethod>,
+    /// The stage's secret page and the scene it plays (`super::secret`).
+    #[serde(default)]
+    pub secret: Option<SecretDef>,
 }
 
 impl LevelData {

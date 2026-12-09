@@ -7,6 +7,7 @@ pub mod data;
 pub mod decor;
 pub mod library;
 pub mod markers;
+pub mod secret;
 pub mod signs;
 mod spawn;
 mod validate;
@@ -23,7 +24,7 @@ use crate::player::tuning::MovementTuning;
 use crate::sheep::StageCleared;
 use checkpoint::{color_flags, touch_checkpoints};
 pub use library::{LEVEL_FILES, LevelLibrary, LibraryEntry, StageInfo};
-pub use markers::{Ground, Plank, Sky};
+pub use markers::{Ground, Plank, SecretWall, Sky};
 use spawn::spawn_level;
 
 /// World-space rectangle covered by the current level, in px. The camera and the

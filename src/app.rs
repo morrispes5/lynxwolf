@@ -7,6 +7,7 @@ use crate::art::ArtPlugin;
 use crate::audio::AudioPlugin;
 use crate::camera::CameraPlugin;
 use crate::config::{FIXED_HZ, VIEW_HEIGHT, VIEW_WIDTH, palette};
+use crate::cutscene::CutscenePlugin;
 use crate::death::DeathPlugin;
 use crate::flow::FlowPlugin;
 use crate::leaderboard::LeaderboardPlugin;
@@ -52,7 +53,7 @@ impl Plugin for AppPlugin {
             DeathPlugin,
             PlayerPlugin,
             TouchPlugin,
-            (TrapPlugin, ObjectsPlugin),
+            (TrapPlugin, ObjectsPlugin, CutscenePlugin),
             SheepPlugin,
             LevelPlugin,
             RunPlugin,

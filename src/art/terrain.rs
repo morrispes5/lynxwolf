@@ -10,7 +10,7 @@ use super::Art;
 use super::mood_extras::tint_color;
 use crate::config::TILE_SIZE;
 use crate::level::data::{Biome, Mood};
-use crate::level::{ActiveStage, Ground, Plank};
+use crate::level::{ActiveStage, Ground, Plank, SecretWall};
 use crate::physics::{Position, Solid};
 use crate::traps::Trap;
 use crate::traps::behaviors::fake_ground_shade;
@@ -84,7 +84,7 @@ fn run_cells(center: Vec2, half: Vec2) -> impl Iterator<Item = IVec2> {
 
 /// Marks one drawn tile (a child of a ground run or of fake ground).
 #[derive(Component, Debug)]
-struct TerrainTile;
+pub(super) struct TerrainTile;
 
 fn is_fake_ground(trap: &Trap) -> bool {
     matches!(trap.kind, TrapKind::FakeGround { .. })
@@ -102,10 +102,19 @@ fn fake_tint(trap: &Trap, mood: Mood) -> Color {
 type GroundRun<'a> = (
     Entity,
     &'a Position,
-    &'a Solid,
+    AnyOf<(&'a Solid, &'a SecretWall)>,
     Ref<'a, Ground>,
     &'a mut Sprite,
 );
+
+/// Half size of a ground run: a solid one, or a secret wall that has no collider.
+fn run_half(shape: (Option<&Solid>, Option<&SecretWall>)) -> Vec2 {
+    match shape {
+        (Some(solid), _) => solid.half,
+        (None, Some(wall)) => wall.half,
+        (None, None) => Vec2::ZERO,
+    }
+}
 
 fn dress_ground(
     mut commands: Commands,
@@ -125,17 +134,17 @@ fn dress_ground(
     let mood = stage.map_or(Mood::Night, |s| s.mood);
     // Fake ground counts as ground here: it must be drawn exactly like its neighbors.
     let mut solid: HashSet<IVec2> = HashSet::new();
-    for (_, pos, s, _, _) in &runs {
-        solid.extend(run_cells(pos.0, s.half));
+    for (_, pos, shape, _, _) in &runs {
+        solid.extend(run_cells(pos.0, run_half(shape)));
     }
     for (_, trap, _) in traps.iter().filter(|(_, t, _)| is_fake_ground(t)) {
         solid.extend(run_cells(trap.home, trap.size / 2.0));
     }
-    for (entity, pos, s, ground, mut sprite) in &mut runs {
+    for (entity, pos, shape, ground, mut sprite) in &mut runs {
         if ground.is_added() {
             let tiles = Tiles {
                 center: pos.0,
-                half: s.half,
+                half: run_half(shape),
                 tint: tint_color(mood, 1.0),
                 biome,
             };

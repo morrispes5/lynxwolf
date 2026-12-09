@@ -10,7 +10,7 @@ use bevy::sprite::Anchor;
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathCounter;
-use crate::flow::GameState;
+use crate::flow::{GameState, PlayPhase};
 use crate::level::ActiveStage;
 use crate::run::{StageRun, format_time};
 use crate::sheep::StageCleared;
@@ -243,8 +243,14 @@ fn show_clear_panel(
 }
 
 /// The HUD belongs to `Playing`; menus draw their own text.
-fn hud_visibility(state: Res<State<GameState>>, mut roots: Query<&mut Visibility, With<HudRoot>>) {
-    let wanted = if *state.get() == GameState::Playing {
+/// A cutscene draws its own bars, so the HUD steps aside for it.
+fn hud_visibility(
+    state: Res<State<GameState>>,
+    phase: Option<Res<State<PlayPhase>>>,
+    mut roots: Query<&mut Visibility, With<HudRoot>>,
+) {
+    let scene = phase.is_some_and(|p| *p.get() == PlayPhase::Cutscene);
+    let wanted = if *state.get() == GameState::Playing && !scene {
         Visibility::Inherited
     } else {
         Visibility::Hidden

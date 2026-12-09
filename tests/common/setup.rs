@@ -10,6 +10,7 @@ use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
 use bevy::transform::TransformPlugin;
 
+use lynxwolf::cutscene::CutscenePlugin;
 use lynxwolf::death::DeathPlugin;
 use lynxwolf::flow::{FlowPlugin, GameState};
 use lynxwolf::leaderboard::LeaderboardPlugin;
@@ -36,7 +37,7 @@ pub fn base_app(save: Option<String>) -> App {
             DeathPlugin,
             PlayerPlugin,
             TouchPlugin,
-            (TrapPlugin, ObjectsPlugin),
+            (TrapPlugin, ObjectsPlugin, CutscenePlugin),
             SheepPlugin,
             LevelPlugin,
             RunPlugin,

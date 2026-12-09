@@ -7,8 +7,9 @@ use super::checkpoint::spawn_checkpoint;
 use super::data::Level;
 use super::decor::{Decor, DecorKind};
 use super::signs::Sign;
-use super::{Ground, LevelBounds, Plank, Sky, StageEntity, ascii, tile_center};
+use super::{Ground, LevelBounds, Plank, SecretWall, Sky, StageEntity, ascii, tile_center};
 use crate::config::{TILE_SIZE, palette};
+use crate::cutscene::spawn_secret;
 use crate::objects::{BellLure, ObjectKind, ObjectPlacement, spawn_object};
 use crate::physics::{OneWay, Position, Solid};
 use crate::player::{spawn_player, tuning::MovementTuning};
@@ -21,6 +22,8 @@ const PLANK_PX: f32 = 4.0;
 
 /// Props sit in front of the ground (z 0) and behind traps, checkpoints and actors.
 const DECOR_Z: f32 = 0.25;
+/// Secret walls draw over the wolf (z 10), so walking in hides it until the wall fades.
+const SECRET_WALL_Z: f32 = 11.0;
 
 pub(super) fn spawn_level(
     commands: &mut Commands,
@@ -57,6 +60,23 @@ pub(super) fn spawn_level(
             Position(center),
             Sprite::from_color(palette::STONE, run_size),
             Transform::from_translation(center.extend(0.0)),
+        ));
+    }
+
+    for run in &layout.secrets {
+        let run_size = Vec2::new(run.len as f32 * TILE_SIZE, TILE_SIZE);
+        let left = tile_center(run.col, run.row) - Vec2::new(TILE_SIZE / 2.0, 0.0);
+        let center = left + Vec2::new(run_size.x / 2.0, 0.0);
+        commands.spawn((
+            Name::new("Secret wall"),
+            StageEntity,
+            Ground,
+            SecretWall {
+                half: run_size / 2.0,
+            },
+            Position(center),
+            Sprite::from_color(palette::STONE, run_size),
+            Transform::from_translation(center.extend(SECRET_WALL_Z)),
         ));
     }
 
@@ -119,6 +139,11 @@ pub(super) fn spawn_level(
                 floor_y: floor_below(layout, col, low, 1),
             },
         );
+    }
+
+    if let Some(secret) = &level.data.secret {
+        let (col, row) = level.from_top(secret.at);
+        spawn_secret(commands, tile_center(col, row), &secret.scene);
     }
 
     for prop in &level.data.decor {
