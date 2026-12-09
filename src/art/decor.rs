@@ -5,10 +5,13 @@ use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
 use super::Art;
+use super::mood_extras::tint_color;
+use crate::level::ActiveStage;
+use crate::level::data::Mood;
 use crate::level::decor::{Decor, DecorKind};
 
 /// Every sprite this module asks for.
-pub const KEYS: [&str; 15] = [
+pub const KEYS: [&str; 16] = [
     "decor/grass",
     "decor/fern",
     "decor/rock",
@@ -24,9 +27,14 @@ pub const KEYS: [&str; 15] = [
     "decor/pillar",
     "decor/crystals",
     "decor/bones",
+    GLOW,
 ];
 
 const OWL_OPEN: &str = "decor/owl_0";
+const GLOW: &str = "decor/glow";
+/// The lamp's center above the lantern's feet, in px.
+const LAMP_HEIGHT: f32 = 20.0;
+const GLOW_ALPHA: f32 = 0.35;
 const OWL_SHUT: &str = "decor/owl_1";
 
 /// An owl blinks once in this many seconds, for [`BLINK_S`].
@@ -59,8 +67,10 @@ fn sprite_key(kind: DecorKind) -> &'static str {
 fn dress_props(
     mut commands: Commands,
     art: Res<Art>,
+    stage: Option<Res<ActiveStage>>,
     props: Query<(Entity, &Decor), Added<Decor>>,
 ) {
+    let tint = tint_color(stage.map_or(Mood::Night, |s| s.mood), 1.0);
     for (entity, decor) in &props {
         let Some(image) = art.get(sprite_key(decor.0)) else {
             continue;
@@ -70,9 +80,25 @@ fn dress_props(
         } else {
             Anchor::BOTTOM_CENTER
         };
-        commands
-            .entity(entity)
-            .insert((Sprite::from_image(image), anchor));
+        commands.entity(entity).insert((
+            Sprite {
+                color: tint,
+                ..Sprite::from_image(image)
+            },
+            anchor,
+        ));
+        // A lantern's pale light, a soft halo behind the lamp (not amber: amber means help).
+        if decor.0 == DecorKind::Lantern
+            && let Some(glow) = art.get(GLOW)
+        {
+            commands.entity(entity).with_child((
+                Sprite {
+                    color: Color::srgba(1.0, 1.0, 1.0, GLOW_ALPHA),
+                    ..Sprite::from_image(glow)
+                },
+                Transform::from_xyz(0.0, LAMP_HEIGHT, -0.1),
+            ));
+        }
     }
 }
 
