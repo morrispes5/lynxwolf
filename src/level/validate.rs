@@ -47,16 +47,15 @@ fn check_decor(level: &Level, prop: &DecorDef, name: &str) -> Result<(), String>
         if !prop.kind.hangs() && !solid_below(level, tile) {
             return Err(format!("{name} at {at:?} has no ground to stand on"));
         }
-    }
-    let (c, r) = level.from_top(at);
-    let tile = (c, r);
-    if tile == level.layout.spawn
-        || level.layout.checkpoints.contains(&tile)
-        || at == level.data.sheep.at
-    {
-        return Err(format!(
-            "{name} at {at:?} is on the spawn, a checkpoint or the sheep"
-        ));
+        let grid = (c, r);
+        if grid == level.layout.spawn
+            || level.layout.checkpoints.contains(&grid)
+            || tile == level.data.sheep.at
+        {
+            return Err(format!(
+                "{name} at {at:?} is on the spawn, a checkpoint or the sheep"
+            ));
+        }
     }
     for trap in &level.data.traps {
         let trap_first = trap.at.0.saturating_sub(1 + reach);
@@ -268,11 +267,16 @@ mod tests {
             1,
         );
         assert!(parse_level(&roofed).is_ok());
-        // The tent covers a column each side: it needs ground and air there too, and
-        // stays two columns from a trap (the spike is at column 5).
-        assert_eq!(decor_error("(kind: Tent, at: (2, 3))"), "");
+        // The tent covers a column each side: it needs ground and air there too, stays
+        // off the spawn (column 1) and two columns from a trap (the spike is at column 5).
+        assert!(decor_error("(kind: Tent, at: (2, 3))").contains("spawn"));
         assert!(decor_error("(kind: Tent, at: (1, 3))").contains("open air"));
         assert!(decor_error("(kind: Tent, at: (3, 3))").contains("next to"));
+        let wide = level_with_decor("", "(kind: Tent, at: (4, 3))");
+        assert!(parse_level(&wide).is_ok());
+        let by_sheep = level_with_decor("", "(kind: Tent, at: (7, 3))");
+        let err = parse_level(&by_sheep).err().map(|e| e.to_string());
+        assert!(err.is_some_and(|e| e.contains("sheep")));
     }
 
     #[test]
