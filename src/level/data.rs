@@ -49,6 +49,44 @@ pub struct LevelData {
     /// Scenery props (no collision), see [`super::decor`].
     #[serde(default)]
     pub decor: Vec<DecorDef>,
+    /// The stage's backdrop colors (`crate::art::mood`).
+    #[serde(default)]
+    pub mood: Mood,
+}
+
+/// A stage's backdrop colors. The ten stages are one night, from dusk to the full moon
+/// (ROADMAP 4.1); `crate::art::mood` has the colors.
+#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Mood {
+    /// The colors from before moods, for dev levels.
+    #[default]
+    Night,
+    Dusk,
+    Nightfall,
+    Moonrise,
+    Bog,
+    Whiteout,
+    LanternCamp,
+    Hollow,
+    Cavern,
+    Ridge,
+    FullMoon,
+}
+
+impl Mood {
+    pub const ALL: [Mood; 11] = [
+        Mood::Night,
+        Mood::Dusk,
+        Mood::Nightfall,
+        Mood::Moonrise,
+        Mood::Bog,
+        Mood::Whiteout,
+        Mood::LanternCamp,
+        Mood::Hollow,
+        Mood::Cavern,
+        Mood::Ridge,
+        Mood::FullMoon,
+    ];
 }
 
 /// Which background theme a stage plays (`crate::audio::music` has the tunes).

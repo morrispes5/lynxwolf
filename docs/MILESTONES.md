@@ -184,7 +184,7 @@ Tasks:
 
 Tasks:
 - [x] Scenery props as level data: grass, ferns, rocks, mushrooms, stumps and one blinking owl per stage (`decor` in each level file, art in `assets/art/decor.pix`). No collision. The validator keeps every prop on ground and a column away from any trap, the spawn, checkpoints and the sheep (PR #19, first planned as "M7: Supporting art")
-- [ ] Stage moods: `mood` in level files, ten presets from dusk to full moon, with a test that danger red and help amber stay readable on every mood (also in a deuteranopia simulation)
+- [x] Stage moods: `mood` in level files, ten presets from dusk to full moon (sky, the three tree rows, the fog band; a moon on stages 3 and 10), with a test that danger red and help amber stay at least 90% as readable as on the original night on every mood, also in a deuteranopia simulation (PR #28). Not yet: the light tint on tiles and props, stalactites for `Cavern`, stars for `Ridge`, lantern glows for `LanternCamp`, the `Dawn` win screen
 - [ ] Biomes: `biome` in level files; rocky and log tile sheets (stages 3, 7, 8, 9)
 - [ ] More decor kinds (lantern post, signpost, vines, moss curtain, tent, pillars, crystals, bones for the cave)
 - [ ] Ambient life: fireflies, leaves, mist, birds that fly off; seeded, at most 40 particles on screen

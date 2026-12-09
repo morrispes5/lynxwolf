@@ -101,3 +101,26 @@ fn every_stage_has_scenery_and_at_most_one_owl() {
         assert!(owls <= 1, "{file}: {owls} owls");
     }
 }
+
+#[test]
+fn each_stage_has_its_own_mood_from_dusk_to_the_full_moon() {
+    use lynxwolf::level::data::Mood;
+    // ROADMAP 4.1: the ten stages are one night.
+    let expected = [
+        Mood::Dusk,
+        Mood::Nightfall,
+        Mood::Moonrise,
+        Mood::Bog,
+        Mood::Whiteout,
+        Mood::LanternCamp,
+        Mood::Hollow,
+        Mood::Cavern,
+        Mood::Ridge,
+        Mood::FullMoon,
+    ];
+    for (file, text) in LEVEL_FILES.iter().filter(|(n, _)| n.starts_with("stage_")) {
+        let level = parse_level(text).unwrap_or_else(|err| panic!("{file}: {err}"));
+        let id = level.data.id as usize;
+        assert_eq!(Some(&level.data.mood), expected.get(id - 1), "{file}");
+    }
+}

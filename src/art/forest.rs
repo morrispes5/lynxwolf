@@ -1,12 +1,9 @@
 //! Generated backdrop art: the sky gradient and the pine and fog strips
-//! (`docs/GAME_DESIGN.md` section 11).
+//! (`docs/GAME_DESIGN.md` section 11). Their colors come from the stage's mood
+//! (`super::mood`).
 //!
 //! The pines are generated from a fixed seed at startup instead of drawn by hand: the
 //! strips are wide, and generated art is the same on every run and costs no download.
-
-/// Sky from the top of the level down to the horizon (charcoal to fog, section 11).
-const SKY_TOP: [u8; 3] = [0x16, 0x17, 0x1c];
-const SKY_HORIZON: [u8; 3] = [0x3a, 0x3f, 0x4b];
 
 /// One parallax row. `follow` is how much of the camera's motion it copies: 1.0 would
 /// pin it to the screen (infinitely far), 0.0 to the world.
@@ -18,7 +15,6 @@ pub struct Layer {
     pub z: f32,
     pub width: u32,
     pub height: u32,
-    pub color: [u8; 4],
     pub trees: TreeStyle,
 }
 
@@ -33,7 +29,7 @@ pub enum TreeStyle {
     Fog,
 }
 
-/// Far to near. Farther rows are lighter: they fade into the fog.
+/// Far to near. Every mood makes farther rows lighter: they fade into the fog.
 pub const LAYERS: [Layer; 4] = [
     Layer {
         name: "Far pines",
@@ -42,7 +38,6 @@ pub const LAYERS: [Layer; 4] = [
         z: -9.0,
         width: 160,
         height: 150,
-        color: [0x31, 0x35, 0x40, 255],
         trees: TreeStyle::Pines {
             seed: 11,
             min_h: 70,
@@ -57,7 +52,6 @@ pub const LAYERS: [Layer; 4] = [
         z: -8.5,
         width: 128,
         height: 40,
-        color: [0xb3, 0xb8, 0xc7, 36],
         trees: TreeStyle::Fog,
     },
     Layer {
@@ -67,7 +61,6 @@ pub const LAYERS: [Layer; 4] = [
         z: -8.0,
         width: 192,
         height: 130,
-        color: [0x28, 0x2b, 0x34, 255],
         trees: TreeStyle::Pines {
             seed: 23,
             min_h: 60,
@@ -82,7 +75,6 @@ pub const LAYERS: [Layer; 4] = [
         z: -7.0,
         width: 224,
         height: 110,
-        color: [0x1f, 0x21, 0x28, 255],
         trees: TreeStyle::Pines {
             seed: 37,
             min_h: 50,
@@ -92,10 +84,10 @@ pub const LAYERS: [Layer; 4] = [
     },
 ];
 
-/// A 2-wide vertical gradient, `rows` tall, with a 2x2 ordered dither, so the steps
+/// A 2-wide vertical gradient from `top` to `horizon`, `rows` tall, with a 2x2 ordered dither, so the steps
 /// between the few distinct colors read as pixel-art shading instead of hard bands.
 /// It is made at the level's exact height: stretching it would make uneven rows.
-pub fn sky_pixels(rows: u32) -> Vec<u8> {
+pub fn sky_pixels(rows: u32, top: [u8; 3], horizon: [u8; 3]) -> Vec<u8> {
     let rows = rows.max(2);
     let mut out = Vec::with_capacity((2 * rows * 4) as usize);
     for y in 0..rows {
@@ -104,7 +96,7 @@ pub fn sky_pixels(rows: u32) -> Vec<u8> {
             let bias = [0.0, 0.5, 0.75, 0.25][((y % 2) * 2 + x % 2) as usize] / 6.0;
             let step = ((t * 6.0).floor() / 6.0 + bias).min(1.0);
             for c in 0..3 {
-                let v = SKY_TOP[c] as f32 + (SKY_HORIZON[c] as f32 - SKY_TOP[c] as f32) * step;
+                let v = top[c] as f32 + (horizon[c] as f32 - top[c] as f32) * step;
                 out.push(v.round() as u8);
             }
             out.push(255);
@@ -121,8 +113,9 @@ fn next(state: &mut u32) -> u32 {
     *state
 }
 
-/// Pixels of one strip, top row first. Shapes wrap at the edges so it tiles seamlessly.
-pub fn layer_pixels(layer: &Layer) -> Vec<u8> {
+/// Pixels of one strip in `color`, top row first. Shapes wrap at the edges so it tiles
+/// seamlessly.
+pub fn layer_pixels(layer: &Layer, color: [u8; 4]) -> Vec<u8> {
     let (w, h) = (layer.width as i32, layer.height as i32);
     let mut alpha = vec![0u8; (w * h) as usize];
     let mut plot = |x: i32, y: i32, a: u8| {
@@ -162,7 +155,7 @@ pub fn layer_pixels(layer: &Layer) -> Vec<u8> {
             }
         }
     }
-    let [r, g, b, a] = layer.color;
+    let [r, g, b, a] = color;
     alpha
         .into_iter()
         .flat_map(|cover| [r, g, b, (cover as u16 * a as u16 / 255) as u8])
@@ -189,7 +182,7 @@ mod tests {
     #[test]
     fn strips_have_the_declared_size() {
         for layer in &LAYERS {
-            let px = layer_pixels(layer);
+            let px = layer_pixels(layer, [1, 2, 3, 255]);
             assert_eq!(
                 px.len(),
                 (layer.width * layer.height * 4) as usize,
@@ -197,12 +190,16 @@ mod tests {
                 layer.name
             );
         }
-        assert_eq!(sky_pixels(272).len(), 2 * 272 * 4);
+        assert_eq!(sky_pixels(272, [0; 3], [9; 3]).len(), 2 * 272 * 4);
     }
 
     #[test]
     fn the_forest_is_the_same_every_run() {
-        assert_eq!(layer_pixels(&LAYERS[0]), layer_pixels(&LAYERS[0]));
+        let color = [1, 2, 3, 255];
+        assert_eq!(
+            layer_pixels(&LAYERS[0], color),
+            layer_pixels(&LAYERS[0], color)
+        );
         let mut a = 7;
         let mut b = 7;
         assert_eq!(next(&mut a), next(&mut b));

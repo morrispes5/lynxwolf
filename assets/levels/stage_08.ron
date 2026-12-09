@@ -10,6 +10,7 @@
 LevelData(
     id: 8,
     name: "Fang Ceiling",
+    mood: Cavern,
     music: Hollow,
     tiles_ascii: r#"
 ################################################################################
