@@ -5,6 +5,9 @@
 use super::data::{Level, LevelError, TrapDef};
 use super::decor::{DecorDef, DecorKind};
 use super::signs::{SignDef, check_words};
+use crate::objects::ObjectKind;
+use crate::sheep::CatchMethod;
+use crate::sheep::ai::SheepKind;
 use crate::traps::kinds::{Telegraph, TrapKind};
 
 type Tile = (usize, usize);
@@ -25,6 +28,41 @@ pub fn validate(level: &Level) -> Result<(), LevelError> {
         check_sign(level, sign, &name).map_err(LevelError::Invalid)?;
     }
     crate::objects::validate::check_objects(level).map_err(LevelError::Invalid)?;
+    check_catches(level).map_err(LevelError::Invalid)?;
+    Ok(())
+}
+
+/// Each extra catch the file lists must be possible with what the stage holds, so a medal
+/// never asks for a way that cannot happen.
+fn check_catches(level: &Level) -> Result<(), String> {
+    let data = &level.data;
+    let runner = matches!(data.sheep.kind, SheepKind::Runner { .. });
+    let has = |want: fn(&ObjectKind) -> bool| data.objects.iter().any(|o| want(&o.kind));
+    for (i, method) in data.catches.iter().enumerate() {
+        if data.catches[..i].contains(method) {
+            return Err(format!("catch {method:?} is listed twice"));
+        }
+        let possible = match method {
+            CatchMethod::Cornered => runner,
+            CatchMethod::Stomped => !runner,
+            CatchMethod::Caged => has(|k| matches!(k, ObjectKind::Cage { .. })),
+            CatchMethod::Lured => runner && has(|k| matches!(k, ObjectKind::Bell)),
+            CatchMethod::Crushed => has(|k| matches!(k, ObjectKind::Rope { .. })),
+        };
+        if !possible {
+            return Err(format!(
+                "catch {method:?} cannot happen here: {}",
+                match method {
+                    CatchMethod::Cornered | CatchMethod::Lured if !runner =>
+                        "the sheep is not a Runner",
+                    CatchMethod::Stomped => "the sheep is not a wolf in disguise",
+                    CatchMethod::Caged => "there is no cage",
+                    CatchMethod::Lured => "there is no bell",
+                    _ => "there is no rope",
+                }
+            ));
+        }
+    }
     Ok(())
 }
 

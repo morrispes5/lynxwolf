@@ -4,8 +4,8 @@ use bevy::prelude::*;
 
 use super::logic::{BELL_LURE_S, DropState, fall, flip};
 use super::{
-    Bell, BellLure, CRATE_SIZE, Crate, DROP_SPEED, Door, Dropper, Lever, Object, ObjectKind, Rope,
-    SENSOR_HALF, SPRING_BOOST,
+    Bell, BellLure, CAGE_SIZE, CRATE_SIZE, Crate, DROP_SPEED, Door, Dropper, Lever, Object,
+    ObjectKind, ObjectLanded, Rope, SENSOR_HALF, SPRING_BOOST,
 };
 use crate::audio::{Cue, Sfx};
 use crate::death::PlayerDied;
@@ -13,6 +13,7 @@ use crate::physics::aabb::{Aabb, Contacts};
 use crate::physics::{Body, LastGround, Position, Solid, Velocity};
 use crate::player::Player;
 use crate::player::tuning::MovementTuning;
+use crate::sheep::catch::CatchMethod;
 
 type WolfBox<'a> = (&'a Position, &'a Body);
 
@@ -113,6 +114,7 @@ pub(super) fn drop_things(
     time: Res<Time>,
     mut droppers: Query<(Entity, &mut Dropper, &mut Position, Has<Crate>)>,
     mut sfx: MessageWriter<Sfx>,
+    mut landed: MessageWriter<ObjectLanded>,
 ) {
     for (entity, mut dropper, mut pos, is_crate) in &mut droppers {
         let was = dropper.state;
@@ -127,11 +129,18 @@ pub(super) fn drop_things(
         pos.0.y = y;
         if state == DropState::Down && was != DropState::Down {
             sfx.write(Sfx(Cue::Slam));
-            if is_crate {
+            let (size, method) = if is_crate {
                 commands.entity(entity).insert(Solid {
                     half: CRATE_SIZE / 2.0,
                 });
-            }
+                (CRATE_SIZE, CatchMethod::Crushed)
+            } else {
+                (CAGE_SIZE, CatchMethod::Caged)
+            };
+            landed.write(ObjectLanded {
+                area: Aabb::new(pos.0, size / 2.0),
+                method,
+            });
         }
     }
 }

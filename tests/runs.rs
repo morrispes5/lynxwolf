@@ -16,7 +16,7 @@ use lynxwolf::physics::{Position, PreviousPosition, Velocity};
 use lynxwolf::player::Player;
 use lynxwolf::run::StageRun;
 use lynxwolf::save::{SaveStore, decode};
-use lynxwolf::sheep::StageCleared;
+use lynxwolf::sheep::{CatchMethod, StageCleared};
 use play::{records, stage_one, tap};
 use setup::tick;
 
@@ -49,6 +49,7 @@ fn catch_sheep(app: &mut App, stage: u32) {
     app.world_mut().write_message(StageCleared {
         stage,
         counted: true,
+        how: CatchMethod::Cornered,
     });
     tick(app, 1);
 }

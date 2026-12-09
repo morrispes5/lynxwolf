@@ -2,6 +2,7 @@
 //! touching a runner, or landing on a wolf in disguise.
 
 pub mod ai;
+pub mod catch;
 pub mod jokes;
 
 use bevy::prelude::*;
@@ -9,14 +10,15 @@ use bevy::prelude::*;
 use crate::config::{TILE_SIZE, palette};
 use crate::death::{DeathCause, PlayerDied};
 use crate::level::{ActiveStage, LevelBounds, StageEntity};
-use crate::objects::BellLure;
 use crate::objects::logic::lured_vx;
+use crate::objects::{BellLure, DropSet, ObjectLanded, RingSet};
 use crate::physics::aabb::{Aabb, Contacts};
 use crate::physics::stomp::{Contact, STOMP_BOUNCE, contact};
 use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Solid, Velocity};
 use crate::player::Player;
 use crate::player::tuning::MovementTuning;
 use ai::{RunnerSenses, RunnerState, SheepKind, step_runner};
+pub use catch::CatchMethod;
 
 /// The goal of the stage.
 #[derive(Component, Clone, Copy, Debug)]
@@ -38,6 +40,8 @@ pub struct StageCleared {
     pub stage: u32,
     /// False for dev levels, whose clears are not saved.
     pub counted: bool,
+    /// How the sheep was caught.
+    pub how: CatchMethod,
 }
 
 /// Sheep collision box: smaller than a tile so it fits through one-tile gaps.
@@ -49,8 +53,21 @@ pub struct SheepPlugin;
 impl Plugin for SheepPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<StageCleared>()
+            .add_message::<ObjectLanded>()
             .add_systems(FixedUpdate, think.in_set(PhysicsSet::Control))
-            .add_systems(FixedUpdate, catch_sheep.in_set(PhysicsSet::Interact))
+            // Right after the drop, so a crate that just turned solid has not pushed the
+            // sheep out yet. Its despawn applies before the touch check: one catch, one
+            // message.
+            .add_systems(
+                FixedUpdate,
+                catch_under_objects
+                    .in_set(PhysicsSet::Control)
+                    .after(DropSet),
+            )
+            .add_systems(
+                FixedUpdate,
+                catch_sheep.in_set(PhysicsSet::Interact).after(RingSet),
+            )
             .add_systems(FixedUpdate, reset_on_death.in_set(PhysicsSet::Resolve));
     }
 }
@@ -145,7 +162,7 @@ fn catch_sheep(
     tuning: Res<MovementTuning>,
     mut wolves: Query<Chaser<'_>, (With<Player>, Without<Sheep>)>,
     mut sheep: Query<Goal<'_>, Without<Player>>,
-    stage: Res<ActiveStage>,
+    (stage, lure): (Res<ActiveStage>, Res<BellLure>),
     mut cleared: MessageWriter<StageCleared>,
     mut deaths: MessageWriter<PlayerDied>,
 ) {
@@ -154,7 +171,13 @@ fn catch_sheep(
         for (entity, goal, pos, body, mut sprite) in &mut sheep {
             let me = Aabb::new(pos.0, body.half);
             let caught = match goal.kind {
-                SheepKind::Runner { .. } => wolf.overlaps(&me),
+                SheepKind::Runner { .. } => wolf.overlaps(&me).then(|| {
+                    if lure.pull(me.center.x).is_some() {
+                        CatchMethod::Lured
+                    } else {
+                        CatchMethod::Cornered
+                    }
+                }),
                 SheepKind::WolfDisguise { reveal_px } => {
                     let gap = (wolf.center - me.center).abs() - wolf.half - me.half;
                     let revealed = gap.x <= reveal_px && gap.y <= reveal_px;
@@ -166,26 +189,50 @@ fn catch_sheep(
                     match contact(wolf, wolf_prev.0, wolf_vel.0.y, me) {
                         Contact::Stomp => {
                             wolf_vel.0.y = tuning.jump_velocity * STOMP_BOUNCE;
-                            true
+                            Some(CatchMethod::Stomped)
                         }
                         Contact::Bite => {
                             deaths.write(PlayerDied {
                                 cause: DeathCause::Bitten,
                             });
-                            false
+                            None
                         }
-                        Contact::None => false,
+                        Contact::None => None,
                     }
                 }
             };
-            if caught {
+            if let Some(how) = caught {
                 commands.entity(entity).despawn();
-                // `ActiveStage` is the level this sheep belongs to: levels load in `Update`,
-                // so during `FixedUpdate` both are from the same load.
-                cleared.write(StageCleared {
-                    stage: stage.id,
-                    counted: stage.counted,
-                });
+                cleared.write(clear(&stage, how));
+            }
+        }
+    }
+}
+
+/// `ActiveStage` is the level this sheep belongs to: levels load in `Update`, so during
+/// `FixedUpdate` both are from the same load.
+fn clear(stage: &ActiveStage, how: CatchMethod) -> StageCleared {
+    StageCleared {
+        stage: stage.id,
+        counted: stage.counted,
+        how,
+    }
+}
+
+/// A cage or a crate that lands on the sheep catches it (ROADMAP 6.2).
+fn catch_under_objects(
+    mut commands: Commands,
+    mut landed: MessageReader<ObjectLanded>,
+    sheep: Query<(Entity, &Position, &Body), With<Sheep>>,
+    stage: Res<ActiveStage>,
+    mut cleared: MessageWriter<StageCleared>,
+) {
+    for drop in landed.read() {
+        for (entity, pos, body) in &sheep {
+            if drop.area.overlaps(&Aabb::new(pos.0, body.half)) {
+                commands.entity(entity).despawn();
+                cleared.write(clear(&stage, drop.method));
+                return;
             }
         }
     }

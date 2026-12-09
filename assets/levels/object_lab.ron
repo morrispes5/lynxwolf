@@ -6,6 +6,7 @@
 // col 26 bell: the sheep walks to it for a few seconds
 // col 32 a crate on a two-tile rope; bite the rope and it falls, then stand on it
 // col 36 lever 2, which drops the cage at col 42
+// The sheep can be caught four ways here: cornered, lured by the bell, caged or crushed.
 LevelData(
     id: 0,
     name: "Object Lab",
@@ -33,4 +34,5 @@ LevelData(
         (kind: Lever(id: 2, once: true), at: (36, 9)),
         (kind: Cage(id: 2), at: (42, 4)),
     ],
+    catches: [Caged, Lured, Crushed],
 )

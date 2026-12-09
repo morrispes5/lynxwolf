@@ -12,7 +12,7 @@ use lynxwolf::death::{DeathCause, PlayerDied};
 use lynxwolf::flow::hits::settings_row_y;
 use lynxwolf::flow::{GameState, Overlay, SETTINGS_ROWS, SettingsRow};
 use lynxwolf::settings::{Settings, TouchSettings};
-use lynxwolf::sheep::StageCleared;
+use lynxwolf::sheep::{CatchMethod, StageCleared};
 use lynxwolf::touch::haptics::{Buzz, CLEAR_BUZZ_MS, DEATH_BUZZ_MS};
 use lynxwolf::touch::{InputDevice, TouchOptions, TouchPad};
 use setup::{base_app, load, tick};
@@ -92,6 +92,7 @@ fn deaths_and_catches_buzz_a_touch_player() {
     app.world_mut().write_message(StageCleared {
         stage: 1,
         counted: true,
+        how: CatchMethod::Cornered,
     });
     tick(&mut app, 1);
     assert_eq!(

@@ -51,6 +51,10 @@ struct ClearDeathsLabel;
 #[derive(Component, Debug)]
 struct ClearRunLabel;
 
+/// The panel's big line: how the sheep was caught (`CatchMethod::headline`).
+#[derive(Component)]
+struct ClearHeadline;
+
 /// How long the clear panel stays up: as long as the level waits before moving on.
 const CLEAR_PANEL_S: f32 = 1.5;
 
@@ -132,6 +136,7 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                     Visibility::Hidden,
                     children![
                         (
+                            ClearHeadline,
                             PixelText::new("CAUGHT!", 3, palette::SHEEP_WHITE),
                             Anchor::CENTER,
                             Transform::default(),
@@ -156,7 +161,11 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
 }
 
 type StageLabelOnly = (With<StageDeathsLabel>, Without<TotalDeathsLabel>);
-type ClearLabels = Or<(With<ClearDeathsLabel>, With<ClearRunLabel>)>;
+type ClearLabels = Or<(
+    With<ClearDeathsLabel>,
+    With<ClearRunLabel>,
+    With<ClearHeadline>,
+)>;
 type TotalLabelOnly = (With<TotalDeathsLabel>, Without<StageDeathsLabel>);
 
 fn update_counters(
@@ -203,14 +212,16 @@ fn show_clear_panel(
     stage: Res<ActiveStage>,
     run: Res<StageRun>,
     mut panels: Query<(&mut ClearPanel, &mut Visibility)>,
-    mut labels: Query<(&mut PixelText, Has<ClearRunLabel>), ClearLabels>,
+    mut labels: Query<(&mut PixelText, Has<ClearRunLabel>, Has<ClearHeadline>), ClearLabels>,
 ) {
     let caught = cleared.read().last().copied();
     for (mut panel, mut visibility) in &mut panels {
         if let Some(clear) = caught {
             let deaths = counter.stage(clear.stage);
-            for (mut label, is_run) in &mut labels {
-                let line = if is_run {
+            for (mut label, is_run, is_headline) in &mut labels {
+                let line = if is_headline {
+                    clear.how.headline().to_owned()
+                } else if is_run {
                     format!(
                         "THIS RUN: {SKULL} {}  {}",
                         run.deaths,

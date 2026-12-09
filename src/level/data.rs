@@ -29,6 +29,7 @@ use super::ascii::{self, AsciiLevel};
 use super::decor::DecorDef;
 use super::signs::SignDef;
 use crate::objects::ObjectDef;
+use crate::sheep::CatchMethod;
 use crate::sheep::ai::SheepKind;
 use crate::traps::kinds::{ResetRule, Telegraph, TrapKind};
 
@@ -63,6 +64,28 @@ pub struct LevelData {
     /// Helpful objects: springs, levers, doors, cages, bells, ropes (`crate::objects`).
     #[serde(default)]
     pub objects: Vec<ObjectDef>,
+    /// Ways to catch this stage's sheep beyond the plain one, for the medal count
+    /// (`LevelData::catch_methods`).
+    #[serde(default)]
+    pub catches: Vec<CatchMethod>,
+}
+
+impl LevelData {
+    /// Every way this stage can be cleared: the sheep's plain way first (cornering a
+    /// Runner, stomping a disguise), then the file's extra `catches`.
+    pub fn catch_methods(&self) -> Vec<CatchMethod> {
+        let plain = match self.sheep.kind {
+            SheepKind::Runner { .. } => CatchMethod::Cornered,
+            SheepKind::WolfDisguise { .. } => CatchMethod::Stomped,
+        };
+        let mut all = vec![plain];
+        for method in &self.catches {
+            if !all.contains(method) {
+                all.push(*method);
+            }
+        }
+        all
+    }
 }
 
 /// The ground's look. It changes only the tile art: collision and traps are the same.

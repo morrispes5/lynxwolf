@@ -12,7 +12,9 @@ use bevy::prelude::*;
 use crate::audio::Sfx;
 use crate::config::{TILE_SIZE, palette};
 use crate::level::StageEntity;
+use crate::physics::aabb::Aabb;
 use crate::physics::{PhysicsSet, Position, Solid};
+use crate::sheep::catch::CatchMethod;
 pub use data::{ObjectDef, ObjectKind};
 pub use logic::{BELL_LURE_S, BELL_REACH_TILES};
 
@@ -92,6 +94,15 @@ pub struct Bell {
     pub touching: bool,
 }
 
+/// Sent when a cage or a crate hits the floor, so the sheep can check whether it was under.
+#[derive(Message, Clone, Copy, Debug)]
+pub struct ObjectLanded {
+    /// The object's box where it landed.
+    pub area: Aabb,
+    /// How a sheep under it counts as caught.
+    pub method: CatchMethod,
+}
+
 /// The bell that was rung last and how long its pull lasts. Read by the sheep's brain.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct BellLure {
@@ -108,17 +119,28 @@ impl BellLure {
     }
 }
 
+/// The system that drops cages and crates. A catch under a landing one runs after it in
+/// the same phase, before the physics pushes the sheep out of a crate that just turned solid.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct DropSet;
+
+/// The system that rings bells. The catch check runs after it, so a bell touched in the
+/// same tick as the sheep always counts as a lure.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct RingSet;
+
 pub struct ObjectsPlugin;
 
 impl Plugin for ObjectsPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<Sfx>()
+            .add_message::<ObjectLanded>()
             .init_resource::<BellLure>()
             .add_systems(
                 FixedUpdate,
                 (
                     systems::open_doors,
-                    systems::drop_things,
+                    systems::drop_things.in_set(DropSet),
                     systems::fade_lure,
                 )
                     .in_set(PhysicsSet::Control),
@@ -128,7 +150,7 @@ impl Plugin for ObjectsPlugin {
                 (
                     systems::launch_on_springs,
                     systems::flip_levers,
-                    systems::ring_bells,
+                    systems::ring_bells.in_set(RingSet),
                     systems::bite_ropes,
                 )
                     .in_set(PhysicsSet::Interact),
