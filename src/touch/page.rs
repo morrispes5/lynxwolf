@@ -93,9 +93,10 @@ fn coarse_pointer() -> bool {
         .is_some_and(|q| q.matches())
 }
 
+/// The Android app only runs on phones and tablets; other native builds are for a desk.
 #[cfg(not(target_arch = "wasm32"))]
 fn coarse_pointer() -> bool {
-    false
+    cfg!(target_os = "android")
 }
 
 fn watch_portrait(

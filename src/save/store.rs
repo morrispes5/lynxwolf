@@ -7,7 +7,8 @@ use bevy::prelude::Resource;
 #[cfg(target_arch = "wasm32")]
 use super::SAVE_KEY;
 
-/// Native save file name, in the working directory. Ignored by git.
+/// Native save file name: in the working directory on a desktop (ignored by git), in the
+/// app's data folder on Android.
 #[cfg(not(target_arch = "wasm32"))]
 pub const SAVE_FILE: &str = "lynxwolf.save.json";
 
@@ -48,13 +49,27 @@ pub enum SaveStore {
 }
 
 impl SaveStore {
-    /// localStorage in the browser, `SAVE_FILE` natively.
+    /// localStorage in the browser, `SAVE_FILE` natively (the app's folder on Android).
     pub fn platform_default() -> Self {
         #[cfg(target_arch = "wasm32")]
         {
             Self::Browser
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(target_os = "android")]
+        {
+            // An app may only write in its own data folder; the working directory is `/`.
+            let dir = bevy::android::ANDROID_APP
+                .get()
+                .and_then(|app| app.internal_data_path());
+            match dir {
+                Some(dir) => Self::File(dir.join(SAVE_FILE)),
+                None => {
+                    bevy::log::warn!("no app data folder: progress is kept until the app closes");
+                    Self::Memory(None)
+                }
+            }
+        }
+        #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
         {
             Self::File(SAVE_FILE.into())
         }

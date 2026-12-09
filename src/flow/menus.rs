@@ -51,11 +51,12 @@ const TITLE_ITEMS_TOUCH: [MenuItem; 4] = [
     MenuItem::Fullscreen,
 ];
 
-/// The title menu for the device in use.
+/// The title menu for the device in use. The Android app is always fullscreen, so it never
+/// shows FULLSCREEN.
 pub fn title_items(device: InputDevice) -> &'static [MenuItem] {
     match device {
-        InputDevice::Keyboard => &TITLE_ITEMS,
-        InputDevice::Touch => &TITLE_ITEMS_TOUCH,
+        InputDevice::Touch if !cfg!(target_os = "android") => &TITLE_ITEMS_TOUCH,
+        _ => &TITLE_ITEMS,
     }
 }
 
