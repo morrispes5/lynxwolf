@@ -37,7 +37,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Ground tiles for the rocky and log biomes: `assets/art/rocky.pix` and `assets/art/logs.pix`,
   drawn for Lynxwolf (original, M8). Laid out by small scripts once, then kept as data; the
   log tops reuse the moss rows of `tiles.pix`.
-- Helpful objects (spring, lever, door, cage, bell, rope, crate): `assets/art/objects.pix`, drawn
+- Helpful objects (spring, lever, door, cage, bell, rope, crate) and the secrets (wall crack,
+  scrapbook page): `assets/art/objects.pix`, drawn
   as text for Lynxwolf (original, M10).
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers

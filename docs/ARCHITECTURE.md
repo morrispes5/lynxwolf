@@ -383,13 +383,13 @@ The validator grows with them:
 - `src/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
 - `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep walks toward it for `BELL_LURE_S` seconds. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage or a crate that lands sends `ObjectLanded`; the sheep plugin checks it right after the drop (`DropSet`) and clears the stage as `Caged` or `Crushed`.
 - `StageCleared` has a `how: CatchMethod` field (`src/sheep/catch.rs`): `Cornered` and `Stomped` are the plain ways, `Lured` is a Runner caught while a bell pulls it, `Caged` and `Crushed` come from objects. The clear panel's headline names it.
-- `src/cutscene/`, `CutscenePlugin`:
-  - Scripts are RON in `assets/cutscenes/`, embedded by `build.rs` like levels.
-  - A `PlayPhase::Cutscene` sub-state freezes `FixedUpdate` the same way pause does.
-  - A runner system steps through the script and drives the camera, speech bubbles and emotes through public components.
-  - `RunPlugin` does not count ticks in this phase.
-- `src/secrets.rs`: the secret wall (no `Solid`, a fade marker for art) and the secret spot (`SecretFound` message, starts the scene).
-
+- `src/cutscene/`, `CutscenePlugin` (built, M10):
+  - Scripts are RON in `assets/cutscenes/` (`data.rs`: `Pan`, `Say`, `Show`, `Wait`), embedded by `build.rs` like levels and parsed once into `CutsceneLibrary`. `parse_scene` rejects lines the font cannot draw, steps under 0.3 s and scenes over 15 s.
+  - A `PlayCutscene(name)` message starts one: `ActiveScene` holds it and the game enters `PlayPhase::Cutscene`, which pauses `Time<Virtual>` like the pause menu. `FixedUpdate` stops, so physics, traps and the stage timer (`RunPlugin`) wait.
+  - `run_scene` steps the script on real time: jump held is 4x, confirm or a tap ends the current line, Esc or a tap on the top bar skips. A `Pan` step sets `camera::CameraTarget`, which the camera follows instead of the wolf (the camera follows on real time).
+  - `secret.rs`: the stage's page (`SecretSpot`). Touching it despawns it, sends `SecretFound { stage, counted }`, plays `Cue::Secret` and asks for the level's scene.
+  - The level side: `%` tiles parse to `AsciiLevel::secrets` and spawn as `Ground` with a `SecretWall` marker and no `Solid`; `level/secret.rs` holds `SecretDef` and the checks.
+  - Drawn by `src/ui/cutscene_view.rs` (bars, box, portrait, typed line, pictures at 3x) and `src/art/secrets.rs` (the crack, the fade, the page).
 **Art and UI (M8 to M10).**
 - `src/art/moods.rs`: color tables. The backdrop and terrain read the active stage's mood.
 - `src/art/ambient.rs` (built, M8): the seeded plan and motion as pure functions, with a hard cap of 40 on screen; `ambient_draw.rs` spawns the sprites on stage load and moves them in `PostUpdate`.

@@ -14,3 +14,10 @@ pub struct Plank;
 /// The flat background behind the whole level.
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct Sky;
+
+/// A secret wall (`%` in the layout): a [`Ground`] run with no collider. The art fades it
+/// while the wolf is inside, so the player sees they found something.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct SecretWall {
+    pub half: Vec2,
+}

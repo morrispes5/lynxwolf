@@ -42,6 +42,8 @@ pub enum PlayPhase {
     Running,
     /// Game time is stopped and the pause menu is up.
     Paused,
+    /// Game time is stopped and a scene plays (`crate::cutscene`).
+    Cutscene,
 }
 
 /// A screen on top of whatever is up. Settings open from the title and the pause menu,

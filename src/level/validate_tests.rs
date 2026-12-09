@@ -131,3 +131,38 @@ fn signs_stand_like_props_and_use_only_font_glyphs() {
     let err = sign_error(r#"(at: (3, 3), text: "HI", touch: Some("TAP ~"))"#);
     assert!(err.contains("font cannot draw"), "{err}");
 }
+
+fn layout_error(grid: &str) -> String {
+    let text = format!(
+        r##"LevelData(
+id: 0,
+name: "Test",
+tiles_ascii: r#"
+{grid}
+"#,
+sheep: (kind: Runner(), at: (8, 3)),
+)"##
+    );
+    match parse_level(&text) {
+        Ok(_) => String::new(),
+        Err(err) => err.to_string(),
+    }
+}
+
+#[test]
+fn secret_walls_hide_in_ground_above_a_floor() {
+    let ok = "#.......%#\n#.......%#\n#.......%#\n#W.......#\n##########";
+    assert_eq!(layout_error(ok), "");
+    let floating = "#........#\n#...%....#\n#........#\n#W.......#\n##########";
+    assert!(
+        layout_error(floating).contains("touches no ground"),
+        "{}",
+        layout_error(floating)
+    );
+    let hole = "#........#\n#........#\n#........#\n#W.......#\n####%#####";
+    assert!(
+        layout_error(hole).contains("no floor below"),
+        "{}",
+        layout_error(hole)
+    );
+}

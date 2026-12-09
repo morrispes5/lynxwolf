@@ -214,6 +214,18 @@ pub fn voice(cue: Cue) -> Voice {
             steps: &[1.0, 1.5, 1.0],
             ..BASE
         },
+        // A rising sparkle: kinder than the clear fanfare, so it reads as a bonus.
+        Cue::Secret => Voice {
+            wave: Wave::Triangle,
+            from_hz: 784.0,
+            to_hz: 784.0,
+            sustain_s: 0.3,
+            decay_s: 0.5,
+            volume: 0.2,
+            vibrato: (5.0, 0.008),
+            steps: &[1.0, 1.26, 1.5, 2.0, 2.52],
+            ..BASE
+        },
     }
 }
 

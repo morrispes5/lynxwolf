@@ -3,6 +3,7 @@
 //! touch controls (`touch_view`), the tutorial sign bubbles (`sign_view`) the hint line (`hint_view`) and the sheep's taunts and jokes (`joke_view`).
 
 mod board_view;
+pub mod cutscene_view;
 pub mod font;
 mod fps;
 pub mod hint_view;
@@ -36,6 +37,7 @@ impl Plugin for UiPlugin {
             hint_view::HintViewPlugin,
             joke_view::JokeViewPlugin,
             title_scene::plugin,
+            cutscene_view::plugin,
         ));
     }
 }

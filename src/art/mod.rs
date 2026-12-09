@@ -18,6 +18,7 @@ pub mod mood;
 pub mod mood_extras;
 mod objects;
 pub mod pix;
+mod secrets;
 mod sheep_anim;
 mod skin_motes;
 pub mod skins;
@@ -77,6 +78,8 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(ambient_draw::KEYS)
         .chain(objects::KEYS)
         .chain([
+            secrets::CRACK,
+            secrets::PAGE,
             LOGO,
             "portraits/wolf_clear",
             "portraits/sheep_smirk",
@@ -133,6 +136,7 @@ impl Plugin for ArtPlugin {
                 skins::plugin,
                 skin_motes::plugin,
                 objects::plugin,
+                secrets::plugin,
             ));
     }
 }
