@@ -17,7 +17,7 @@ use lynxwolf::sheep::{Sheep, StageCleared};
 
 /// Walks the wolf into the stage 1 spike and waits for the respawn.
 fn die_on_spike(app: &mut App) {
-    let spot = standing_in(app, (29, 14));
+    let spot = standing_in(app, (36, 14));
     teleport_wolf(app, spot);
     tick(app, 15);
 }

@@ -24,7 +24,7 @@ fn run(app: &App) -> StageRun {
     *app.world().resource::<StageRun>()
 }
 
-/// Stage 1, as in the other tests: the spike at tile (29, 14).
+/// Stage 1, as in the other tests: the spike at tile (36, 14).
 fn die_on_spike(app: &mut App) {
     let library = app.world().resource::<LevelLibrary>();
     let level = &library.0[library
@@ -33,7 +33,7 @@ fn die_on_spike(app: &mut App) {
         .position(|e| e.file == "stage_01.ron")
         .unwrap()]
     .level;
-    let (col, row) = level.from_top((29, 14));
+    let (col, row) = level.from_top((36, 14));
     let spot = tile_center(col, row) - Vec2::new(0.0, 16.0 / 2.0 - 9.0);
     let mut q = app
         .world_mut()

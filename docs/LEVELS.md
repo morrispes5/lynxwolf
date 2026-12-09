@@ -41,22 +41,22 @@ Difficulty curve: stages 1–2 teach, 3–4 introduce a single trick, 5–7 comb
 
 ## Stage 1: Hungry Start
 
-- **Theme**: Meadow edge, first light through the fog.
-- **Length**: short, ~40 tiles. One checkpoint.
-- **Mechanics introduced**: move, jump, variable jump height.
-- **Traps**: one `hidden_spike` at the first gap (visible).
-- **Sheep**: `runner`. It starts 6 tiles away and runs when the wolf gets within 4 tiles.
-- **Troll moment**: The sheep sees the wolf and runs. Players think the stage is a race. It is not, because the sheep stops at the wall and comes back.
+- **Theme**: Meadow edge at dusk.
+- **Length**: short, 62 tiles. One checkpoint.
+- **Role**: the tutorial (ROADMAP 5.1, rebuilt in M9). It teaches by playing: each sign comes with a safe spot to try what it says.
+- **Mechanics introduced**: move, jump, variable jump height, checkpoints, the red telegraph.
+- **Traps**: one `hidden_spike` (Clear telegraph) right after the checkpoint, so the first death shows what the amber flag does.
+- **Sheep**: `runner`. It runs when the wolf gets within 4 tiles.
+- **Troll moment**: The sheep sees the wolf and runs. Players think the stage is a race. It is not, because the sheep stops at the wall and comes back. The sign before it says so, and the sign that says it is not a trap is not a trap.
 
 ```
-W.........................................................
-..........................................................
-...................###....................................
-...........####.................................###......S
-####....#####################^^############...###...#####
+..............................................................
+...............##.............................................
+.W......###....##............C................................
+####################....####################...###############
 ```
 
-Notes: the spike at the gap is the only trap. The sheep turns back at the wall at the far right.
+Signs, left to right: move (arrow keys, or the stick on touch); jump, before a one-tile step a tap clears; hold jump, before a two-tile wall only a held jump clears; "THIS GAP IS SOFT. NOT ALL ARE." over a dip one tile deep (no pit before the checkpoint); the amber flag; "RED: IT HURTS"; "THIS SIGN IS NOT A TRAP"; "IT RUNS. IT STOPS AT THE WALL." A real three-tile gap comes after the spike, for a running jump. `tests/tutorial.rs` checks that a tap clears the step but not the wall, that a held jump clears the wall, and that the soft gap can be walked out of.
 
 ---
 
