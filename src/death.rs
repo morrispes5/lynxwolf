@@ -83,6 +83,7 @@ mod tests {
             counted,
             music: Default::default(),
             mood: Default::default(),
+            biome: Default::default(),
         }
     }
 

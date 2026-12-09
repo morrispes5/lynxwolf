@@ -25,7 +25,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 11] = [
+const SHEETS: [(&str, &str); 13] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -45,6 +45,8 @@ const SHEETS: [(&str, &str); 11] = [
     ("wolf", include_str!("../../assets/art/wolf.pix")),
     ("sheep", include_str!("../../assets/art/sheep.pix")),
     ("tiles", include_str!("../../assets/art/tiles.pix")),
+    ("rocky", include_str!("../../assets/art/rocky.pix")),
+    ("logs", include_str!("../../assets/art/logs.pix")),
     ("traps", include_str!("../../assets/art/traps.pix")),
     ("logo", include_str!("../../assets/art/logo.pix")),
     ("decor", include_str!("../../assets/art/decor.pix")),

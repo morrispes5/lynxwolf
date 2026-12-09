@@ -1,0 +1,83 @@
+// Log biome ground (M8, stage 3), drawn for Lynxwolf (original). The mossy top rows
+// come from tiles.pix, so logs read as ground and never as a one-way plank; a fallen
+// log lies under the moss and cut log ends show in the soil. Laid out by a small
+// script once, then kept as data. Muted bark browns only, no amber.
+k #1a1b20
+e #30323a
+f #383a43
+s #4a4d56
+t #60646e
+u #747883
+m #3b4a44
+n #5a6e60
+w #5e4630
+x #7d6143
+y #3e2e20
+= top_0
+nn.....nnn.....n
+nnnnnnnnnnnnnnnn
+mnnmnnnnnnnnmnmn
+mmmmmmmmmmmmmmmm
+kmmmkmmmmkmmmkmk
+eeefeefefeffeeee
+yyyyyyyyyyyyyyyy
+xxxxxxxxxxxxxwxx
+wwwwwyyyyyyyyyww
+yyyyyyyyywwwwwww
+wwwwwwwwwwwwwwww
+yyyyyyyyyyyyyyyy
+eeefeeeeeefeffee
+effefefeeeeeeeee
+eeffeeeefeeeefee
+eeeeeeeeeeeeeeee
+= top_1
+..n...n.n.n.....
+nnnnnnnnnnnnnnnn
+mnnnmnnnnmmmnnnn
+mmmmmmmmmmmmmmmm
+mkkmkmmkmkkkkkmk
+eeefeeeeeeeeffee
+yyyyyyyyyyyyyyyy
+wwwxxxxxxxkxxkxx
+wwwwyyyyyyxwyxww
+wwyyyyywwwxyyxww
+wwwwwwwwwwkxxkww
+yyyyyyyyyyyyyyyy
+feeeeeefeeeeeeef
+eeeeeeeeefeeeeee
+eefeeeeeeeeeeeee
+eeeeeefeeeefeeee
+= fill_0
+eeeefeefeefeeeee
+efeeeeeefeeeefee
+eeeeefeefeefeeee
+effeffeeeeefeeee
+feeeeeeeeeeefeee
+efeeeeeeefeeeeee
+fefefeeeeeeeeeee
+eeeeeefeeeeeffee
+eeeeeefeefeeeeee
+eeeeffeeefeefeee
+eeeeeefeeeeeefee
+eeefeeeefeeeeeee
+efeeeefeeefeeefe
+eefeeeeefeeeeefe
+eeeeeeeeeeeeeeff
+efeeeefeeeeeeeee
+= fill_1
+ffeeyfeeeeeeeeee
+ffeeeyeeeeeeeeee
+eefeeeyeeeeefeee
+eeeeeeyeeeefeeee
+feeeeeeyeeeffefe
+eeeeeeeyeeffeeee
+eeeeefeeefeefeee
+eeeeeeeeeeeeeeee
+eeeeeefeekyykeee
+eefeeeeekxwwxkee
+eefeeeeekwyywkff
+eeeeeeeekwyywkee
+eeeeeeeekxwwxkfe
+eeeefeeeekyykeee
+feeeeeeeeeefefee
+eeeeeefeeeeeeeee

@@ -11,6 +11,7 @@ LevelData(
     id: 9,
     name: "Fake Flag Ridge",
     mood: Ridge,
+    biome: Rocky,
     music: Hollow,
     tiles_ascii: r#"
 #..............................................................................................#

@@ -1,0 +1,81 @@
+// Rocky biome ground (M8, stages 7 to 9), drawn for Lynxwolf (original). Cobbles laid out
+// by a small script once, then kept as data. Same top and fill rule as tiles.pix.
+k #1a1b20
+e #30323a
+f #383a43
+s #4a4d56
+t #60646e
+u #747883
+m #3b4a44
+n #5a6e60
+w #5e4630
+x #7d6143
+y #3e2e20
+= top_0
+tnuuuuunuttnuutu
+ttttttkttttttktt
+sssssskttttttkss
+sssssskttttttkss
+kkkkkkkkkkkkkkkk
+ttttkttttktttttt
+ssssksssskssssss
+ssssksssskssssss
+kkkkkkkkkkkkkkkk
+tktttttkttttttkt
+skssssskssssssks
+skssssskssssssks
+kkkkkkkkkkkkkkkk
+tttkttttttkeeeee
+tttksssssskeeeee
+kkkkkkkkkkkkkkkk
+= top_1
+nutuuuunuuunnuuu
+tktttttkttttkttt
+skssssskssssksss
+skssssskssssksss
+kkkkkkkkkkkkkkkk
+ttkttttttktttttt
+ssksssssskssssss
+ssksssssskssssss
+kkkkkkkkkkkkkkkk
+tkttttkttttttktt
+sksssskttttttkss
+sksssskttttttkss
+kkkkkkkkkkkkkkkk
+eeeeektttttktttt
+eeeeekssssskssss
+kkkkkkkkkkkkkkkk
+= fill_0
+ksssssksssssskss
+keeeeekeeeeeekee
+keeeeekeeeeeekee
+kkkkkkkkkkkkkkkk
+ssskssssskssssks
+eeekssssskeeeeke
+eeekssssskeeeeke
+kkkkkkkkkkkkkkkk
+ssssksssskssssss
+eeeekeeeekeeeeee
+eeeekeeeekeeeeee
+kkkkkkkkkkkkkkkk
+sssskffffksssskf
+sssskffffkeeeekf
+sssskffffkeeeekf
+kkkkkkkkkkkkkkkk
+= fill_1
+kffffkssssksssss
+kffffkeeeekeeeee
+kffffkeeeekeeeee
+kkkkkkkkkkkkkkkk
+sssssksssskssssk
+eeeeekeeeekeeeek
+eeeeekeeeekeeeek
+kkkkkkkkkkkkkkkk
+skssssskssssskss
+ekeeeeekeeeeekee
+ekeeeeekeeeeekee
+kkkkkkkkkkkkkkkk
+ksssssksssssskss
+keeeeekeeeeeekee
+keeeeekeeeeeekee
+kkkkkkkkkkkkkkkk
