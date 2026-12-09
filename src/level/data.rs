@@ -52,6 +52,21 @@ pub struct LevelData {
     /// The stage's backdrop colors (`crate::art::mood`).
     #[serde(default)]
     pub mood: Mood,
+    /// Which ground tiles the stage is drawn with (`crate::art::terrain`).
+    #[serde(default)]
+    pub biome: Biome,
+}
+
+/// The ground's look. It changes only the tile art: collision and traps are the same.
+#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Biome {
+    /// Mossy forest floor.
+    #[default]
+    Forest,
+    /// Cobbled stone, for the hall, the cave and the ridge.
+    Rocky,
+    /// Fallen logs on packed earth.
+    Logs,
 }
 
 /// A stage's backdrop colors. The ten stages are one night, from dusk to the full moon

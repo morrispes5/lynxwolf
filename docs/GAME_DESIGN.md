@@ -304,7 +304,7 @@ Rule: red is only used for things that can hurt you or lie to you. Amber is only
 - One color mood per stage (`mood` in each level file, colors in `src/art/mood.rs`): the night goes from violet dusk (stage 1) through deep blue, a rising moon, green bog mist, flat grey fog, dark violet, cold teal, the near-black cavern and a clear ridge sky to a full moon (stage 10). Only the sky, the tree rows and the fog change; tiles, traps and actors keep their colors. A unit test keeps danger red and help amber at least 90% as readable as on the original night against every backdrop color, also in a deuteranopia simulation.
 - Ambient life (`src/art/ambient.rs`): pale fireflies by the props, a few falling leaves, low dithered ground mist and birds that sit on rocks and stumps and fly off when the wolf comes near. The mix follows the mood; the same stage always looks the same. It is drawn behind tiles and traps, never collides, and at most 40 sprites are on screen. The mist is dithered so it never reads as a ledge.
 - More prop kinds: pale lanterns and a tent at the stage 6 camp, broken pillars in the stage 7 hall, hanging moss and vines, crystals and bones in the stage 8 cave, a signpost at the start of stage 1.
-- Planned next: the rocky and log biomes ([ROADMAP.md](./ROADMAP.md) section 4).
+- Biomes: stage 3 is drawn on fallen logs and stages 7 to 9 on cobbled stone; the rest keep the mossy forest floor. Fake ground always matches the ground beside it, so the trick still works.
 
 ### Color-blind safety
 - Danger red and lit amber differ strongly in brightness, so they stay apart under red-green color blindness (checked with a deuteranopia simulation: luminance 0.20 against 0.57).

@@ -8,20 +8,43 @@ use bevy::sprite::SpriteImageMode;
 
 use super::Art;
 use crate::config::TILE_SIZE;
-use crate::level::{Ground, Plank};
+use crate::level::data::Biome;
+use crate::level::{ActiveStage, Ground, Plank};
 use crate::physics::{Position, Solid};
 use crate::traps::Trap;
 use crate::traps::behaviors::fake_ground_shade;
 use crate::traps::kinds::{TrapKind, effective_telegraph};
 
 /// Every tile this module draws, for the startup check and the tests.
-pub const KEYS: [&str; 5] = [
-    "tiles/top_0",
-    "tiles/top_1",
-    "tiles/fill_0",
-    "tiles/fill_1",
+pub const KEYS: [&str; 13] = [
+    FOREST[0],
+    FOREST[1],
+    FOREST[2],
+    FOREST[3],
     "tiles/plank",
+    ROCKY[0],
+    ROCKY[1],
+    ROCKY[2],
+    ROCKY[3],
+    LOGS[0],
+    LOGS[1],
+    LOGS[2],
+    LOGS[3],
 ];
+
+/// A biome's ground tiles: two tops (open above) and two fills.
+type Sheet = [&'static str; 4];
+const FOREST: Sheet = ["tiles/top_0", "tiles/top_1", "tiles/fill_0", "tiles/fill_1"];
+const ROCKY: Sheet = ["rocky/top_0", "rocky/top_1", "rocky/fill_0", "rocky/fill_1"];
+const LOGS: Sheet = ["logs/top_0", "logs/top_1", "logs/fill_0", "logs/fill_1"];
+
+fn sheet(biome: Biome) -> Sheet {
+    match biome {
+        Biome::Forest => FOREST,
+        Biome::Rocky => ROCKY,
+        Biome::Logs => LOGS,
+    }
+}
 
 pub fn plugin(app: &mut App) {
     app.add_systems(
@@ -35,17 +58,19 @@ fn cell(center: Vec2) -> IVec2 {
     (center / TILE_SIZE - 0.5).round().as_ivec2()
 }
 
-/// The tile image for `cell`: a top tile when the cell above is open. Variants are
-/// picked by a fixed hash of the cell so the pattern does not visibly repeat but is the
-/// same on every load.
-pub fn tile_key(cell: IVec2, solid: &HashSet<IVec2>) -> &'static str {
+/// The tile image for `cell` in `biome`: a top tile when the cell above is open.
+/// Variants are picked by a fixed hash of the cell so the pattern does not visibly repeat
+/// but is the same on every load. Fake ground goes through here too, so it always looks
+/// like the ground around it.
+pub fn tile_key(cell: IVec2, solid: &HashSet<IVec2>, biome: Biome) -> &'static str {
     let open_above = !solid.contains(&(cell + IVec2::Y));
     let hash = (cell.x.wrapping_mul(73_856_093) ^ cell.y.wrapping_mul(19_349_663)) & 0xff;
+    let [top_0, top_1, fill_0, fill_1] = sheet(biome);
     match (open_above, hash % 3 == 0) {
-        (true, false) => "tiles/top_0",
-        (true, true) => "tiles/top_1",
-        (false, false) => "tiles/fill_0",
-        (false, true) => "tiles/fill_1",
+        (true, false) => top_0,
+        (true, true) => top_1,
+        (false, false) => fill_0,
+        (false, true) => fill_1,
     }
 }
 
@@ -83,6 +108,7 @@ type GroundRun<'a> = (
 fn dress_ground(
     mut commands: Commands,
     art: Res<Art>,
+    stage: Option<Res<ActiveStage>>,
     mut runs: Query<GroundRun<'_>, Without<Trap>>,
     mut traps: Query<(Entity, Ref<Trap>, &mut Sprite)>,
 ) {
@@ -93,6 +119,7 @@ fn dress_ground(
     if !fresh || art.get("tiles/fill_0").is_none() {
         return;
     }
+    let biome = stage.map_or(Biome::Forest, |s| s.biome);
     // Fake ground counts as ground here: it must be drawn exactly like its neighbors.
     let mut solid: HashSet<IVec2> = HashSet::new();
     for (_, pos, s, _, _) in &runs {
@@ -107,6 +134,7 @@ fn dress_ground(
                 center: pos.0,
                 half: s.half,
                 tint: Color::WHITE,
+                biome,
             };
             tiles.attach(&mut commands, entity, &mut sprite, &solid, &art);
         }
@@ -117,6 +145,7 @@ fn dress_ground(
                 center: trap.home,
                 half: trap.size / 2.0,
                 tint: fake_tint(&trap),
+                biome,
             };
             tiles.attach(&mut commands, entity, &mut sprite, &solid, &art);
         }
@@ -128,6 +157,7 @@ struct Tiles {
     center: Vec2,
     half: Vec2,
     tint: Color,
+    biome: Biome,
 }
 
 impl Tiles {
@@ -149,7 +179,7 @@ impl Tiles {
         let first = cell(self.center - Vec2::new(self.half.x - TILE_SIZE / 2.0, 0.0));
         let mut parent = commands.entity(entity);
         for c in run_cells(self.center, self.half) {
-            let Some(image) = art.get(tile_key(c, solid)) else {
+            let Some(image) = art.get(tile_key(c, solid, self.biome)) else {
                 continue;
             };
             let x = (c.x - first.x) as f32 * TILE_SIZE - (self.half.x - TILE_SIZE / 2.0);
@@ -211,9 +241,25 @@ mod tests {
         let solid: HashSet<IVec2> = [IVec2::new(0, 0), IVec2::new(0, 1), IVec2::new(1, 0)]
             .into_iter()
             .collect();
-        assert!(tile_key(IVec2::new(0, 1), &solid).starts_with("tiles/top"));
-        assert!(tile_key(IVec2::new(1, 0), &solid).starts_with("tiles/top"));
-        assert!(tile_key(IVec2::new(0, 0), &solid).starts_with("tiles/fill"));
+        let key = |c: IVec2| tile_key(c, &solid, Biome::Forest);
+        assert!(key(IVec2::new(0, 1)).starts_with("tiles/top"));
+        assert!(key(IVec2::new(1, 0)).starts_with("tiles/top"));
+        assert!(key(IVec2::new(0, 0)).starts_with("tiles/fill"));
+    }
+
+    #[test]
+    fn each_biome_draws_from_its_own_sheet() {
+        let solid: HashSet<IVec2> = [IVec2::ZERO].into_iter().collect();
+        for (biome, prefix) in [
+            (Biome::Forest, "tiles/"),
+            (Biome::Rocky, "rocky/"),
+            (Biome::Logs, "logs/"),
+        ] {
+            for x in 0..8 {
+                let key = tile_key(IVec2::new(x, 0), &solid, biome);
+                assert!(key.starts_with(prefix), "{biome:?}: {key}");
+            }
+        }
     }
 
     #[test]

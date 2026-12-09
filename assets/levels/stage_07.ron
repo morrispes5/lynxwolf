@@ -15,6 +15,7 @@ LevelData(
     id: 7,
     name: "Ghost Hall",
     mood: Hollow,
+    biome: Rocky,
     music: Hollow,
     tiles_ascii: r#"
 #....................................................................................#
