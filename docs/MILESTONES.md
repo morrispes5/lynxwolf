@@ -187,7 +187,7 @@ Tasks:
 - [x] Stage moods: `mood` in level files, ten presets from dusk to full moon (sky, the three tree rows, the fog band; a moon on stages 3 and 10), with a test that danger red and help amber stay at least 90% as readable as on the original night on every mood, also in a deuteranopia simulation (PR #28). Not yet: the light tint on tiles and props, stalactites for `Cavern`, stars for `Ridge`, lantern glows for `LanternCamp`, the `Dawn` win screen
 - [ ] Biomes: `biome` in level files; rocky and log tile sheets (stages 3, 7, 8, 9)
 - [ ] More decor kinds (lantern post, signpost, vines, moss curtain, tent, pillars, crystals, bones for the cave)
-- [ ] Ambient life: fireflies, leaves, mist, birds that fly off; seeded, at most 40 particles on screen
+- [x] Ambient life: fireflies by the props, falling leaves, low dithered mist and birds on rocks and stumps that fly off when the wolf comes near. The mix comes from the stage mood (no leaves or fireflies in the cave or the whiteout), it is seeded by the stage id, drawn behind tiles and traps, and capped at 40 sprites on screen (`src/art/ambient.rs`, PR #30)
 - [x] The rest of the PR #11 art: the calm wolf and sheep portraits on the title, the retry icon on the pause menu's restart row, a checkpoint flag on the stage select cell of each cleared stage. The mute and warning icons stay unused: both are drawn in danger red, which GAME_DESIGN keeps for things that hurt or lie (PR #29)
 - [ ] New frames: wolf die, sheep looking back, sheep laughing
 

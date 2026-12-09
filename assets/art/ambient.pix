@@ -1,0 +1,47 @@
+// Ambient life (M8), drawn by hand as text for Lynxwolf (original). Drawn only: none of
+// it collides or changes play. Pale or muted colors only: red means danger and amber
+// means help (GAME_DESIGN section 11), so nothing here is warm and bright. The mist is
+// dithered (sparse, thinner at the edge) so it reads as haze and never as a ledge to stand on.
+g #e2f2d0
+d #7e9a80
+o #66694a
+b #7c7450
+k #4a5263
+s #6c7586
+m #b8bec8
+= firefly
+.dd.
+dggd
+dggd
+.dd.
+= leaf_0
+oo.
+.ob
+= leaf_1
+.o.
+.bo
+= mist
+....................m...m...m...m...m...m...m...................
+................................................................
+......m...m...m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m...m...m.....
+.......................m...m...m...m...m...m....................
+m...m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m.m...m...
+.....................m...m...m...m...m...m...m..................
+..............m...m...m.m.m.m.m.m.m.m.m.m.m...m...m.............
+................................................................
+= bird_perch
+....kk
+...kks
+.kkkk.
+kkkk..
+..k...
+= bird_fly_0
+k.....k
+.k...k.
+..kkk..
+...k...
+= bird_fly_1
+.......
+..kkk..
+.k.k.k.
+k..k..k

@@ -7,6 +7,8 @@
 //! forest behind the level.
 
 mod actors;
+pub mod ambient;
+mod ambient_draw;
 mod backdrop;
 mod decor;
 mod effects;
@@ -23,7 +25,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 10] = [
+const SHEETS: [(&str, &str); 11] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -46,6 +48,7 @@ const SHEETS: [(&str, &str); 10] = [
     ("traps", include_str!("../../assets/art/traps.pix")),
     ("logo", include_str!("../../assets/art/logo.pix")),
     ("decor", include_str!("../../assets/art/decor.pix")),
+    ("ambient", include_str!("../../assets/art/ambient.pix")),
 ];
 
 /// Every sprite some system asks for by name.
@@ -56,6 +59,7 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(traps::KEYS)
         .chain(effects::keys())
         .chain(decor::KEYS)
+        .chain(ambient_draw::KEYS)
         .chain([
             LOGO,
             "portraits/wolf_clear",
@@ -108,6 +112,7 @@ impl Plugin for ArtPlugin {
                 traps::plugin,
                 backdrop::plugin,
                 decor::plugin,
+                ambient_draw::plugin,
             ));
     }
 }

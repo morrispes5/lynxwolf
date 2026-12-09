@@ -29,6 +29,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   out by small scripts once, then kept and edited as data.
 - Scenery props (grass, fern, rock, mushrooms, stump, owl): `assets/art/decor.pix`, drawn as
   text for Lynxwolf (original, PR #19).
+- Ambient life (firefly, leaves, mist, birds): `assets/art/ambient.pix`, drawn as text for
+  Lynxwolf (original, M8). The mist's dither was laid out by a small script once.
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers
   written for Lynxwolf (original).
