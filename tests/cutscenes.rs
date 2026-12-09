@@ -58,6 +58,14 @@ fn every_scene_file_parses() {
     );
 }
 
+/// The scene template in the "Add a stage" guide (docs/LEVELS.md) parses as it is.
+#[test]
+fn the_cutscene_template_parses() {
+    let text = include_str!("../docs/cutscene_template.ron");
+    lynxwolf::cutscene::parse_scene(text)
+        .unwrap_or_else(|err| panic!("docs/cutscene_template.ron: {err}"));
+}
+
 fn put(app: &mut App, at: (usize, usize)) {
     let spot = standing_in(app, at);
     teleport_wolf(app, spot);
@@ -154,15 +162,21 @@ fn state(app: &App) -> GameState {
     *app.world().resource::<State<GameState>>().get()
 }
 
-/// Stage 10, cleared, with the pages of `found` in the save.
+/// Id of the last stage, the one whose clear wins the game.
+fn last() -> u32 {
+    LevelLibrary::load().last_stage_id()
+}
+
+/// The last stage, cleared, with the pages of `found` in the save.
 fn clear_last_stage(found: impl IntoIterator<Item = u32>) -> App {
-    let mut app = app_with("stage_10.ron");
+    let last = last();
+    let mut app = app_with(&format!("stage_{last:02}.ron"));
     app.world_mut()
         .resource_mut::<Progress>()
         .secrets
         .extend(found);
     app.world_mut().write_message(StageCleared {
-        stage: 10,
+        stage: last,
         counted: true,
         how: CatchMethod::Cornered,
     });
@@ -174,17 +188,22 @@ fn clear_last_stage(found: impl IntoIterator<Item = u32>) -> App {
 #[test]
 fn every_stage_has_a_page() {
     let library = LevelLibrary::load();
-    assert_eq!(library.secret_stage_ids(), (1..=10).collect::<Vec<_>>());
+    let stages: Vec<u32> = library.stages().iter().map(|s| s.id).collect();
+    assert_eq!(
+        library.secret_stage_ids(),
+        stages,
+        "every stage hides a page"
+    );
     let mut progress = Progress::default();
-    progress.secrets.extend(1..=9);
+    progress.secrets.extend(1..last());
     assert!(!every_page_found(&library, &progress), "one page short");
-    progress.secrets.insert(10);
+    progress.secrets.insert(last());
     assert!(every_page_found(&library, &progress));
 }
 
 #[test]
 fn all_ten_pages_play_the_dinner_before_the_win_screen() {
-    let mut app = clear_last_stage(1..=10);
+    let mut app = clear_last_stage(1..=last());
     assert_eq!(state(&app), GameState::Playing, "not won yet");
     let phase = *app.world().resource::<State<PlayPhase>>().get();
     assert_eq!(phase, PlayPhase::Cutscene, "the dinner plays");
@@ -200,7 +219,7 @@ fn all_ten_pages_play_the_dinner_before_the_win_screen() {
 
 #[test]
 fn the_dinner_also_ends_by_itself() {
-    let mut app = clear_last_stage(1..=10);
+    let mut app = clear_last_stage(1..=last());
     // The script is under 15 s; game time is stopped but the scene runs on real time.
     for _ in 0..20 {
         if state(&app) == GameState::Won {
@@ -213,7 +232,7 @@ fn the_dinner_also_ends_by_itself() {
 
 #[test]
 fn a_page_short_goes_straight_to_the_win_screen() {
-    let app = clear_last_stage(1..=9);
+    let app = clear_last_stage(1..last());
     assert_eq!(state(&app), GameState::Won);
     assert!(!app.world().resource::<EpiloguePlaying>().0);
 }

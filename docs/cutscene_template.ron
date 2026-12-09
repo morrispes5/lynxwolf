@@ -1,0 +1,9 @@
+// Template for a stage's secret scene (docs/LEVELS.md, "Add a stage"). Copy it to
+// assets/cutscenes/stage_NN.ron. Steps: Say, Show, Pan, Wait (src/cutscene/data.rs).
+// At most 15 s in all, each step at least 0.3 s, and only glyphs the font has.
+Scene(steps: [
+    Say(who: Flock, text: "WHO LET HIM IN HERE?", secs: 2.5),
+    Show(art: "scrapbook/page_01", secs: 2.5),
+    Say(who: Owl, text: "HOO. ANOTHER PAGE FOR THE BOOK.", secs: 2.5),
+    Say(who: Wolf, text: "HOW MANY PAGES ARE THERE?", secs: 2.0),
+])

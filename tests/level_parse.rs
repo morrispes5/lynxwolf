@@ -74,6 +74,23 @@ fn levels_md_example_is_valid() {
 }
 
 /// The second half of the game, deeper in the forest, has its own slower theme.
+/// The template in the "Add a stage" guide (docs/LEVELS.md) passes every check as it is.
+#[test]
+fn the_stage_template_is_valid() {
+    let text = include_str!("../docs/stage_template.ron");
+    parse_level(text).unwrap_or_else(|err| panic!("docs/stage_template.ron: {err}"));
+}
+
+/// The leaderboard takes scores for exactly the stages the game has. A new stage file needs
+/// `STAGE_COUNT` raised in `api/src/rules.rs` (docs/LEVELS.md, "Add a stage").
+#[test]
+fn the_leaderboard_knows_every_stage() {
+    let library = LevelLibrary::load();
+    let ids: Vec<u32> = library.stages().iter().map(|s| s.id).collect();
+    let count = lynxwolf_api::rules::STAGE_COUNT;
+    assert_eq!(ids, (1..=count).collect::<Vec<_>>(), "raise STAGE_COUNT");
+}
+
 #[test]
 fn stages_six_to_ten_play_the_hollow_theme() {
     use lynxwolf::level::data::Music;
@@ -121,7 +138,10 @@ fn each_stage_has_its_own_mood_from_dusk_to_the_full_moon() {
     for (file, text) in LEVEL_FILES.iter().filter(|(n, _)| n.starts_with("stage_")) {
         let level = parse_level(text).unwrap_or_else(|err| panic!("{file}: {err}"));
         let id = level.data.id as usize;
-        assert_eq!(Some(&level.data.mood), expected.get(id - 1), "{file}");
+        // Stages added after the night (docs/LEVELS.md, "Add a stage") pick any mood.
+        if let Some(mood) = expected.get(id - 1) {
+            assert_eq!(&level.data.mood, mood, "{file}");
+        }
     }
 }
 

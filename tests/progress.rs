@@ -173,17 +173,19 @@ fn sandbox_deaths_stay_out_of_the_save() {
 }
 
 #[test]
-fn there_are_ten_stages() {
+fn there_are_at_least_ten_stages() {
     let app = app_with("stage_01.ron");
     let library = app.world().resource::<LevelLibrary>();
     let ids: Vec<u32> = library.stages().iter().map(|s| s.id).collect();
-    assert_eq!(ids, (1..=10).collect::<Vec<_>>());
+    // Later stages may follow (docs/LEVELS.md, "Add a stage"); the first ten stay.
+    assert!(ids.starts_with(&(1..=10).collect::<Vec<_>>()), "{ids:?}");
 }
 
 #[test]
 fn clearing_every_stage_in_order_wins_the_game() {
     let mut app = app_with("stage_01.ron");
-    for expected in 1..=10 {
+    let last = app.world().resource::<LevelLibrary>().last_stage_id();
+    for expected in 1..=last {
         let stage = app.world().resource::<ActiveStage>().id;
         assert_eq!(stage, expected, "stages play in order");
         app.world_mut().write_message(StageCleared {
