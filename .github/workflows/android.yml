@@ -1,7 +1,7 @@
 name: Android
 
 # Builds the Android app (android/, M7 owner decision 9 Dec 2026) and puts it on the
-# "android-latest" pre-release. It is signed with the project key from the
+# "android-latest" pre-release (from main) or "android-preview" (from other branches). It is signed with the project key from the
 # ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets when the owner has set them,
 # so an update installs over the last one. Without them, with a key made for this run only:
 # then a player must uninstall the old app first (docs/DEPLOYMENT.md, "Android app").
@@ -24,8 +24,9 @@ permissions:
   # To start CI again on main, which puts the new APK on the site.
   actions: write
 
+# One run at a time per release tag: main has its own; branches share android-preview.
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.ref == 'refs/heads/main' && 'main' || 'preview' }}
   cancel-in-progress: true
 
 env:
@@ -76,18 +77,21 @@ jobs:
           cargo apk build --release
           ls -la target/release/apk
           echo "APK $(wc -c < target/release/apk/lynxwolf.apk) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Publish to the android-latest pre-release
+      # main publishes the APK the site serves (android-latest); other branches publish to
+      # android-preview, so an unmerged build never reaches production.
+      - name: Publish the APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then tag=android-latest; else tag=android-preview; fi
           notes="Built from ${GITHUB_SHA} (${GITHUB_REF_NAME}) by run ${GITHUB_RUN_ID}."
-          if ! gh release view android-latest >/dev/null 2>&1; then
-            gh release create android-latest --prerelease --target "$GITHUB_SHA" \
-              --title "Android app (latest build)" --notes "$notes"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
+              --title "Android app ($tag)" --notes "$notes"
           else
-            gh release edit android-latest --notes "$notes"
+            gh release edit "$tag" --notes "$notes"
           fi
-          gh release upload android-latest android/target/release/apk/lynxwolf.apk --clobber
+          gh release upload "$tag" android/target/release/apk/lynxwolf.apk --clobber
       # The site serves the APK (ci.yml, "Add the Android app"); redeploy it so phones get
       # this build, not the one before.
       - name: Redeploy the site
