@@ -4,3 +4,7 @@
 # Native save file (the web build uses localStorage).
 /lynxwolf.save.json
 /lynxwolf.save.json.tmp
+# The Android app's own build folder, and signing keys (never in the repo).
+/android/target
+*.keystore
+*.jks

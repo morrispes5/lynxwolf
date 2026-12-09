@@ -91,6 +91,27 @@ jobs:
         with:
           name: web-dist
           path: dist
+      # Phones download the Android app from the site itself (M7, 9 Dec 2026): the APK
+      # from the android-latest pre-release (.github/workflows/android.yml). Pages
+      # takes files up to 25 MiB. Without a release yet, the site goes up without it.
+      - name: Add the Android app
+        if: env.HAS_CF_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Production gets main's build only; previews get the branch build if there is one.
+          TAG: ${{ (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') && 'android-latest' || 'android-preview' }}
+        run: |
+          if gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern lynxwolf.apk --dir dist \
+            || { [ "$TAG" != android-latest ] && gh release download android-latest --repo "$GITHUB_REPOSITORY" --pattern lynxwolf.apk --dir dist; }; then
+            size=$(wc -c < dist/lynxwolf.apk)
+            echo "lynxwolf.apk $size bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$size" -gt 26000000 ]; then
+              echo "::error::lynxwolf.apk is over the Pages limit of 25 MiB"
+              exit 1
+            fi
+          else
+            echo "::notice::No Android release yet; deploying without lynxwolf.apk."
+          fi
       # Creates the Pages project on the first deploy so nobody has to click it in the
       # dashboard. Fails harmlessly once the project exists.
       - name: Create Pages project if missing

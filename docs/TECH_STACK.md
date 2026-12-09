@@ -102,6 +102,8 @@ bevy = { version = "=0.20.1", default-features = false, features = [
 bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
 ```
 
+Android app (M7, 9 December 2026): cargo-apk 0.10.0, Android targets `aarch64-linux-android` and `armv7-linux-androideabi`, min SDK 26 (AAudio), target SDK 34; `bevy_audio` and `wav` are on for Android only.
+
 Pinned tools (as resolved on 6 December 2026): Trunk 0.22.2, `wasm-bindgen` 0.2.130 (Trunk picks the CLI from `Cargo.lock`), `wasm-opt` version_131.
 
 Add features only when a milestone needs them: `png` (art, M4; not needed in the end: art is text decoded in code), `bevy_audio` + `vorbis` (sound, M4; not needed: sounds are generated and played through the `web-sys` WebAudio features, and the native build is silent so CI needs no ALSA), `gamepad` + `bevy_gilrs` (gamepad support). `serde`, `ron` came in with M2 (levels); `serde_json` and the `web-sys` `Window` + `Storage` features with M3 (save). Re-measure the bundle after each one.

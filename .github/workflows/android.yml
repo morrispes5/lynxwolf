@@ -1,0 +1,101 @@
+name: Android
+
+# Builds the Android app (android/, M7 owner decision 9 Dec 2026) and puts it on the
+# "android-latest" pre-release (from main) or "android-preview" (from other branches). It is signed with the project key from the
+# ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets when the owner has set them,
+# so an update installs over the last one. Without them, with a key made for this run only:
+# then a player must uninstall the old app first (docs/DEPLOYMENT.md, "Android app").
+on:
+  push:
+    branches: [main, "ccr-*"]
+    paths:
+      - "src/**"
+      - "assets/**"
+      - "android/**"
+      - "api/src/**"
+      - "build.rs"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  # To start CI again on main, which puts the new APK on the site.
+  actions: write
+
+# One run at a time per release tag: main has its own; branches share android-preview.
+concurrency:
+  group: android-${{ github.ref == 'refs/heads/main' && 'main' || 'preview' }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Keep in sync with docs/TECH_STACK.md.
+  CARGO_APK_VERSION: 0.10.0
+
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain and Android targets
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-linux-android armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: android -> target
+          key: android
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --version "$CARGO_APK_VERSION" --locked
+      - name: Format
+        working-directory: android
+        run: cargo fmt -- --check
+      # The runner image has the Android SDK, build tools and NDK.
+      - name: Build
+        working-directory: android
+        env:
+          LYNXWOLF_API_URL: ${{ vars.LYNXWOLF_API_URL }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          export CARGO_APK_RELEASE_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$CARGO_APK_RELEASE_KEYSTORE"
+            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
+            echo "Signed with the project key" >> "$GITHUB_STEP_SUMMARY"
+          else
+            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="run-only-$GITHUB_RUN_ID"
+            keytool -genkeypair -keystore "$CARGO_APK_RELEASE_KEYSTORE" \
+              -storepass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" -keypass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" \
+              -alias run -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lynxwolf CI"
+            echo "Signed with a key for this run only: uninstall the old app before installing" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cargo apk build --release
+          ls -la target/release/apk
+          echo "APK $(wc -c < target/release/apk/lynxwolf.apk) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+      # main publishes the APK the site serves (android-latest); other branches publish to
+      # android-preview, so an unmerged build never reaches production.
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then tag=android-latest; else tag=android-preview; fi
+          notes="Built from ${GITHUB_SHA} (${GITHUB_REF_NAME}) by run ${GITHUB_RUN_ID}."
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
+              --title "Android app ($tag)" --notes "$notes"
+          else
+            gh release edit "$tag" --notes "$notes"
+          fi
+          gh release upload "$tag" android/target/release/apk/lynxwolf.apk --clobber
+      # The site serves the APK (ci.yml, "Add the Android app"); redeploy it so phones get
+      # this build, not the one before.
+      - name: Redeploy the site
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main
