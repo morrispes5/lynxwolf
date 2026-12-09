@@ -7,6 +7,12 @@
 //   left edge, or let go of right, and you come down on the lip. One more waits at col 40.
 // - Bale-to-wall distance (3 tiles) and plateau height were tuned with a headless sweep
 //   of take-off points; tests/routes.rs keeps the holding-right route working.
+// - Second route (M11): from the first plateau, two planks (row 9) cross the bog, and a
+//   full jump from the second one lands on the next plateau past its lip spike, without
+//   the second bale.
+// - Secret: bounce on the first bale and steer left instead of right; the ledge over the
+//   spawn (row 10) leads through a secret wall into the flock's mud spa.
+// - Alternate catch: the bell at col 52. Ring it and the sheep walks back to it.
 // - The pit between the plateaus (cols 21-23) is the mud. Mud slowing the sheep is not in
 //   the game yet; the sheep is a plain Runner that stops at the far wall.
 //
@@ -22,11 +28,11 @@ LevelData(
 #................................................................#
 #................................................................#
 #................................................................#
-#................................................................#
-#................................................................#
-#................................................................#
-#................................................................#
-#................................................................#
+####.............................................................#
+#..%.............................................................#
+#..%.............................................................#
+#..%..................====..=====................................#
+####===..........................................................#
 #.........###########..............##########....................#
 #.........###########..............##########....................#
 #.........###########..............##########....................#
@@ -69,5 +75,13 @@ LevelData(
         (kind: Reeds, at: (56, 14)),
         (kind: Flowers, at: (15, 10)),
         (kind: Reeds, at: (61, 14)),
+        // The mud spa, in the nook over the first bale.
+        (kind: Reeds, at: (1, 9)),
     ],
+    objects: [
+        (kind: Bell, at: (52, 14)),
+    ],
+    catches: [Lured],
+    // The fourth scrapbook page: the mud spa, reached by a perfect bounce.
+    secret: Some((at: (2, 9), scene: "stage_04")),
 )

@@ -1,0 +1,9 @@
+// Stage 3 secret (ROADMAP 7): the den under the bridge, where the decoys are made.
+Scene(steps: [
+    Say(who: Sheep, text: "CAREFUL! THE GLUE IS STILL WET.", secs: 2.5),
+    Show(art: "scrapbook/page_03", secs: 2.5),
+    Say(who: Sheep, text: "WOOD FACE, REAL WOOL. HE NEVER CHECKS.", secs: 3.0),
+    Say(who: Wolf, text: "I ALWAYS CHECK.", secs: 1.5),
+    Pan(to: (60, 10), secs: 1.5),
+    Say(who: Sheep, text: "SURE YOU DO.", secs: 1.5),
+])

@@ -1,0 +1,8 @@
+// Stage 5 secret (ROADMAP 7): the costume rack, hidden in a room above the fog.
+Scene(steps: [
+    Say(who: Sheep, text: "HEY! NO PEEKING AT THE COSTUMES.", secs: 2.5),
+    Show(art: "scrapbook/page_05", secs: 2.5),
+    Say(who: Sheep, text: "ONE WOLF SUIT, TWO SHEEP SUITS, ONE SPARE.", secs: 3.0),
+    Say(who: Wolf, text: "WHO WEARS THE SHEEP SUIT?", secs: 2.0),
+    Say(who: Sheep, text: "...THE WOLF IN THE FOG. OBVIOUSLY.", secs: 2.5),
+])

@@ -1,0 +1,8 @@
+// Stage 4 secret (ROADMAP 7): the flock's mud spa, up where only a good bounce goes.
+Scene(steps: [
+    Say(who: Flock, text: "SHH. THIS IS A QUIET SPA.", secs: 2.5),
+    Show(art: "scrapbook/page_04", secs: 2.5),
+    Say(who: Sheep, text: "MUD IS GOOD FOR THE WOOL. AND THE NERVES.", secs: 3.0),
+    Say(who: Wolf, text: "YOU HAVE NERVES?", secs: 1.5),
+    Say(who: Flock, text: "NOT ANY MORE. TOWEL?", secs: 2.0),
+])

@@ -116,6 +116,17 @@ W.................................................................
 
 Notes: `fake_ground` tiles are marked `X`. Real ground is `#`. A crate (`o`) drops only when the wolf passes under it.
 
+**M11 second route, secret and alternate catch.** The grid moved up four rows (the sky above was empty) to make room for a cave row under the bridge, four tiles tall. The first fake patch (cols 8-9) now drops the wolf into the cave alive. The other three drop onto red spikes on the cave floor, so the bridge is still a trap; inside the cave the same spikes are hops. Stairs at cols 28-31 climb up through the planks at cols 29-31, just before the checkpoint. The cave's left end (col 5) is a secret wall; behind it is the den where the flock builds its decoys (scene `stage_03`). The alternate catch is a lever at col 64 and a cage under a shelf at the far wall, where the scared sheep waits (`Caged`). `tests/second_routes.rs` checks the soft first patch, the deadly others, the cave run, the den and the cage.
+
+```
+#.W.............................C........##########..C......
+########XX##XX##XX##XX#######===##########################
+#....%..........................#########################
+#....%......^^..^^..^^........###########################
+#....%.......................############################
+#....%......................#############################
+```
+
 ---
 
 ## Stage 4: Swamp Bale
@@ -136,6 +147,8 @@ W.......................................................
 ```
 
 Notes: the bale (`b`) launches the wolf at 1.4× jump velocity, and the spike is directly above the landing. Solution: short-hop after the bounce to clear it.
+
+**M11 second route, secret and alternate catch.** From the first plateau, two planks (row 9, cols 22-25 and 28-32) cross the bog; a full jump off the second lands on the next plateau past its lip spike, without the second bale. The secret is for a "perfect bounce": hop onto the first bale and steer left, and the wolf lands on a ledge over the spawn (row 10, cols 4-6); the nook's right face is a secret wall, and the flock's mud spa is inside (scene `stage_04`). The bell at col 52 is the alternate catch (`Lured`). `tests/second_routes.rs` plays all three.
 
 ---
 
@@ -158,6 +171,8 @@ W......................................................~~~~~~~
 
 Notes: `~` is the fog zone (fog inverter area). The `troll_platform` path is the `=` row. Stomping from above kills the disguised wolf and clears the stage.
 
+
+**M11 second route, secret and alternate catch.** The long way: planks one row up (row 13) cross both pits, for anyone who would rather not ride the logs; the first fog still flips you at the second pit's edge. The second fog is now three tiles tall instead of four, so the plank at cols 75-77 stays out of it. From that plank, a hop up-left reaches a room over the fog. Its right face is a secret wall, and the flock's costume rack is inside (scene `stage_05`). Alternate catch: a crate hangs on a rope from the shelf right over the disguise. Jump from the plank into the rope and the crate lands on it (`Crushed`). `tests/second_routes.rs` plays all three.
 ---
 
 ## Stage 6: Lantern Row
