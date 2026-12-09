@@ -245,13 +245,14 @@ Short and funny, one line max. Pick at random per death:
 | Stage name | Top-center, shown for 2 s at stage start | |
 | Pause button | Top-right | Touch and mouse |
 | End-of-stage panel | Center | Deaths this stage, total deaths, next button |
+| Hint line (M9) | Top-center, under the stage name, for 4 s | After the same trap kills the wolf 3 times (and on every 3rd death after), one line on what to watch for. HINTS in Settings turns it off. |
 
 Menu screens: Title (Play, Stages, Settings), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Quit to title), Settings (volume, touch-controls size).
 
 What M4 builds:
 - Title: the wolf-head logo, Play (starts the first open stage not yet cleared), Stages, Settings.
 - Pause: Esc during a stage. Resume, Restart stage, Settings, Quit to title. Esc again resumes. Game time stops, so timed traps and the clear countdown wait too.
-- Settings: volume (0 to 10, 0 is mute), screen shake on/off, and the keys for left, right, and jump. Saved at once. No touch-controls size yet, because touch controls are not built.
+- Settings: volume (0 to 10, 0 is mute), screen shake on/off, and the keys for left, right, and jump. Saved at once. No touch-controls size yet, because touch controls are not built. (M7 added music volume and the touch-control rows; M9 added HINTS, on by default.)
 - The HUD shows "ESC: PAUSE" top-right instead of a pause icon until touch controls exist.
 
 What M5 adds (leaderboard):

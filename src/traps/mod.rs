@@ -5,6 +5,7 @@ pub mod behaviors;
 pub mod classic;
 pub mod cycles;
 pub mod droppers;
+pub mod hints;
 pub mod kinds;
 pub mod lures;
 pub mod mech;

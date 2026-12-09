@@ -210,3 +210,25 @@ fn touch_settings_round_trip() {
     let back = decode(&encode(&data).unwrap()).unwrap();
     assert_eq!(back.settings.touch, settings.touch);
 }
+
+/// Version 6 added the hints switch; an older save gets hints on.
+#[test]
+fn a_v5_save_gets_hints_on() {
+    let v5 = r#"{"version":5,"unlocked_stage":2,"settings":{"volume":4,"shake":false}}"#;
+    let data = decode(v5).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    assert!(data.settings.hints);
+    assert!(!data.settings.shake);
+
+    let off = Settings {
+        hints: false,
+        ..Settings::default()
+    };
+    let saved = to_save(
+        &Progress::default(),
+        &DeathCounter::default(),
+        &off,
+        &Records::default(),
+    );
+    assert!(!decode(&encode(&saved).unwrap()).unwrap().settings.hints);
+}
