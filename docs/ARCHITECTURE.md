@@ -395,11 +395,13 @@ The validator grows with them:
 - `src/art/ambient.rs` (built, M8): the seeded plan and motion as pure functions, with a hard cap of 40 on screen; `ambient_draw.rs` spawns the sprites on stage load and moves them in `PostUpdate`.
 - `src/art/mood_extras.rs` (built, M8): the extras on top of a mood as pure data: the light tint on tiles and props, the `Ridge` star field, the cave flag for `Cavern` (drawn by `forest.rs`), and the `Dawn` image behind the win screen.
 - `src/ui/sign_view.rs` (built, M9): the bubble over the sign the wolf is near, with the words for the current device. Its `spawn_panel` draws every bubble: the hint line (`hint_view.rs`), the sheep's taunts and the joke lines (`joke_view.rs`), and later the cutscenes.
-- Medal icons on the stage select.
+- Medal icons on the stage select (`src/ui/medals.rs`, art in `assets/art/medals.pix`): a row of 9x9 icons at the bottom of each open cell, faint until earned.
 
-**Save (M10).** Version 5 (M7) added `settings.touch`, version 6 (M9) `settings.hints`, version 7 `settings.skin`. Version 8 adds:
-- `secrets` (stage ids);
-- `catches` (stage id to the methods used). Migration stays one step at a time, as in section 9.
+**Save (M10, built).** Version 5 (M7) added `settings.touch`, version 6 (M9) `settings.hints`, version 7 `settings.skin`. Version 8 adds:
+- `secrets` (stage ids), from `SecretFound`;
+- `catches` (stage id to the methods used), from `StageCleared::how`.
+
+Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with both empty. Medals (`src/ui/medals.rs`) are computed from `Progress`, `Records` (a best run with no deaths) and the level's `secret` and `catch_methods()`; nothing about medals is stored on its own.
 
 **Tests.**
 - Touch: headless tests inject `TouchInput` events.

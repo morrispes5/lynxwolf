@@ -265,3 +265,46 @@ fn a_v6_save_keeps_the_grey_wolf_and_unknown_coats_read_as_grey() {
         WolfSkin::Dune
     );
 }
+
+#[test]
+fn a_v7_save_starts_with_no_medals_and_medals_round_trip() {
+    use crate::sheep::CatchMethod;
+    let v7 = r#"{"version":7,"unlocked_stage":5,"cleared":[1,2,3,4]}"#;
+    let data = decode(v7).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    assert!(data.secrets.is_empty());
+    assert!(data.catches.is_empty());
+    assert_eq!(data.cleared, [1, 2, 3, 4]);
+
+    let mut progress = Progress::default();
+    progress.secrets.extend([0, 3]);
+    progress
+        .catches
+        .entry(2)
+        .or_default()
+        .extend([CatchMethod::Caged, CatchMethod::Cornered]);
+    progress
+        .catches
+        .entry(0)
+        .or_default()
+        .insert(CatchMethod::Lured);
+    let saved = to_save(
+        &progress,
+        &DeathCounter::default(),
+        &Settings::default(),
+        &Records::default(),
+    );
+    let text = encode(&saved).unwrap();
+    assert!(
+        text.contains(r#""catches":{"0":["Lured"],"2":["Cornered","Caged"]}"#),
+        "{text}"
+    );
+    let (back, _, _, _) = from_save(decode(&text).unwrap());
+    assert_eq!(
+        back.secrets.iter().copied().collect::<Vec<_>>(),
+        [3],
+        "dev levels dropped"
+    );
+    assert_eq!(back.catches.len(), 1);
+    assert_eq!(back.catches[&2].len(), 2);
+}

@@ -9,11 +9,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::cutscene::SecretFound;
 use crate::death::DeathCounter;
 use crate::level::LevelLibrary;
 use crate::run::Records;
 use crate::settings::Settings;
-use crate::sheep::StageCleared;
+use crate::sheep::{CatchMethod, StageCleared};
 
 mod flush;
 mod store;
@@ -26,8 +27,9 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// Current save format version. Bump it and add a step to [`migrate`] when the format
 /// changes. Version 2 added [`Settings`]; version 3 added [`Records`] (best runs and the
 /// leaderboard nickname); version 4 added the music volume; version 5 added the touch
-/// controls' settings; version 6 added the hints switch; version 7 added the wolf's coat.
-pub const SAVE_VERSION: u32 = 7;
+/// controls' settings; version 6 added the hints switch; version 7 added the wolf's coat;
+/// version 8 added the found secrets and the ways each stage was cleared (medals).
+pub const SAVE_VERSION: u32 = 8;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -44,6 +46,10 @@ pub struct SaveData {
     pub cleared: Vec<u32>,
     pub settings: Settings,
     pub records: Records,
+    /// Stage ids whose secret page was found.
+    pub secrets: Vec<u32>,
+    /// The ways each stage has been cleared, by stage id.
+    pub catches: BTreeMap<u32, Vec<CatchMethod>>,
 }
 
 impl Default for SaveData {
@@ -56,6 +62,8 @@ impl Default for SaveData {
             cleared: Vec::new(),
             settings: Settings::default(),
             records: Records::default(),
+            secrets: Vec::new(),
+            catches: BTreeMap::new(),
         }
     }
 }
@@ -96,6 +104,9 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             5 => SaveData { version: 6, ..data },
             // v6 had no coat; the grey wolf was filled in by `#[serde(default)]`.
             6 => SaveData { version: 7, ..data },
+            // v7 had no medals. No secret was found before v8, and the ways old clears
+            // used were not kept, so both start empty; a stage's next clear adds its way.
+            7 => SaveData { version: 8, ..data },
             v => return Err(SaveError::Version(v)),
         };
     }
@@ -111,6 +122,10 @@ pub struct Progress {
     /// Highest stage id the player may start. Stage 1 is always open.
     pub unlocked_stage: u32,
     pub cleared: BTreeSet<u32>,
+    /// Stage ids whose secret was found.
+    pub secrets: BTreeSet<u32>,
+    /// The ways each stage has been cleared.
+    pub catches: BTreeMap<u32, BTreeSet<CatchMethod>>,
 }
 
 impl Default for Progress {
@@ -118,6 +133,8 @@ impl Default for Progress {
         Self {
             unlocked_stage: 1,
             cleared: BTreeSet::new(),
+            secrets: BTreeSet::new(),
+            catches: BTreeMap::new(),
         }
     }
 }
@@ -138,6 +155,13 @@ pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings, Records) 
     let progress = Progress {
         unlocked_stage: data.unlocked_stage.max(1),
         cleared: data.cleared.into_iter().filter(|&id| id > 0).collect(),
+        secrets: data.secrets.into_iter().filter(|&id| id > 0).collect(),
+        catches: data
+            .catches
+            .into_iter()
+            .filter(|(id, _)| *id > 0)
+            .map(|(id, ways)| (id, ways.into_iter().collect()))
+            .collect(),
     };
     let counter = DeathCounter {
         per_stage,
@@ -165,6 +189,12 @@ pub fn to_save(
         cleared: progress.cleared.iter().copied().collect(),
         settings: settings.clone(),
         records: records.clone(),
+        secrets: progress.secrets.iter().copied().collect(),
+        catches: progress
+            .catches
+            .iter()
+            .map(|(id, ways)| (*id, ways.iter().copied().collect()))
+            .collect(),
     }
 }
 
@@ -221,7 +251,7 @@ impl Plugin for SavePlugin {
                 retry,
                 dirty: false,
             })
-            .add_systems(Update, record_clear)
+            .add_systems(Update, (record_clear, record_secret))
             .add_systems(Last, flush_save);
     }
 }
@@ -235,6 +265,17 @@ fn record_clear(
     // (Tab, or the next stage loading) must not lose the clear.
     for clear in cleared.read().filter(|c| c.counted) {
         progress.clear(clear.stage, library.last_stage_id());
+        progress
+            .catches
+            .entry(clear.stage)
+            .or_default()
+            .insert(clear.how);
+    }
+}
+
+fn record_secret(mut found: MessageReader<SecretFound>, mut progress: ResMut<Progress>) {
+    for secret in found.read().filter(|s| s.counted) {
+        progress.secrets.insert(secret.stage);
     }
 }
 

@@ -197,3 +197,31 @@ fn clearing_every_stage_in_order_wins_the_game() {
     let state = app.world().resource::<State<GameState>>();
     assert_eq!(*state.get(), GameState::Won);
 }
+
+#[test]
+fn medals_survive_a_reload() {
+    use lynxwolf::cutscene::SecretFound;
+    let mut app = app_with("sandbox.ron");
+    app.world_mut().write_message(StageCleared {
+        stage: 2,
+        counted: true,
+        how: CatchMethod::Caged,
+    });
+    app.world_mut().write_message(SecretFound {
+        stage: 3,
+        counted: true,
+    });
+    // A dev level's secret is not kept.
+    app.world_mut().write_message(SecretFound {
+        stage: 0,
+        counted: false,
+    });
+    tick(&mut app, 2);
+    let text = store_text(&app);
+
+    let mut again = app_with_save("sandbox.ron", Some(text));
+    tick(&mut again, 1);
+    let progress = again.world().resource::<Progress>();
+    assert!(progress.catches[&2].contains(&CatchMethod::Caged));
+    assert_eq!(progress.secrets.iter().copied().collect::<Vec<_>>(), [3]);
+}

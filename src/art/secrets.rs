@@ -10,10 +10,13 @@ use super::actors::dress;
 use super::terrain::TerrainTile;
 use crate::config::TILE_SIZE;
 use crate::cutscene::SecretSpot;
+use crate::cutscene::secret::already_found;
+use crate::level::ActiveStage;
 use crate::level::SecretWall;
 use crate::physics::aabb::Aabb;
 use crate::physics::{Body, Position};
 use crate::player::Player;
+use crate::save::Progress;
 
 /// The crack, drawn over the wall's first tile.
 pub const CRACK: &str = "objects/crack";
@@ -33,10 +36,22 @@ pub(super) fn plugin(app: &mut App) {
     app.add_systems(Update, (crack_walls, fade_walls, dress_pages));
 }
 
-fn dress_pages(art: Res<Art>, mut pages: Query<&mut Sprite, Added<SecretSpot>>) {
+/// A page found on an earlier visit is drawn this see-through.
+pub const FOUND_ALPHA: f32 = 0.35;
+
+fn dress_pages(
+    art: Res<Art>,
+    stage: Option<Res<ActiveStage>>,
+    progress: Option<Res<Progress>>,
+    mut pages: Query<&mut Sprite, Added<SecretSpot>>,
+) {
+    let found = stage.is_some_and(|s| already_found(&s, progress.as_deref()));
     for mut sprite in &mut pages {
         if let Some(image) = art.get(PAGE) {
             dress(&mut sprite, image);
+        }
+        if found {
+            sprite.color.set_alpha(FOUND_ALPHA);
         }
     }
 }

@@ -40,6 +40,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Helpful objects (spring, lever, door, cage, bell, rope, crate) and the secrets (wall crack,
   scrapbook page): `assets/art/objects.pix`, drawn
   as text for Lynxwolf (original, M10).
+- Stage select medals (flag, star, page, paw): `assets/art/medals.pix`, drawn as text for
+  Lynxwolf (original, M10).
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers
   written for Lynxwolf (original).
