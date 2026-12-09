@@ -189,7 +189,7 @@ Tasks:
 - [x] More decor kinds: lantern post (pale lamp), signpost, vines and moss curtain (they hang from a ceiling), a two-tile tent, broken pillars, pale blue crystals and grey bones. Placed on stages 1 (signpost), 6 (camp), 7 (pillars) and 8 (cave). The validator checks a hanging prop for a ceiling and the tent for ground and distance from traps under all its columns (PR #31)
 - [x] Ambient life: fireflies by the props, falling leaves, low dithered mist and birds on rocks and stumps that fly off when the wolf comes near. The mix comes from the stage mood (no leaves or fireflies in the cave or the whiteout), it is seeded by the stage id, drawn behind tiles and traps, and capped at 40 sprites on screen (`src/art/ambient.rs`, PR #30)
 - [x] The rest of the PR #11 art: the calm wolf and sheep portraits on the title, the retry icon on the pause menu's restart row, a checkpoint flag on the stage select cell of each cleared stage. The mute and warning icons stay unused: both are drawn in danger red, which GAME_DESIGN keeps for things that hurt or lie (PR #29)
-- [ ] New frames: wolf die, sheep looking back, sheep laughing
+- [x] New frames: the wolf's die squash (left where it died; the respawn stays instant), the sheep looking back over its shoulder while it flees, and the sheep laughing when the wolf dies near it (the words of the death taunt come in M9) (PR #33)
 
 **Done when:** the owner plays through all ten stages and each one looks different at a glance, and no prop or mood makes a trap harder to read.
 

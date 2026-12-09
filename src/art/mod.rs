@@ -10,11 +10,13 @@ mod actors;
 pub mod ambient;
 mod ambient_draw;
 mod backdrop;
+mod death_fx;
 mod decor;
 mod effects;
 mod forest;
 pub mod mood;
 pub mod pix;
+mod sheep_anim;
 mod terrain;
 mod traps;
 
@@ -60,6 +62,7 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(terrain::KEYS)
         .chain(traps::KEYS)
         .chain(effects::keys())
+        .chain(death_fx::DIE.frames.iter().copied())
         .chain(decor::KEYS)
         .chain(ambient_draw::KEYS)
         .chain([
@@ -115,6 +118,7 @@ impl Plugin for ArtPlugin {
                 backdrop::plugin,
                 decor::plugin,
                 ambient_draw::plugin,
+                death_fx::plugin,
             ));
     }
 }
