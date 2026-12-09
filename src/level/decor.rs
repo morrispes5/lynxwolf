@@ -7,7 +7,8 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
-/// What a prop looks like. Every kind stands on the ground of its tile.
+/// What a prop looks like. Most kinds stand on the ground of their tile; vines and moss
+/// hang from the tile above ([`DecorKind::hangs`]).
 #[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DecorKind {
     Grass,
@@ -17,17 +18,50 @@ pub enum DecorKind {
     Stump,
     /// An owl on a stump that blinks now and then.
     Owl,
+    /// A post with a pale lamp (not amber: amber means help).
+    Lantern,
+    Signpost,
+    /// Hangs from the solid tile above, like [`DecorKind::Moss`].
+    Vines,
+    /// A curtain of moss hanging from a ceiling.
+    Moss,
+    /// Two tiles wide: it needs ground under its neighbours too (see [`DecorKind::reach`]).
+    Tent,
+    /// A broken column, drawn dim so it reads as scenery, not as a ledge.
+    Pillar,
+    /// Pale blue cave crystals.
+    Crystals,
+    /// Old grey bones, for the cave only.
+    Bones,
 }
 
 impl DecorKind {
-    pub const ALL: [DecorKind; 6] = [
+    pub const ALL: [DecorKind; 14] = [
         DecorKind::Grass,
         DecorKind::Fern,
         DecorKind::Rock,
         DecorKind::Mushrooms,
         DecorKind::Stump,
         DecorKind::Owl,
+        DecorKind::Lantern,
+        DecorKind::Signpost,
+        DecorKind::Vines,
+        DecorKind::Moss,
+        DecorKind::Tent,
+        DecorKind::Pillar,
+        DecorKind::Crystals,
+        DecorKind::Bones,
     ];
+
+    /// Whether it hangs from the tile above instead of standing on the tile below.
+    pub fn hangs(self) -> bool {
+        matches!(self, DecorKind::Vines | DecorKind::Moss)
+    }
+
+    /// How many tiles it spills past its own on each side.
+    pub fn reach(self) -> usize {
+        usize::from(self == DecorKind::Tent)
+    }
 }
 
 /// One prop as written in a level file.
@@ -35,10 +69,12 @@ impl DecorKind {
 #[serde(deny_unknown_fields)]
 pub struct DecorDef {
     pub kind: DecorKind,
-    /// The air tile it stands in (column, row from top); the tile below must be ground.
+    /// The air tile it stands in (column, row from top); the tile below must be ground,
+    /// or for a hanging kind, the tile above.
     pub at: (usize, usize),
 }
 
-/// A spawned prop. Its `Transform` is the middle of its feet, on top of the ground.
+/// A spawned prop. Its `Transform` is the middle of its feet, on top of the ground, or for
+/// a hanging kind the middle of its top, under the ceiling.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Decor(pub DecorKind);

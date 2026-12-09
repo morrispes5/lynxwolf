@@ -101,7 +101,8 @@ pub(super) fn spawn_level(
 
     for prop in &level.data.decor {
         let (col, row) = level.from_top(prop.at);
-        let feet = tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0);
+        let edge = if prop.kind.hangs() { 1.0 } else { -1.0 };
+        let feet = tile_center(col, row) + Vec2::new(0.0, edge * TILE_SIZE / 2.0);
         commands.spawn((
             Name::new("Decor"),
             StageEntity,

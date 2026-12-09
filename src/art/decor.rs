@@ -8,7 +8,7 @@ use super::Art;
 use crate::level::decor::{Decor, DecorKind};
 
 /// Every sprite this module asks for.
-pub const KEYS: [&str; 7] = [
+pub const KEYS: [&str; 15] = [
     "decor/grass",
     "decor/fern",
     "decor/rock",
@@ -16,6 +16,14 @@ pub const KEYS: [&str; 7] = [
     "decor/stump",
     OWL_OPEN,
     OWL_SHUT,
+    "decor/lantern",
+    "decor/signpost",
+    "decor/vines",
+    "decor/moss",
+    "decor/tent",
+    "decor/pillar",
+    "decor/crystals",
+    "decor/bones",
 ];
 
 const OWL_OPEN: &str = "decor/owl_0";
@@ -37,6 +45,14 @@ fn sprite_key(kind: DecorKind) -> &'static str {
         DecorKind::Mushrooms => KEYS[3],
         DecorKind::Stump => KEYS[4],
         DecorKind::Owl => OWL_OPEN,
+        DecorKind::Lantern => KEYS[7],
+        DecorKind::Signpost => KEYS[8],
+        DecorKind::Vines => KEYS[9],
+        DecorKind::Moss => KEYS[10],
+        DecorKind::Tent => KEYS[11],
+        DecorKind::Pillar => KEYS[12],
+        DecorKind::Crystals => KEYS[13],
+        DecorKind::Bones => KEYS[14],
     }
 }
 
@@ -49,9 +65,14 @@ fn dress_props(
         let Some(image) = art.get(sprite_key(decor.0)) else {
             continue;
         };
+        let anchor = if decor.0.hangs() {
+            Anchor::TOP_CENTER
+        } else {
+            Anchor::BOTTOM_CENTER
+        };
         commands
             .entity(entity)
-            .insert((Sprite::from_image(image), Anchor::BOTTOM_CENTER));
+            .insert((Sprite::from_image(image), anchor));
     }
 }
 

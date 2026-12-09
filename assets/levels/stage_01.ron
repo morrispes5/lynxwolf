@@ -37,6 +37,7 @@ LevelData(
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
         (kind: Fern, at: (1, 14)),
+        (kind: Signpost, at: (4, 14)),
         (kind: Grass, at: (7, 14)),
         (kind: Rock, at: (16, 14)),
         (kind: Rock, at: (21, 11)),
