@@ -9,6 +9,7 @@ use bevy::sprite::{Anchor, SpriteImageMode};
 
 use super::forest::{LAYERS, layer_pixels, sky_pixels};
 use super::mood::{mood_colors, moon_pixels};
+use super::mood_extras::{STARS_SIZE, extras, star_pixels};
 use super::rgba_image;
 use crate::camera::{CameraFollow, MainCamera};
 use crate::config::VIEW_WIDTH;
@@ -53,6 +54,7 @@ fn dress_sky(
 ) {
     let mood = stage.map_or(Mood::Night, |s| s.mood);
     let colors = mood_colors(mood);
+    let extra = extras(mood);
     for mut sprite in &mut skies {
         let size = bounds.max - bounds.min;
         let rows = size.y.round() as u32;
@@ -83,11 +85,47 @@ fn dress_sky(
                 Transform::from_xyz(0.0, bounds.min.y + moon.height, -9.5),
             ));
         }
+        if extra.stars {
+            let follow = 0.95;
+            let width = VIEW_WIDTH + (1.0 - follow) * (level_w - VIEW_WIDTH).max(0.0);
+            commands.spawn((
+                Name::new("Stars"),
+                StageEntity,
+                Parallax {
+                    follow,
+                    drift: 0.0,
+                    tile_w: STARS_SIZE.x as f32,
+                    offset: 0.0,
+                },
+                Sprite {
+                    image: images.add(rgba_image(STARS_SIZE.x, STARS_SIZE.y, star_pixels())),
+                    custom_size: Some(Vec2::new(
+                        width + 2.0 * STARS_SIZE.x as f32,
+                        STARS_SIZE.y as f32,
+                    )),
+                    image_mode: SpriteImageMode::Tiled {
+                        tile_x: true,
+                        tile_y: false,
+                        stretch_value: 1.0,
+                    },
+                    ..default()
+                },
+                // High in the sky, behind the moon and every tree row.
+                Anchor::TOP_CENTER,
+                Transform::from_xyz(0.0, bounds.max.y, -9.8),
+            ));
+        }
         let layer_images = store.layers.entry(mood).or_insert_with(|| {
             LAYERS
                 .iter()
                 .zip(colors.layers)
-                .map(|(l, color)| images.add(rgba_image(l.width, l.height, layer_pixels(l, color))))
+                .map(|(l, color)| {
+                    images.add(rgba_image(
+                        l.width,
+                        l.height,
+                        layer_pixels(l, color, extra.cave),
+                    ))
+                })
                 .collect()
         });
         for (layer, image) in LAYERS.iter().zip(layer_images.iter()) {

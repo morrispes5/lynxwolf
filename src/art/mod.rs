@@ -15,6 +15,7 @@ mod decor;
 mod effects;
 mod forest;
 pub mod mood;
+pub mod mood_extras;
 pub mod pix;
 mod sheep_anim;
 mod terrain;
@@ -197,10 +198,15 @@ mod tests {
             assert_eq!(s.width, 16, "{key}");
         }
         // Props are centered on a tile: an even width keeps them on whole pixels. Only the
-        // tent is wider, and it covers a tile on each side (`DecorKind::reach`).
+        // tent (it covers a tile on each side, `DecorKind::reach`) and the lantern glow are
+        // wider.
         for key in decor::KEYS {
             let s = sprite(key).unwrap();
-            let max = if key == "decor/tent" { 48 } else { 16 };
+            let max = if matches!(key, "decor/tent" | "decor/glow") {
+                48
+            } else {
+                16
+            };
             assert!(
                 s.width.is_multiple_of(2) && s.width <= max,
                 "{key} is {} wide",

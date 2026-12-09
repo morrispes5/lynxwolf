@@ -114,8 +114,9 @@ fn next(state: &mut u32) -> u32 {
 }
 
 /// Pixels of one strip in `color`, top row first. Shapes wrap at the edges so it tiles
-/// seamlessly.
-pub fn layer_pixels(layer: &Layer, color: [u8; 4]) -> Vec<u8> {
+/// seamlessly. With `cave`, a tree row becomes stalagmites rising from the floor and
+/// stalactites hanging from a rock band at its top (the cavern mood).
+pub fn layer_pixels(layer: &Layer, color: [u8; 4], cave: bool) -> Vec<u8> {
     let (w, h) = (layer.width as i32, layer.height as i32);
     let mut alpha = vec![0u8; (w * h) as usize];
     let mut plot = |x: i32, y: i32, a: u8| {
@@ -125,6 +126,26 @@ pub fn layer_pixels(layer: &Layer, color: [u8; 4]) -> Vec<u8> {
         }
     };
     match layer.trees {
+        TreeStyle::Pines {
+            seed,
+            min_h,
+            max_h,
+            gap,
+        } if cave => {
+            let mut rng = seed;
+            let mut x = 0;
+            while x < w {
+                // Blunter and shorter than a pine, then a thinner point hanging above.
+                let rise = ((min_h + next(&mut rng) % (max_h - min_h + 1)) / 2) as i32;
+                draw_spike(&mut plot, x, h - 1, rise, -1);
+                let hang = (8 + next(&mut rng) % (h as u32 / 3)) as i32;
+                draw_spike(&mut plot, x + gap as i32 / 2, 4, hang, 1);
+                x += gap as i32 + (next(&mut rng) % gap) as i32;
+            }
+            for y in (0..5).chain(h - 6..h) {
+                (0..w).for_each(|x| plot(x, y, 255));
+            }
+        }
         TreeStyle::Pines {
             seed,
             min_h,
@@ -162,6 +183,16 @@ pub fn layer_pixels(layer: &Layer, color: [u8; 4]) -> Vec<u8> {
         .collect()
 }
 
+/// A rock spike `length` px long from (`cx`, `root`): up from the floor (`dir` -1) or
+/// down from the ceiling (`dir` 1). Wide at the root, a point at the tip.
+fn draw_spike(plot: &mut impl FnMut(i32, i32, u8), cx: i32, root: i32, length: i32, dir: i32) {
+    for d in 0..length {
+        let half = (length - d) / 4;
+        let y = root + dir * d;
+        (cx - half..=cx + half).for_each(|x| plot(x, y, 255));
+    }
+}
+
 /// A pine with three stacked tiers, its trunk base at (`cx`, `base`).
 fn draw_pine(plot: &mut impl FnMut(i32, i32, u8), cx: i32, base: i32, height: i32) {
     let tier = (height / 3).max(4);
@@ -182,7 +213,7 @@ mod tests {
     #[test]
     fn strips_have_the_declared_size() {
         for layer in &LAYERS {
-            let px = layer_pixels(layer, [1, 2, 3, 255]);
+            let px = layer_pixels(layer, [1, 2, 3, 255], false);
             assert_eq!(
                 px.len(),
                 (layer.width * layer.height * 4) as usize,
@@ -197,8 +228,13 @@ mod tests {
     fn the_forest_is_the_same_every_run() {
         let color = [1, 2, 3, 255];
         assert_eq!(
-            layer_pixels(&LAYERS[0], color),
-            layer_pixels(&LAYERS[0], color)
+            layer_pixels(&LAYERS[0], color, false),
+            layer_pixels(&LAYERS[0], color, false)
+        );
+        assert_ne!(
+            layer_pixels(&LAYERS[0], color, false),
+            layer_pixels(&LAYERS[0], color, true),
+            "the cave has its own shapes"
         );
         let mut a = 7;
         let mut b = 7;

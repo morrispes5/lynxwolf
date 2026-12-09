@@ -7,8 +7,9 @@ use bevy::prelude::*;
 use bevy::sprite::SpriteImageMode;
 
 use super::Art;
+use super::mood_extras::tint_color;
 use crate::config::TILE_SIZE;
-use crate::level::data::Biome;
+use crate::level::data::{Biome, Mood};
 use crate::level::{ActiveStage, Ground, Plank};
 use crate::physics::{Position, Solid};
 use crate::traps::Trap;
@@ -89,11 +90,12 @@ fn is_fake_ground(trap: &Trap) -> bool {
     matches!(trap.kind, TrapKind::FakeGround { .. })
 }
 
-/// Tint for fake ground's tiles: the same shading its placeholder got from the trap
-/// plugin, so the telegraph reads the same with art.
-fn fake_tint(trap: &Trap) -> Color {
+/// Tint for fake ground's tiles: the stage's light times the same shading its placeholder
+/// got from the trap plugin, so the telegraph reads the same with art and next to real
+/// ground in the same light.
+fn fake_tint(trap: &Trap, mood: Mood) -> Color {
     let shade = fake_ground_shade(effective_telegraph(trap.telegraph, trap.deaths_caused));
-    Color::srgb(shade, shade, shade)
+    tint_color(mood, shade)
 }
 
 /// A ground run as the dressing system needs it.
@@ -119,7 +121,8 @@ fn dress_ground(
     if !fresh || art.get("tiles/fill_0").is_none() {
         return;
     }
-    let biome = stage.map_or(Biome::Forest, |s| s.biome);
+    let biome = stage.as_ref().map_or(Biome::Forest, |s| s.biome);
+    let mood = stage.map_or(Mood::Night, |s| s.mood);
     // Fake ground counts as ground here: it must be drawn exactly like its neighbors.
     let mut solid: HashSet<IVec2> = HashSet::new();
     for (_, pos, s, _, _) in &runs {
@@ -133,7 +136,7 @@ fn dress_ground(
             let tiles = Tiles {
                 center: pos.0,
                 half: s.half,
-                tint: Color::WHITE,
+                tint: tint_color(mood, 1.0),
                 biome,
             };
             tiles.attach(&mut commands, entity, &mut sprite, &solid, &art);
@@ -144,7 +147,7 @@ fn dress_ground(
             let tiles = Tiles {
                 center: trap.home,
                 half: trap.size / 2.0,
-                tint: fake_tint(&trap),
+                tint: fake_tint(&trap, mood),
                 biome,
             };
             tiles.attach(&mut commands, entity, &mut sprite, &solid, &art);
@@ -198,14 +201,16 @@ impl Tiles {
 
 /// Re-tints fake ground when its telegraph gets stronger after it has killed.
 fn shade_fake_ground(
+    stage: Option<Res<ActiveStage>>,
     traps: Query<(&Trap, &Children), Changed<Trap>>,
     mut tiles: Query<&mut Sprite, With<TerrainTile>>,
 ) {
+    let mood = stage.map_or(Mood::Night, |s| s.mood);
     for (trap, children) in &traps {
         if !is_fake_ground(trap) {
             continue;
         }
-        let tint = fake_tint(trap);
+        let tint = fake_tint(trap, mood);
         for child in children {
             if let Ok(mut sprite) = tiles.get_mut(*child)
                 && sprite.color != tint
@@ -216,13 +221,18 @@ fn shade_fake_ground(
     }
 }
 
-fn dress_planks(art: Res<Art>, mut planks: Query<&mut Sprite, Added<Plank>>) {
+fn dress_planks(
+    art: Res<Art>,
+    stage: Option<Res<ActiveStage>>,
+    mut planks: Query<&mut Sprite, Added<Plank>>,
+) {
     let Some(image) = art.get("tiles/plank") else {
         return;
     };
+    let tint = tint_color(stage.map_or(Mood::Night, |s| s.mood), 1.0);
     for mut sprite in &mut planks {
         sprite.image = image.clone();
-        sprite.color = Color::WHITE;
+        sprite.color = tint;
         // Keep the run's width; repeat the 16 px board along it.
         sprite.image_mode = SpriteImageMode::Tiled {
             tile_x: true,

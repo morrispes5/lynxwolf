@@ -29,8 +29,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   sheep's look-back and laugh frames to `wolf.pix` and `sheep.pix` (PR #33). The tile, trap and logo sheets were laid
   out by small scripts once, then kept and edited as data.
 - Scenery props (grass, fern, rock, mushrooms, stump, owl, and in M8 lantern, signpost, vines,
-  moss, tent, pillar, crystals, bones): `assets/art/decor.pix`, drawn as text for Lynxwolf
-  (original, PR #19 and PR #31).
+  moss, tent, pillar, crystals, bones, lantern glow): `assets/art/decor.pix`, drawn as text for Lynxwolf
+  (original, PR #19, PR #31 and PR #34).
 - Ambient life (firefly, leaves, mist, birds): `assets/art/ambient.pix`, drawn as text for
   Lynxwolf (original, M8). The mist's dither was laid out by a small script once.
 - Ground tiles for the rocky and log biomes: `assets/art/rocky.pix` and `assets/art/logs.pix`,

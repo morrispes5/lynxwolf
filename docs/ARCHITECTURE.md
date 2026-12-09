@@ -391,6 +391,7 @@ The validator grows with them:
 **Art and UI (M8 to M10).**
 - `src/art/moods.rs`: color tables. The backdrop and terrain read the active stage's mood.
 - `src/art/ambient.rs` (built, M8): the seeded plan and motion as pure functions, with a hard cap of 40 on screen; `ambient_draw.rs` spawns the sprites on stage load and moves them in `PostUpdate`.
+- `src/art/mood_extras.rs` (built, M8): the extras on top of a mood as pure data: the light tint on tiles and props, the `Ridge` star field, the cave flag for `Cavern` (drawn by `forest.rs`), and the `Dawn` image behind the win screen.
 - `src/ui/bubble.rs`: speech bubbles for signs, hints, taunts and cutscenes.
 - Medal icons on the stage select.
 

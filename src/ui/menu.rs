@@ -6,9 +6,10 @@
 use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
+use crate::art::mood_extras::dawn_image;
 use crate::art::{Art, ICON_CHECKPOINT};
 use crate::camera::MainCamera;
-use crate::config::{VIEW_HEIGHT, palette};
+use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathCounter;
 use crate::flow::hits::{CELL, STAGES_BACK, STAGES_BOARD, cell_center};
 use crate::flow::{GameState, StageCursor, is_unlocked};
@@ -215,10 +216,12 @@ fn draw_stage_select(
     });
 }
 
-/// Shown once after the last stage. Enter goes back to the stage select.
+/// Shown once after the last stage, over the dawn after the night of ten stages. Enter
+/// goes back to the stage select.
 fn draw_win_screen(
     mut commands: Commands,
     art: Option<Res<Art>>,
+    mut images: ResMut<Assets<Image>>,
     counter: Res<DeathCounter>,
     progress: Res<Progress>,
     library: Res<LevelLibrary>,
@@ -243,6 +246,14 @@ fn draw_win_screen(
             Visibility::default(),
         ))
         .with_children(|root| {
+            root.spawn((
+                Sprite {
+                    image: images.add(dawn_image()),
+                    custom_size: Some(Vec2::new(VIEW_WIDTH, VIEW_HEIGHT)),
+                    ..default()
+                },
+                Transform::from_xyz(0.0, 0.0, -0.5),
+            ));
             if let Some(art) = art {
                 for (key, x, flip) in [
                     ("portraits/wolf_clear", -176.0, false),
