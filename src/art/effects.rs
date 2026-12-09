@@ -89,14 +89,17 @@ pub(super) fn plugin(app: &mut App) {
 }
 
 /// Sprite parts of a one-shot effect, or `None` if its art is missing.
-fn one_shot(art: &Art, strip: Strip, at: Vec3) -> Option<impl Bundle> {
+pub(super) fn one_shot(art: &Art, strip: Strip, at: Vec3, flip: bool) -> Option<impl Bundle> {
     let image = art.get(strip.frames.first()?)?;
     Some((
         OneShot {
             strip,
             elapsed: 0.0,
         },
-        Sprite::from_image(image),
+        Sprite {
+            flip_x: flip,
+            ..Sprite::from_image(image)
+        },
         Transform::from_translation(at),
     ))
 }
@@ -131,7 +134,7 @@ fn on_landing(
             // are centered at the same point. The physics position, not the transform:
             // the transform still shows the last frame in the air here.
             let at = position.0.extend(transform.translation.z + 0.5);
-            if let Some(dust) = one_shot(&art, DUST, at) {
+            if let Some(dust) = one_shot(&art, DUST, at, false) {
                 commands.spawn(dust);
             }
         }
@@ -149,7 +152,7 @@ fn on_checkpoint(
 ) {
     for (entity, flag) in &flags {
         if flag.reached
-            && let Some(sparkle) = one_shot(&art, SPARKLE, Vec3::new(2.0, 14.0, 2.0))
+            && let Some(sparkle) = one_shot(&art, SPARKLE, Vec3::new(2.0, 14.0, 2.0), false)
         {
             commands.entity(entity).with_child(sparkle);
         }
@@ -171,7 +174,7 @@ fn on_clear(
             Facing::Right => CHOMP_AHEAD_PX,
         };
         let at = (position.0 + Vec2::new(ahead, 2.0)).extend(transform.translation.z + 1.0);
-        if let Some(chomp) = one_shot(&art, CHOMP, at) {
+        if let Some(chomp) = one_shot(&art, CHOMP, at, false) {
             commands.spawn(chomp);
         }
     }

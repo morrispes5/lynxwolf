@@ -1,16 +1,18 @@
 //! Wolf and sheep sprites: swap in the drawn frames and pick one each frame from motion.
-//! Two short actions play over that: the wolf's chomp when it catches the sheep, and the
-//! sheep's bleat when it starts its trick.
+//! Short actions play over that, like the wolf's chomp when it catches the sheep. The
+//! sheep's own frames and actions are in `sheep_anim.rs`.
 
 use bevy::prelude::*;
 
 use super::Art;
 use super::effects::Strip;
+#[cfg(test)]
+use super::sheep_anim::{LAUGH, sheep_frame};
+use super::sheep_anim::{animate_sheep, dress_sheep, start_bleat, start_laugh};
 use crate::physics::Velocity;
 use crate::physics::aabb::Contacts;
 use crate::player::{Facing, Player, WolfEye};
-use crate::sheep::ai::RunnerState;
-use crate::sheep::{Sheep, SheepBrain, StageCleared};
+use crate::sheep::StageCleared;
 
 const CHOMP: Strip = Strip {
     frames: &[
@@ -21,18 +23,8 @@ const CHOMP: Strip = Strip {
     ],
     frame_s: 0.065,
 };
-const BLEAT: Strip = Strip {
-    frames: &[
-        "actions/sheep_bleat_0",
-        "actions/sheep_bleat_1",
-        "actions/sheep_bleat_2",
-        "actions/sheep_bleat_3",
-    ],
-    frame_s: 0.09,
-};
-
 /// Every frame this module draws, for the startup check and the tests.
-pub const KEYS: [&str; 18] = [
+pub const KEYS: [&str; 22] = [
     "actions/wolf_chomp_0",
     "actions/wolf_chomp_1",
     "actions/wolf_chomp_2",
@@ -51,29 +43,26 @@ pub const KEYS: [&str; 18] = [
     "sheep/idle_1",
     "sheep/run_0",
     "sheep/run_1",
+    "sheep/look_0",
+    "sheep/look_1",
+    "sheep/laugh_0",
+    "sheep/laugh_1",
 ];
 
 /// Below this horizontal speed (px/s) a body counts as standing still.
-const STILL_SPEED: f32 = 8.0;
+pub(super) const STILL_SPEED: f32 = 8.0;
 /// Seconds per run frame.
-const RUN_FRAME_S: f32 = 0.1;
+pub(super) const RUN_FRAME_S: f32 = 0.1;
 /// Seconds per idle breath frame.
 const IDLE_FRAME_S: f32 = 0.5;
-/// The sheep blinks for this long once per `BLINK_EVERY_S`.
-const BLINK_S: f32 = 0.15;
-const BLINK_EVERY_S: f32 = 2.6;
-
 /// Seconds since this sprite was dressed; drives frame cycling.
 #[derive(Component, Debug, Default)]
-struct AnimClock(f32);
+pub(super) struct AnimClock(pub f32);
 
-/// A short action playing over the motion frames: seconds since it started.
+/// A short action playing over the motion frames: which strip, and seconds since it
+/// started.
 #[derive(Component, Debug, Default)]
-struct Action(Option<f32>);
-
-/// Whether the sheep was running last frame, to catch the moment its trick starts.
-#[derive(Component, Debug, Default)]
-struct WasRunning(bool);
+pub(super) struct Action(pub Option<(Strip, f32)>);
 
 pub fn plugin(app: &mut App) {
     app.add_systems(
@@ -84,6 +73,7 @@ pub fn plugin(app: &mut App) {
             dress_sheep,
             start_chomp,
             start_bleat,
+            start_laugh,
             animate_wolf,
             animate_sheep,
         )
@@ -107,19 +97,7 @@ pub fn wolf_frame(velocity: Vec2, on_floor: bool, t: f32) -> &'static str {
     alternate(t, IDLE_FRAME_S, "wolf/idle_0", "wolf/idle_1")
 }
 
-/// Which frame the sheep shows. It blinks now and then while it stands still.
-pub fn sheep_frame(velocity: Vec2, t: f32) -> &'static str {
-    if velocity.x.abs() > STILL_SPEED {
-        return alternate(t, RUN_FRAME_S, "sheep/run_0", "sheep/run_1");
-    }
-    if t.rem_euclid(BLINK_EVERY_S) < BLINK_S {
-        "sheep/idle_1"
-    } else {
-        "sheep/idle_0"
-    }
-}
-
-fn alternate(t: f32, frame_s: f32, a: &'static str, b: &'static str) -> &'static str {
+pub(super) fn alternate(t: f32, frame_s: f32, a: &'static str, b: &'static str) -> &'static str {
     if (t / frame_s).floor() as i64 % 2 == 0 {
         a
     } else {
@@ -128,7 +106,7 @@ fn alternate(t: f32, frame_s: f32, a: &'static str, b: &'static str) -> &'static
 }
 
 /// Puts a drawn image on a placeholder rectangle at its natural size.
-fn dress(sprite: &mut Sprite, image: Handle<Image>) {
+pub(super) fn dress(sprite: &mut Sprite, image: Handle<Image>) {
     sprite.image = image;
     sprite.custom_size = None;
     sprite.color = Color::WHITE;
@@ -136,7 +114,7 @@ fn dress(sprite: &mut Sprite, image: Handle<Image>) {
 
 /// Changes the image only when it differs, so unchanged frames do not re-trigger
 /// sprite change detection.
-fn show(sprite: &mut Mut<Sprite>, art: &Art, key: &str) {
+pub(super) fn show(sprite: &mut Mut<Sprite>, art: &Art, key: &str) {
     if let Some(image) = art.get(key)
         && sprite.image != image
     {
@@ -170,26 +148,6 @@ fn hide_placeholder_eye(art: Res<Art>, mut eyes: Query<&mut Visibility, Added<Wo
     }
 }
 
-fn dress_sheep(
-    mut commands: Commands,
-    art: Res<Art>,
-    mut sheep: Query<(Entity, &mut Sprite), Added<Sheep>>,
-) {
-    let Some(image) = art.get("sheep/idle_0") else {
-        return;
-    };
-    for (entity, mut sprite) in &mut sheep {
-        dress(&mut sprite, image.clone());
-        // Facing left: toward a wolf arriving from the start of the stage.
-        sprite.flip_x = true;
-        commands.entity(entity).insert((
-            AnimClock::default(),
-            Action::default(),
-            WasRunning::default(),
-        ));
-    }
-}
-
 /// The catch: the wolf bites where the sheep was (the sheep itself is gone by now).
 fn start_chomp(
     mut cleared: MessageReader<StageCleared>,
@@ -199,24 +157,13 @@ fn start_chomp(
         return;
     }
     for mut action in &mut wolves {
-        action.0 = Some(0.0);
-    }
-}
-
-/// The runner sheep bleats as it bolts (the same moment `audio::cues` plays the bleat).
-fn start_bleat(mut sheep: Query<(&SheepBrain, &mut WasRunning, &mut Action)>) {
-    for (brain, mut was_running, mut action) in &mut sheep {
-        let running = matches!(brain.0, RunnerState::Fleeing(_) | RunnerState::Cornered(_));
-        if running && !was_running.0 {
-            action.0 = Some(0.0);
-        }
-        was_running.0 = running;
+        action.0 = Some((CHOMP, 0.0));
     }
 }
 
 /// Advances an action; returns its frame while it plays.
-fn action_frame(action: &mut Action, strip: Strip, dt: f32) -> Option<&'static str> {
-    let elapsed = action.0.as_mut()?;
+pub(super) fn action_frame(action: &mut Action, dt: f32) -> Option<&'static str> {
+    let (strip, elapsed) = action.0.as_mut()?;
     *elapsed += dt;
     let frame = strip.frame(*elapsed);
     if frame.is_none() {
@@ -237,7 +184,7 @@ type WolfParts<'a> = (
 fn animate_wolf(time: Res<Time>, art: Res<Art>, mut wolves: Query<WolfParts<'_>, With<Player>>) {
     for (velocity, contacts, facing, mut sprite, mut clock, mut action) in &mut wolves {
         clock.0 += time.delta_secs();
-        let frame = action_frame(&mut action, CHOMP, time.delta_secs())
+        let frame = action_frame(&mut action, time.delta_secs())
             .unwrap_or_else(|| wolf_frame(velocity.0, contacts.floor, clock.0));
         show(&mut sprite, &art, frame);
         let flip = *facing == Facing::Left;
@@ -247,60 +194,6 @@ fn animate_wolf(time: Res<Time>, art: Res<Art>, mut wolves: Query<WolfParts<'_>,
     }
 }
 
-fn animate_sheep(
-    time: Res<Time>,
-    art: Res<Art>,
-    mut sheep: Query<(&Velocity, &mut Sprite, &mut AnimClock, &mut Action), With<Sheep>>,
-) {
-    for (velocity, mut sprite, mut clock, mut action) in &mut sheep {
-        clock.0 += time.delta_secs();
-        let frame = action_frame(&mut action, BLEAT, time.delta_secs())
-            .unwrap_or_else(|| sheep_frame(velocity.0, clock.0));
-        show(&mut sprite, &art, frame);
-        // Keep the last direction while standing still.
-        if velocity.0.x.abs() > STILL_SPEED {
-            let flip = velocity.0.x < 0.0;
-            if sprite.flip_x != flip {
-                sprite.flip_x = flip;
-            }
-        }
-    }
-}
-
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn wolf_pose_follows_motion() {
-        assert_eq!(wolf_frame(Vec2::new(0.0, 200.0), false, 0.0), "wolf/jump");
-        assert_eq!(wolf_frame(Vec2::new(90.0, -10.0), false, 0.0), "wolf/fall");
-        assert_eq!(wolf_frame(Vec2::new(90.0, 0.0), true, 0.05), "wolf/run_0");
-        assert_eq!(wolf_frame(Vec2::new(-90.0, 0.0), true, 0.15), "wolf/run_1");
-        assert_eq!(wolf_frame(Vec2::new(3.0, 0.0), true, 0.2), "wolf/idle_0");
-        assert_eq!(wolf_frame(Vec2::ZERO, true, 0.7), "wolf/idle_1");
-    }
-
-    #[test]
-    fn an_action_plays_once_then_motion_returns() {
-        let mut action = Action(Some(0.0));
-        assert_eq!(
-            action_frame(&mut action, CHOMP, 0.01),
-            Some("actions/wolf_chomp_0")
-        );
-        assert_eq!(
-            action_frame(&mut action, CHOMP, 0.2),
-            Some("actions/wolf_chomp_3")
-        );
-        assert_eq!(action_frame(&mut action, CHOMP, 0.1), None);
-        assert_eq!(action.0, None, "the action is over");
-        assert_eq!(action_frame(&mut action, CHOMP, 0.01), None);
-    }
-
-    #[test]
-    fn sheep_blinks_only_briefly() {
-        assert_eq!(sheep_frame(Vec2::ZERO, 0.05), "sheep/idle_1");
-        assert_eq!(sheep_frame(Vec2::ZERO, 1.0), "sheep/idle_0");
-        assert_eq!(sheep_frame(Vec2::new(60.0, 0.0), 0.15), "sheep/run_1");
-    }
-}
+#[path = "actors_tests.rs"]
+mod tests;

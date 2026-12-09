@@ -25,7 +25,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 
 - HUD font: 3x5 bitmap glyphs defined in `src/ui/font.rs` (original).
 - Wolf, sheep, ground tiles, trap images and the wolf-head logo: `assets/art/*.pix`,
-  pixel art drawn as text for Lynxwolf (original). The tile, trap and logo sheets were laid
+  pixel art drawn as text for Lynxwolf (original). M8 added the wolf's die frames and the
+  sheep's look-back and laugh frames to `wolf.pix` and `sheep.pix` (PR #33). The tile, trap and logo sheets were laid
   out by small scripts once, then kept and edited as data.
 - Scenery props (grass, fern, rock, mushrooms, stump, owl, and in M8 lantern, signpost, vines,
   moss, tent, pillar, crystals, bones): `assets/art/decor.pix`, drawn as text for Lynxwolf
