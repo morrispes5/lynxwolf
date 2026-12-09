@@ -61,3 +61,18 @@ fn no_coat_wears_danger_red() {
         }
     }
 }
+
+#[test]
+fn every_preview_is_a_coat_frame_that_is_never_repointed() {
+    for skin in WolfSkin::ALL {
+        let key = preview_key(skin);
+        assert!(sprite(&key).is_some(), "{key} missing");
+        assert!(
+            swaps(WolfSkin::Grey)
+                .iter()
+                .chain(swaps(skin).iter())
+                .all(|(base, _)| *base != key),
+            "{key} is re-pointed by a coat change"
+        );
+    }
+}

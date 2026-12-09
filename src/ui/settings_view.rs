@@ -5,6 +5,7 @@ use bevy::sprite::Anchor;
 
 use super::menu::text;
 use super::screens::{SETTINGS_Z, SettingsRoot, backdrop, hint, icon, new_root};
+use crate::art::skins::preview_key;
 use crate::art::{Art, ICON_SOUND};
 use crate::camera::MainCamera;
 use crate::config::palette;
@@ -122,9 +123,9 @@ pub(super) fn draw_settings(
                 _ => 0,
             };
             if *row == SettingsRow::Skin {
-                // The coat itself, standing just right of the panel. Looked up by the coat's
-                // own key: the base keys are re-pointed later in the frame.
-                let key = format!("{}/idle_0", settings.skin.sheet());
+                // The coat itself, standing just right of the panel. Looked up by a key no
+                // coat change re-points: the base keys may still show the last coat here.
+                let key = preview_key(settings.skin);
                 if let Some(image) = art.as_deref().and_then(|a| a.get(&key)) {
                     root.spawn((
                         Sprite::from_image(image),

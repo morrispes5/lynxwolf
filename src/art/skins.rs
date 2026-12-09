@@ -11,8 +11,10 @@ use super::Art;
 use crate::settings::{Settings, WolfSkin};
 
 /// The coat sheets, named after the coat; `<coat>_scene` and `<coat>_motes` hold the
-/// landscape layers and motes.
-pub(super) const SKIN_SHEETS: [(&str, &str); 18] = [
+/// landscape layers and motes. `grey` is the base wolf again under a name nothing
+/// re-points, so the settings preview can always show the grey wolf.
+pub(super) const SKIN_SHEETS: [(&str, &str); 19] = [
+    ("grey", include_str!("../../assets/art/wolf.pix")),
     (
         "bracken",
         include_str!("../../assets/art/wild_trails/bracken.pix"),
@@ -159,6 +161,15 @@ fn wear_skin(settings: Res<Settings>, mut art: ResMut<Art>, mut worn: ResMut<Wor
         }
     }
     worn.shown = Some(skin);
+}
+
+/// The coat's standing frame, by a key that is never re-pointed: for the settings preview,
+/// which may be drawn before [`wear_skin`] runs in the same frame.
+pub fn preview_key(skin: WolfSkin) -> String {
+    match skin {
+        WolfSkin::Grey => "grey/idle_0".to_owned(),
+        _ => format!("{}/idle_0", skin.sheet()),
+    }
 }
 
 /// The landscape layer `layer` of `skin`'s scene; the grey wolf has none of its own.
