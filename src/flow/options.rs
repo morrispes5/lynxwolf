@@ -1,4 +1,4 @@
-//! The settings screen: sound and music volume, screen shake, one remappable key per
+//! The settings screen: sound and music volume, screen shake, hints, one remappable key per
 //! action, and the touch controls (size, opacity, sides, vibration).
 //! Changes apply at once; the save plugin stores them because [`Settings`] changed.
 
@@ -19,6 +19,8 @@ pub enum SettingsRow {
     Music,
     /// Left, right, or Enter toggles.
     Shake,
+    /// Left, right, or Enter toggles the hints after repeated deaths.
+    Hints,
     /// Enter, then the new key.
     Key(Action),
     /// Left and right step the touch controls' size: small, medium, large.
@@ -40,6 +42,7 @@ impl SettingsRow {
             SettingsRow::Volume
                 | SettingsRow::Music
                 | SettingsRow::Shake
+                | SettingsRow::Hints
                 | SettingsRow::TouchSize
                 | SettingsRow::TouchOpacity
                 | SettingsRow::TouchSwap
@@ -48,10 +51,11 @@ impl SettingsRow {
     }
 }
 
-pub const SETTINGS_ROWS: [SettingsRow; 11] = [
+pub const SETTINGS_ROWS: [SettingsRow; 12] = [
     SettingsRow::Volume,
     SettingsRow::Music,
     SettingsRow::Shake,
+    SettingsRow::Hints,
     SettingsRow::Key(Action::Left),
     SettingsRow::Key(Action::Right),
     SettingsRow::Key(Action::Jump),
@@ -168,6 +172,10 @@ fn settings_menu(
         }
         Some(SettingsRow::Shake) if nav.x != 0 || confirm => {
             settings.shake = !settings.shake;
+            sfx.write(Sfx(Cue::MenuPick));
+        }
+        Some(SettingsRow::Hints) if nav.x != 0 || confirm => {
+            settings.hints = !settings.hints;
             sfx.write(Sfx(Cue::MenuPick));
         }
         Some(SettingsRow::TouchSize) if nav.x != 0 => {

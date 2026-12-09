@@ -69,7 +69,7 @@ pub fn list_row_at(top: f32, len: usize, at: Vec2) -> Option<usize> {
 /// Labels start this far left of the center, values end this far right.
 pub const SETTINGS_PANEL_HALF: f32 = 110.0;
 /// Center of the first settings row.
-pub const SETTINGS_TOP: f32 = 68.0;
+pub const SETTINGS_TOP: f32 = 72.0;
 /// Distance between two settings rows.
 pub const SETTINGS_STEP: f32 = 16.0;
 

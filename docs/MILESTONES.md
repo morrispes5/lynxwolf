@@ -204,7 +204,7 @@ Tasks:
 Tasks:
 - [x] Signs as level data (`signs`), shown as a bubble near the wolf; font gets arrow, stick and button glyphs; a test rejects missing glyphs (PR #35; stage 1 has three signs for now, the rework is the next task)
 - [x] Stage 1 reworked as the tutorial (move, high jump, safe gap, amber flag, red spike, the sheep stops at the wall) (PR #36)
-- [ ] Hints after three deaths on the same trap, from a table per trap kind; HINTS setting
+- [x] Hints after three deaths on the same trap, from a table per trap kind; HINTS setting (PR #37; save version 6)
 - [ ] Sheep personality: a taunt at stage start, a laugh when the wolf dies nearby, joke lines on the panels
 
 **Done when:** a person who has never played clears stage 1 without help, on a laptop and on a phone.

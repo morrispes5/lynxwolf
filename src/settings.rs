@@ -1,4 +1,4 @@
-//! Player settings: sound and music volume, screen shake, the remappable keys and the touch
+//! Player settings: sound and music volume, screen shake, hints, the remappable keys and the touch
 //! controls. Saved with the progress (`save.rs`); edited on the settings screen
 //! (`flow::options`).
 
@@ -25,6 +25,9 @@ pub struct Settings {
     pub keys: KeyBindings,
     /// The on-screen controls on phones. Added in save version 5.
     pub touch: TouchSettings,
+    /// A one-line hint after the same trap kills the wolf three times. Added in save
+    /// version 6.
+    pub hints: bool,
 }
 
 impl Default for Settings {
@@ -35,6 +38,7 @@ impl Default for Settings {
             shake: true,
             keys: KeyBindings::default(),
             touch: TouchSettings::default(),
+            hints: true,
         }
     }
 }
