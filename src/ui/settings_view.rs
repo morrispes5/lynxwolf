@@ -23,6 +23,7 @@ fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> Str
         SettingsRow::Shake => "OFF".into(),
         SettingsRow::Hints if settings.hints => "ON".into(),
         SettingsRow::Hints => "OFF".into(),
+        SettingsRow::Skin => format!("< {} >", settings.skin.label()),
         SettingsRow::Key(action) if menu.waiting == Some(action) => "PRESS A KEY".into(),
         SettingsRow::Key(action) => key_label(settings.keys.key(action)).into(),
         SettingsRow::TouchSize => step_name(settings.touch.size, ["SMALL", "MEDIUM", "LARGE"]),
@@ -46,6 +47,7 @@ fn row_label(row: SettingsRow) -> String {
         SettingsRow::Music => "MUSIC".into(),
         SettingsRow::Shake => "SCREEN SHAKE".into(),
         SettingsRow::Hints => "HINTS".into(),
+        SettingsRow::Skin => "WOLF COAT".into(),
         SettingsRow::Key(action) => action.label().into(),
         SettingsRow::TouchSize => "TOUCH CONTROL SIZE".into(),
         SettingsRow::TouchOpacity => "TOUCH CONTROL OPACITY".into(),
@@ -119,6 +121,17 @@ pub(super) fn draw_settings(
                 SettingsRow::Music => settings.music,
                 _ => 0,
             };
+            if *row == SettingsRow::Skin {
+                // The coat itself, standing just right of the panel. Looked up by the coat's
+                // own key: the base keys are re-pointed later in the frame.
+                let key = format!("{}/idle_0", settings.skin.sheet());
+                if let Some(image) = art.as_deref().and_then(|a| a.get(&key)) {
+                    root.spawn((
+                        Sprite::from_image(image),
+                        Transform::from_xyz(PANEL_HALF + 22.0, y + 1.0, 1.0),
+                    ));
+                }
+            }
             if level > 0 {
                 spawn_volume_bar(root, level, y);
                 // A speaker left of the row while it makes sound.

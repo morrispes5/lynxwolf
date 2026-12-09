@@ -44,5 +44,9 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   and `preview.png`, drawn for Lynxwolf by Codex in PR #11 (original).
 - Background theme: an eight-bar loop composed for Lynxwolf by Codex as a generator script
   in PR #11 (original), ported to `src/audio/music/` and rendered at startup.
+- Wild Trails pack (six wolf coats, their title scenes and motes): `assets/art/wild_trails/`,
+  drawn for Lynxwolf by Codex on the `art/wild-trails-pack` branch (original; the coats are
+  recoloured from the wolf's own poses). The coats' die frames were recoloured from
+  `wolf.pix` when the pack was merged (PR #39).
 - Night sky and pine forest backdrop: generated at startup from a fixed seed in
   `src/art/forest.rs` (original).

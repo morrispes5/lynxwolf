@@ -13,6 +13,7 @@ pub mod screens;
 mod settings_view;
 pub mod sign_view;
 pub mod text;
+mod title_scene;
 pub mod touch_view;
 
 use bevy::prelude::*;
@@ -34,6 +35,7 @@ impl Plugin for UiPlugin {
             sign_view::SignViewPlugin,
             hint_view::HintViewPlugin,
             joke_view::JokeViewPlugin,
+            title_scene::plugin,
         ));
     }
 }

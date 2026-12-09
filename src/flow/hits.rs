@@ -71,7 +71,7 @@ pub const SETTINGS_PANEL_HALF: f32 = 110.0;
 /// Center of the first settings row.
 pub const SETTINGS_TOP: f32 = 72.0;
 /// Distance between two settings rows.
-pub const SETTINGS_STEP: f32 = 16.0;
+pub const SETTINGS_STEP: f32 = 15.0;
 
 pub fn settings_row_y(i: usize) -> f32 {
     SETTINGS_TOP - i as f32 * SETTINGS_STEP
