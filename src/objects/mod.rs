@@ -224,12 +224,18 @@ pub fn spawn_object(commands: &mut Commands, placement: ObjectPlacement) {
                 Rope { crate_entity, half },
                 Position(at),
                 Sprite::from_color(palette::WOOD, Vec2::new(2.0, rope_px)),
-                Transform::from_translation(
-                    Vec2::new(tile.x, top - rope_px / 2.0).extend(OBJECT_Z - 0.05),
-                ),
+                rope_anchor(rope_px),
+                Transform::from_translation(at.extend(OBJECT_Z - 0.05)),
             ));
         }
     }
+}
+
+/// The rope's `Position` is the center of its sensor (rope and crate together), and the
+/// transform follows it, so the line is drawn half a crate higher than that center to keep
+/// it hanging from the ceiling.
+fn rope_anchor(rope_px: f32) -> bevy::sprite::Anchor {
+    bevy::sprite::Anchor(Vec2::new(0.0, -(CRATE_SIZE.y / 2.0) / rope_px))
 }
 
 fn dropper(home: Vec2, landed_y: f32) -> Dropper {

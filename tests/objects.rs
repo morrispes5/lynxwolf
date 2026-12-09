@@ -6,6 +6,7 @@ mod keys;
 
 use bevy::prelude::*;
 
+use common::setup::load;
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
 use keys::key;
 use lynxwolf::config::TILE_SIZE;
@@ -153,5 +154,19 @@ fn a_bell_pulls_a_nearby_sheep_to_it() {
     assert!(
         app.world().resource::<BellLure>().at.is_none(),
         "the pull fades"
+    );
+}
+
+#[test]
+fn a_level_reload_silences_the_bell() {
+    let mut app = app_with(LAB);
+    put(&mut app, (26, 9), 0.0);
+    tick(&mut app, 2);
+    assert!(app.world().resource::<BellLure>().at.is_some(), "rung");
+    load(&mut app, LAB);
+    assert_eq!(
+        *app.world().resource::<BellLure>(),
+        BellLure::default(),
+        "the new level's sheep is not pulled"
     );
 }

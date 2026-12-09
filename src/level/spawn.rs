@@ -9,7 +9,7 @@ use super::decor::{Decor, DecorKind};
 use super::signs::Sign;
 use super::{Ground, LevelBounds, Plank, Sky, StageEntity, ascii, tile_center};
 use crate::config::{TILE_SIZE, palette};
-use crate::objects::{ObjectKind, ObjectPlacement, spawn_object};
+use crate::objects::{BellLure, ObjectKind, ObjectPlacement, spawn_object};
 use crate::physics::{OneWay, Position, Solid};
 use crate::player::{spawn_player, tuning::MovementTuning};
 use crate::sheep::jokes::Taunts;
@@ -102,6 +102,8 @@ pub(super) fn spawn_level(
         );
     }
 
+    // A bell rung before a restart or a level switch must not pull the new level's sheep.
+    commands.insert_resource(BellLure::default());
     for object in &level.data.objects {
         let (col, row) = level.from_top(object.at);
         // A hanging object falls from the tile it hangs into, or for a rope, its crate's.
