@@ -5,6 +5,14 @@
 // - Two `falling_crate`s (Clear: a rope) hang over the middle. The one at col 39 is the
 //   way up: the ledge at col 41 is 3 tiles high, too high to jump, but from the fallen
 //   crate it is 2. Run under it, keep going to the wall, then use it.
+// - Second route (M11): the first patch (cols 8-9) drops into the cave row under the
+//   bridge instead of out of the level. The other patches drop onto red spikes there, so
+//   the bridge stays a trap; in the cave the spikes are hops. Stairs at cols 28-31 lead
+//   up through the planks at cols 29-31, just before the checkpoint.
+// - Secret: the cave's left end is a secret wall (col 5). Behind it is the den where the
+//   flock builds its decoys.
+// - Alternate catch: the lever at col 64 drops the cage under the shelf at the far wall,
+//   where the sheep waits.
 // - The sheep is a decoy (a `decoy_sheep` trap at col 60, Subtle: flat shadow, never
 //   blinks). The real sheep, a Runner, waits at the far wall.
 //
@@ -21,21 +29,21 @@ LevelData(
 #........................................................................#
 #........................................................................#
 #........................................................................#
-#........................................................................#
-#........................................................................#
-#........................................................................#
-#........................................................................#
-#........................................................................#
+#.................................................................########
 #........................................................................#
 #........................................##########......................#
 #........................................##########......................#
 #.W.............................C........##########..C...................#
-########..##..##..##..####################################################
-#######........................###########################################
+########..##..##..##..#######===##########################################
+#....%..........................##########################################
+#....%........................############################################
+#....%.......................#############################################
+#....%......................##############################################
+##########################################################################
 "#,
     sheep: (
         kind: Runner(),
-        at: (69, 14),
+        at: (69, 10),
         // Said when the wolf first sees the sheep (ROADMAP 5.3).
         taunts: [
             "THAT BRIDGE IS FINE. PROBABLY.",
@@ -43,25 +51,41 @@ LevelData(
         ],
     ),
     traps: [
-        (kind: FakeGround(), at: (8, 15), width: 2, telegraph: Subtle),
-        (kind: FakeGround(), at: (12, 15), width: 2, telegraph: Subtle),
-        (kind: FakeGround(), at: (16, 15), width: 2, telegraph: Subtle),
-        (kind: FakeGround(), at: (20, 15), width: 2, telegraph: Subtle),
-        (kind: FallingCrate(), at: (36, 9), telegraph: Clear),
-        (kind: FallingCrate(), at: (39, 9), telegraph: Clear),
-        (kind: DecoySheep(), at: (60, 14), telegraph: Subtle),
+        (kind: FakeGround(), at: (8, 11), width: 2, telegraph: Subtle),
+        (kind: FakeGround(), at: (12, 11), width: 2, telegraph: Subtle),
+        (kind: FakeGround(), at: (16, 11), width: 2, telegraph: Subtle),
+        (kind: FakeGround(), at: (20, 11), width: 2, telegraph: Subtle),
+        (kind: FallingCrate(), at: (36, 5), telegraph: Clear),
+        (kind: FallingCrate(), at: (39, 5), telegraph: Clear),
+        (kind: DecoySheep(), at: (60, 10), telegraph: Subtle),
+        // The cave row (M11): a fall through a bridge patch lands on these.
+        (kind: HiddenSpike(), at: (12, 15), width: 2, telegraph: Clear),
+        (kind: HiddenSpike(), at: (16, 15), width: 2, telegraph: Clear),
+        (kind: HiddenSpike(), at: (20, 15), width: 2, telegraph: Clear),
     ],
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
-        (kind: Grass, at: (1, 14)),
-        (kind: Fern, at: (5, 14)),
-        (kind: Rock, at: (24, 14)),
-        (kind: Fern, at: (28, 14)),
-        (kind: Mushrooms, at: (34, 14)),
-        (kind: Owl, at: (42, 11)),
-        (kind: Mushrooms, at: (46, 11)),
-        (kind: Fern, at: (54, 14)),
-        (kind: Mushrooms, at: (62, 14)),
-        (kind: Grass, at: (70, 14)),
+        (kind: Grass, at: (1, 10)),
+        (kind: Fern, at: (5, 10)),
+        (kind: Rock, at: (24, 10)),
+        (kind: Fern, at: (28, 10)),
+        (kind: Mushrooms, at: (34, 10)),
+        (kind: Owl, at: (42, 7)),
+        (kind: Mushrooms, at: (46, 7)),
+        (kind: Fern, at: (54, 10)),
+        (kind: Mushrooms, at: (62, 10)),
+        (kind: Grass, at: (70, 10)),
+        // The den behind the cave's secret wall: the decoy workshop.
+        (kind: Stump, at: (1, 15)),
+        (kind: Lantern, at: (4, 15)),
+        (kind: Moss, at: (24, 12)),
+        (kind: Vines, at: (68, 7)),
     ],
+    objects: [
+        (kind: Lever(id: 1), at: (64, 10)),
+        (kind: Cage(id: 1), at: (72, 7)),
+    ],
+    catches: [Caged],
+    // The third scrapbook page: the decoy workshop, in a den under the bridge.
+    secret: Some((at: (3, 14), scene: "stage_03")),
 )

@@ -243,9 +243,9 @@ Tasks:
 Tasks (one PR per stage, each with a route test and a playtest note):
 - [x] Stage 1: plank climb over the spike, sky-rock secret, first scrapbook page
 - [x] Stage 2: spring to the high planks (they were out of jump reach), owl's desk secret, bell catch
-- [ ] Stage 3
-- [ ] Stage 4
-- [ ] Stage 5
+- [x] Stage 3: cave row under the bridge, decoy workshop den, lever and cage at the far wall
+- [x] Stage 4: planks over the bog, mud spa by a perfect bounce, bell catch
+- [x] Stage 5: planks as the long way, costume room over the fog, rope and crate onto the disguise
 - [ ] Stage 6
 - [ ] Stage 7
 - [ ] Stage 8

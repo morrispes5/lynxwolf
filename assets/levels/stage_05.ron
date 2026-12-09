@@ -4,6 +4,12 @@
 //   wolf steps on it: board it while it comes toward you and it carries you away.
 // - Two `fog_inverter` patches (Clear: red fog) swap left and right for 2.5 s. The first
 //   sits right before the second pit, so the flip is still on when you reach the edge.
+// - The long way (M11): one-tile-up planks over both pits, for anyone who would rather
+//   not ride the logs. The fog still flips you at the second pit's edge.
+// - Secret: from the plank at cols 75-77, a hop up-left onto the room over the second
+//   fog; its right face is a secret wall, and the costume rack is inside.
+// - Alternate catch: a crate hangs on a rope from the shelf right over the disguise.
+//   Jump from the plank into the rope and the crate lands on it.
 // - The sheep is a wolf in disguise inside the second fog. Side touches bite; land on its
 //   head. The plank at cols 75-77 is a good place to drop from.
 //
@@ -20,13 +26,13 @@ LevelData(
 #....................................................................................#
 #....................................................................................#
 #....................................................................................#
-#....................................................................................#
-#....................................................................................#
-#....................................................................................#
-#....................................................................................#
+#..................................................................#######.....#######
+#..................................................................#.....%...........#
+#..................................................................#.....%...........#
+#..................................................................########..........#
 #....................................................................................#
 #..........................................................................===.......#
-#....................................................................................#
+#...........===.===..................===..===........................................#
 #.W...................C..........................C...................................#
 ##########..........###############............#######################################
 ##########..........###############............#######################################
@@ -44,7 +50,8 @@ LevelData(
         (kind: TrollPlatform(path_tiles: 6), at: (10, 15), width: 2, telegraph: Subtle),
         (kind: FogInverter(), at: (26, 14), width: 5, telegraph: Clear),
         (kind: TrollPlatform(path_tiles: 8), at: (35, 15), width: 2, telegraph: Subtle),
-        (kind: FogInverter(), at: (70, 14), width: 6, telegraph: Clear),
+        // Three tiles tall (not four), so the plank at cols 75-77 stays out of it.
+        (kind: FogInverter(height: 3), at: (70, 14), width: 6, telegraph: Clear),
     ],
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
@@ -66,5 +73,13 @@ LevelData(
         (kind: Cairn, at: (57, 14)),
         (kind: Snag, at: (64, 14)),
         (kind: Drift, at: (81, 14)),
+        // The costume room above the second fog.
+        (kind: Lantern, at: (68, 9)),
     ],
+    objects: [
+        (kind: Rope(length: 3), at: (80, 8)),
+    ],
+    catches: [Crushed],
+    // The fifth scrapbook page: the flock's costume rack, up over the second fog.
+    secret: Some((at: (70, 9), scene: "stage_05")),
 )
