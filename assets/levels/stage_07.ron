@@ -7,6 +7,12 @@
 //   tests/routes.rs runs this route.
 // - Two `iron_gate`s (Clear: a shadow on the floor) slam when the wolf comes close. Wait
 //   for the slam, then for the gate to lift (2 s), then walk through.
+// - Second route (M11): planks one row up (row 13) over the second pit, for anyone who
+//   would rather not time the ghosts. From the second plank, a hop up to the plank at
+//   cols 46-48, and on to a room over the hall: its left face is a secret wall, and
+//   the flock rehearses there.
+// - Alternate catch: scare the sheep to the far wall, step back to the lever at col 74,
+//   and the cage under the shelf drops on it.
 // - The sheep behind the last gate is a decoy. The real one, a Runner, is at the far
 //   wall.
 //
@@ -27,11 +33,11 @@ LevelData(
 #....................................................................................#
 #....................................................................................#
 #....................................................................................#
-#....................................................................................#
-#....................................................................................#
-#....................................................................................#
-#....................................................................................#
-#....................................................................................#
+#..................................................########..........................#
+#..................................................%......#..........................#
+#..................................................%......#.....................######
+#.............................................===..########..........................#
+#....................................===..===........................................#
 #.W..................C............................C..................................#
 ########...........################.............######################################
 ########...........################.............######################################
@@ -79,5 +85,15 @@ LevelData(
         (kind: Cairn, at: (24, 14)),
         (kind: Snag, at: (54, 14)),
         (kind: Fence, at: (72, 14)),
+        // The rehearsal stage, in the room over the hall.
+        (kind: Lantern, at: (53, 11)),
+        (kind: Vines, at: (82, 12)),
     ],
+    objects: [
+        (kind: Lever(id: 1), at: (74, 14)),
+        (kind: Cage(id: 1), at: (84, 12)),
+    ],
+    catches: [Caged],
+    // The seventh scrapbook page: the rehearsal stage, in a room over the hall.
+    secret: Some((at: (55, 11), scene: "stage_07")),
 )

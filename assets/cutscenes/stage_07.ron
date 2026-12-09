@@ -1,0 +1,8 @@
+// Stage 7 secret (ROADMAP 7): the rehearsal stage, in a room over the ghost hall.
+Scene(steps: [
+    Say(who: Sheep, text: "FROM THE TOP. AND... AWOOO!", secs: 2.5),
+    Show(art: "scrapbook/page_07", secs: 2.5),
+    Say(who: Sheep, text: "NO, NO. A WOLF WOULD SAY IT HUNGRIER.", secs: 3.0),
+    Say(who: Wolf, text: "AWOOO.", secs: 1.2, face: Some("portraits/wolf_clear")),
+    Say(who: Sheep, text: "...YOU'RE HIRED.", secs: 2.0),
+])

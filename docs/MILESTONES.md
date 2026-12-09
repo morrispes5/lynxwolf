@@ -246,9 +246,9 @@ Tasks (one PR per stage, each with a route test and a playtest note):
 - [x] Stage 3: cave row under the bridge, decoy workshop den, lever and cage at the far wall
 - [x] Stage 4: planks over the bog, mud spa by a perfect bounce, bell catch
 - [x] Stage 5: planks as the long way, costume room over the fog, rope and crate onto the disguise
-- [ ] Stage 6
-- [ ] Stage 7
-- [ ] Stage 8
+- [x] Stage 6: spring to the lane roof, cellar behind the tent, roof lever and cage
+- [x] Stage 7: planks over the second ghost pit, rehearsal room, lever and cage at the far wall
+- [x] Stage 8: tunnel under the fangs, knitting circle alcove, rope crate onto the disguise
 - [ ] Stage 9
 - [ ] Stage 10, plus the epilogue for all ten secrets
 - [ ] LEVELS.md updated stage by stage
