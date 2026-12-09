@@ -6,6 +6,7 @@ use super::*;
 use crate::camera::CameraFollow;
 use crate::death::DeathCause;
 use crate::physics::Position;
+use crate::sheep::CatchMethod;
 use crate::sheep::ai::SheepKind;
 
 fn app() -> App {
@@ -91,6 +92,7 @@ fn deaths_show_one_joke_and_a_catch_replaces_it() {
     app.world_mut().write_message(StageCleared {
         stage: 1,
         counted: true,
+        how: CatchMethod::Cornered,
     });
     app.update();
     assert!(lines(&mut app, JokeKind::Death).is_empty());

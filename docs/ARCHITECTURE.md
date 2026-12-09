@@ -368,7 +368,7 @@ Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input, the 
 | `biome` | M8 | `Forest`, `Rocky`, `Logs` (picks the tile sheet) |
 | `signs` | M9 (built) | `[(at: (col, row), text: "...", touch: Some("..."))]`, in `src/level/signs.rs` |
 | `objects` | M10 | `[(kind: Lever(id: 1), at: (col, row))]`, kinds: `Spring`, `Lever`, `Door`, `Cage`, `Bell`, `Rope` |
-| `catches` | M10 | Which catch methods the stage supports, for the medal count |
+| `catches` | M10 | Extra catch methods the stage supports (`[Caged, Lured]`), checked against its sheep and objects; the plain way is always included (`LevelData::catch_methods`) |
 | `secret` | M10 | `(at: (col, row), scene: "stage_03")` |
 | `%` in `tiles_ascii` | M10 | Secret wall: drawn as ground, no collider |
 
@@ -381,8 +381,8 @@ The validator grows with them:
 
 **Gameplay plugins (M9, M10).**
 - `src/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
-- `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep walks toward it for `BELL_LURE_S` seconds. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage that lands on a Runner sends `StageCleared { how: Caged }` (catch-methods PR).
-- `StageCleared` gains a `how: CatchMethod` field. Today's two ways become `Cornered` and `Stomped`.
+- `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep walks toward it for `BELL_LURE_S` seconds. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage or a crate that lands sends `ObjectLanded`; the sheep plugin checks it right after the drop (`DropSet`) and clears the stage as `Caged` or `Crushed`.
+- `StageCleared` has a `how: CatchMethod` field (`src/sheep/catch.rs`): `Cornered` and `Stomped` are the plain ways, `Lured` is a Runner caught while a bell pulls it, `Caged` and `Crushed` come from objects. The clear panel's headline names it.
 - `src/cutscene/`, `CutscenePlugin`:
   - Scripts are RON in `assets/cutscenes/`, embedded by `build.rs` like levels.
   - A `PlayPhase::Cutscene` sub-state freezes `FixedUpdate` the same way pause does.

@@ -221,7 +221,7 @@ Tasks:
 
 Tasks:
 - [x] Helpful objects as data (`objects`): spring, lever, door, cage, bell, rope. Each gets a behavior system and validation (lever and door ids must pair up). Shown in the dev level `object_lab.ron` (Tab from stage 10 with `?playtest`)
-- [ ] Catch methods: `StageCleared` carries how (cornered, stomped, caged, lured, crushed); the clear panel shows it; the Runner follows a rung bell
+- [x] Catch methods: `StageCleared` carries how (cornered, stomped, caged, lured, crushed); the clear panel shows it; the Runner follows a rung bell. A level lists its extra ways in `catches`, checked against its objects
 - [ ] Secret walls: a `%` tile that looks solid, has no collision and fades while the wolf is inside
 - [ ] Cutscenes: RON scripts in `assets/cutscenes/`, embedded at build time; a `Cutscene` play phase (physics waits, the stage timer stops); skip and speed-up; tests for glyphs, art keys and length
 - [ ] Secret spots that start a scene once and mark the secret found

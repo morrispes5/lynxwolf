@@ -81,3 +81,41 @@ fn objects_keep_off_the_spawn_the_sheep_and_traps() {
     );
     assert!(near_spike.contains("away from traps"), "{near_spike}");
 }
+
+fn catch_error(sheep: &str, objects: &str, catches: &str) -> String {
+    let text = level_with(objects, "")
+        .replace("kind: Runner()", sheep)
+        .replace("objects: [", &format!("catches: [{catches}],\nobjects: ["));
+    match parse_level(&text) {
+        Ok(_) => String::new(),
+        Err(err) => err.to_string(),
+    }
+}
+
+#[test]
+fn listed_catches_need_what_they_use() {
+    let runner = "kind: Runner()";
+    let disguise = "kind: WolfDisguise()";
+    let all = "(kind: Lever(id: 1), at: (8, 4)), (kind: Cage(id: 1), at: (4, 2)),
+        (kind: Bell, at: (2, 4)), (kind: Rope(length: 1), at: (6, 2))";
+    assert_eq!(catch_error(runner, all, "Caged, Lured, Crushed"), "");
+    assert_eq!(catch_error(disguise, all, "Caged, Crushed"), "");
+    assert!(catch_error(runner, "", "Caged").contains("no cage"));
+    assert!(catch_error(runner, "", "Lured").contains("no bell"));
+    assert!(catch_error(runner, "", "Crushed").contains("no rope"));
+    assert!(catch_error(disguise, all, "Lured").contains("not a Runner"));
+    assert!(catch_error(runner, "", "Stomped").contains("not a wolf in disguise"));
+    assert!(catch_error(runner, all, "Caged, Caged").contains("twice"));
+}
+
+#[test]
+fn the_plain_catch_comes_first() {
+    use crate::sheep::CatchMethod;
+    let text = level_with("(kind: Bell, at: (2, 4))", "")
+        .replace("objects: [", "catches: [Lured, Cornered],\nobjects: [");
+    let level = parse_level(&text).unwrap();
+    assert_eq!(
+        level.data.catch_methods(),
+        [CatchMethod::Cornered, CatchMethod::Lured]
+    );
+}

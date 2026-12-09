@@ -13,7 +13,7 @@ use lynxwolf::level::{ActiveStage, CurrentLevel, LevelLibrary};
 use lynxwolf::physics::Position;
 use lynxwolf::player::input::InputState;
 use lynxwolf::save::{Progress, SaveData, SaveStore, decode};
-use lynxwolf::sheep::{Sheep, StageCleared};
+use lynxwolf::sheep::{CatchMethod, Sheep, StageCleared};
 
 /// Walks the wolf into the stage 1 spike and waits for the respawn.
 fn die_on_spike(app: &mut App) {
@@ -131,6 +131,7 @@ fn clear_is_saved_for_the_stage_named_in_the_message() {
     app.world_mut().write_message(StageCleared {
         stage: 1,
         counted: true,
+        how: CatchMethod::Cornered,
     });
     tick(&mut app, 1);
     assert!(app.world().resource::<Progress>().cleared.contains(&1));
@@ -138,6 +139,7 @@ fn clear_is_saved_for_the_stage_named_in_the_message() {
     app.world_mut().write_message(StageCleared {
         stage: 0,
         counted: false,
+        how: CatchMethod::Cornered,
     });
     tick(&mut app, 1);
     assert!(!app.world().resource::<Progress>().cleared.contains(&0));
@@ -187,6 +189,7 @@ fn clearing_every_stage_in_order_wins_the_game() {
         app.world_mut().write_message(StageCleared {
             stage,
             counted: true,
+            how: CatchMethod::Cornered,
         });
         // Long enough for the clear panel and the next load.
         tick(&mut app, 150);
