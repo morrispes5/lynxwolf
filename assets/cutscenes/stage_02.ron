@@ -1,0 +1,8 @@
+// Stage 2 secret (ROADMAP 7): the owl's betting desk, high over the lantern path.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. WE ARE CLOSED.", secs: 2.0),
+    Show(art: "scrapbook/page_02", secs: 2.5),
+    Say(who: Owl, text: "ODDS TODAY: NINE TO ONE ON THE TUFTS.", secs: 3.0),
+    Say(who: Wolf, text: "WHO BET ON ME?", secs: 1.5),
+    Say(who: Owl, text: "ONE SHEEP. AS A JOKE.", secs: 2.0),
+])

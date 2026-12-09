@@ -32,7 +32,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 15] = [
+const SHEETS: [(&str, &str); 16] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -60,6 +60,7 @@ const SHEETS: [(&str, &str); 15] = [
     ("ambient", include_str!("../../assets/art/ambient.pix")),
     ("objects", include_str!("../../assets/art/objects.pix")),
     ("medals", include_str!("../../assets/art/medals.pix")),
+    ("scrapbook", include_str!("../../assets/art/scrapbook.pix")),
 ];
 
 /// The base sheets and the Wild Trails coats.

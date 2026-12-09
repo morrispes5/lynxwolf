@@ -42,6 +42,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   as text for Lynxwolf (original, M10).
 - Stage select medals (flag, star, page, paw): `assets/art/medals.pix`, drawn as text for
   Lynxwolf (original, M10).
+- Scrapbook pages (ten 48x32 scenes shown in the secret cutscenes): `assets/art/scrapbook.pix`,
+  drawn for Lynxwolf (original, M11). Laid out by a small script once, then kept as data.
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers
   written for Lynxwolf (original).
