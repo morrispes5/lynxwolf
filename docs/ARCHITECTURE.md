@@ -381,7 +381,7 @@ The validator grows with them:
 
 **Gameplay plugins (M9, M10).**
 - `src/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
-- `src/objects/`, `ObjectPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps. A Runner that hears a `BellRung` message walks to it for a while (`sheep/ai.rs` gets a `Lured` state). A cage that lands on a Runner sends `StageCleared { how: Caged }`.
+- `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep walks toward it for `BELL_LURE_S` seconds. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage that lands on a Runner sends `StageCleared { how: Caged }` (catch-methods PR).
 - `StageCleared` gains a `how: CatchMethod` field. Today's two ways become `Cornered` and `Stomped`.
 - `src/cutscene/`, `CutscenePlugin`:
   - Scripts are RON in `assets/cutscenes/`, embedded by `build.rs` like levels.

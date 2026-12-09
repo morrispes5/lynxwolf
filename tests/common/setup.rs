@@ -14,6 +14,7 @@ use lynxwolf::death::DeathPlugin;
 use lynxwolf::flow::{FlowPlugin, GameState};
 use lynxwolf::leaderboard::LeaderboardPlugin;
 use lynxwolf::level::{CurrentLevel, LevelLibrary, LevelPlugin};
+use lynxwolf::objects::ObjectsPlugin;
 use lynxwolf::physics::PhysicsPlugin;
 use lynxwolf::player::PlayerPlugin;
 use lynxwolf::run::RunPlugin;
@@ -35,7 +36,7 @@ pub fn base_app(save: Option<String>) -> App {
             DeathPlugin,
             PlayerPlugin,
             TouchPlugin,
-            TrapPlugin,
+            (TrapPlugin, ObjectsPlugin),
             SheepPlugin,
             LevelPlugin,
             RunPlugin,

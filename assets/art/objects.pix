@@ -1,0 +1,160 @@
+// Helpful objects (M10, ROADMAP 6.1), drawn as text for Lynxwolf (original). Objects help
+// the player, so they may carry amber accents (a spring's top, a lever's knob, the bell);
+// never danger red.
+k #1a1b20
+s #4a4d56
+t #60646e
+u #8d8a99
+w #5e4630
+x #7d6143
+y #3e2e20
+a #ffb000
+b #b07a00
+h #c7a852
+= spring
+.aaaaaaaaaaaa.
+kbbbbbbbbbbbbk
+..kuuuuuuuuk..
+..kt......tk..
+..kuuuuuuuuk..
+..kt......tk..
+.kssssssssssk.
+kkkkkkkkkkkkkk
+= lever_off
+ka..........
+kak.........
+.kak........
+..kak.......
+...kxk......
+....kxk.....
+.....kxk....
+......kxk...
+.......kxk..
+........kssk
+.......ksssk
+.......ksssk
+......kttttk
+......kttttk
+.....kkkkkkk
+.....kkkkkkk
+= lever_on
+..........ak
+.........kak
+........kak.
+.......kak..
+......kxk...
+.....kxk....
+....kxk.....
+...kxk......
+..kxk.......
+kssk........
+ksssk.......
+ksssk.......
+kttttk......
+kttttk......
+kkkkkkk.....
+kkkkkkk.....
+= door
+kyyyyyyyyyyyyyyk
+kywwwwwkywwwwwyk
+kywxxwwkywxxwwyk
+kywxxwwkywxxwwyk
+kywwwwwkywwwwwyk
+kkkkkkkkkkkkkkkk
+kywwwwwkywwwwwyk
+kywxxwwkywxxwwyk
+kywxxwbkbwxxwwyk
+kywwwwwkywwwwwyk
+kkkkkkkkkkkkkkkk
+kywwwwwkywwwwwyk
+kywxxwwkywxxwwyk
+kywxxwwkywxxwwyk
+kywwwwwkywwwwwyk
+kyyyyyyyyyyyyyyk
+= cage
+..........kaak..........
+kkkkkkkkkkkkkkkkkkkkkkkk
+kuuuuuuuuuuuuuuuuuuuuuuk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kuuuuuuuuuuuuuuuuuuuuuuk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kt...t...t....t...t...tk
+kuuuuuuuuuuuuuuuuuuuuuuk
+kkkkkkkkkkkkkkkkkkkkkkkk
+.k....................k.
+= bell_0
+.....kk.....
+.....yy.....
+....kaak....
+...kaaaak...
+...kaaaak...
+..kaaaaaak..
+..kaaaaaak..
+.kbbbbbbbbk.
+..kkkbbkkk..
+.....kk.....
+.....xy.....
+.....xy.....
+.....xy.....
+.....xy.....
+....kxyk....
+...kkkkkk...
+= bell_1
+......kk....
+......yy....
+.....kaak...
+....kaaaak..
+....kaaaak..
+...kaaaaaak.
+...kaaaaaak.
+..kbbbbbbbbk
+...kkkbbkkk.
+.....kk.....
+.....xy.....
+.....xy.....
+.....xy.....
+.....xy.....
+....kxyk....
+...kkkkkk...
+= rope
+hy
+yh
+hy
+yh
+hy
+yh
+hy
+yh
+hy
+yh
+hy
+yh
+hy
+yh
+hy
+yh
+= crate
+kkkkkkkkkkkkkkkk
+kxxxxxxxxxxxxxxk
+kxwyyyyyyyyyywxk
+kxywxxxxxxxxwyxk
+kxyxwxxxxxxwxyxk
+kxyxxwxxxxwxxyxk
+kxyxxxwxxwxxxyxk
+kxyxxxxwwxxxxyxk
+kxyxxxxwwxxxxyxk
+kxyxxxwxxwxxxyxk
+kxyxxwxxxxwxxyxk
+kxyxwxxxxxxwxyxk
+kxywxxxxxxxxwyxk
+kxwyyyyyyyyyywxk
+kxxxxxxxxxxxxxxk
+kkkkkkkkkkkkkkkk

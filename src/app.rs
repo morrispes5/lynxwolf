@@ -11,6 +11,7 @@ use crate::death::DeathPlugin;
 use crate::flow::FlowPlugin;
 use crate::leaderboard::LeaderboardPlugin;
 use crate::level::LevelPlugin;
+use crate::objects::ObjectsPlugin;
 use crate::physics::PhysicsPlugin;
 use crate::player::PlayerPlugin;
 use crate::run::RunPlugin;
@@ -51,7 +52,7 @@ impl Plugin for AppPlugin {
             DeathPlugin,
             PlayerPlugin,
             TouchPlugin,
-            TrapPlugin,
+            (TrapPlugin, ObjectsPlugin),
             SheepPlugin,
             LevelPlugin,
             RunPlugin,
