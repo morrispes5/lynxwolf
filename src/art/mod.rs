@@ -190,11 +190,13 @@ mod tests {
             let s = sprite(key).unwrap();
             assert_eq!(s.width, 16, "{key}");
         }
-        // Props are centered on a tile: an even width keeps them on whole pixels.
+        // Props are centered on a tile: an even width keeps them on whole pixels. Only the
+        // tent is wider, and it covers a tile on each side (`DecorKind::reach`).
         for key in decor::KEYS {
             let s = sprite(key).unwrap();
+            let max = if key == "decor/tent" { 48 } else { 16 };
             assert!(
-                s.width.is_multiple_of(2) && s.width <= 16,
+                s.width.is_multiple_of(2) && s.width <= max,
                 "{key} is {} wide",
                 s.width
             );

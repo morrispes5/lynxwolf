@@ -3,6 +3,7 @@
 //! Positions here are (column, row from top), as written in level files.
 
 use super::data::{Level, LevelError, TrapDef};
+use super::decor::DecorDef;
 use crate::traps::kinds::{Telegraph, TrapKind};
 
 type Tile = (usize, usize);
@@ -16,25 +17,38 @@ pub fn validate(level: &Level) -> Result<(), LevelError> {
     }
     for (i, prop) in level.data.decor.iter().enumerate() {
         let name = format!("decor #{} ({:?})", i + 1, prop.kind);
-        check_decor(level, prop.at, &name).map_err(LevelError::Invalid)?;
+        check_decor(level, prop, &name).map_err(LevelError::Invalid)?;
     }
     Ok(())
 }
 
-/// A prop stands on ground, in open air, and away from anything the player must read:
-/// not in or next to a trap's columns (a fern beside a hidden spike would hide its
-/// telegraph), and not on the spawn, a checkpoint or the sheep.
-fn check_decor(level: &Level, at: Tile, name: &str) -> Result<(), String> {
-    if !inside(level, at) {
+/// A prop stands on ground (or hangs from a ceiling), in open air, and away from anything
+/// the player must read: not in or next to a trap's columns (a fern beside a hidden spike
+/// would hide its telegraph), and not on the spawn, a checkpoint or the sheep. A wide prop
+/// (the tent) checks every column it covers.
+fn check_decor(level: &Level, prop: &DecorDef, name: &str) -> Result<(), String> {
+    let at = prop.at;
+    let reach = prop.kind.reach();
+    let Some(first) = at.0.checked_sub(reach) else {
         return Err(format!("{name} at {at:?} is outside the grid"));
+    };
+    for col in first..=at.0 + reach {
+        let tile = (col, at.1);
+        if !inside(level, tile) {
+            return Err(format!("{name} at {at:?} is outside the grid"));
+        }
+        let (c, r) = level.from_top(tile);
+        if level.layout.is_solid(c, r) || level.layout.is_platform(c, r) {
+            return Err(format!("{name} at {at:?} is not in open air"));
+        }
+        if prop.kind.hangs() && !solid_above(level, tile) {
+            return Err(format!("{name} at {at:?} has no ceiling to hang from"));
+        }
+        if !prop.kind.hangs() && !solid_below(level, tile) {
+            return Err(format!("{name} at {at:?} has no ground to stand on"));
+        }
     }
     let (c, r) = level.from_top(at);
-    if level.layout.is_solid(c, r) || level.layout.is_platform(c, r) {
-        return Err(format!("{name} at {at:?} is not in open air"));
-    }
-    if !solid_below(level, at) {
-        return Err(format!("{name} at {at:?} has no ground to stand on"));
-    }
     let tile = (c, r);
     if tile == level.layout.spawn
         || level.layout.checkpoints.contains(&tile)
@@ -45,9 +59,9 @@ fn check_decor(level: &Level, at: Tile, name: &str) -> Result<(), String> {
         ));
     }
     for trap in &level.data.traps {
-        let first = trap.at.0.saturating_sub(1);
-        let last = trap.at.0 + trap.width as usize;
-        if (first..=last).contains(&at.0) {
+        let trap_first = trap.at.0.saturating_sub(1 + reach);
+        let trap_last = trap.at.0 + trap.width as usize + reach;
+        if (trap_first..=trap_last).contains(&at.0) {
             return Err(format!(
                 "{name} at {at:?} is next to the {} at {:?}; keep props a column away from traps",
                 trap.kind.id(),
@@ -171,6 +185,11 @@ fn solid_below(level: &Level, tile: Tile) -> bool {
     r > 0 && level.layout.is_solid(c, r - 1)
 }
 
+fn solid_above(level: &Level, tile: Tile) -> bool {
+    let (c, r) = level.from_top(tile);
+    r + 1 < level.layout.height && level.layout.is_solid(c, r + 1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::data::parse_level;
@@ -235,7 +254,25 @@ mod tests {
             let e = decor_error(&format!("(kind: Grass, at: ({col}, 3))"));
             assert!(e.contains("next to"), "{col}: {e}");
         }
-        assert!(decor_error("(kind: Moss, at: (2, 3))").contains("syntax"));
+        assert!(decor_error("(kind: Banner, at: (2, 3))").contains("syntax"));
+    }
+
+    #[test]
+    fn hanging_decor_needs_a_ceiling_and_the_tent_its_neighbours() {
+        // The test grid's top row is open air with nothing above it.
+        assert!(decor_error("(kind: Moss, at: (2, 0))").contains("no ceiling"));
+        assert!(decor_error("(kind: Vines, at: (2, 3))").contains("no ceiling"));
+        let roofed = level_with_decor("", "(kind: Moss, at: (2, 1))").replacen(
+            "#........#\n#........#\n#........#\n#W",
+            "##########\n#........#\n#........#\n#W",
+            1,
+        );
+        assert!(parse_level(&roofed).is_ok());
+        // The tent covers a column each side: it needs ground and air there too, and
+        // stays two columns from a trap (the spike is at column 5).
+        assert_eq!(decor_error("(kind: Tent, at: (2, 3))"), "");
+        assert!(decor_error("(kind: Tent, at: (1, 3))").contains("open air"));
+        assert!(decor_error("(kind: Tent, at: (3, 3))").contains("next to"));
     }
 
     #[test]

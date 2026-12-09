@@ -59,5 +59,12 @@ LevelData(
         (kind: Rock, at: (69, 14)),
         (kind: Mushrooms, at: (73, 14)),
         (kind: Stump, at: (79, 14)),
+        // Broken pillars of the hall, drawn dim so they never read as ledges.
+        (kind: Pillar, at: (4, 14)),
+        (kind: Pillar, at: (22, 14)),
+        (kind: Pillar, at: (33, 14)),
+        (kind: Pillar, at: (52, 14)),
+        (kind: Pillar, at: (67, 14)),
+        (kind: Pillar, at: (76, 14)),
     ],
 )

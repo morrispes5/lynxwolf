@@ -120,8 +120,9 @@ pub fn plan(stage_id: u32, mood: Mood, props: &[(DecorKind, Vec2)]) -> Vec<Mote>
     }
     let mut birds = 0;
     for &(kind, feet) in props {
-        // A firefly floats a little above a plant or a stump, never on the owl.
-        if kind != DecorKind::Owl && rng.chance(mix.firefly_chance) {
+        // A firefly floats a little above a plant or a stump, never on the owl or under
+        // a hanging prop (its position is the ceiling).
+        if kind != DecorKind::Owl && !kind.hangs() && rng.chance(mix.firefly_chance) {
             motes.push(Mote::Firefly {
                 home: feet + Vec2::new(rng.range(-6.0, 6.0), rng.range(10.0, 22.0)),
                 phase: rng.range(0.0, std::f32::consts::TAU),

@@ -27,8 +27,9 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Wolf, sheep, ground tiles, trap images and the wolf-head logo: `assets/art/*.pix`,
   pixel art drawn as text for Lynxwolf (original). The tile, trap and logo sheets were laid
   out by small scripts once, then kept and edited as data.
-- Scenery props (grass, fern, rock, mushrooms, stump, owl): `assets/art/decor.pix`, drawn as
-  text for Lynxwolf (original, PR #19).
+- Scenery props (grass, fern, rock, mushrooms, stump, owl, and in M8 lantern, signpost, vines,
+  moss, tent, pillar, crystals, bones): `assets/art/decor.pix`, drawn as text for Lynxwolf
+  (original, PR #19 and PR #31).
 - Ambient life (firefly, leaves, mist, birds): `assets/art/ambient.pix`, drawn as text for
   Lynxwolf (original, M8). The mist's dither was laid out by a small script once.
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).

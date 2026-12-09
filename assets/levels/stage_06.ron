@@ -54,5 +54,12 @@ LevelData(
         (kind: Grass, at: (48, 14)),
         (kind: Mushrooms, at: (53, 14)),
         (kind: Rock, at: (79, 14)),
+        // The camp: pale lanterns (not amber: amber means help) and a tent.
+        (kind: Lantern, at: (5, 14)),
+        (kind: Tent, at: (13, 14)),
+        (kind: Lantern, at: (21, 14)),
+        (kind: Lantern, at: (27, 14)),
+        (kind: Signpost, at: (35, 14)),
+        (kind: Lantern, at: (50, 14)),
     ],
 )
