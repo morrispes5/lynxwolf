@@ -350,7 +350,7 @@ game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `score
 
 ## 15. Planned modules (M7 to M12)
 
-Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input and the M8 decor. Names are proposals; the PR that builds a part may change them and must update this section.
+Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input, the M8 decor and moods, and the M9 signs. Names are proposals; the PR that builds a part may change them and must update this section.
 
 **Input (M7): built** (PRs #21 to #23); the module list in section 4 is what was built. Changes from the plan:
 - Touches are read from `TouchInput` messages (`src/touch/`), not from `Touches`, so the order of events inside one frame is kept and headless tests can inject them.
@@ -364,7 +364,7 @@ Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input and t
 | `decor` | M8 (built, PR #19) | `[(kind: Fern, at: (col, row))]` |
 | `mood` | M8 | `Dusk`, `Nightfall`, … (presets, colors live in `src/art/moods.rs`) |
 | `biome` | M8 | `Forest`, `Rocky`, `Logs` (picks the tile sheet) |
-| `signs` | M9 | `[(at: (col, row), text: "...")]` |
+| `signs` | M9 (built) | `[(at: (col, row), text: "...", touch: Some("..."))]`, in `src/level/signs.rs` |
 | `objects` | M10 | `[(kind: Lever(id: 1), at: (col, row))]`, kinds: `Spring`, `Lever`, `Door`, `Cage`, `Bell`, `Rope` |
 | `catches` | M10 | Which catch methods the stage supports, for the medal count |
 | `secret` | M10 | `(at: (col, row), scene: "stage_03")` |
@@ -392,7 +392,7 @@ The validator grows with them:
 - `src/art/moods.rs`: color tables. The backdrop and terrain read the active stage's mood.
 - `src/art/ambient.rs` (built, M8): the seeded plan and motion as pure functions, with a hard cap of 40 on screen; `ambient_draw.rs` spawns the sprites on stage load and moves them in `PostUpdate`.
 - `src/art/mood_extras.rs` (built, M8): the extras on top of a mood as pure data: the light tint on tiles and props, the `Ridge` star field, the cave flag for `Cavern` (drawn by `forest.rs`), and the `Dawn` image behind the win screen.
-- `src/ui/bubble.rs`: speech bubbles for signs, hints, taunts and cutscenes.
+- `src/ui/sign_view.rs` (built, M9): the bubble over the sign the wolf is near, with the words for the current device. Hints, taunts and cutscenes may share its panel drawing when they are built.
 - Medal icons on the stage select.
 
 **Save (M10).** Version 5 (M7, built) added `settings.touch`. Version 6 adds:

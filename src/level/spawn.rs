@@ -1,11 +1,12 @@
-//! Spawning a parsed level: sky, ground runs, platforms, checkpoints, traps, props, the
-//! sheep, and the wolf.
+//! Spawning a parsed level: sky, ground runs, platforms, checkpoints, traps, props, signs,
+//! the sheep, and the wolf.
 
 use bevy::prelude::*;
 
 use super::checkpoint::spawn_checkpoint;
 use super::data::Level;
-use super::decor::Decor;
+use super::decor::{Decor, DecorKind};
+use super::signs::Sign;
 use super::{Ground, LevelBounds, Plank, Sky, StageEntity, ascii, tile_center};
 use crate::config::{TILE_SIZE, palette};
 use crate::physics::{OneWay, Position, Solid};
@@ -107,6 +108,20 @@ pub(super) fn spawn_level(
             Name::new("Decor"),
             StageEntity,
             Decor(prop.kind),
+            Transform::from_translation(feet.extend(DECOR_Z)),
+            Visibility::default(),
+        ));
+    }
+
+    // A sign is a signpost prop that also carries its words.
+    for sign in &level.data.signs {
+        let (col, row) = level.from_top(sign.at);
+        let feet = tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0);
+        commands.spawn((
+            Name::new("Sign"),
+            StageEntity,
+            Decor(DecorKind::Signpost),
+            Sign::from(sign),
             Transform::from_translation(feet.extend(DECOR_Z)),
             Visibility::default(),
         ));

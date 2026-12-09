@@ -7,6 +7,7 @@ pub mod data;
 pub mod decor;
 pub mod library;
 pub mod markers;
+pub mod signs;
 mod spawn;
 mod validate;
 

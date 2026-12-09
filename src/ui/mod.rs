@@ -1,6 +1,6 @@
 //! `UiPlugin`: on-screen text drawn with our bitmap font, the in-game HUD, and the menus
 //! (stage select and win screen in `menu`, title, pause, and settings in `screens`), and the
-//! touch controls (`touch_view`).
+//! touch controls (`touch_view`), and the tutorial sign bubbles (`sign_view`).
 
 mod board_view;
 pub mod font;
@@ -9,6 +9,7 @@ pub mod hud;
 pub mod menu;
 pub mod screens;
 mod settings_view;
+pub mod sign_view;
 pub mod text;
 pub mod touch_view;
 
@@ -28,6 +29,7 @@ impl Plugin for UiPlugin {
             board_view::BoardViewPlugin,
             touch_view::TouchViewPlugin,
             fps::FpsPlugin,
+            sign_view::SignViewPlugin,
         ));
     }
 }

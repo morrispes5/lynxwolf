@@ -3,7 +3,8 @@
 //! Positions here are (column, row from top), as written in level files.
 
 use super::data::{Level, LevelError, TrapDef};
-use super::decor::DecorDef;
+use super::decor::{DecorDef, DecorKind};
+use super::signs::{SignDef, check_words};
 use crate::traps::kinds::{Telegraph, TrapKind};
 
 type Tile = (usize, usize);
@@ -18,6 +19,10 @@ pub fn validate(level: &Level) -> Result<(), LevelError> {
     for (i, prop) in level.data.decor.iter().enumerate() {
         let name = format!("decor #{} ({:?})", i + 1, prop.kind);
         check_decor(level, prop, &name).map_err(LevelError::Invalid)?;
+    }
+    for (i, sign) in level.data.signs.iter().enumerate() {
+        let name = format!("sign #{}", i + 1);
+        check_sign(level, sign, &name).map_err(LevelError::Invalid)?;
     }
     Ok(())
 }
@@ -67,6 +72,20 @@ fn check_decor(level: &Level, prop: &DecorDef, name: &str) -> Result<(), String>
                 trap.at
             ));
         }
+    }
+    Ok(())
+}
+
+/// A sign's post follows the prop rules (it is drawn as a signpost), and its words must
+/// be drawable and fit the bubble, for both devices.
+fn check_sign(level: &Level, sign: &SignDef, name: &str) -> Result<(), String> {
+    let post = DecorDef {
+        kind: DecorKind::Signpost,
+        at: sign.at,
+    };
+    check_decor(level, &post, name)?;
+    for words in std::iter::once(&sign.text).chain(&sign.touch) {
+        check_words(words).map_err(|why| format!("{name} at {:?}: {words:?} {why}", sign.at))?;
     }
     Ok(())
 }
@@ -190,109 +209,5 @@ fn solid_above(level: &Level, tile: Tile) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::super::data::parse_level;
-
-    fn level_with(traps: &str) -> String {
-        level_with_decor(traps, "")
-    }
-
-    fn level_with_decor(traps: &str, decor: &str) -> String {
-        format!(
-            r##"LevelData(
-    id: 0,
-    name: "Test",
-    tiles_ascii: r#"
-#........#
-#........#
-#........#
-#W.......#
-##########
-"#,
-    sheep: (kind: Runner(), at: (8, 3)),
-    traps: [{traps}],
-    decor: [{decor}],
-)"##
-        )
-    }
-
-    fn error(traps: &str) -> String {
-        match parse_level(&level_with(traps)) {
-            Ok(_) => String::new(),
-            Err(err) => err.to_string(),
-        }
-    }
-
-    #[test]
-    fn tall_traps_fit_and_stand_on_ground() {
-        assert_eq!(
-            error("(kind: FlameJet(height: 3), at: (3, 3), telegraph: Clear)"),
-            ""
-        );
-        assert!(error("(kind: FlameJet(height: 5), at: (3, 3), telegraph: Clear)").contains("top"));
-        assert!(error("(kind: IronGate(), at: (3, 2), telegraph: Clear)").contains("no ground"));
-    }
-
-    fn decor_error(decor: &str) -> String {
-        let spike = "(kind: HiddenSpike(), at: (5, 3), telegraph: Clear)";
-        match parse_level(&level_with_decor(spike, decor)) {
-            Ok(_) => String::new(),
-            Err(err) => err.to_string(),
-        }
-    }
-
-    #[test]
-    fn decor_stands_on_ground_away_from_traps() {
-        assert_eq!(decor_error("(kind: Fern, at: (2, 3))"), "");
-        assert_eq!(decor_error("(kind: Owl, at: (7, 3))"), "");
-        assert!(decor_error("(kind: Rock, at: (3, 2))").contains("no ground"));
-        assert!(decor_error("(kind: Rock, at: (3, 4))").contains("open air"));
-        assert!(decor_error("(kind: Grass, at: (1, 3))").contains("spawn"));
-        assert!(decor_error("(kind: Grass, at: (8, 3))").contains("sheep"));
-        for col in 4..=6 {
-            let e = decor_error(&format!("(kind: Grass, at: ({col}, 3))"));
-            assert!(e.contains("next to"), "{col}: {e}");
-        }
-        assert!(decor_error("(kind: Banner, at: (2, 3))").contains("syntax"));
-    }
-
-    #[test]
-    fn hanging_decor_needs_a_ceiling_and_the_tent_its_neighbours() {
-        // The test grid's top row is open air with nothing above it.
-        assert!(decor_error("(kind: Moss, at: (2, 0))").contains("no ceiling"));
-        assert!(decor_error("(kind: Vines, at: (2, 3))").contains("no ceiling"));
-        let roofed = level_with_decor("", "(kind: Moss, at: (2, 1))").replacen(
-            "#........#\n#........#\n#........#\n#W",
-            "##########\n#........#\n#........#\n#W",
-            1,
-        );
-        assert!(parse_level(&roofed).is_ok());
-        // The tent covers a column each side: it needs ground and air there too, stays
-        // off the spawn (column 1) and two columns from a trap (the spike is at column 5).
-        assert!(decor_error("(kind: Tent, at: (2, 3))").contains("spawn"));
-        assert!(decor_error("(kind: Tent, at: (1, 3))").contains("open air"));
-        assert!(decor_error("(kind: Tent, at: (3, 3))").contains("next to"));
-        let wide = level_with_decor("", "(kind: Tent, at: (4, 3))");
-        assert!(parse_level(&wide).is_ok());
-        let by_sheep = level_with_decor("", "(kind: Tent, at: (7, 3))");
-        let err = parse_level(&by_sheep).err().map(|e| e.to_string());
-        assert!(err.is_some_and(|e| e.contains("sheep")));
-    }
-
-    #[test]
-    fn zones_only_check_their_bottom_row() {
-        let ok = "(kind: FogInverter(height: 4), at: (2, 3), width: 3, telegraph: Clear)";
-        assert_eq!(error(ok), "");
-    }
-
-    #[test]
-    fn platform_path_must_be_clear() {
-        let ok = "(kind: TrollPlatform(path_tiles: 4), at: (2, 2), width: 2, telegraph: None)";
-        assert_eq!(error(ok), "");
-        let wall = "(kind: TrollPlatform(path_tiles: -3), at: (3, 2), telegraph: None)";
-        assert!(error(wall).contains("solid"), "{}", error(wall));
-        let up =
-            "(kind: TrollPlatform(path_tiles: 3, vertical: true), at: (4, 2), telegraph: None)";
-        assert!(error(up).contains("outside"), "{}", error(up));
-    }
-}
+#[path = "validate_tests.rs"]
+mod tests;
