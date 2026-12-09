@@ -188,7 +188,7 @@ Tasks:
 - [ ] Biomes: `biome` in level files; rocky and log tile sheets (stages 3, 7, 8, 9)
 - [ ] More decor kinds (lantern post, signpost, vines, moss curtain, tent, pillars, crystals, bones for the cave)
 - [ ] Ambient life: fireflies, leaves, mist, birds that fly off; seeded, at most 40 particles on screen
-- [ ] The rest of the PR #11 art: retry icon, checkpoint icon, calm portraits
+- [x] The rest of the PR #11 art: the calm wolf and sheep portraits on the title, the retry icon on the pause menu's restart row, a checkpoint flag on the stage select cell of each cleared stage. The mute and warning icons stay unused: both are drawn in danger red, which GAME_DESIGN keeps for things that hurt or lie (PR #29)
 - [ ] New frames: wolf die, sheep looking back, sheep laughing
 
 **Done when:** the owner plays through all ten stages and each one looks different at a glance, and no prop or mood makes a trap harder to read.
