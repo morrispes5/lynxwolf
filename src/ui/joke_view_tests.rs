@@ -3,7 +3,9 @@
 use bevy::transform::TransformPlugin;
 
 use super::*;
+use crate::camera::CameraFollow;
 use crate::death::DeathCause;
+use crate::physics::Position;
 use crate::sheep::ai::SheepKind;
 
 fn app() -> App {
@@ -30,6 +32,7 @@ fn spawn_sheep(app: &mut App, x: f32) -> Entity {
                 home: Vec2::new(x, 40.0),
             },
             Taunts(vec!["BAA. THAT MEANS NO.".into(), "CATCH ME?".into()]),
+            Position(Vec2::new(x, 40.0)),
             Transform::from_xyz(x, 40.0, 5.0),
         ))
         .id()
@@ -56,11 +59,7 @@ fn the_sheep_taunts_once_when_it_comes_into_view() {
         "off screen: no taunt"
     );
 
-    app.world_mut()
-        .get_mut::<Transform>(sheep)
-        .unwrap()
-        .translation
-        .x = 300.0;
+    app.world_mut().get_mut::<Position>(sheep).unwrap().0.x = 300.0;
     app.update();
     app.update();
     let taunts = lines(&mut app, JokeKind::Taunt);
@@ -69,11 +68,7 @@ fn the_sheep_taunts_once_when_it_comes_into_view() {
 
     // Out of view and back: no second taunt in the same load.
     for x in [1500.0, 300.0] {
-        app.world_mut()
-            .get_mut::<Transform>(sheep)
-            .unwrap()
-            .translation
-            .x = x;
+        app.world_mut().get_mut::<Position>(sheep).unwrap().0.x = x;
         app.update();
         app.update();
     }
@@ -110,4 +105,46 @@ fn in_view_keeps_a_margin_from_the_edges() {
     assert!(in_view(Vec2::new(VIEW_WIDTH / 2.0 - 60.0, 0.0)));
     assert!(!in_view(Vec2::new(VIEW_WIDTH / 2.0 - 10.0, 0.0)));
     assert!(!in_view(Vec2::new(0.0, VIEW_HEIGHT)));
+}
+
+/// Codex review on PR #38: on a stage's first frame the camera is still at the origin
+/// until it follows the wolf, so a sheep near the origin looked "in view" and used up its
+/// taunt. The check now runs after the camera has moved.
+#[test]
+fn a_sheep_spawned_with_the_stage_waits_for_the_camera() {
+    let mut app = app();
+    app.update();
+    // The wolf (and so the camera) is far from the sheep once the camera follows it.
+    app.add_systems(
+        PostUpdate,
+        (|mut cams: Query<&mut Transform, With<MainCamera>>| {
+            for mut cam in &mut cams {
+                cam.translation.x = 1800.0;
+            }
+        })
+        .in_set(CameraFollow),
+    );
+    // The sheep appears next to where the camera was before following.
+    spawn_sheep(&mut app, 260.0);
+    app.update();
+    app.update();
+    assert!(lines(&mut app, JokeKind::Taunt).is_empty());
+}
+
+/// Codex review on PR #38: a taunt between two deaths must not let the death joke repeat.
+#[test]
+fn each_pool_remembers_its_own_last_line() {
+    let time = Time::<()>::default();
+    for seed in 0..50u64 {
+        let mut deck = Deck::default();
+        deck.0.insert(JokeKind::Death, JokeDeck::new(seed));
+        deck.0.insert(JokeKind::Taunt, JokeDeck::new(seed));
+        let mut last = None;
+        for _ in 0..20 {
+            let death = deck.pick(JokeKind::Death, DEATH_JOKES.len(), &time);
+            assert_ne!(Some(death), last, "seed {seed}");
+            last = Some(death);
+            deck.pick(JokeKind::Taunt, 2, &time);
+        }
+    }
 }

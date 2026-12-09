@@ -2,12 +2,15 @@
 //! it comes into view, a joke line after each death, and one under the CAUGHT panel.
 //! The words are in `crate::sheep::jokes` and the level files.
 
+use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
+use bevy::transform::TransformSystems;
 
-use crate::camera::MainCamera;
+use crate::camera::{CameraFollow, MainCamera};
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::PlayerDied;
 use crate::level::LevelBounds;
+use crate::physics::Position;
 use crate::sheep::jokes::{CLEAR_JOKES, DEATH_JOKES, JokeDeck, Taunts};
 use crate::sheep::{Sheep, StageCleared};
 use crate::ui::sign_view::{keep_inside, panel_size, spawn_panel};
@@ -39,7 +42,7 @@ pub struct JokeLine {
     timer: Timer,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum JokeKind {
     Taunt,
     Death,
@@ -50,15 +53,18 @@ pub enum JokeKind {
 #[derive(Component, Debug)]
 struct Taunted;
 
-/// The picker for every line. It is seeded from the game clock at its first use, which
-/// differs between sessions (load times vary), so no platform clock is needed.
+/// One picker per kind of line, so "never the same line twice in a row" holds within each
+/// pool: a taunt between two deaths must not reset the death pool's memory. Each is seeded
+/// from the game clock at its first use, which differs between sessions (load times
+/// vary), so no platform clock is needed.
 #[derive(Resource, Debug, Default)]
-struct Deck(Option<JokeDeck>);
+struct Deck(HashMap<JokeKind, JokeDeck>);
 
 impl Deck {
-    fn pick(&mut self, len: usize, time: &Time) -> usize {
+    fn pick(&mut self, kind: JokeKind, len: usize, time: &Time) -> usize {
         self.0
-            .get_or_insert_with(|| JokeDeck::new(time.elapsed().as_nanos() as u64))
+            .entry(kind)
+            .or_insert_with(|| JokeDeck::new(time.elapsed().as_nanos() as u64 ^ kind as u64))
             .pick(len)
     }
 }
@@ -68,17 +74,18 @@ pub struct JokeViewPlugin;
 impl Plugin for JokeViewPlugin {
     fn build(&self, app: &mut App) {
         // Fade first: a line that ends this frame is gone before a new one replaces it.
-        app.init_resource::<Deck>().add_systems(
-            Update,
-            (
-                fade_jokes,
-                taunt_when_seen,
-                keep_taunt_inside,
-                joke_on_death,
-                joke_on_clear,
-            )
-                .chain(),
-        );
+        app.init_resource::<Deck>()
+            .add_systems(Update, (fade_jokes, joke_on_death, joke_on_clear).chain())
+            // "In view" needs the camera where it will be drawn this frame: after it
+            // follows the wolf (on a stage's first frame it snaps there from the origin).
+            // Before propagation, so a new bubble is placed in the same frame.
+            .add_systems(
+                PostUpdate,
+                (taunt_when_seen, keep_taunt_inside)
+                    .chain()
+                    .after(CameraFollow)
+                    .before(TransformSystems::Propagate),
+            );
     }
 }
 
@@ -103,18 +110,20 @@ fn taunt_when_seen(
     mut commands: Commands,
     time: Res<Time>,
     mut deck: ResMut<Deck>,
-    cameras: Query<&GlobalTransform, With<MainCamera>>,
-    sheep: Query<(Entity, &Taunts, &GlobalTransform), QuietSheep>,
+    cameras: Query<&Transform, With<MainCamera>>,
+    sheep: Query<(Entity, &Taunts, &Position), QuietSheep>,
 ) {
     let Some(camera) = cameras.iter().next() else {
         return;
     };
+    // The sheep's physics position is right from its first frame; its transform is not
+    // propagated yet when it was just spawned.
     for (entity, taunts, at) in &sheep {
-        let offset = (at.translation() - camera.translation()).truncate();
+        let offset = at.0 - camera.translation.truncate();
         if taunts.0.is_empty() || !in_view(offset) {
             continue;
         }
-        let words = &taunts.0[deck.pick(taunts.0.len(), &time)];
+        let words = &taunts.0[deck.pick(JokeKind::Taunt, taunts.0.len(), &time)];
         commands
             .entity(entity)
             .insert(Taunted)
@@ -134,7 +143,7 @@ fn taunt_when_seen(
 /// The sheep runs to the walls, so its bubble moves along to stay inside the level.
 fn keep_taunt_inside(
     bounds: Res<LevelBounds>,
-    sheep: Query<&GlobalTransform, With<Sheep>>,
+    sheep: Query<&Position, With<Sheep>>,
     mut taunts: Query<(&JokeLine, &ChildOf, &mut Transform)>,
 ) {
     for (joke, parent, mut transform) in &mut taunts {
@@ -145,7 +154,7 @@ fn keep_taunt_inside(
             continue;
         };
         let width = panel_size(&joke.text).x + 2.0;
-        transform.translation.x = keep_inside(at.translation().x.round(), width, &bounds);
+        transform.translation.x = keep_inside(at.0.x.round(), width, &bounds);
     }
 }
 
@@ -188,7 +197,7 @@ fn joke_on_death(
     let Some(camera) = cameras.iter().next() else {
         return;
     };
-    let text = DEATH_JOKES[deck.pick(DEATH_JOKES.len(), &time)];
+    let text = DEATH_JOKES[deck.pick(JokeKind::Death, DEATH_JOKES.len(), &time)];
     let joke = line(text, JokeKind::Death, DEATH_JOKE_S);
     show_on_camera(&mut commands, camera, &lines, joke, DEATH_JOKE_Y);
 }
@@ -213,7 +222,7 @@ fn joke_on_clear(
             commands.entity(old).despawn();
         }
     }
-    let text = CLEAR_JOKES[deck.pick(CLEAR_JOKES.len(), &time)];
+    let text = CLEAR_JOKES[deck.pick(JokeKind::Clear, CLEAR_JOKES.len(), &time)];
     let joke = line(text, JokeKind::Clear, CLEAR_JOKE_S);
     show_on_camera(&mut commands, camera, &lines, joke, CLEAR_JOKE_Y);
 }
