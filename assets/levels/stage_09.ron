@@ -65,5 +65,10 @@ LevelData(
         (kind: Grass, at: (79, 13)),
         (kind: Rock, at: (86, 13)),
         (kind: Rock, at: (91, 13)),
+        // M8 extra (PR #40).
+        (kind: Cairn, at: (13, 13)),
+        (kind: Snag, at: (55, 13)),
+        (kind: Cairn, at: (84, 13)),
+        (kind: Drift, at: (92, 13)),
     ],
 )

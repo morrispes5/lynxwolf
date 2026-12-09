@@ -33,10 +33,24 @@ pub enum DecorKind {
     Crystals,
     /// Old grey bones, for the cave only.
     Bones,
+    /// Bog reeds with brown cattail heads.
+    Reeds,
+    /// Small pale flowers (violet and white, never warm).
+    Flowers,
+    /// A little stack of stones, a trail marker.
+    Cairn,
+    /// A broken wooden fence, rails missing.
+    Fence,
+    /// A dead, leafless tree, taller than a tile column: scenery, no collision.
+    Snag,
+    /// A low snow mound on the ground, for the whiteout.
+    Drift,
+    /// A grey cobweb hanging from a ceiling.
+    Cobweb,
 }
 
 impl DecorKind {
-    pub const ALL: [DecorKind; 14] = [
+    pub const ALL: [DecorKind; 21] = [
         DecorKind::Grass,
         DecorKind::Fern,
         DecorKind::Rock,
@@ -51,11 +65,18 @@ impl DecorKind {
         DecorKind::Pillar,
         DecorKind::Crystals,
         DecorKind::Bones,
+        DecorKind::Reeds,
+        DecorKind::Flowers,
+        DecorKind::Cairn,
+        DecorKind::Fence,
+        DecorKind::Snag,
+        DecorKind::Drift,
+        DecorKind::Cobweb,
     ];
 
     /// Whether it hangs from the tile above instead of standing on the tile below.
     pub fn hangs(self) -> bool {
-        matches!(self, DecorKind::Vines | DecorKind::Moss)
+        matches!(self, DecorKind::Vines | DecorKind::Moss | DecorKind::Cobweb)
     }
 
     /// How many tiles it spills past its own on each side.

@@ -9,6 +9,8 @@ b #7c7450
 k #4a5263
 s #6c7586
 m #b8bec8
+w #e6eef5
+v #5a6072
 = firefly
 .dd.
 dggd
@@ -45,3 +47,19 @@ k.....k
 ..kkk..
 .k.k.k.
 k..k..k
+// M8 extra (PR #40): a snowflake for the whiteout and the ridge, and a bat (two wing
+// frames) for the cavern and the hollow. Pale and dark greys, never warm.
+= snow
+.w.
+www
+.w.
+= bat_0
+v.....v
+vv.v.vv
+.vvvvv.
+...v...
+= bat_1
+.......
+..vvv..
+.vvvvv.
+v..v..v

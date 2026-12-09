@@ -59,5 +59,12 @@ LevelData(
         (kind: Mushrooms, at: (68, 14)),
         (kind: Grass, at: (77, 14)),
         (kind: Rock, at: (84, 14)),
+        // M8 extra (PR #40).
+        (kind: Drift, at: (5, 14)),
+        (kind: Snag, at: (23, 14)),
+        (kind: Drift, at: (50, 14)),
+        (kind: Cairn, at: (57, 14)),
+        (kind: Snag, at: (64, 14)),
+        (kind: Drift, at: (81, 14)),
     ],
 )

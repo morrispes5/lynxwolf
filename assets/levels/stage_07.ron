@@ -75,5 +75,9 @@ LevelData(
         (kind: Pillar, at: (52, 14)),
         (kind: Pillar, at: (67, 14)),
         (kind: Pillar, at: (76, 14)),
+        // M8 extra (PR #40).
+        (kind: Cairn, at: (24, 14)),
+        (kind: Snag, at: (54, 14)),
+        (kind: Fence, at: (72, 14)),
     ],
 )

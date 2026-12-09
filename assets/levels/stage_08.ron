@@ -80,5 +80,11 @@ LevelData(
         (kind: Bones, at: (38, 14)),
         (kind: Bones, at: (55, 14)),
         (kind: Bones, at: (70, 14)),
+        // M8 extra (PR #40).
+        (kind: Moss, at: (13, 8)),
+        (kind: Cobweb, at: (31, 8)),
+        (kind: Cobweb, at: (54, 8)),
+        (kind: Cobweb, at: (62, 8)),
+        (kind: Moss, at: (71, 11)),
     ],
 )

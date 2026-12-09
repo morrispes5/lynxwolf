@@ -6,8 +6,8 @@ use bevy::sprite::Anchor;
 
 use super::Art;
 use super::ambient::{
-    Mote, bird_flight, firefly_at, firefly_glow, leaf_at, mist_alpha, mist_at, plan, scares,
-    within_budget,
+    Mote, bat_at, bird_flight, firefly_at, firefly_glow, leaf_at, mist_alpha, mist_at, plan,
+    scares, snow_at, within_budget,
 };
 use crate::camera::{CameraFollow, MainCamera};
 use crate::level::decor::Decor;
@@ -15,7 +15,10 @@ use crate::level::{ActiveStage, Sky, StageEntity};
 use crate::player::Player;
 
 /// Every sprite this module asks for.
-pub const KEYS: [&str; 7] = [
+pub const KEYS: [&str; 10] = [
+    SNOW,
+    BAT[0],
+    BAT[1],
     FIREFLY,
     LEAF[0],
     LEAF[1],
@@ -30,6 +33,8 @@ const LEAF: [&str; 2] = ["ambient/leaf_0", "ambient/leaf_1"];
 const MIST: &str = "ambient/mist";
 const BIRD_PERCH: &str = "ambient/bird_perch";
 const BIRD_FLY: [&str; 2] = ["ambient/bird_fly_0", "ambient/bird_fly_1"];
+const SNOW: &str = "ambient/snow";
+const BAT: [&str; 2] = ["ambient/bat_0", "ambient/bat_1"];
 
 /// In front of the backdrop (-7 and back), behind tiles and traps (0 and up), so it
 /// never covers a telegraph.
@@ -79,6 +84,8 @@ fn spawn_motes(
             Mote::Leaf { .. } => (LEAF[0], Anchor::CENTER),
             Mote::Mist { .. } => (MIST, Anchor::CENTER),
             Mote::Bird { .. } => (BIRD_PERCH, Anchor::BOTTOM_CENTER),
+            Mote::Snow { .. } => (SNOW, Anchor::CENTER),
+            Mote::Bat { .. } => (BAT[0], Anchor::CENTER),
         };
         let Some(image) = art.get(key) else {
             continue;
@@ -143,6 +150,27 @@ fn move_motes(
                 mist_alpha(phase, t),
                 MIST,
             ),
+            Mote::Snow {
+                start,
+                speed,
+                phase,
+            } => (
+                Some(center + snow_at(start, speed, phase, center.x, t)),
+                0.85,
+                SNOW,
+            ),
+            Mote::Bat {
+                start,
+                speed,
+                phase,
+            } => {
+                let flap = ((t * 9.0 + phase) as u32 % 2) as usize;
+                (
+                    Some(center + bat_at(start, speed, phase, center.x, t)),
+                    1.0,
+                    BAT[flap],
+                )
+            }
             Mote::Bird { perch } => {
                 if ambient.took_off.is_none()
                     && let Some(wolf) = wolf.filter(|w| scares(perch, *w))
@@ -197,6 +225,9 @@ fn move_motes(
             && let Some((_, away)) = ambient.took_off
         {
             sprite.flip_x = away < 0.0;
+        }
+        if let Mote::Bat { speed, .. } = ambient.mote {
+            sprite.flip_x = speed < 0.0;
         }
     }
 }

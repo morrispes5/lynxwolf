@@ -1,5 +1,5 @@
-//! Ambient life: fireflies near the props, falling leaves, mist puffs and birds that fly
-//! off when the wolf comes near. This file is the plan and the motion, as pure functions;
+//! Ambient life: fireflies near the props, falling leaves and snow, mist puffs, bats, and
+//! birds that fly off when the wolf comes near. This file is the plan and the motion, as pure functions;
 //! `ambient_draw.rs` spawns and moves the sprites.
 //!
 //! It is drawn only (no collider, no effect on play) and sits behind tiles and traps, so
@@ -23,29 +23,36 @@ pub struct Ambience {
     pub leaves: usize,
     pub mist: usize,
     pub birds: usize,
+    /// Snowflakes on screen at all times.
+    pub snow: usize,
+    /// Bats flitting across the top of the view.
+    pub bats: usize,
 }
 
 /// The ambient mix of a mood: fireflies in the warm-ish forest nights and the bog, mist
-/// where the mood is fog, no leaves underground.
+/// where the mood is fog, no leaves underground, snow in the whiteout and on the ridge,
+/// bats in the cavern and the hollow.
 pub fn ambience(mood: Mood) -> Ambience {
-    let (firefly_chance, leaves, mist, birds) = match mood {
-        Mood::Night => (40, 4, 0, 1),
-        Mood::Dusk => (25, 6, 0, 2),
-        Mood::Nightfall => (45, 4, 0, 1),
-        Mood::Moonrise => (35, 6, 0, 2),
-        Mood::Bog => (60, 0, 6, 0),
-        Mood::Whiteout => (0, 0, 8, 0),
-        Mood::LanternCamp => (35, 3, 2, 1),
-        Mood::Hollow => (20, 8, 3, 1),
-        Mood::Cavern => (0, 0, 4, 0),
-        Mood::Ridge => (10, 6, 0, 3),
-        Mood::FullMoon => (45, 4, 2, 2),
+    let (firefly_chance, leaves, mist, birds, snow, bats) = match mood {
+        Mood::Night => (40, 4, 0, 1, 0, 0),
+        Mood::Dusk => (25, 6, 0, 2, 0, 0),
+        Mood::Nightfall => (45, 4, 0, 1, 0, 0),
+        Mood::Moonrise => (35, 6, 0, 2, 0, 0),
+        Mood::Bog => (60, 0, 6, 0, 0, 0),
+        Mood::Whiteout => (0, 0, 8, 0, 14, 0),
+        Mood::LanternCamp => (35, 3, 2, 1, 0, 0),
+        Mood::Hollow => (20, 8, 3, 1, 0, 2),
+        Mood::Cavern => (0, 0, 4, 0, 0, 3),
+        Mood::Ridge => (10, 6, 0, 3, 4, 0),
+        Mood::FullMoon => (45, 4, 2, 2, 0, 1),
     };
     Ambience {
         firefly_chance,
         leaves,
         mist,
         birds,
+        snow,
+        bats,
     }
 }
 
@@ -61,6 +68,10 @@ pub enum Mote {
     /// Sits at `perch` (world px, its feet: the top of a rock or stump) until the wolf
     /// comes near.
     Bird { perch: Vec2 },
+    /// Falls slowly through the view, like a leaf with less sway.
+    Snow { start: Vec2, speed: f32, phase: f32 },
+    /// Flits across the top of the view; `start.y` is how far below the top.
+    Bat { start: Vec2, speed: f32, phase: f32 },
 }
 
 /// A tiny xorshift generator: the same seed gives the same stage every run, with no
@@ -118,6 +129,20 @@ pub fn plan(stage_id: u32, mood: Mood, props: &[(DecorKind, Vec2)]) -> Vec<Mote>
             phase: rng.range(0.0, std::f32::consts::TAU),
         });
     }
+    for _ in 0..mix.snow {
+        motes.push(Mote::Snow {
+            start: Vec2::new(rng.range(0.0, WRAP.x), rng.range(0.0, WRAP.y)),
+            speed: rng.range(6.0, 12.0),
+            phase: rng.range(0.0, std::f32::consts::TAU),
+        });
+    }
+    for _ in 0..mix.bats {
+        motes.push(Mote::Bat {
+            start: Vec2::new(rng.range(0.0, WRAP.x), rng.range(20.0, 70.0)),
+            speed: rng.range(25.0, 40.0) * if rng.chance(50) { 1.0 } else { -1.0 },
+            phase: rng.range(0.0, std::f32::consts::TAU),
+        });
+    }
     let mut birds = 0;
     for &(kind, feet) in props {
         // A firefly floats a little above a plant or a stump, never on the owl or under
@@ -162,6 +187,26 @@ pub fn leaf_at(start: Vec2, speed: f32, phase: f32, camera_x: f32, t: f32) -> Ve
     Vec2::new(
         wrap(start.x - camera_x + t * speed * 0.4 + sway, WRAP.x),
         wrap(start.y - t * speed, WRAP.y),
+    )
+}
+
+/// A snowflake's offset from the camera center at `t`: falls slower than a leaf, with a
+/// small sway, wrapping around the view.
+pub fn snow_at(start: Vec2, speed: f32, phase: f32, camera_x: f32, t: f32) -> Vec2 {
+    let sway = (t * 0.9 + phase).sin() * 3.0;
+    Vec2::new(
+        wrap(start.x - camera_x + sway, WRAP.x),
+        wrap(start.y - t * speed, WRAP.y),
+    )
+}
+
+/// A bat's offset from the camera center at `t`: across the top of the view (`speed` is
+/// signed: its direction) with a jittery bob, wrapping at the sides.
+pub fn bat_at(start: Vec2, speed: f32, phase: f32, camera_x: f32, t: f32) -> Vec2 {
+    let bob = (t * 5.0 + phase).sin() * 4.0 + (t * 1.3 + phase).sin() * 6.0;
+    Vec2::new(
+        wrap(start.x - camera_x * 0.8 + t * speed, WRAP.x),
+        VIEW_HEIGHT / 2.0 - start.y + bob,
     )
 }
 

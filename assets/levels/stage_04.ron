@@ -62,5 +62,12 @@ LevelData(
         (kind: Fern, at: (50, 14)),
         (kind: Mushrooms, at: (54, 14)),
         (kind: Fern, at: (62, 14)),
+        // M8 extra (PR #40).
+        (kind: Reeds, at: (4, 14)),
+        (kind: Reeds, at: (27, 14)),
+        (kind: Reeds, at: (49, 14)),
+        (kind: Reeds, at: (56, 14)),
+        (kind: Flowers, at: (15, 10)),
+        (kind: Reeds, at: (61, 14)),
     ],
 )
