@@ -47,8 +47,8 @@ fn bad_words_are_refused_with_a_message_the_font_can_draw() {
 fn stage_must_exist() {
     assert_eq!(check_stage(0), Err(Rejection::Stage));
     assert_eq!(check_stage(1), Ok(1));
-    assert_eq!(check_stage(10), Ok(10));
-    assert_eq!(check_stage(11), Err(Rejection::Stage));
+    assert_eq!(check_stage(STAGE_COUNT), Ok(STAGE_COUNT));
+    assert_eq!(check_stage(STAGE_COUNT + 1), Err(Rejection::Stage));
 }
 
 #[test]
@@ -67,7 +67,10 @@ fn a_good_submission_passes_with_its_nickname_normalized() {
 
 #[test]
 fn out_of_range_numbers_are_refused() {
-    assert_eq!(validate(sub(11, "LYNX", 0, 5_000)), Err(Rejection::Stage));
+    assert_eq!(
+        validate(sub(STAGE_COUNT + 1, "LYNX", 0, 5_000)),
+        Err(Rejection::Stage)
+    );
     assert_eq!(
         validate(sub(1, "LYNX", MAX_DEATHS + 1, 5_000)),
         Err(Rejection::Deaths)

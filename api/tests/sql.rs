@@ -1,19 +1,51 @@
 //! Runs the real migration and queries on SQLite, which is what D1 is built on.
 #![cfg(not(target_arch = "wasm32"))]
 
-use lynxwolf_api::rules::{ScoreRow, TOP_N, ranks_above};
+use std::fs;
+use std::path::Path;
+
+use lynxwolf_api::rules::{STAGE_COUNT, ScoreRow, TOP_N, ranks_above};
 use lynxwolf_api::sql::{
     FORGET_OLD_QUOTA, IS_BANNED, MIGRATION_0001, MIGRATION_0002, MIGRATION_0003, PRUNE_STAGE,
     RESERVE_WRITE, TOP_SCORES, UPSERT_SCORE,
 };
 use rusqlite::{Connection, params};
 
+/// Every file in `migrations/`, in the order wrangler applies them (by name). Read from
+/// disk, so a new migration is played here without a code change.
+fn migrations() -> Vec<(String, String)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations");
+    let mut files: Vec<_> = fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|ext| ext == "sql"))
+        .collect();
+    files.sort();
+    files
+        .into_iter()
+        .map(|p| {
+            let name = p.file_name().unwrap().to_string_lossy().into_owned();
+            (name, fs::read_to_string(&p).unwrap())
+        })
+        .collect()
+}
+
 fn db() -> Connection {
     let conn = Connection::open_in_memory().unwrap();
-    conn.execute_batch(MIGRATION_0001).unwrap();
-    conn.execute_batch(MIGRATION_0002).unwrap();
-    conn.execute_batch(MIGRATION_0003).unwrap();
+    for (name, sql) in migrations() {
+        conn.execute_batch(&sql)
+            .unwrap_or_else(|err| panic!("{name}: {err}"));
+    }
     conn
+}
+
+#[test]
+fn the_embedded_migrations_are_the_first_files() {
+    let files = migrations();
+    let embedded = [MIGRATION_0001, MIGRATION_0002, MIGRATION_0003];
+    for (i, sql) in embedded.iter().enumerate() {
+        assert_eq!(files[i].1, *sql, "{}", files[i].0);
+    }
 }
 
 fn post(conn: &Connection, stage: u32, nick: &str, deaths: u32, time_ms: u32, at: i64) {
@@ -41,7 +73,10 @@ fn names(rows: &[ScoreRow]) -> Vec<&str> {
 
 #[test]
 fn migration_can_run_twice() {
-    let conn = db();
+    let conn = Connection::open_in_memory().unwrap();
+    for sql in [MIGRATION_0001, MIGRATION_0002, MIGRATION_0003] {
+        conn.execute_batch(sql).unwrap();
+    }
     conn.execute_batch(MIGRATION_0001).unwrap();
     conn.execute_batch(MIGRATION_0002).unwrap();
     conn.execute_batch(MIGRATION_0003).unwrap();
@@ -94,7 +129,7 @@ fn board_returns_at_most_top_n() {
 #[test]
 fn schema_refuses_rows_the_rules_would_refuse() {
     let conn = db();
-    let bad_stage = conn.execute(UPSERT_SCORE, params![11, "LYNX", 0, 5_000, 1]);
+    let bad_stage = conn.execute(UPSERT_SCORE, params![0, "LYNX", 0, 5_000, 1]);
     let bad_nick = conn.execute(UPSERT_SCORE, params![1, "AB", 0, 5_000, 1]);
     assert!(bad_stage.is_err());
     assert!(bad_nick.is_err());
@@ -207,5 +242,44 @@ fn prune_keeps_only_the_best_rows_of_that_stage() {
         names(&top(&conn, 2)),
         ["OTHER"],
         "other stages are untouched"
+    );
+}
+
+/// The database takes a score for every stage the Worker takes. Fails when `STAGE_COUNT`
+/// is raised past 10 without the stage-range migration (docs/LEVELS.md, "Add a stage").
+#[test]
+fn the_schema_takes_every_stage() {
+    let conn = db();
+    conn.execute(UPSERT_SCORE, params![STAGE_COUNT, "LYNX", 0, 5_000, 1])
+        .unwrap_or_else(|err| {
+            panic!(
+                "stage {STAGE_COUNT} is refused ({err}): copy docs/stage_range_migration.sql \
+                 into api/migrations/"
+            )
+        });
+}
+
+/// The template in docs/ rebuilds a filled table: every row stays, a later stage fits, a
+/// stage 0 is still refused, and the board still reads the rank index.
+#[test]
+fn the_stage_range_migration_keeps_every_score() {
+    let conn = db();
+    post(&conn, 1, "LYNX", 2, 9_000, 1);
+    post(&conn, 1, "WOLF", 0, 12_000, 2);
+    post(&conn, 10, "OWL", 1, 30_000, 3);
+    let before = (top(&conn, 1), top(&conn, 10));
+    let template = include_str!("../../docs/stage_range_migration.sql");
+    conn.execute_batch(template).unwrap();
+    assert_eq!((top(&conn, 1), top(&conn, 10)), before);
+    post(&conn, 11, "LYNX", 0, 5_000, 4);
+    assert_eq!(names(&top(&conn, 11)), ["LYNX"]);
+    assert!(
+        conn.execute(UPSERT_SCORE, params![0, "LYNX", 0, 5_000, 5])
+            .is_err()
+    );
+    let plan = plan(&conn, TOP_SCORES, params![11, TOP_N]);
+    assert!(
+        plan.iter().any(|step| step.contains("scores_rank")),
+        "{plan:?}"
     );
 }

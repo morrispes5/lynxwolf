@@ -394,6 +394,33 @@ Notes on the schema:
 
 ---
 
+## Add a stage (M12)
+
+A new stage is data: one level file and one cutscene file. `build.rs` embeds every `.ron` file in `assets/levels/` and `assets/cutscenes/`, so the game, the stage select, the medals and the epilogue pick it up with no Rust change. The leaderboard needs two more things: its stage range (one Rust line) and, for the first stage after 10 only, a database migration.
+
+**Steps** (for stage 11; use the next free number):
+
+1. Copy [`docs/stage_template.ron`](./stage_template.ron) to `assets/levels/stage_11.ron` and set `id: 11`. Files must be numbered without gaps, and the id must match the file name.
+2. Copy [`docs/cutscene_template.ron`](./cutscene_template.ron) to `assets/cutscenes/stage_11.ron`, and point the level's `secret` at it: `scene: "stage_11"`. To give the page its own picture, add a 48x32 sprite to `assets/art/scrapbook.pix` and use `Show(art: "scrapbook/page_11", ...)`.
+3. Draw the layout in `tiles_ascii` and place the traps, objects, decor and sheep (format above). Keep to the jump limits: a full jump rises 2.6 tiles and clears a 4-tile gap; the wolf is 18 px tall, so it needs two open rows to walk under anything.
+4. Raise `STAGE_COUNT` in `api/src/rules.rs` to 11. The game clamps the board menu with it, and the Worker refuses scores for higher stages. `tests/level_parse.rs` fails until the two agree.
+5. The first time only (stage 11): copy [`docs/stage_range_migration.sql`](./stage_range_migration.sql) to `api/migrations/0004_stage_range.sql` (the next free number). The `scores` table from 0001 only takes stages 1 to 10, and SQLite cannot change that rule in place, so the migration rebuilds the table, keeping every row, without the upper bound; the Worker's `STAGE_COUNT` is the range from then on. `api/tests/sql.rs` fails ("stage 11 is refused") until it is there. CI applies migrations to D1 on the deploy from `main`, before the Worker; the game's scores for stage 11 work once both are live.
+6. Write a route test, like those in `tests/second_routes_late.rs`. It should play the straight route, the second route and the secret with key presses.
+7. Run `cargo test --all` (and `cd api && cargo test`), then play the stage in a browser (`trunk serve`, then `?playtest` and Tab to reach it). Add its section to this file and a playtest note to the PR.
+
+**Checklist** (items marked "checked" fail the loader or the tests when missed):
+
+- Each trap telegraphed, and only kinds the player has met before (or a new `TrapKind`, with its behavior system and an entry in GAME_DESIGN.md).
+- A checkpoint before any trap that can kill in one hit.
+- A straight route that a player who skips everything can finish, and a second route.
+- A secret off the main path, never behind an unseen trap. Checked: a `%` block touches solid ground and has a floor under every tile.
+- An alternate catch where it fits (bell, lever and cage, or rope and crate). Checked: each listed catch has its object.
+- Checked: at least five props, at most one owl, a column away from every trap; at least two sheep taunts.
+- Checked: `music: Hollow` (stages 6 and later). Any `mood` (stages 1 to 10 are one night in order; later stages are free).
+- Hints: a trap that kills three times shows its hint line (`src/traps/hints.rs`), so a new trap kind needs one.
+
+**What else follows on its own:** the stage unlocks after stage 10 and the win screen moves to after it. The epilogue then needs its page too, since it plays once every stage's page is found. The medals show its secret and its catches.
+
 ## Level Authoring Checklist
 
 Use this for every stage before it ships:

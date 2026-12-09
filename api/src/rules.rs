@@ -79,7 +79,7 @@ impl Rejection {
     /// Short English reason, safe to show to the player.
     pub fn message(self) -> &'static str {
         match self {
-            Rejection::Stage => "stage must be 1 to 10",
+            Rejection::Stage => "no such stage",
             Rejection::NicknameLength => "nickname must be 3 to 10 characters",
             Rejection::NicknameChars => "nickname may use A-Z, 0-9 and '-' only",
             Rejection::NicknameBlocked => "pick another nickname",

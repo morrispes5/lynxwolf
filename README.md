@@ -16,9 +16,19 @@ Written in Rust with [Bevy](https://bevyengine.org), compiled to WebAssembly, an
 
 </div>
 
-<!-- Add a screenshot or GIF here, for example:
-![Lynxwolf gameplay](docs/media/gameplay.gif)
--->
+<div align="center">
+
+![Lynxwolf gameplay: the tutorial on stage 1](docs/media/gameplay.gif)
+
+| Title | Stage 10 under the full moon |
+|---|---|
+| ![Title screen](docs/media/title.png) | ![Stage 10](docs/media/stage10.png) |
+| **Phone: touch controls** | **Phone: the Android app download** |
+| ![Stage 1 on a phone, with the stick and the jump button](docs/media/phone_stage.png) | ![The Android download page](docs/media/phone_apk.png) |
+
+<sub>Captured in headless Chromium (software renderer) from a release build; the phone shots emulate a phone held sideways.</sub>
+
+</div>
 
 ---
 
@@ -81,13 +91,13 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M5 | Online leaderboard (Rust Worker + D1) and run timer | Done and live |
 | M6 | Music (two original themes, rendered in Rust), separate music volume, more art | Built and live; waiting for the owner's listening check |
 | M7 | Android: analog stick, jump button, tappable menus; on phones as an app (APK) | Touch controls done. The browser stayed black on the owner's phone, so phones get an Android app (owner, 9 Dec 2026); waiting for the owner's install |
-| M8 | Supporting art: scenery props (built), a color mood per stage, new biomes, ambient life | Started |
-| M9 | Tutorial (stage 1), hints after repeated deaths, sheep taunts | Planned |
-| M10 | Helpful objects, more ways to catch the sheep, secret walls, cutscenes, medals | Planned |
-| M11 | The ten stages reworked: second routes, one secret and scene per stage | Planned |
-| M12 | Human playtests (laptop and phone), tuning, "add a stage" guide | Planned |
+| M8 | Supporting art: scenery props, a color mood per stage, new biomes, ambient life | Done; the owner's play-through is open |
+| M9 | Tutorial (stage 1), hints after repeated deaths, sheep taunts | Done; a first-time player test is open |
+| M10 | Helpful objects, more ways to catch the sheep, secret walls, cutscenes, medals | Done |
+| M11 | The ten stages reworked: second routes, one secret and scene per stage, the dinner epilogue | Done in the headless tests; a full browser run of every route is open |
+| M12 | "Add a stage" guide, README media, size check; human playtests (laptop and phone) and tuning | Guide, media and size check done; the playtests need people |
 
-*Status as of 9 December 2026 (Android app).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 9 December 2026 (M12).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -716,11 +726,12 @@ Measured by the project (see [`docs/TECH_STACK.md`](docs/TECH_STACK.md) §8):
 | Trimmed features, `opt-level = "z"`, fat LTO | 11.5 MB | 3.5 MB |
 | M5 build (leaderboard client included) | 12.37 MB | 3.80 MB |
 | M6 build (music and art) | 12.45 MB | 3.82 MB |
-| **Current build (M7: phone controls, 8 Dec 2026)** | **12.60 MB** | **3.86 MB** |
+| M7 build (phone controls) | 12.60 MB | 3.86 MB |
+| **Current build (M12, after the art, objects, cutscenes and ten reworked stages of M8 to M11; 9 Dec 2026)** | **13.37 MB** | **4.03 MB** |
 
 Almost all of it is Bevy's renderer and ECS. Trimming Bevy's features was the biggest single win. The project's own target was 10 MB raw and 3 MB compressed, so it is over by a small margin; ideas not tried yet are dropping `bevy_log` in release builds and `wasm-opt --converge`.
 
-Frame rate has only been measured in headless Chromium with a software renderer (title 59.5 FPS, stages around 17 FPS), which says little about a real GPU. Confirming 60 FPS on a real laptop is still on the to-do list.
+Frame rate has only been measured in headless Chromium with a software renderer, which says little about a real GPU. At M12: title 22 FPS (its animated scenes, new in M8, cost more than the old static title at 59.5), stage 1 17.3 FPS and stage 10 16.1 FPS, about the same as M4 (16.8 and 16.7). Confirming 60 FPS on a real laptop is still on the to-do list.
 
 ---
 

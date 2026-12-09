@@ -1,0 +1,67 @@
+// Template for a new stage (docs/LEVELS.md, "Add a stage"). Copy it to
+// assets/levels/stage_NN.ron, set `id` to NN, and replace the layout. It parses and
+// passes every check as it is (tests/level_parse.rs runs it as a dev level).
+//
+// - Straight route: jump the spike at col 10, the fake ground over the pit at cols
+//   24-26, and corner the Runner at the far wall.
+// - Second route: a full jump from the start lands on the planks (row 13) over the spike;
+//   the plank at row 11 leads up to the rock in the sky.
+// - Secret: the rock's left face (col 16) is a secret wall; the page is inside. Its scene
+//   is assets/cutscenes/stage_NN.ron (template: docs/cutscene_template.ron).
+// - Alternate catch: the bell at col 50 lures the sheep back from the wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 11,
+    name: "New Stage",
+    // Stages 1 to 10 are one night, Dusk to FullMoon; a later stage picks any mood.
+    mood: FullMoon,
+    // Stages 6 and later play the Hollow theme (tests/level_parse.rs).
+    music: Hollow,
+    tiles_ascii: r#"
+#..........................................................#
+#..........................................................#
+#..........................................................#
+#..........................................................#
+#..........................................................#
+#..........................................................#
+#..........................................................#
+#...............######.....................................#
+#...............%....#.....................................#
+#...............%....#.....................................#
+#...............######.....................................#
+#............==............................................#
+#..........................................................#
+#.......====...............................................#
+#.W.............C...................C......................#
+########################...#################################
+########################...#################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (56, 14),
+        // At least two (tests/level_parse.rs); only glyphs the font has.
+        taunts: [
+            "NEW STAGE. SAME OLD WOLF.",
+            "I WAS HERE FIRST.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (10, 14), telegraph: Clear),
+        (kind: FakeGround(), at: (24, 15), width: 3, telegraph: Clear),
+    ],
+    // Scenery only: at least five, at most one owl, a column away from traps.
+    decor: [
+        (kind: Grass, at: (4, 14)),
+        (kind: Fern, at: (6, 14)),
+        (kind: Rock, at: (13, 14)),
+        (kind: Mushrooms, at: (30, 14)),
+        (kind: Stump, at: (34, 14)),
+        (kind: Lantern, at: (46, 14)),
+    ],
+    objects: [
+        (kind: Bell, at: (50, 14)),
+    ],
+    catches: [Lured],
+    secret: Some((at: (19, 9), scene: "stage_NN")),
+)
