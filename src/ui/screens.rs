@@ -6,7 +6,7 @@ use bevy::sprite::Anchor;
 
 use super::menu::text;
 use super::settings_view::draw_settings;
-use crate::art::{Art, LOGO};
+use crate::art::{Art, ICON_RETRY, LOGO};
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::flow::hits::{Button, LIST_BAR, PAUSE_LIST_TOP, TITLE_LIST_TOP, list_row_y};
@@ -88,9 +88,20 @@ pub(super) fn backdrop(alpha: f32) -> impl Bundle {
 }
 
 /// A vertical list of menu items, the selected one on a bar.
-fn spawn_list(root: &mut ChildSpawnerCommands, items: &[MenuItem], cursor: usize, top: f32) {
+fn spawn_list(
+    root: &mut ChildSpawnerCommands,
+    art: Option<&Art>,
+    items: &[MenuItem],
+    cursor: usize,
+    top: f32,
+) {
     for (i, item) in items.iter().enumerate() {
         let y = list_row_y(top, i);
+        // Inside the bar's left end, clear of the longest label.
+        let at = Vec2::new(-LIST_BAR.x / 2.0 + 12.0, y);
+        if let Some(mark) = item_icon(*item).and_then(|key| icon(art, key, at)) {
+            root.spawn(mark);
+        }
         let selected = i == cursor;
         if selected {
             root.spawn((
@@ -110,6 +121,14 @@ fn spawn_list(root: &mut ChildSpawnerCommands, items: &[MenuItem], cursor: usize
             Anchor::CENTER,
             Vec2::new(0.0, y),
         ));
+    }
+}
+
+/// The icon drawn on a menu row, if it has one.
+fn item_icon(item: MenuItem) -> Option<&'static str> {
+    match item {
+        MenuItem::Restart => Some(ICON_RETRY),
+        _ => None,
     }
 }
 
@@ -164,8 +183,25 @@ fn draw_title(
         (Name::new("Title"), TitleRoot),
         TITLE_Z,
     );
+    let art = art.as_deref();
     let logo = art.and_then(|a| a.get(LOGO));
     commands.entity(root).with_children(|root| {
+        // The two leads, calm before the chase: the win screen shows them again, changed.
+        for (key, x, flip) in [
+            ("portraits/wolf", -176.0, false),
+            ("portraits/sheep", 176.0, true),
+        ] {
+            if let Some(image) = art.and_then(|a| a.get(key)) {
+                root.spawn((
+                    Sprite {
+                        image,
+                        flip_x: flip,
+                        ..default()
+                    },
+                    Transform::from_xyz(x, -16.0, 0.5),
+                ));
+            }
+        }
         if let Some(image) = logo {
             // 32 px art at 2x: big enough to read as the game's face, still pixel-exact.
             root.spawn((
@@ -191,7 +227,7 @@ fn draw_title(
             Anchor::CENTER,
             Vec2::new(0.0, 6.0),
         ));
-        spawn_list(root, title_items(*device), cursor.0, TITLE_LIST_TOP);
+        spawn_list(root, art, title_items(*device), cursor.0, TITLE_LIST_TOP);
         hint(root, "ARROWS: MOVE   ENTER: PICK", "TAP TO PICK");
     });
 }
@@ -199,6 +235,7 @@ fn draw_title(
 fn draw_pause(
     mut commands: Commands,
     cursor: Res<MenuCursor>,
+    art: Option<Res<Art>>,
     cameras: Query<Entity, With<MainCamera>>,
     roots: Query<Entity, With<PauseRoot>>,
 ) {
@@ -224,7 +261,7 @@ fn draw_pause(
             Anchor::CENTER,
             Vec2::new(0.0, 52.0),
         ));
-        spawn_list(root, &PAUSE_ITEMS, cursor.0, PAUSE_LIST_TOP);
+        spawn_list(root, art.as_deref(), &PAUSE_ITEMS, cursor.0, PAUSE_LIST_TOP);
         hint(
             root,
             "ARROWS: MOVE   ENTER: PICK   ESC: RESUME",

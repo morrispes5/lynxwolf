@@ -60,8 +60,12 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
             LOGO,
             "portraits/wolf_clear",
             "portraits/sheep_smirk",
+            "portraits/wolf",
+            "portraits/sheep",
             ICON_SOUND,
             ICON_TROPHY,
+            ICON_RETRY,
+            ICON_CHECKPOINT,
         ])
 }
 
@@ -71,6 +75,10 @@ pub const LOGO: &str = "logo/logo";
 pub const ICON_SOUND: &str = "icons/audio";
 /// Next to the board's title.
 pub const ICON_TROPHY: &str = "icons/trophy";
+/// On the pause menu's restart row.
+pub const ICON_RETRY: &str = "icons/retry";
+/// On the stage select cells of cleared stages.
+pub const ICON_CHECKPOINT: &str = "icons/checkpoint";
 
 /// Every decoded sprite, keyed `"<sheet>/<name>"` (for example `"wolf/run_0"`).
 #[derive(Resource, Debug, Default)]

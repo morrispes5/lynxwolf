@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
-use crate::art::Art;
+use crate::art::{Art, ICON_CHECKPOINT};
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, palette};
 use crate::death::DeathCounter;
@@ -76,6 +76,7 @@ fn draw_stage_select(
         Res<DeathCounter>,
         Option<Res<BoardConfig>>,
     ),
+    art: Option<Res<Art>>,
     cameras: Query<Entity, With<MainCamera>>,
     menus: Query<Entity, With<MenuRoot>>,
 ) {
@@ -142,6 +143,16 @@ fn draw_stage_select(
                     (stage.id.to_string(), palette::SHEEP_WHITE)
                 };
                 root.spawn(text(label, 3, color, Anchor::CENTER, center));
+                // A small flag in the corner of a cleared stage, besides its amber number.
+                if open && progress.cleared.contains(&stage.id) {
+                    let at = center + CELL / 2.0 - Vec2::splat(9.0);
+                    if let Some(image) = art.as_deref().and_then(|a| a.get(ICON_CHECKPOINT)) {
+                        root.spawn((
+                            Sprite::from_image(image),
+                            Transform::from_translation(at.extend(1.0)),
+                        ));
+                    }
+                }
             }
 
             if let Some(stage) = stages.get(cursor.0) {
