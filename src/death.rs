@@ -82,6 +82,7 @@ mod tests {
             name: String::new(),
             counted,
             music: Default::default(),
+            mood: Default::default(),
         }
     }
 

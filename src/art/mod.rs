@@ -11,6 +11,7 @@ mod backdrop;
 mod decor;
 mod effects;
 mod forest;
+pub mod mood;
 pub mod pix;
 mod terrain;
 mod traps;

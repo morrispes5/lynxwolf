@@ -57,6 +57,8 @@ pub struct ActiveStage {
     pub counted: bool,
     /// The stage's background theme.
     pub music: data::Music,
+    /// The stage's backdrop colors.
+    pub mood: data::Mood,
 }
 
 /// Index into [`LevelLibrary`] of the level being played. Changing it (or marking it
@@ -205,6 +207,7 @@ fn load_level(
         name: entry.level.data.name.clone(),
         counted: entry.file.starts_with("stage_"),
         music: entry.level.data.music,
+        mood: entry.level.data.mood,
     });
     spawn_level(&mut commands, &mut targets.bounds, &entry.level, &tuning);
 }

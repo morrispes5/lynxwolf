@@ -301,7 +301,8 @@ Rule: red is only used for things that can hurt you or lie to you. Amber is only
 
 ### What M8 adds (started)
 - Scenery props placed by each level file (`decor`): grass, ferns, rocks, mushrooms, stumps, and one owl per stage that blinks every few seconds. Muted moss, stone and bark colors only, never red or amber. They have no collision and stay a column away from traps, so they add life without adding tricks. Art: `assets/art/decor.pix`.
-- Planned next: one color mood per stage, the rocky and log biomes, more prop kinds and ambient life ([ROADMAP.md](./ROADMAP.md) section 4).
+- One color mood per stage (`mood` in each level file, colors in `src/art/mood.rs`): the night goes from violet dusk (stage 1) through deep blue, a rising moon, green bog mist, flat grey fog, dark violet, cold teal, the near-black cavern and a clear ridge sky to a full moon (stage 10). Only the sky, the tree rows and the fog change; tiles, traps and actors keep their colors. A unit test keeps danger red and help amber at least 90% as readable as on the original night against every backdrop color, also in a deuteranopia simulation.
+- Planned next: the rocky and log biomes, more prop kinds and ambient life ([ROADMAP.md](./ROADMAP.md) section 4).
 
 ### Color-blind safety
 - Danger red and lit amber differ strongly in brightness, so they stay apart under red-green color blindness (checked with a deuteranopia simulation: luminance 0.20 against 0.57).
