@@ -11,7 +11,7 @@ use crate::config::{TILE_SIZE, palette};
 use crate::death::{DeathCause, PlayerDied};
 use crate::level::{ActiveStage, LevelBounds, StageEntity};
 use crate::objects::logic::lured_vx;
-use crate::objects::{BellLure, DropSet, ObjectLanded};
+use crate::objects::{BellLure, DropSet, ObjectLanded, RingSet};
 use crate::physics::aabb::{Aabb, Contacts};
 use crate::physics::stomp::{Contact, STOMP_BOUNCE, contact};
 use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Solid, Velocity};
@@ -64,7 +64,10 @@ impl Plugin for SheepPlugin {
                     .in_set(PhysicsSet::Control)
                     .after(DropSet),
             )
-            .add_systems(FixedUpdate, catch_sheep.in_set(PhysicsSet::Interact))
+            .add_systems(
+                FixedUpdate,
+                catch_sheep.in_set(PhysicsSet::Interact).after(RingSet),
+            )
             .add_systems(FixedUpdate, reset_on_death.in_set(PhysicsSet::Resolve));
     }
 }

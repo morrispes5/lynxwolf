@@ -95,6 +95,15 @@ fn catching_a_sheep_that_hears_a_bell_is_a_lure() {
 }
 
 #[test]
+fn touching_the_bell_and_the_sheep_at_once_is_a_lure() {
+    let mut app = lab();
+    let at = move_sheep(&mut app, (26, 9));
+    teleport_wolf(&mut app, at);
+    tick(&mut app, 3);
+    assert_eq!(seen(&app), [CatchMethod::Lured]);
+}
+
+#[test]
 fn a_cage_on_the_wolf_catches_nothing_and_hurts_nobody() {
     let mut app = lab();
     put_wolf(&mut app, (36, 9), 0.0);

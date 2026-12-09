@@ -124,6 +124,11 @@ impl BellLure {
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct DropSet;
 
+/// The system that rings bells. The catch check runs after it, so a bell touched in the
+/// same tick as the sheep always counts as a lure.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct RingSet;
+
 pub struct ObjectsPlugin;
 
 impl Plugin for ObjectsPlugin {
@@ -145,7 +150,7 @@ impl Plugin for ObjectsPlugin {
                 (
                     systems::launch_on_springs,
                     systems::flip_levers,
-                    systems::ring_bells,
+                    systems::ring_bells.in_set(RingSet),
                     systems::bite_ropes,
                 )
                     .in_set(PhysicsSet::Interact),
