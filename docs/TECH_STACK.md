@@ -134,6 +134,10 @@ M5 client (adds the run timer, best runs in the save, the board screen, `fetch` 
 
 M7 (adds touch controls, the second camera, menu hit boxes, the screen keyboard, haptics; Bevy `touch` and `mouse` features): **12.60 MB raw, 3.86 MB gzip** (`gzip -9`), about +150 KB raw over M6 (12.45 MB).
 
+M12 size check (after M8 to M11: moods, biomes, ambient life, props, coats, signs, hints, taunts, objects, catches, secret walls, cutscenes, medals, scrapbook art and the ten reworked stages): **13.37 MB raw, 4.03 MB gzip** (`gzip -9`), measured 9 December 2026 from `trunk build --release`. That is +770 KB raw over M7 across four milestones, about +190 KB each, inside the ROADMAP's "about +300 KB per milestone". Startup to the first frame: 1.3 s from a local server.
+
+M12 frame rate, measured the same way as M4 (headless Chromium, SwiftShader, 960x540): title 22.0 FPS (14 draws a frame), stage 1 17.3 FPS (64 draws), stage 10 16.1 FPS (99 draws). The stages are where M4 left them (16.8 and 16.7). The title fell from 59.5 because of its animated scenes (M8), which a CPU renderer fills pixel by pixel. This still says nothing about a real GPU: the 60 FPS check on a real laptop is open.
+
 M4 size experiments:
 - Moving Bevy's `multi_threaded` feature to native builds only: -21 KB raw, -11 KB gzip. Not worth a second Bevy dependency block; not kept.
 - The size is almost all Bevy's renderer and ECS. The only big cut left would be leaving Bevy's renderer for a smaller one, which is out of scope for v1.

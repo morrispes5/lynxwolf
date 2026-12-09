@@ -266,9 +266,9 @@ Tasks (one PR per stage, each with a route test and a playtest note):
 Tasks:
 - [ ] Human playtests: one first-time player on a laptop, one on an Android phone (PLAYTEST.md), and tuning from the notes
 - [ ] Owner decision on an assist option; build it if the phone playtest shows it is needed
-- [ ] "Add a stage" guide and template in LEVELS.md
-- [ ] README media (GIF and screenshots, desktop and phone)
-- [ ] Size and frame-rate check against the M6 baseline, recorded in TECH_STACK
+- [x] "Add a stage" guide and template in LEVELS.md (`docs/stage_template.ron`, `docs/cutscene_template.ron`). Tried with a scratch stage 11: only `STAGE_COUNT` in `api/src/rules.rs` had to change, and a test fails until it does
+- [x] README media (GIF and screenshots, desktop and phone) in `docs/media/`
+- [x] Size and frame-rate check against the M6 baseline, recorded in TECH_STACK (13.37 MB raw, about +190 KB per milestone since M7; stages at the M4 frame rate in the software renderer)
 
 **Done when:** both playtesters finish the game, the owner signs off on all ten stages, and a test stage 11 can be added from the guide without Rust changes beyond the two noted in ROADMAP section 8.
 
