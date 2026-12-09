@@ -34,7 +34,7 @@ fn stage_01_spawns_wolf_sheep_and_traps() {
 fn hidden_spike_kills_and_wolf_respawns_at_stage_start() {
     let mut app = app_with("stage_01.ron");
     let (_, start) = wolf(&mut app);
-    let spot = standing_in(&app, (29, 14));
+    let spot = standing_in(&app, (36, 14));
     teleport_wolf(&mut app, spot);
     tick(&mut app, 15);
 
@@ -55,7 +55,7 @@ fn hidden_spike_kills_and_wolf_respawns_at_stage_start() {
 #[test]
 fn checkpoint_moves_the_respawn_point() {
     let mut app = app_with("stage_01.ron");
-    let checkpoint = standing_in(&app, (36, 14));
+    let checkpoint = standing_in(&app, (30, 14));
     teleport_wolf(&mut app, checkpoint);
     tick(&mut app, 2);
     // Fall out of the world.

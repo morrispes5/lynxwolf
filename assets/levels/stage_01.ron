@@ -1,8 +1,11 @@
-// Stage 1: Hungry Start (docs/LEVELS.md). Teaches move and jump, then the first rule:
-// things are not always what they look like.
+// Stage 1: Hungry Start (docs/LEVELS.md), the tutorial (ROADMAP 5.1). It teaches by
+// playing: each sign comes with a safe spot to try what it says.
 //
-// - A 3-tile gap right away: a running jump clears it.
-// - One `hidden_spike` with a Clear telegraph (red tips in the grass) before the checkpoint.
+// - Move, then a one-tile step (a tap of jump) and a two-tile wall (a held jump).
+// - A soft gap: a dip one tile deep, so a miss costs nothing.
+// - The amber flag, then the first hidden spike (Clear telegraph) right after it, so the
+//   first death shows what the flag does.
+// - A sign that is honestly not a trap, then a real three-tile gap for a running jump.
 // - The sheep is a Runner. It flees to the far wall, waits, and wanders back, so the
 //   "race" is not a race: corner it against the wall.
 //
@@ -12,45 +15,49 @@ LevelData(
     name: "Hungry Start",
     mood: Dusk,
     tiles_ascii: r#"
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..........................................................#
-#..................####....................................#
-#..........................................................#
-#.W.................................C...........##.........#
-############...############################...##############
-############...############################...##############
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#..............................................................#
+#...............##.............................................#
+#.W......###....##............C................................#
+#####################....####################...################
+#############################################...################
 "#,
     sheep: (kind: Runner(), at: (54, 14)),
     traps: [
-        (kind: HiddenSpike(), at: (29, 14), width: 2, telegraph: Clear),
+        (kind: HiddenSpike(), at: (36, 14), width: 2, telegraph: Clear),
     ],
     // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
     decor: [
         (kind: Fern, at: (1, 14)),
-        (kind: Grass, at: (7, 14)),
-        (kind: Rock, at: (16, 14)),
-        (kind: Rock, at: (21, 11)),
-        (kind: Grass, at: (32, 14)),
-        (kind: Mushrooms, at: (38, 14)),
-        (kind: Grass, at: (47, 14)),
-        (kind: Grass, at: (51, 14)),
-        (kind: Mushrooms, at: (58, 14)),
+        (kind: Rock, at: (12, 14)),
+        (kind: Grass, at: (16, 12)),
+        (kind: Grass, at: (25, 14)),
+        (kind: Mushrooms, at: (32, 14)),
+        (kind: Grass, at: (43, 14)),
+        (kind: Mushrooms, at: (49, 14)),
+        (kind: Grass, at: (59, 14)),
     ],
-    // Tutorial signs (ROADMAP 5.1): the words show while the wolf stands near the post.
-    // The keys are the default bindings; touch players get the stick and button icons.
+    // Tutorial signs: the words show while the wolf stands near the post. The keys are
+    // the default bindings; touch players get the stick and button icons.
     signs: [
-        (at: (4, 14), text: "\u{2190} \u{2192}: MOVE   SPACE: JUMP", touch: Some("\u{25CE}: MOVE   \u{25CF}: JUMP")),
-        (at: (26, 14), text: "RED: IT HURTS"),
-        (at: (34, 14), text: "AMBER FLAG: YOU COME BACK HERE"),
+        (at: (4, 14), text: "\u{2190} \u{2192}: MOVE", touch: Some("\u{25CE}: MOVE")),
+        (at: (7, 14), text: "SPACE: JUMP", touch: Some("\u{25CF}: JUMP")),
+        (at: (14, 14), text: "HOLD SPACE: JUMP HIGHER", touch: Some("HOLD \u{25CF}: JUMP HIGHER")),
+        (at: (19, 14), text: "THIS GAP IS SOFT. NOT ALL ARE."),
+        (at: (27, 14), text: "AMBER FLAG: YOU COME BACK HERE"),
+        (at: (33, 14), text: "RED: IT HURTS"),
+        (at: (41, 14), text: "THIS SIGN IS NOT A TRAP"),
+        (at: (51, 14), text: "IT RUNS. IT STOPS AT THE WALL."),
     ],
 )
