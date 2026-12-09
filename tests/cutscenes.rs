@@ -1,6 +1,7 @@
 //! Secrets and cutscenes (ROADMAP 6.4): every level's secret names a scene that exists,
 //! and on the Secret Lab dev level the wolf walks through a secret wall, finds the page,
-//! and the scene stops game time until it ends or is skipped.
+//! and the scene stops game time until it ends or is skipped. With every page in the save,
+//! clearing the last stage plays the dinner epilogue before the win screen (ROADMAP 7).
 
 mod common;
 #[path = "common/keys.rs"]
@@ -11,11 +12,15 @@ use bevy::prelude::*;
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
 use keys::key;
 use lynxwolf::camera::CameraTarget;
-use lynxwolf::cutscene::{ActiveScene, CutsceneLibrary, SecretSpot, Step};
-use lynxwolf::flow::PlayPhase;
+use lynxwolf::cutscene::{
+    ActiveScene, CutsceneLibrary, EpiloguePlaying, SecretSpot, Step, every_page_found,
+};
+use lynxwolf::flow::{GameState, PlayPhase};
 use lynxwolf::level::LevelLibrary;
 use lynxwolf::player::input::InputState;
 use lynxwolf::run::StageRun;
+use lynxwolf::save::Progress;
+use lynxwolf::sheep::{CatchMethod, StageCleared};
 
 const LAB: &str = "secret_lab.ron";
 
@@ -143,4 +148,72 @@ fn holding_jump_speeds_the_scene_up() {
     // A quarter of the time, plus a little.
     tick(&mut app, 11 * 60 / 4 + 10);
     assert_eq!(phase(&app), PlayPhase::Running);
+}
+
+fn state(app: &App) -> GameState {
+    *app.world().resource::<State<GameState>>().get()
+}
+
+/// Stage 10, cleared, with the pages of `found` in the save.
+fn clear_last_stage(found: impl IntoIterator<Item = u32>) -> App {
+    let mut app = app_with("stage_10.ron");
+    app.world_mut()
+        .resource_mut::<Progress>()
+        .secrets
+        .extend(found);
+    app.world_mut().write_message(StageCleared {
+        stage: 10,
+        counted: true,
+        how: CatchMethod::Cornered,
+    });
+    // Long enough for the clear panel.
+    tick(&mut app, 150);
+    app
+}
+
+#[test]
+fn every_stage_has_a_page() {
+    let library = LevelLibrary::load();
+    assert_eq!(library.secret_stage_ids(), (1..=10).collect::<Vec<_>>());
+    let mut progress = Progress::default();
+    progress.secrets.extend(1..=9);
+    assert!(!every_page_found(&library, &progress), "one page short");
+    progress.secrets.insert(10);
+    assert!(every_page_found(&library, &progress));
+}
+
+#[test]
+fn all_ten_pages_play_the_dinner_before_the_win_screen() {
+    let mut app = clear_last_stage(1..=10);
+    assert_eq!(state(&app), GameState::Playing, "not won yet");
+    let phase = *app.world().resource::<State<PlayPhase>>().get();
+    assert_eq!(phase, PlayPhase::Cutscene, "the dinner plays");
+    assert!(app.world().resource::<EpiloguePlaying>().0);
+    // Esc skips it, as it does any scene; then the game is won.
+    key(&mut app, KeyCode::Escape, true);
+    tick(&mut app, 2);
+    key(&mut app, KeyCode::Escape, false);
+    tick(&mut app, 3);
+    assert_eq!(state(&app), GameState::Won);
+    assert!(!app.world().resource::<EpiloguePlaying>().0);
+}
+
+#[test]
+fn the_dinner_also_ends_by_itself() {
+    let mut app = clear_last_stage(1..=10);
+    // The script is under 15 s; game time is stopped but the scene runs on real time.
+    for _ in 0..20 {
+        if state(&app) == GameState::Won {
+            break;
+        }
+        tick(&mut app, 60);
+    }
+    assert_eq!(state(&app), GameState::Won);
+}
+
+#[test]
+fn a_page_short_goes_straight_to_the_win_screen() {
+    let app = clear_last_stage(1..=9);
+    assert_eq!(state(&app), GameState::Won);
+    assert!(!app.world().resource::<EpiloguePlaying>().0);
 }

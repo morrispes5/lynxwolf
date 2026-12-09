@@ -249,9 +249,9 @@ Tasks (one PR per stage, each with a route test and a playtest note):
 - [x] Stage 6: spring to the lane roof, cellar behind the tent, roof lever and cage
 - [x] Stage 7: planks over the second ghost pit, rehearsal room, lever and cage at the far wall
 - [x] Stage 8: tunnel under the fangs, knitting circle alcove, rope crate onto the disguise
-- [ ] Stage 9
-- [ ] Stage 10, plus the epilogue for all ten secrets
-- [ ] LEVELS.md updated stage by stage
+- [x] Stage 9: planks over the last pit, cliff cave with the betting results, bell catch
+- [x] Stage 10, plus the epilogue for all ten secrets: two choices in each third, the invitation inside the rock, rope crate over the last sheep, dinner after the clear
+- [x] LEVELS.md updated stage by stage
 
 **Done when:** every stage can be cleared by at least two routes in the headless tests and in a browser run, and every secret plays its scene.
 
