@@ -17,7 +17,7 @@ pub const MAX_ON_SCREEN: usize = 40;
 
 /// How much of each kind a mood has. Fireflies are a chance per prop (in percent);
 /// leaves and mist are on screen at all times; birds perch on rocks and stumps.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Ambience {
     pub firefly_chance: u32,
     pub leaves: usize,
@@ -25,8 +25,11 @@ pub struct Ambience {
     pub birds: usize,
     /// Snowflakes on screen at all times.
     pub snow: usize,
-    /// Bats flitting across the top of the view.
+    /// Bats flitting across the view.
     pub bats: usize,
+    /// How far below the top of the view the bats fly, in px (lowest, highest). In the
+    /// cavern the top of the view is solid ceiling, so they fly lower there.
+    pub bat_band: (f32, f32),
 }
 
 /// The ambient mix of a mood: fireflies in the warm-ish forest nights and the bog, mist
@@ -53,8 +56,17 @@ pub fn ambience(mood: Mood) -> Ambience {
         birds,
         snow,
         bats,
+        bat_band: if mood == Mood::Cavern {
+            CAVE_BAT_BAND
+        } else {
+            (20.0, 70.0)
+        },
     }
 }
+
+/// The cavern's bats fly in the open air under its ceiling: stage 8's ceiling fills the
+/// top half of the view, and the wolf's full jump tops out well below this band.
+pub const CAVE_BAT_BAND: (f32, f32) = (140.0, 160.0);
 
 /// One ambient sprite and where it lives.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -138,7 +150,10 @@ pub fn plan(stage_id: u32, mood: Mood, props: &[(DecorKind, Vec2)]) -> Vec<Mote>
     }
     for _ in 0..mix.bats {
         motes.push(Mote::Bat {
-            start: Vec2::new(rng.range(0.0, WRAP.x), rng.range(20.0, 70.0)),
+            start: Vec2::new(
+                rng.range(0.0, WRAP.x),
+                rng.range(mix.bat_band.0, mix.bat_band.1),
+            ),
             speed: rng.range(25.0, 40.0) * if rng.chance(50) { 1.0 } else { -1.0 },
             phase: rng.range(0.0, std::f32::consts::TAU),
         });
@@ -200,8 +215,8 @@ pub fn snow_at(start: Vec2, speed: f32, phase: f32, camera_x: f32, t: f32) -> Ve
     )
 }
 
-/// A bat's offset from the camera center at `t`: across the top of the view (`speed` is
-/// signed: its direction) with a jittery bob, wrapping at the sides.
+/// A bat's offset from the camera center at `t`: across the view, `start.y` below its top
+/// (`speed` is signed: its direction), with a jittery bob, wrapping at the sides.
 pub fn bat_at(start: Vec2, speed: f32, phase: f32, camera_x: f32, t: f32) -> Vec2 {
     let bob = (t * 5.0 + phase).sin() * 4.0 + (t * 1.3 + phase).sin() * 6.0;
     Vec2::new(

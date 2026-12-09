@@ -173,3 +173,24 @@ fn snow_drifts_down_and_bats_stay_high() {
         assert!(bat.x.abs() <= WRAP.x / 2.0);
     }
 }
+
+/// Stage 8's ceiling covers world y 144 and up, and the camera sits at about y 135 there,
+/// so a cave bat must stay below 144 to be seen (Codex review on PR #40).
+#[test]
+fn cave_bats_fly_under_the_ceiling() {
+    let camera_y = 135.0;
+    for mote in plan(8, Mood::Cavern, &[]) {
+        if let Mote::Bat {
+            start,
+            speed,
+            phase,
+        } = mote
+        {
+            for t in [0.0, 0.4, 2.0, 9.0] {
+                let y = camera_y + bat_at(start, speed, phase, 0.0, t).y;
+                assert!(y < 144.0 - 4.0, "bat at world y {y} is inside the ceiling");
+                assert!(y > 90.0, "bat at world y {y} is down where the wolf jumps");
+            }
+        }
+    }
+}
