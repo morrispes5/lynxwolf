@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 
 use crate::audio::Sfx;
-use crate::camera::CameraTarget;
+use crate::camera::{CameraFocus, CameraTarget, MainCamera};
 use crate::config::{TILE_SIZE, VIEW_HEIGHT};
 use crate::flow::{Overlay, PlayPhase, clear_presses};
 use crate::level::LevelBounds;
@@ -60,6 +60,8 @@ pub struct ActiveScene {
     pub scene: Option<Scene>,
     pub step: usize,
     pub elapsed: f32,
+    /// Where the camera was when the current `Pan` step began, and that step's index.
+    pub pan_from: Option<(usize, Vec2)>,
 }
 
 impl ActiveScene {
@@ -132,8 +134,7 @@ fn start_scene(
     };
     *active = ActiveScene {
         scene: Some(scene.clone()),
-        step: 0,
-        elapsed: 0.0,
+        ..default()
     };
     phase.set(PlayPhase::Cutscene);
 }
@@ -143,7 +144,7 @@ fn run_scene(
     mut input: ResMut<InputState>,
     bounds: Res<LevelBounds>,
     mut active: ResMut<ActiveScene>,
-    mut camera: ResMut<CameraTarget>,
+    (mut camera, focus): (ResMut<CameraTarget>, Query<&CameraFocus, With<MainCamera>>),
     mut phase: ResMut<NextState<PlayPhase>>,
 ) {
     let tap = input.tap.take();
@@ -161,9 +162,29 @@ fn run_scene(
         phase.set(PlayPhase::Running);
         return;
     }
-    if let Some(Step::Pan { to, .. }) = active.current() {
-        camera.0 = Some(pan_target(*to, &bounds));
+    let step = active.step;
+    if let Some(&Step::Pan { to, secs }) = active.current() {
+        // The pan starts where the camera is: a step's first frame records it.
+        let from = match active.pan_from {
+            Some((at, from)) if at == step => from,
+            _ => {
+                let from = camera
+                    .0
+                    .or_else(|| focus.iter().next().map(|f| f.0))
+                    .unwrap_or_default();
+                active.pan_from = Some((step, from));
+                from
+            }
+        };
+        let to = pan_target(to, &bounds);
+        camera.0 = Some(pan_position(from, to, active.elapsed / secs));
     }
+}
+
+/// The camera `t` of the way through a pan (0 to 1), eased in and out.
+pub fn pan_position(from: Vec2, to: Vec2, t: f32) -> Vec2 {
+    let t = t.clamp(0.0, 1.0);
+    from.lerp(to, t * t * (3.0 - 2.0 * t))
 }
 
 /// World position of tile (col, row from top) in a level of `bounds`.
@@ -193,8 +214,7 @@ mod tests {
     fn active(steps: &str) -> ActiveScene {
         ActiveScene {
             scene: Some(parse_scene(&format!("Scene(steps: [{steps}])")).unwrap()),
-            step: 0,
-            elapsed: 0.0,
+            ..default()
         }
     }
 
@@ -208,6 +228,16 @@ mod tests {
         assert!((scene.elapsed - 0.25).abs() < 1e-6);
         assert!(!scene.advance(2.0), "over");
         assert!(!ActiveScene::default().advance(1.0));
+    }
+
+    #[test]
+    fn a_pan_eases_from_start_to_end() {
+        let (from, to) = (Vec2::ZERO, Vec2::new(100.0, 40.0));
+        assert_eq!(pan_position(from, to, 0.0), from);
+        assert_eq!(pan_position(from, to, 0.5), Vec2::new(50.0, 20.0));
+        assert_eq!(pan_position(from, to, 1.0), to);
+        assert_eq!(pan_position(from, to, 3.0), to, "stays at the end");
+        assert!(pan_position(from, to, 0.1).x < 10.0, "eases in");
     }
 
     #[test]

@@ -21,7 +21,7 @@ pub struct MainCamera;
 /// Camera position in world px before pixel snapping. Kept separate from `Transform` so
 /// smoothing does not accumulate rounding errors.
 #[derive(Component, Clone, Copy, Debug, Default)]
-struct CameraFocus(Vec2);
+pub struct CameraFocus(pub Vec2);
 
 /// Fraction of the remaining distance the camera closes each frame at 60 FPS
 /// (`docs/GAME_DESIGN.md` section 5).
@@ -32,7 +32,8 @@ const FOLLOW_LERP: f32 = 0.12;
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct CameraFollow;
 
-/// A point the camera looks at instead of the wolf, while a cutscene pans (`crate::cutscene`).
+/// Where the camera looks instead of following the wolf, while a cutscene pans
+/// (`crate::cutscene`). The scene moves it over the pan's time; the camera goes straight to it.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct CameraTarget(pub Option<Vec2>);
 
@@ -108,12 +109,14 @@ fn follow_player(
         return;
     };
     let target = clamp_to_bounds(pan.0.unwrap_or(wolf.0), &bounds);
+    let scripted = pan.0.is_some();
     // Frame-rate independent version of "lerp by 0.12 per 60 Hz tick".
     let t = 1.0 - (1.0 - FOLLOW_LERP).powf(time.delta_secs() * 60.0);
 
     for (mut focus, mut transform) in &mut cameras {
         // Jump straight to a freshly loaded wolf, or one that respawned far away.
-        let snap = player.is_added() || focus.0.distance(target) > VIEW_WIDTH;
+        // A scripted pan already moves smoothly, at the speed the scene asks for.
+        let snap = scripted || player.is_added() || focus.0.distance(target) > VIEW_WIDTH;
         focus.0 = if snap {
             target
         } else {

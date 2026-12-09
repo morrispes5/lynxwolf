@@ -10,6 +10,7 @@ use bevy::prelude::*;
 
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
 use keys::key;
+use lynxwolf::camera::CameraTarget;
 use lynxwolf::cutscene::{ActiveScene, CutsceneLibrary, SecretSpot, Step};
 use lynxwolf::flow::PlayPhase;
 use lynxwolf::level::LevelLibrary;
@@ -105,6 +106,21 @@ fn the_page_plays_its_scene_with_game_time_stopped() {
         app.world().resource::<StageRun>().ticks > ticks,
         "time runs again"
     );
+}
+
+#[test]
+fn a_pan_takes_the_time_the_script_gives_it() {
+    let mut app = app_with(LAB);
+    put(&mut app, (16, 6));
+    tick(&mut app, 3);
+    let end = standing_in(&app, (30, 6));
+    // The lab scene opens with a one-second pan to (30, 6).
+    tick(&mut app, 20);
+    let early = app.world().resource::<CameraTarget>().0.expect("panning");
+    assert!(early.x < end.x - 16.0, "still on its way at {early}");
+    tick(&mut app, 45);
+    let done = app.world().resource::<CameraTarget>().0.expect("held");
+    assert!((done.x - end.x).abs() < 0.5, "arrived at {done}");
 }
 
 #[test]
