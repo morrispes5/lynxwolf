@@ -142,3 +142,55 @@ fn ambient_art_has_no_bright_warm_color() {
         }
     }
 }
+
+#[test]
+fn snow_falls_in_the_cold_moods_and_bats_fly_underground() {
+    assert!(ambience(Mood::Whiteout).snow > 0);
+    assert!(ambience(Mood::Ridge).snow > 0);
+    assert_eq!(ambience(Mood::Bog).snow, 0);
+    assert!(ambience(Mood::Cavern).bats > 0);
+    assert_eq!(ambience(Mood::Dusk).bats, 0);
+    let motes = plan(5, Mood::Whiteout, &[]);
+    let snow = motes
+        .iter()
+        .filter(|m| matches!(m, Mote::Snow { .. }))
+        .count();
+    assert_eq!(snow, ambience(Mood::Whiteout).snow);
+}
+
+#[test]
+fn snow_drifts_down_and_bats_stay_high() {
+    let a = snow_at(Vec2::new(0.0, 0.0), 10.0, 0.0, 0.0, 1.0);
+    let b = snow_at(Vec2::new(0.0, 0.0), 10.0, 0.0, 0.0, 1.5);
+    assert!(b.y < a.y, "falls");
+    assert!((a.x - b.x).abs() <= 6.0, "only a small sway");
+    for t in [0.0, 1.0, 7.5, 33.0] {
+        let bat = bat_at(Vec2::new(10.0, 40.0), 30.0, 1.0, 120.0, t);
+        assert!(
+            bat.y > 0.0,
+            "a bat keeps to the top half of the view: {bat}"
+        );
+        assert!(bat.x.abs() <= WRAP.x / 2.0);
+    }
+}
+
+/// Stage 8's ceiling covers world y 144 and up, and the camera sits at about y 135 there,
+/// so a cave bat must stay below 144 to be seen (Codex review on PR #40).
+#[test]
+fn cave_bats_fly_under_the_ceiling() {
+    let camera_y = 135.0;
+    for mote in plan(8, Mood::Cavern, &[]) {
+        if let Mote::Bat {
+            start,
+            speed,
+            phase,
+        } = mote
+        {
+            for t in [0.0, 0.4, 2.0, 9.0] {
+                let y = camera_y + bat_at(start, speed, phase, 0.0, t).y;
+                assert!(y < 144.0 - 4.0, "bat at world y {y} is inside the ceiling");
+                assert!(y > 90.0, "bat at world y {y} is down where the wolf jumps");
+            }
+        }
+    }
+}
