@@ -3286,7 +3286,9 @@ name = "lynxwolf"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "jni 0.21.1",
  "lynxwolf-api",
+ "ndk-context",
  "ron",
  "serde",
  "serde_json",

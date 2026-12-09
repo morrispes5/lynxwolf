@@ -1,10 +1,11 @@
 //! The HTTP side of the board: turning API answers into rows or a line for the player (plain
-//! functions, tested natively), and the browser `fetch` calls (web build only).
+//! functions, tested natively), the browser `fetch` calls (web build), and the Android
+//! app's calls (`super::android`, on a thread each).
 
 use lynxwolf_api::rules::{Board, ScoreRow};
 use serde::Deserialize;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", target_os = "android"))]
 use super::BoardReply;
 use super::{BoardRequest, Inbox};
 
@@ -126,10 +127,51 @@ pub fn send(api: &str, request: BoardRequest, ticket: u64, inbox: Inbox) {
     });
 }
 
-/// Native builds have no `fetch`, and the board is off there ([`page_host`] is `None`).
+/// Makes the call for `request` on a thread of its own in the Android app; its answer (with
+/// `ticket`, for a fetch) goes to `inbox`.
+#[cfg(target_os = "android")]
+pub fn send(api: &str, request: BoardRequest, ticket: u64, inbox: Inbox) {
+    use super::android::call;
+    let api = api.to_owned();
+    let spawned = std::thread::Builder::new().name("board".to_owned()).spawn({
+        let (request, inbox) = (request.clone(), inbox.clone());
+        move || {
+            let reply = match request {
+                BoardRequest::Fetch { stage, fresh } => BoardReply::Board {
+                    stage,
+                    ticket,
+                    result: call("GET", &board_url(&api, stage), None, fresh)
+                        .and_then(|(status, body)| read_board(stage, status, &body)),
+                },
+                BoardRequest::Submit(sub) => {
+                    let body = serde_json::to_string(&sub).unwrap_or_default();
+                    BoardReply::Submitted {
+                        stage: sub.stage,
+                        result: call("POST", &format!("{api}/score"), Some(&body), true)
+                            .and_then(|(status, body)| read_submit(status, &body)),
+                    }
+                }
+            };
+            inbox.push(reply);
+        }
+    });
+    if spawned.is_err() {
+        inbox.push(super::failure(&request, ticket, UNREACHABLE));
+    }
+}
+
+/// Desktop builds have no HTTP client, and the board is off there ([`page_host`] is `None`).
 /// Nothing answers: the headless tests play the API by pushing replies into the [`Inbox`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 pub fn send(_api: &str, _request: BoardRequest, _ticket: u64, _inbox: Inbox) {}
+
+/// True when this app build may post scores: only the APK built from `main`, the one the
+/// site serves (`LYNXWOLF_BOARD_POSTS=on` in `.github/workflows/android.yml`). Branch
+/// builds can read the board but not litter it, like preview pages.
+#[cfg(target_os = "android")]
+pub fn app_posts() -> bool {
+    option_env!("LYNXWOLF_BOARD_POSTS") == Some("on")
+}
 
 /// Host (and port) of the page the game runs in. `None` outside a browser.
 pub fn page_host() -> Option<String> {

@@ -58,6 +58,9 @@ jobs:
         working-directory: android
         env:
           LYNXWOLF_API_URL: ${{ vars.LYNXWOLF_API_URL }}
+          # Only the APK from main (the one the site serves) posts scores; branch builds
+          # read the board but cannot litter it (src/leaderboard/net.rs, app_posts).
+          LYNXWOLF_BOARD_POSTS: ${{ github.ref == 'refs/heads/main' && 'on' || 'off' }}
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |

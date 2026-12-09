@@ -168,9 +168,9 @@ Tasks:
 - [x] Sound in the app: the generated effects and themes through `bevy_audio` (AAudio) as in-memory WAV (PR #27)
 - [x] `.github/workflows/android.yml` builds the APK with cargo-apk and puts it on the `android-latest` pre-release; the site deploy adds it as `/lynxwolf.apk` (PR #27)
 - [x] On an Android phone the site offers the app first, with "or try it in the browser" (PR #27)
-- [ ] The leaderboard in the app (the native build has no HTTP client yet; the board says it can not reach the server)
+- [x] The leaderboard in the app: Android's `HttpURLConnection` through JNI, no TLS library of our own; only the APK from `main` posts (PR #50). Compiled and linted for both ABIs here; **not yet run on a phone**
 - [ ] A project signing key in the `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD` secrets (owner): until then each build has its own key, and an update needs the old app uninstalled first, which loses its progress
-- [ ] The owner installs the APK and plays stage 1
+- [ ] The owner installs the APK, plays stage 1 and posts a score from the app
 
 **Done when:** the owner installs the app from the site on their Android phone and plays stage 1 to its clear using only touch, at a frame rate that feels smooth (about 60 FPS, at least 30 on the busiest stage). Posting a score from the app is a follow-up (above).
 

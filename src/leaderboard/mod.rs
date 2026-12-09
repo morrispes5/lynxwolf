@@ -8,6 +8,8 @@
 //! The board is off (no key, no screen) when the build has no API address, which is every
 //! native build and any web build made without `LYNXWOLF_API_URL`.
 
+#[cfg(target_os = "android")]
+mod android;
 pub mod net;
 
 use std::collections::BTreeMap;
@@ -47,7 +49,13 @@ impl BoardConfig {
                 can_submit: submit_allowed(&api, &host),
                 api: Some(api),
             },
-            // No browser (native build): nothing can make the requests.
+            // The Android app has no page; it calls the API itself (`android.rs`).
+            #[cfg(target_os = "android")]
+            (Some(api), None) => Self {
+                can_submit: net::app_posts(),
+                api: Some(api),
+            },
+            // No browser (desktop build): nothing can make the requests.
             _ => Self::default(),
         }
     }

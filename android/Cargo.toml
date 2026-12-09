@@ -27,6 +27,10 @@ build_targets = ["aarch64-linux-android", "armv7-linux-androideabi"]
 min_sdk_version = 26
 target_sdk_version = 34
 
+# The leaderboard (src/leaderboard/android.rs) calls the API over HTTPS.
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
 [package.metadata.android.application]
 label = "Lynxwolf"
 debuggable = false
