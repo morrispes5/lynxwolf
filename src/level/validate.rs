@@ -24,6 +24,7 @@ pub fn validate(level: &Level) -> Result<(), LevelError> {
         let name = format!("sign #{}", i + 1);
         check_sign(level, sign, &name).map_err(LevelError::Invalid)?;
     }
+    crate::objects::validate::check_objects(level).map_err(LevelError::Invalid)?;
     Ok(())
 }
 

@@ -28,6 +28,7 @@ use serde::Deserialize;
 use super::ascii::{self, AsciiLevel};
 use super::decor::DecorDef;
 use super::signs::SignDef;
+use crate::objects::ObjectDef;
 use crate::sheep::ai::SheepKind;
 use crate::traps::kinds::{ResetRule, Telegraph, TrapKind};
 
@@ -59,6 +60,9 @@ pub struct LevelData {
     /// Tutorial signs, see [`super::signs`].
     #[serde(default)]
     pub signs: Vec<SignDef>,
+    /// Helpful objects: springs, levers, doors, cages, bells, ropes (`crate::objects`).
+    #[serde(default)]
+    pub objects: Vec<ObjectDef>,
 }
 
 /// The ground's look. It changes only the tile art: collision and traps are the same.

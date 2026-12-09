@@ -1,4 +1,4 @@
-//! Spawning a parsed level: sky, ground runs, platforms, checkpoints, traps, props, signs,
+//! Spawning a parsed level: sky, ground runs, platforms, checkpoints, traps, objects, props, signs,
 //! the sheep, and the wolf.
 
 use bevy::prelude::*;
@@ -9,6 +9,7 @@ use super::decor::{Decor, DecorKind};
 use super::signs::Sign;
 use super::{Ground, LevelBounds, Plank, Sky, StageEntity, ascii, tile_center};
 use crate::config::{TILE_SIZE, palette};
+use crate::objects::{BellLure, ObjectKind, ObjectPlacement, spawn_object};
 use crate::physics::{OneWay, Position, Solid};
 use crate::player::{spawn_player, tuning::MovementTuning};
 use crate::sheep::jokes::Taunts;
@@ -97,6 +98,25 @@ pub(super) fn spawn_level(
                 first_tile: tile_center(col, row),
                 width: trap.width,
                 floor_y: floor_below(layout, col, row, trap.width),
+            },
+        );
+    }
+
+    // A bell rung before a restart or a level switch must not pull the new level's sheep.
+    commands.insert_resource(BellLure::default());
+    for object in &level.data.objects {
+        let (col, row) = level.from_top(object.at);
+        // A hanging object falls from the tile it hangs into, or for a rope, its crate's.
+        let low = match object.kind {
+            ObjectKind::Rope { length } => row.saturating_sub(usize::from(length)),
+            _ => row,
+        };
+        spawn_object(
+            commands,
+            ObjectPlacement {
+                kind: object.kind,
+                tile: tile_center(col, row),
+                floor_y: floor_below(layout, col, low, 1),
             },
         );
     }

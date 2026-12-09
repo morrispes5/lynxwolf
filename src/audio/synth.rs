@@ -192,6 +192,28 @@ pub fn voice(cue: Cue) -> Voice {
             volume: 0.15,
             ..BASE
         },
+        // A short wooden tock, low so it is not confused with the menu blips.
+        Cue::Click => Voice {
+            wave: Wave::Triangle,
+            from_hz: 420.0,
+            to_hz: 260.0,
+            sustain_s: 0.02,
+            decay_s: 0.05,
+            volume: 0.22,
+            ..BASE
+        },
+        // A bright bell: two partials as steps, with a long decay.
+        Cue::Ring => Voice {
+            wave: Wave::Triangle,
+            from_hz: 988.0,
+            to_hz: 980.0,
+            sustain_s: 0.05,
+            decay_s: 0.6,
+            volume: 0.2,
+            vibrato: (6.0, 0.01),
+            steps: &[1.0, 1.5, 1.0],
+            ..BASE
+        },
     }
 }
 

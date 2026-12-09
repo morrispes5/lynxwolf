@@ -220,7 +220,7 @@ Tasks:
 **Goal:** the building blocks for more than one way through and more than one way to win, plus optional secrets with cutscenes. Built and tested in the dev levels; the ten stages stay as they are until M11. Design: [ROADMAP](./ROADMAP.md) section 6.
 
 Tasks:
-- [ ] Helpful objects as data (`objects`): spring, lever, door, cage, bell, rope. Each gets a behavior system and validation (lever and door ids must pair up)
+- [x] Helpful objects as data (`objects`): spring, lever, door, cage, bell, rope. Each gets a behavior system and validation (lever and door ids must pair up). Shown in the dev level `object_lab.ron` (Tab from stage 10 with `?playtest`)
 - [ ] Catch methods: `StageCleared` carries how (cornered, stomped, caged, lured, crushed); the clear panel shows it; the Runner follows a rung bell
 - [ ] Secret walls: a `%` tile that looks solid, has no collision and fades while the wolf is inside
 - [ ] Cutscenes: RON scripts in `assets/cutscenes/`, embedded at build time; a `Cutscene` play phase (physics waits, the stage timer stops); skip and speed-up; tests for glyphs, art keys and length

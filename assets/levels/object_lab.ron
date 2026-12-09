@@ -1,0 +1,36 @@
+// Dev level (not a stage): every helpful object once (ROADMAP 6.1), left to right.
+// Press Tab in game until "Object Lab" shows; tests/objects.rs plays it headless.
+//
+// col  6 spring (the ledge at cols 9-12 is four tiles up)
+// col 16 lever 1, which opens the door at col 20 (three tiles tall, rock above it)
+// col 26 bell: the sheep walks to it for a few seconds
+// col 32 a crate on a two-tile rope; bite the rope and it falls, then stand on it
+// col 36 lever 2, which drops the cage at col 42
+LevelData(
+    id: 0,
+    name: "Object Lab",
+    tiles_ascii: r#"
+#...................#......................................#
+#...................#......................................#
+#...................#......................................#
+#...................#.........#################............#
+#...................#......................................#
+#...................#......................................#
+#........####.......#......................................#
+#..........................................................#
+#..........................................................#
+#.W........................................................#
+############################################################
+############################################################
+"#,
+    sheep: (kind: Runner(), at: (50, 9)),
+    objects: [
+        (kind: Spring, at: (6, 9)),
+        (kind: Lever(id: 1), at: (16, 9)),
+        (kind: Door(id: 1, height: 3), at: (20, 9)),
+        (kind: Bell, at: (26, 9)),
+        (kind: Rope(length: 2), at: (32, 4)),
+        (kind: Lever(id: 2, once: true), at: (36, 9)),
+        (kind: Cage(id: 2), at: (42, 4)),
+    ],
+)

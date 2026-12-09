@@ -52,10 +52,14 @@ pub enum Cue {
     Whoosh,
     MenuMove,
     MenuPick,
+    /// A lever flips.
+    Click,
+    /// A bell is rung.
+    Ring,
 }
 
 impl Cue {
-    pub const ALL: [Cue; 15] = [
+    pub const ALL: [Cue; 17] = [
         Cue::Jump,
         Cue::Bounce,
         Cue::Death,
@@ -71,6 +75,8 @@ impl Cue {
         Cue::Whoosh,
         Cue::MenuMove,
         Cue::MenuPick,
+        Cue::Click,
+        Cue::Ring,
     ];
 }
 

@@ -9,6 +9,8 @@ use bevy::prelude::*;
 use crate::config::{TILE_SIZE, palette};
 use crate::death::{DeathCause, PlayerDied};
 use crate::level::{ActiveStage, LevelBounds, StageEntity};
+use crate::objects::BellLure;
+use crate::objects::logic::lured_vx;
 use crate::physics::aabb::{Aabb, Contacts};
 use crate::physics::stomp::{Contact, STOMP_BOUNCE, contact};
 use crate::physics::{Body, Gravity, PhysicsSet, Position, PreviousPosition, Solid, Velocity};
@@ -88,6 +90,7 @@ fn ledge_ahead(body: Aabb, dir: f32, solids: &[Aabb]) -> bool {
 
 fn think(
     time: Res<Time>,
+    lure: Option<Res<BellLure>>,
     solids: Query<(&Position, &Solid)>,
     wolves: Query<&Position, (With<Player>, Without<Sheep>)>,
     mut sheep: Query<(
@@ -112,6 +115,17 @@ fn think(
             blocked_left: contacts.left || (on_ground && ledge_ahead(me, -1.0, &solid_boxes)),
             blocked_right: contacts.right || (on_ground && ledge_ahead(me, 1.0, &solid_boxes)),
         };
+        // A ringing bell in reach wins over fleeing: the Runner walks to it.
+        if let (SheepKind::Runner { return_speed, .. }, Some(bell)) =
+            (sheep.kind, lure.as_ref().and_then(|l| l.pull(pos.0.x)))
+        {
+            brain.0 = RunnerState::Grazing;
+            let vx = lured_vx(pos.0.x, bell.x, return_speed);
+            // It still stops at a wall or a drop, like any walking sheep.
+            let blocked = (vx < 0.0 && senses.blocked_left) || (vx > 0.0 && senses.blocked_right);
+            vel.0.x = if blocked { 0.0 } else { vx };
+            continue;
+        }
         let (state, vx) = step_runner(brain.0, senses, time.delta_secs(), &sheep.kind);
         brain.0 = state;
         vel.0.x = vx;
