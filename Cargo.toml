@@ -82,6 +82,10 @@ bevy = { version = "=0.20.1", default-features = false, features = [
     "bevy_audio",
     "wav",
 ] }
+# The board in the app (src/leaderboard/android.rs): Android's own HttpURLConnection
+# through JNI. Both are pure Rust and already in Bevy's Android dependency tree.
+jni = "0.21"
+ndk-context = "0.1"
 
 [lints.clippy]
 unwrap_used = "warn"

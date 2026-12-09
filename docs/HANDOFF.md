@@ -34,7 +34,7 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-0. **Android app (owner decision, 9 Dec 2026):** the phone browser stayed black on the owner's phone, so phones get an APK from the site (`/lynxwolf.apk`, DEPLOYMENT section 10). Open: the owner installs it and plays stage 1; the leaderboard in the app (no native HTTP client yet); the owner sets the signing key secrets so updates install over the last one. The browser notes below still apply to PCs and to phone browsers that work.
+0. **Android app (owner decision, 9 Dec 2026):** the phone browser stayed black on the owner's phone, so phones get an APK from the site (`/lynxwolf.apk`, DEPLOYMENT section 10). Open: the owner installs it, plays stage 1 and posts a score (the app's board is built in PR #50 through JNI but has not run on a phone yet); the owner sets the signing key secrets so updates install over the last one. The browser notes below still apply to PCs and to phone browsers that work.
    **M7 owner check (needs the owner's Android phone):**
    - Open the production URL in Chrome, hold the phone sideways, tap FULLSCREEN on the title, play stage 1 to its clear with touch only, then post the score from the stage select (LEADERBOARD button, the game's own keyboard). That is the M7 "Done when".
    - Add `?fps` to the address (with `?playtest` too if needed: `?playtest&fps`) and note the FPS on stage 1 and stage 10. ROADMAP 3.7 asks for about 60; if it is far below, say so and the plan changes before M8 (fewer parallax rows on phones, no fog drift).
