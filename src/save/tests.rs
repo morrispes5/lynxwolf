@@ -232,3 +232,36 @@ fn a_v5_save_gets_hints_on() {
     );
     assert!(!decode(&encode(&saved).unwrap()).unwrap().settings.hints);
 }
+
+/// Version 7 added the wolf's coat; an older save keeps the grey wolf, and a coat name
+/// the game does not know reads as grey instead of losing the save.
+#[test]
+fn a_v6_save_keeps_the_grey_wolf_and_unknown_coats_read_as_grey() {
+    use crate::settings::WolfSkin;
+    let v6 = r#"{"version":6,"unlocked_stage":3,"settings":{"hints":false}}"#;
+    let data = decode(v6).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    assert_eq!(data.settings.skin, WolfSkin::Grey);
+    assert!(!data.settings.hints);
+    assert_eq!(data.unlocked_stage, 3);
+
+    let odd = r#"{"version":7,"unlocked_stage":4,"settings":{"skin":"zebra"}}"#;
+    let data = decode(odd).unwrap();
+    assert_eq!(data.settings.skin, WolfSkin::Grey);
+    assert_eq!(data.unlocked_stage, 4);
+
+    let dune = Settings {
+        skin: WolfSkin::Dune,
+        ..Settings::default()
+    };
+    let saved = to_save(
+        &Progress::default(),
+        &DeathCounter::default(),
+        &dune,
+        &Records::default(),
+    );
+    assert_eq!(
+        decode(&encode(&saved).unwrap()).unwrap().settings.skin,
+        WolfSkin::Dune
+    );
+}

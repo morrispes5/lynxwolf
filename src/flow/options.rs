@@ -1,5 +1,5 @@
-//! The settings screen: sound and music volume, screen shake, hints, one remappable key per
-//! action, and the touch controls (size, opacity, sides, vibration).
+//! The settings screen: sound and music volume, screen shake, hints, the wolf's coat, one
+//! remappable key per action, and the touch controls (size, opacity, sides, vibration).
 //! Changes apply at once; the save plugin stores them because [`Settings`] changed.
 
 use bevy::prelude::*;
@@ -21,6 +21,8 @@ pub enum SettingsRow {
     Shake,
     /// Left, right, or Enter toggles the hints after repeated deaths.
     Hints,
+    /// Left and right step through the wolf's coats.
+    Skin,
     /// Enter, then the new key.
     Key(Action),
     /// Left and right step the touch controls' size: small, medium, large.
@@ -43,6 +45,7 @@ impl SettingsRow {
                 | SettingsRow::Music
                 | SettingsRow::Shake
                 | SettingsRow::Hints
+                | SettingsRow::Skin
                 | SettingsRow::TouchSize
                 | SettingsRow::TouchOpacity
                 | SettingsRow::TouchSwap
@@ -51,11 +54,12 @@ impl SettingsRow {
     }
 }
 
-pub const SETTINGS_ROWS: [SettingsRow; 12] = [
+pub const SETTINGS_ROWS: [SettingsRow; 13] = [
     SettingsRow::Volume,
     SettingsRow::Music,
     SettingsRow::Shake,
     SettingsRow::Hints,
+    SettingsRow::Skin,
     SettingsRow::Key(Action::Left),
     SettingsRow::Key(Action::Right),
     SettingsRow::Key(Action::Jump),
@@ -177,6 +181,11 @@ fn settings_menu(
         Some(SettingsRow::Hints) if nav.x != 0 || confirm => {
             settings.hints = !settings.hints;
             sfx.write(Sfx(Cue::MenuPick));
+        }
+        Some(SettingsRow::Skin) if nav.x != 0 || confirm => {
+            // Enter steps forward, so a keyboard-only player can cycle the coats too.
+            settings.skin = settings.skin.step(if nav.x != 0 { nav.x } else { 1 });
+            sfx.write(Sfx(Cue::MenuMove));
         }
         Some(SettingsRow::TouchSize) if nav.x != 0 => {
             let size = step_within(settings.touch.size, nav.x, MAX_TOUCH_STEP);

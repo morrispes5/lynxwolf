@@ -22,7 +22,7 @@ Written 8 Dec 2026 from the owner's direction. Nothing in this file is built yet
 | M7 | Mobile web (Android browser) | The owner's first priority. It also changes the menus (tap targets) and the prompts (key names vs touch icons), which every later milestone builds on. |
 | M8 | Supporting art and stage moods | Pure presentation, low risk. The moods and biomes come before the stage rework, so the stages are redesigned once with their final look. |
 | M9 | Tutorial and hints | Needs the input-aware prompts from M7. Stage 1 becomes the tutorial. |
-| M10 | Systems for routes, catches and secrets | The new objects, the extra ways to catch the sheep, secret walls, cutscenes, medals and save v5. Built and tested in the dev levels first. |
+| M10 | Systems for routes, catches and secrets | The new objects, the extra ways to catch the sheep, secret walls, cutscenes, medals and save version 8. Built and tested in the dev levels first. |
 | M11 | The ten stages, finished | Each stage is reworked once, in its own PR: a second route, its secret and cutscene, its mood, an alternate catch where it fits. |
 | M12 | Release polish | Human playtests on a laptop and an Android phone, difficulty tuning, the "add a stage" guide, README media. |
 
@@ -251,11 +251,9 @@ Routes are layout plus objects, so no new system is needed beyond 6.1. A headles
   - every catch method used.
 
   These are four small icons from the PR #11 set and the new font glyphs.
-- Save v5 adds:
+- Save version 8 adds (v5 brought the touch settings, v6 `settings.hints`, v7 the wolf's coat):
   - `secrets` (stage ids);
-  - `catches` (stage id to the methods used);
-  - `settings.hints`;
-  - the touch control settings (M7 can add those first as v5; then this becomes v6).
+  - `catches` (stage id to the methods used).
 
   The migration keeps everything older saves have.
 

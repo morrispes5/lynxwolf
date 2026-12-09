@@ -26,8 +26,8 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// Current save format version. Bump it and add a step to [`migrate`] when the format
 /// changes. Version 2 added [`Settings`]; version 3 added [`Records`] (best runs and the
 /// leaderboard nickname); version 4 added the music volume; version 5 added the touch
-/// controls' settings; version 6 added the hints switch.
-pub const SAVE_VERSION: u32 = 6;
+/// controls' settings; version 6 added the hints switch; version 7 added the wolf's coat.
+pub const SAVE_VERSION: u32 = 7;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -94,6 +94,8 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             4 => SaveData { version: 5, ..data },
             // v5 had no hints switch; the default (on) was filled in by `#[serde(default)]`.
             5 => SaveData { version: 6, ..data },
+            // v6 had no coat; the grey wolf was filled in by `#[serde(default)]`.
+            6 => SaveData { version: 7, ..data },
             v => return Err(SaveError::Version(v)),
         };
     }

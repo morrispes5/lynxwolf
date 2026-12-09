@@ -18,6 +18,8 @@ pub mod mood;
 pub mod mood_extras;
 pub mod pix;
 mod sheep_anim;
+mod skin_motes;
+pub mod skins;
 mod terrain;
 mod traps;
 
@@ -55,6 +57,11 @@ const SHEETS: [(&str, &str); 13] = [
     ("decor", include_str!("../../assets/art/decor.pix")),
     ("ambient", include_str!("../../assets/art/ambient.pix")),
 ];
+
+/// The base sheets and the Wild Trails coats.
+fn all_sheets() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
+    SHEETS.iter().chain(skins::SKIN_SHEETS.iter())
+}
 
 /// Every sprite some system asks for by name.
 fn used_keys() -> impl Iterator<Item = &'static str> {
@@ -120,6 +127,8 @@ impl Plugin for ArtPlugin {
                 decor::plugin,
                 ambient_draw::plugin,
                 death_fx::plugin,
+                skins::plugin,
+                skin_motes::plugin,
             ));
     }
 }
@@ -140,7 +149,7 @@ pub fn rgba_image(width: u32, height: u32, rgba: Vec<u8>) -> Image {
 }
 
 fn load_art(mut art: ResMut<Art>, mut images: ResMut<Assets<Image>>) {
-    for (sheet, src) in SHEETS {
+    for (sheet, src) in all_sheets() {
         match pix::parse(src) {
             Ok(sprites) => {
                 for sprite in sprites {
@@ -160,15 +169,17 @@ fn load_art(mut art: ResMut<Art>, mut images: ResMut<Assets<Image>>) {
     }
 }
 
+/// The decoded sprite at `key`, straight from the built-in sheets (for tests).
+#[cfg(test)]
+pub(crate) fn sprite(key: &str) -> Option<pix::PixSprite> {
+    let (sheet, name) = key.split_once('/')?;
+    let (_, src) = all_sheets().find(|(s, _)| *s == sheet)?;
+    pix::parse(src).ok()?.into_iter().find(|s| s.name == name)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn sprite(key: &str) -> Option<pix::PixSprite> {
-        let (sheet, name) = key.split_once('/')?;
-        let (_, src) = SHEETS.iter().find(|(s, _)| *s == sheet)?;
-        pix::parse(src).ok()?.into_iter().find(|s| s.name == name)
-    }
 
     #[test]
     fn every_sprite_the_code_uses_exists() {

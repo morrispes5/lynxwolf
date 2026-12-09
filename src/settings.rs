@@ -1,11 +1,13 @@
-//! Player settings: sound and music volume, screen shake, hints, the remappable keys and the touch
-//! controls. Saved with the progress (`save.rs`); edited on the settings screen
+//! Player settings: sound and music volume, screen shake, hints, the wolf's coat, the
+//! remappable keys and the touch controls. Saved with the progress (`save.rs`); edited on the settings screen
 //! (`flow::options`).
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
+mod skin;
 mod touch;
+pub use skin::WolfSkin;
 pub use touch::{MAX_TOUCH_STEP, TouchSettings};
 
 /// Highest volume step. Volume runs 0..=`MAX_VOLUME` so the settings screen can show it
@@ -28,6 +30,8 @@ pub struct Settings {
     /// A one-line hint after the same trap kills the wolf three times. Added in save
     /// version 6.
     pub hints: bool,
+    /// The wolf's coat. Added in save version 7.
+    pub skin: WolfSkin,
 }
 
 impl Default for Settings {
@@ -39,6 +43,7 @@ impl Default for Settings {
             keys: KeyBindings::default(),
             touch: TouchSettings::default(),
             hints: true,
+            skin: WolfSkin::Grey,
         }
     }
 }
