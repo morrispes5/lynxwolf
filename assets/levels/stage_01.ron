@@ -6,6 +6,9 @@
 // - The amber flag, then the first hidden spike (Clear telegraph) right after it, so the
 //   first death shows what the flag does.
 // - A sign that is honestly not a trap, then a real three-tile gap for a running jump.
+// - Second route (M11): planks from the checkpoint climb over the spike. They lead on to
+//   a rock in the sky whose left face is a secret wall (`%`); the flock's scrapbook page
+//   is inside. Neither is needed: the ground path still works.
 // - The sheep is a Runner. It flees to the far wall, waits, and wanders back, so the
 //   "race" is not a race: corner it against the wall.
 //
@@ -21,14 +24,14 @@ LevelData(
 #..............................................................#
 #..............................................................#
 #..............................................................#
+#..........................................#######.............#
+#..........................................%.....#.............#
+#..........................................%.....#.............#
+#.......................................===#######.............#
 #..............................................................#
+#..................................====........................#
 #..............................................................#
-#..............................................................#
-#..............................................................#
-#..............................................................#
-#..............................................................#
-#..............................................................#
-#...............##.............................................#
+#...............##.............===.............................#
 #.W......###....##............C................................#
 #####################....####################...################
 #############################################...################
@@ -55,7 +58,11 @@ LevelData(
         (kind: Grass, at: (43, 14)),
         (kind: Mushrooms, at: (49, 14)),
         (kind: Grass, at: (59, 14)),
+        (kind: Grass, at: (44, 5)),
+        (kind: Fern, at: (48, 5)),
     ],
+    // The first scrapbook page (ROADMAP 6.4): behind the cracked face of the sky rock.
+    secret: Some((at: (46, 8), scene: "stage_01")),
     // Tutorial signs: the words show while the wolf stands near the post. The keys are
     // the default bindings; touch players get the stick and button icons.
     signs: [

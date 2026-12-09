@@ -241,8 +241,8 @@ Tasks:
 **Goal:** every stage has its mood, a second route, a secret with its scene, and an alternate catch where it fits, while a straight run to the sheep stays easy to find. Design: [ROADMAP](./ROADMAP.md) section 7.
 
 Tasks (one PR per stage, each with a route test and a playtest note):
-- [ ] Stage 1
-- [ ] Stage 2 (also fixes the high planks that may be out of jump reach)
+- [x] Stage 1: plank climb over the spike, sky-rock secret, first scrapbook page
+- [x] Stage 2: spring to the high planks (they were out of jump reach), owl's desk secret, bell catch
 - [ ] Stage 3
 - [ ] Stage 4
 - [ ] Stage 5

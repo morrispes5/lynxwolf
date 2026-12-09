@@ -5,6 +5,13 @@
 //   two tiles past the next landing at col 34 (so a full jump lands safely, but running on
 //   does not), and in front of the checkpoint at col 37. Two deaths each upgrade them to
 //   Clear. (Playtest: a tuft at col 32 left a 1-tile landing window; moved to 34.)
+// - Second route (M11): a spring at col 21. The high planks (row 12)
+//   were three tiles up, out of jump reach; the spring under the first one is the way up
+//   now. Plank to plank, the wolf passes over the spikes at 34 and 37 and comes down on
+//   the checkpoint.
+// - Secret: from the last plank, a short hop up to a rock in the sky. Its left face is a
+//   secret wall; inside, the owl keeps its betting desk (it left its stump on the path).
+// - Alternate catch: the bell at col 51. Ring it and the sheep walks back to it.
 // - The sheep is a Runner. It flees right and stops at the dead-end pit (cols 61-64):
 //   corner it there.
 //
@@ -21,12 +28,12 @@ LevelData(
 #................................................................#
 #................................................................#
 #................................................................#
+#.........................................#######................#
+#.........................................%.....#................#
+#.........................................%.....#................#
+#.......................................==#######................#
 #................................................................#
-#................................................................#
-#................................................................#
-#................................................................#
-#................................................................#
-#..................=====.........===.............................#
+#..................=======.====..===.==..........................#
 #................................................................#
 #.W.........##.........................C.........................#
 #########...##..############...##############...#############....#
@@ -52,7 +59,8 @@ LevelData(
         (kind: Grass, at: (7, 14)),
         (kind: Fern, at: (19, 14)),
         (kind: Fern, at: (25, 14)),
-        (kind: Owl, at: (31, 14)),
+        (kind: Stump, at: (31, 14)),
+        (kind: Owl, at: (44, 9)),
         (kind: Grass, at: (40, 14)),
         (kind: Rock, at: (49, 14)),
         (kind: Grass, at: (57, 14)),
@@ -61,5 +69,13 @@ LevelData(
         (kind: Fence, at: (22, 14)),
         (kind: Flowers, at: (43, 14)),
         (kind: Cairn, at: (55, 14)),
+        (kind: Lantern, at: (47, 9)),
     ],
+    objects: [
+        (kind: Spring, at: (21, 14)),
+        (kind: Bell, at: (51, 14)),
+    ],
+    catches: [Lured],
+    // The second scrapbook page: the owl's betting desk, over the tree line.
+    secret: Some((at: (46, 9), scene: "stage_02")),
 )

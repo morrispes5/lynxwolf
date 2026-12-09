@@ -58,6 +58,20 @@ Difficulty curve: stages 1–2 teach, 3–4 introduce a single trick, 5–7 comb
 
 Signs, left to right: move (arrow keys, or the stick on touch); jump, before a one-tile step a tap clears; hold jump, before a two-tile wall only a held jump clears; "THIS GAP IS SOFT. NOT ALL ARE." over a dip one tile deep (no pit before the checkpoint); the amber flag; "RED: IT HURTS"; "THIS SIGN IS NOT A TRAP"; "IT RUNS. IT STOPS AT THE WALL." A real three-tile gap comes after the spike, for a running jump. `tests/tutorial.rs` checks that a tap clears the step but not the wall, that a held jump clears the wall, and that the soft gap can be walked out of.
 
+**M11 second route and secret.** Three plank ledges start above the checkpoint and climb over the spike (rows 13, 11, 9); walking off the middle one lands past the spike. The top plank meets a rock in the sky whose left face is a secret wall (`%`, with a hairline crack). Inside is the first scrapbook page, scene `stage_01`: the flock has been betting on the wolf since the spawn. No alternate catch: the tutorial keeps the one way. `tests/second_routes.rs` plays the climb with key presses and checks the scene starts.
+
+```
+...........................................#######
+...........................................%.....#   <- secret wall, page inside
+...........................................%.....#
+........................................===#######
+..............................................
+...................................====.........
+..............................................
+...............##.............===.............
+.W......###....##............C......^^........
+```
+
 ---
 
 ## Stage 2: Lantern Path
@@ -78,6 +92,8 @@ W..........................................................
 ```
 
 Notes: `hidden_spike` is placed under the tuft tiles, marked `^` in the upper row. The first jump requires buffering because it lands on a small ledge.
+
+**M11 second route, secret and alternate catch.** The high planks (row 12) were three tiles above the ground, past a full jump (2.6 tiles). A spring at col 21, under the first plank, is now the way up. A new plank (cols 27-30) fills the gap, and plank to plank the wolf passes over the spikes at 34 and 37 and comes down on the checkpoint. From the last plank, a hop up (cols 40-41, row 10) reaches a rock in the sky: its left face is a secret wall, and inside the owl keeps its betting desk (its stump on the path stands empty). Scene `stage_02`. The bell at col 51 is the alternate catch (`Lured`): ring it and wait, and the sheep walks back from the dead end into the wolf. `tests/second_routes.rs` plays the spring, the plank hops, the desk and the bell.
 
 ---
 

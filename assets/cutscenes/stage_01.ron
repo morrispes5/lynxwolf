@@ -1,0 +1,9 @@
+// Stage 1 secret (ROADMAP 7): the first scrapbook page. The flock has been watching
+// the wolf from this rock since the spawn, and they are betting on him.
+Scene(steps: [
+    Say(who: Flock, text: "HE'S HERE. PLACE YOUR BETS.", secs: 2.5),
+    Show(art: "scrapbook/page_01", secs: 2.5),
+    Say(who: Owl, text: "HOO. TWO COINS SAY HE FALLS IN THE GAP.", secs: 3.0),
+    Say(who: Wolf, text: "I CAN HEAR YOU.", secs: 1.5, face: Some("portraits/wolf_clear")),
+    Say(who: Flock, text: "...NO HE CAN'T.", secs: 2.0),
+])
