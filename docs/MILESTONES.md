@@ -276,6 +276,81 @@ Tasks:
 
 ---
 
+## Roadmap after M12 (planned 11 Dec 2026)
+
+The owner asked for a game that keeps people coming back: more stages, harder ones, more variety, daily quests with a streak, and more art. Accounts and login come later, once the game has players (M16). Design: [ROADMAP](./ROADMAP.md) section 11.
+
+---
+
+## M13: Daily quests and streaks
+
+**Goal:** a reason to come back each day, with no account: three small quests a day and a streak, kept in the save on the player's device.
+
+Tasks:
+- [x] `src/quests/`: three quests a day from seven families (clear any, clear a stage, flawless, speed, catch a way, find a page, get trolled), rolled from the day number so a day's quests stay the same, and only quests the player can do (open stages, pages not found, catches that stage has)
+- [x] Progress from the game's own messages (`StageCleared`, `PlayerDied`, `SecretFound`); dev levels do not count
+- [x] Streak: the first quest done each day counts; a missed day starts it again. Best streak, perfect days and quests done in total are kept
+- [x] Local day on the web (the browser clock), UTC natively; checked every 30 s, so quests change at midnight while the game is open
+- [x] DAILY QUESTS on the title menu, a toast when a quest is done, and the day's count and streak on the title screen
+- [x] Save v9: the quest book; a v8 save gets an empty book, and an empty book is not written (no save before anything happens)
+- [x] Stage select in pages of ten (acts) for more than ten stages, with PREV and NEXT buttons on touch
+
+**Done when:** a player sees three quests on the title screen, finishes one, and the streak shows 1; the next day the quests change and the streak goes on.
+
+**Estimate:** 1 week part-time. Built 11 Dec 2026.
+
+---
+
+## M14: Act II, stages 11 to 20
+
+**Goal:** a second night that is clearly harder than the first: Subtle telegraphs as the rule, traps combined in new ways, fewer checkpoints, and timing that leaves a fair but short window. Every stage is still proved clearable by a headless run with real key presses and no death.
+
+Tasks:
+- [x] Five new moods for Act II: Storm, Aurora, Deepwood, Ashfall, Eclipse (with tints, stars and ambient mixes)
+- [x] Leaderboard range to the new stage count (`STAGE_COUNT`) and the D1 stage-range migration (`api/migrations/0004_stage_range.sql`)
+- [x] Stage 11, Storm Crossing: tailwind pit, jets that take turns, troll log, ghost blocks, gate and decoy; spring road and sky secret; bell
+- [x] Stage 12, Aurora Steps: terraces, a vertical troll lift, fog before a spike, a bale onto a wall, fangs under a low ceiling; planks and sky secret; disguise or rope
+- [x] Stage 13, Deepwood Hollow: bale onto a plateau, fog, soft turf, a lever on a plank ledge that opens a door; ledge secret; lever and cage
+- [x] Stage 14, Cinder Run: a wave of jets, a three-beat ghost bridge, a jet corridor with no room to jump; slab secret; bell
+- [x] Stage 15, Eclipse: the Act II finale (headwind, ghost stairs over a deep pit, decoy under the drop, tailwind, sheepskin, fangs, disguise); tier-foot secret; rope
+- [x] Scrapbook pages 11 to 15 and their scenes; the dinner epilogue now needs all fifteen
+- [x] Full-clear, secret and alternate-catch tests for each stage (`tests/act_two/`)
+- [ ] Stages 16 to 20 (one PR each), with new trap kinds from M15 where they fit
+- [ ] Human playtest of stages 11 to 15: a player who finished Act I clears each in under 10 minutes; tune from the notes
+- [ ] Browser run of every Act II route
+
+**Done when:** a player who finished stages 1 to 10 clears stages 11 to 20 in a browser, and says Act II is harder but fair.
+
+**Estimate:** 3 to 5 weeks part-time (stages 11 to 15 built on 11 Dec 2026).
+
+---
+
+## M15: More art and variety
+
+**Goal:** the new stages look and feel different from the first ten, and later stages have new things to learn.
+
+Tasks:
+- [x] Four new props: thorns, monolith, cinders, birch (`assets/art/decor.pix`)
+- [x] Five new moods (M14)
+- [ ] Two or three new trap kinds for stages 16 to 20 (each a `TrapKind` variant, one behavior system, a hint line and art), for example a rising-water tile, a pendulum log, a crumbling ceiling
+- [ ] A third music theme for Act II
+- [ ] New sheep taunts and wolf lines for the quest toasts
+- [ ] Size and frame-rate check against the M12 numbers (TECH_STACK)
+
+**Done when:** every Act II stage uses at least one prop or trap that Act I does not, and the build stays within the size budget.
+
+**Estimate:** 2 to 3 weeks part-time.
+
+---
+
+## M16 (deferred): Accounts and cloud save
+
+**Not started, and not to be started without the owner's approval.** `CLAUDE.md` allows no login and no personal data beyond the leaderboard's nickname and score until the owner approves it. The owner said on 11 Dec 2026 that login comes later, once the game has players.
+
+Planned scope, for when it is approved: an optional account that keeps the save (progress, records, quest book and streak) across devices, with the game still fully playable without one. It must stay within the budget rule (no paid service, no credit card), so the likely shape is the existing Worker and D1 with a sign-in that stores as little as possible. A privacy note and a way to delete the account come with it.
+
+---
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)
