@@ -15,7 +15,7 @@ on:
         type: string
         required: false
       stage:
-        description: "Stage 1 to 10, or all. Used by list and remove."
+        description: "Stage number (1, 2, ...), or all. Used by list and remove."
         type: string
         default: all
 
@@ -55,8 +55,10 @@ jobs:
           nick="$(printf '%s' "$NICKNAME" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '[:lower:]' '[:upper:]')"
           stage="$(printf '%s' "$STAGE" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           [ -n "$stage" ] || stage=all
-          if ! [[ "$stage" == all || "$stage" =~ ^([1-9]|10)$ ]]; then
-            echo "::error::stage must be 1 to 10 or all"; exit 1
+          # Any stage number: the stage count lives in the Worker (`STAGE_COUNT`), and a number
+          # with no scores just lists or removes nothing. Digits only, so it is safe in the SQL.
+          if ! [[ "$stage" == all || "$stage" =~ ^[1-9][0-9]?$ ]]; then
+            echo "::error::stage must be a stage number (1 to 99) or all"; exit 1
           fi
           # The nickname is checked against the same characters the API allows. That keeps
           # quotes and semicolons out, so it is safe inside the SQL string below.

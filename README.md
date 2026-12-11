@@ -616,7 +616,7 @@ flowchart LR
 | `GET /scores?stage=n` | Top 10 runs of stage `n` |
 | `POST /score` | Body `{stage, nickname, deaths, time_ms}`. `201` stored, `400` refused with a reason, `411` no `Content-Length`, `413` body over 512 bytes, `429` rate limited |
 
-- **One shared rules crate.** [`api/src/rules.rs`](api/src/rules.rs) is plain Rust (stage 1 to 10, nickname 3 to 10 characters of `A-Z 0-9 -`, sane deaths and time, ranking by fewest deaths then fastest time, allowed origins). The game depends on the `api` crate with `default-features = false`, so the client and the server validate and rank with **the same code**.
+- **One shared rules crate.** [`api/src/rules.rs`](api/src/rules.rs) is plain Rust (stage 1 to `STAGE_COUNT`, now 20, nickname 3 to 10 characters of `A-Z 0-9 -`, sane deaths and time, ranking by fewest deaths then fastest time, allowed origins). The game depends on the `api` crate with `default-features = false`, so the client and the server validate and rank with **the same code**.
 - **One best run per nickname and stage**, so one player cannot fill a board.
 - Rate limit: 5 posts per client address per minute (the address is not stored).
 - **It is not anti-cheat.** The game runs in the player's browser, so anyone can post a made-up score that passes the checks. Bad rows are removed by hand.
@@ -812,7 +812,7 @@ The design, the reasons for the order, the risks and the decisions still open ar
 |---|---|
 | [`docs/PRD.md`](docs/PRD.md) | Product goals, scope, requirements, risks |
 | [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) | Core loop, movement feel, trap catalogue and telegraph audit, sheep behaviours, art and audio direction |
-| [`docs/LEVELS.md`](docs/LEVELS.md) | The ten stages and the level file format |
+| [`docs/LEVELS.md`](docs/LEVELS.md) | The twenty stages and the level file format |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Plugins, level loading, trap system, save format, leaderboard API |
 | [`docs/TECH_STACK.md`](docs/TECH_STACK.md) | Every tool choice, free-tier limits, measured WASM sizes |
 | [`docs/MILESTONES.md`](docs/MILESTONES.md) | M1 to M12 with tasks and "done when" checks |

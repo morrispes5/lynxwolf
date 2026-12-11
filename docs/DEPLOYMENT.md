@@ -201,7 +201,7 @@ npx wrangler dev        # http://127.0.0.1:8787
 | `ban` | Deletes all of a nickname's scores and refuses its future posts (`403`). |
 | `unban` | Lets a banned nickname post again. |
 
-The workflow checks the inputs (nickname `A-Z 0-9 -`, 3 to 10; stage 1 to 10 or `all`) before they reach the SQL. The same can be done from a terminal with a logged-in `wrangler`, for example:
+The workflow checks the inputs (nickname `A-Z 0-9 -`, 3 to 10; a stage number from 1 to 99 or `all`; the real range is the Worker's `STAGE_COUNT`) before they reach the SQL. The same can be done from a terminal with a logged-in `wrangler`, for example:
 
 ```bash
 cd api
