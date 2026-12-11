@@ -15,6 +15,7 @@ use crate::level::LevelPlugin;
 use crate::objects::ObjectsPlugin;
 use crate::physics::PhysicsPlugin;
 use crate::player::PlayerPlugin;
+use crate::quests::QuestPlugin;
 use crate::run::RunPlugin;
 use crate::save::SavePlugin;
 use crate::sheep::SheepPlugin;
@@ -56,7 +57,7 @@ impl Plugin for AppPlugin {
             (TrapPlugin, ObjectsPlugin, CutscenePlugin),
             SheepPlugin,
             LevelPlugin,
-            RunPlugin,
+            (RunPlugin, QuestPlugin),
             LeaderboardPlugin,
             CameraPlugin,
             SavePlugin::default(),

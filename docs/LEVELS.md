@@ -32,10 +32,17 @@ Sketches are about 40 columns wide (tiles). Real stages can be wider. The camera
 | 8 | Fang Ceiling | Cave | Look up | `ceiling_fangs`, `falling_crate` | Wolf in sheep's clothing | Dripping water is the signal |
 | 9 | Fake Flag Ridge | Hilltop | Trust nothing | `fake_checkpoint`, `troll_platform`, `iron_gate` | Decoy | The "checkpoint" is a trap |
 | 10 | The Sheep Who Wasn't | Night clearing | Everything | All of the above | All three, in sequence | The sheep is a wolf, then a doll, then a sheep |
+| 11 | Storm Crossing | Storm (Act II) | Ride the wind | `wind_gust`, `flame_jet`, `troll_platform`, `ghost_blocks`, `iron_gate` | Runner (decoy first) | The pit is too wide until the storm helps |
+| 12 | Aurora Steps | Northern lights | Go up, then down | `troll_platform` (vertical), `fog_inverter`, `bounce_bale`, `ceiling_fangs` | Wolf in sheep's clothing | The lift turns around the moment you land on it |
+| 13 | Deepwood Hollow | Deep wood | Unlock the way | `bounce_bale`, `fog_inverter`, `fake_ground`, `troll_platform`, door and lever | Runner | The door was locked "for your safety" |
+| 14 | Cinder Run | Ashfall | Wait for the beat | `flame_jet` (wave and corridor), `ghost_blocks` (three beats), `wolf_in_sheep_skin` | Runner (decoy first) | No room to jump in the corridor |
+| 15 | Eclipse | Eclipse (Act II finale) | Everything, Subtle | `wind_gust` (both ways), `ghost_blocks` (stairs), `fog_inverter`, `decoy_sheep`, `ceiling_fangs` | Wolf in sheep's clothing | The decoy waits where you land |
 
 > Planned rework (M9 to M11, [ROADMAP.md](./ROADMAP.md) sections 5 to 7): stage 1 becomes the tutorial, and every stage gets a second route, an optional secret with a short cutscene, its own color mood, and an alternate way to catch the sheep where it fits. The stage sections below describe the stages as they are now; each M11 PR updates its own section.
 
 Difficulty curve: stages 1–2 teach, 3–4 introduce a single trick, 5–7 combine two mechanics, 8–9 test trust, 10 is the finale. Each stage should be beatable in under 2 minutes by a player who knows the traps.
+
+Act II (stages 11 and later, M14) is the second night and is meant to be clearly harder: Subtle telegraphs as the rule, two or three trap kinds in each section, checkpoints only after the hardest parts, and timing windows of about a second. Every Act II stage has a headless full clear with no death in `tests/act_two/`, which is the proof that it stays fair. The stage select shows ten stages per page (one act per page).
 
 ---
 
@@ -288,6 +295,45 @@ Notes: this stage is the test. Keep the traps fair. Every trap should have been 
 
 ---
 
+## Act II: the second night (M14)
+
+Stages 11 to 15 are built; 16 to 20 are planned (MILESTONES M14). The layouts are in the level files, each with a header comment that walks through the stage; the sections below give the intent. Jump limits for Act II design: a full running jump clears 4 tiles and rises 2.6; a spring or bale throws about 5.2 tiles up; a tailwind of 60 px/s stretches a jump to 5 tiles, and a headwind of 60 px/s over a pit stops one.
+
+### Stage 11: Storm Crossing
+
+- **Mood:** Storm. **Biome:** logs. **Sheep:** Runner, after a plush decoy.
+- **Flow:** a spike and soft turf right at the start, then a five-tile pit that only the tailwind makes crossable (jump while it blows), two jets that take turns, the troll log over an eleven-tile pit (board it on its way back), and two rows of ghost blocks on their own beats, then a gate.
+- **Second route and secret:** the spring at col 53 throws the wolf onto a plank road over the ghost pit; it ends under a rock in the sky with the page.
+- **Alternate catch:** the bell (Lured).
+
+### Stage 12: Aurora Steps
+
+- **Mood:** Aurora. **Biome:** rocky. **Sheep:** wolf in disguise under a low ceiling with fangs.
+- **Flow:** terraces with a Subtle spike and fangs under a shelf, a vertical troll lift up to the high tier (it turns around when you land, so board it on its way down), a crate and a fake flag on the tier, fog right before a spike, and a bale onto a wall.
+- **Second route and secret:** planks over the high tier's end skip the jump down and the fake flag, and end at a rock with the page.
+- **Alternate catch:** the rope over the disguise (Crushed).
+
+### Stage 13: Deepwood Hollow
+
+- **Mood:** Deepwood. **Biome:** forest. **Sheep:** Runner.
+- **Flow:** a bale onto a plateau four tiles up; on it a spike, fog and soft turf over a pit to the bottom. The door at col 60 is shut: its lever is up on a plank ledge, reached by a step plank. Fangs wait by the door for a wolf that stops; then a fake flag, the troll log, a gate and a spike.
+- **Secret:** keep walking along the ledge past the lever, into the rock at its end.
+- **Alternate catch:** chase the sheep to the far wall, then back to the lever: the cage on the branch drops on it (Caged).
+
+### Stage 14: Cinder Run
+
+- **Mood:** Ashfall. **Biome:** rocky. **Sheep:** Runner, after a sheepskin wolf and a decoy.
+- **Flow:** three jets that fire one after another (start when the first dies and run behind the wave; about 0.9 s of slack), a Subtle spike, a fake flag, three rows of ghost blocks with three beats over a wide pit, a gate, then a corridor under a slab with three jets on different beats and no room to jump: stop between them.
+- **Secret:** the step plank by the gate leads onto the slab, which ends at a rock with the page.
+- **Alternate catch:** the bell (Lured).
+
+### Stage 15: Eclipse
+
+- **Mood:** Eclipse. **Biome:** forest. **Sheep:** wolf in disguise. The Act II finale.
+- **Flow:** a spike and soft turf back to back, a headwind that holds the wolf back over a pit (wait for it to drop), ghost stairs that climb over a deep pit to the high tier, fog on the tier, a decoy right where a wolf walking off the tier lands (take a running jump), a gate and a fake flag, a tailwind over a five-tile pit, and under a low ceiling two fangs with a sheepskin wolf between them.
+- **Secret:** after the jump down, turn back and walk into the tier's foot.
+- **Alternate catch:** the rope over the disguise (Crushed).
+
 ## Level file format (implemented in M2)
 
 This is the format the loader reads (`src/level/data.rs`). It replaces the draft schema below where they differ. Real example: [`assets/levels/stage_01.ron`](../assets/levels/stage_01.ron).
@@ -405,7 +451,7 @@ A new stage is data: one level file and one cutscene file. `build.rs` embeds eve
 3. Draw the layout in `tiles_ascii` and place the traps, objects, decor and sheep (format above). Keep to the jump limits: a full jump rises 2.6 tiles and clears a 4-tile gap; the wolf is 18 px tall, so it needs two open rows to walk under anything.
 4. Raise `STAGE_COUNT` in `api/src/rules.rs` to 11. The game clamps the board menu with it, and the Worker refuses scores for higher stages. `tests/level_parse.rs` fails until the two agree.
 5. The first time only (stage 11): copy [`docs/stage_range_migration.sql`](./stage_range_migration.sql) to `api/migrations/0004_stage_range.sql` (the next free number). The `scores` table from 0001 only takes stages 1 to 10, and SQLite cannot change that rule in place, so the migration rebuilds the table, keeping every row, without the upper bound; the Worker's `STAGE_COUNT` is the range from then on. `api/tests/sql.rs` fails ("stage 11 is refused") until it is there. CI applies migrations to D1 on the deploy from `main`, before the Worker; the game's scores for stage 11 work once both are live.
-6. Write a route test, like those in `tests/second_routes_late.rs`. It should play the straight route, the second route and the secret with key presses.
+6. Write a route test, like those in `tests/act_two/` (one file per stage, helpers in `tests/common/route.rs`). It should play the straight route from the spawn to the catch with key presses and no death, plus the second route, the secret and each alternate catch.
 7. Run `cargo test --all` (and `cd api && cargo test`), then play the stage in a browser (`trunk serve`, then `?playtest` and Tab to reach it). Add its section to this file and a playtest note to the PR.
 
 **Checklist** (items marked "checked" fail the loader or the tests when missed):
@@ -416,7 +462,7 @@ A new stage is data: one level file and one cutscene file. `build.rs` embeds eve
 - A secret off the main path, never behind an unseen trap. Checked: a `%` block touches solid ground and has a floor under every tile.
 - An alternate catch where it fits (bell, lever and cage, or rope and crate). Checked: each listed catch has its object.
 - Checked: at least five props, at most one owl, a column away from every trap; at least two sheep taunts.
-- Checked: `music: Hollow` (stages 6 and later). Any `mood` (stages 1 to 10 are one night in order; later stages are free).
+- Checked: `music: Hollow` (stages 6 and later). Any `mood` (stages 1 to 10 are one night in order; later stages are free, and Act II uses Storm, Aurora, Deepwood, Ashfall and Eclipse).
 - Hints: a trap that kills three times shows its hint line (`src/traps/hints.rs`), so a new trap kind needs one.
 
 **What else follows on its own:** the stage unlocks after stage 10 and the win screen moves to after it. The epilogue then needs its page too, since it plays once every stage's page is found. The medals show its secret and its catches.

@@ -307,7 +307,7 @@ Every stage keeps a straight path to the sheep that a player who skips everythin
 - Levels, traps, objects, signs and cutscenes are data, validated at load and tested in CI.
 - Gameplay never reads art and runs headless. Art and UI only dress entities.
 - Original or CC0 art and sound only, listed in `assets/CREDITS.md`.
-- No paid services. No accounts. The leaderboard keeps storing only a nickname and a score.
+- No paid services. No accounts until the owner approves them (M16). The leaderboard keeps storing only a nickname and a score.
 - One focused PR per task. fmt, clippy (native and wasm) and tests green before pushing. The owner merges, or asks the assistant to.
 
 ## 10. Decisions waiting for the owner
@@ -316,3 +316,28 @@ Every stage keeps a straight path to the sheep that a player who skips everythin
 2. **The story draft** (section 6.4): keep the "Wolf Prank Club" and the dinner ending, or something else.
 3. **An assist option and how it treats the leaderboard** (section 8): decide after the phone playtest.
 4. **Haptics default** (section 3.4): on or off. Built as on (PR #23, as section 3.4 proposed); one line in `TouchSettings::default` changes it.
+5. **Accounts and cloud save (M16):** whether, when, and with which sign-in. Section 9 says "No accounts" until the owner approves; on 11 Dec 2026 the owner said login comes later.
+
+## 11. After M12: coming back each day, and a second night (M13 to M16)
+
+Asked for by the owner on 11 Dec 2026: the ten stages were too easy, and the game needs more stages, more variety, daily quests and a streak, and more art. Login waits (M16).
+
+### 11.1 Daily quests and streaks (M13, built)
+
+- Three quests a day, each from a different family: clear any stages, clear one named stage, a flawless clear, beat a time on a stage you have cleared (15% slower than your best, rounded up to 5 s), catch a sheep a given way, find a page, or "get trolled" (die a few times; it keeps a bad day from being a lost day).
+- Rolled from the day number with a fixed hash (`src/quests/roll.rs`), so a day's quests never change on reload, and only from what the player can do: open stages, pages not yet found, catches the stage offers.
+- The streak counts days with at least one quest done; a missed day starts it at zero. All of it lives in the save (v9) on the device. With no accounts, a player can change their clock to cheat the streak; that is fine while nothing is ranked by it. If streaks ever go on a board, they need the server's day (M16).
+
+### 11.2 Act II (M14)
+
+- Stages 11 to 20 are the second night, in pages of ten on the stage select. Each stage gets one of five new moods.
+- Harder means: Subtle telegraphs as the rule, two or three trap kinds combined in each section, checkpoints only after the hardest parts, and timing windows of about one second (the jet wave on stage 14 lets you start up to about 0.9 s after the first jet dies). It does not mean blind deaths: every trap still warns, and every stage has a headless full clear with no death in `tests/act_two/`.
+- Stages 11 to 15 are built (LEVELS.md). Stages 16 to 20 should bring the new trap kinds of M15.
+
+### 11.3 More art (M15)
+
+- New props (thorns, monolith, cinders, birch), the five moods, and scrapbook pages 11 to 15 are built. Next: two or three new trap kinds for stages 16 to 20, a third theme, and more taunts.
+
+### 11.4 Accounts (M16, deferred)
+
+- Only with the owner's approval, and within the budget rule. An optional account would carry the save across devices; the game stays fully playable without one.

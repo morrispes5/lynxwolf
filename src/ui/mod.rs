@@ -11,6 +11,7 @@ pub mod hud;
 pub mod joke_view;
 pub mod medals;
 pub mod menu;
+mod quest_view;
 pub mod screens;
 mod settings_view;
 pub mod sign_view;
@@ -40,6 +41,7 @@ impl Plugin for UiPlugin {
             joke_view::JokeViewPlugin,
             title_scene::plugin,
             cutscene_view::plugin,
+            quest_view::plugin,
         ));
     }
 }

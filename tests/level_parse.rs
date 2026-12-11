@@ -148,13 +148,15 @@ fn each_stage_has_its_own_mood_from_dusk_to_the_full_moon() {
 #[test]
 fn stages_use_the_planned_biomes() {
     use lynxwolf::level::data::Biome;
-    // ROADMAP 4.2: logs on stage 3, stone on stages 7 to 9, forest floor elsewhere.
+    // ROADMAP 4.2: logs on stage 3, stone on stages 7 to 9, forest floor elsewhere in Act I.
     for (file, text) in LEVEL_FILES.iter().filter(|(n, _)| n.starts_with("stage_")) {
         let level = parse_level(text).unwrap_or_else(|err| panic!("{file}: {err}"));
         let expected = match level.data.id {
             3 => Biome::Logs,
             7..=9 => Biome::Rocky,
-            _ => Biome::Forest,
+            1..=10 => Biome::Forest,
+            // Act II (stages 11 and later) picks any biome.
+            _ => continue,
         };
         assert_eq!(level.data.biome, expected, "{file}");
     }

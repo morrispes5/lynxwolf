@@ -11,7 +11,7 @@ use crate::level::data::Mood;
 use crate::level::decor::{Decor, DecorKind};
 
 /// Every sprite this module asks for.
-pub const KEYS: [&str; 23] = [
+pub const KEYS: [&str; 27] = [
     "decor/grass",
     "decor/fern",
     "decor/rock",
@@ -35,6 +35,10 @@ pub const KEYS: [&str; 23] = [
     "decor/snag",
     "decor/drift",
     "decor/cobweb",
+    "decor/thorns",
+    "decor/monolith",
+    "decor/cinders",
+    "decor/birch",
 ];
 
 const OWL_OPEN: &str = "decor/owl_0";
@@ -75,6 +79,10 @@ fn sprite_key(kind: DecorKind) -> &'static str {
         DecorKind::Snag => KEYS[20],
         DecorKind::Drift => KEYS[21],
         DecorKind::Cobweb => KEYS[22],
+        DecorKind::Thorns => KEYS[23],
+        DecorKind::Monolith => KEYS[24],
+        DecorKind::Cinders => KEYS[25],
+        DecorKind::Birch => KEYS[26],
     }
 }
 

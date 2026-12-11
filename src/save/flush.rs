@@ -6,6 +6,7 @@ use bevy::prelude::*;
 
 use super::{Progress, SaveData, SaveStore, encode, to_save};
 use crate::death::DeathCounter;
+use crate::quests::QuestBook;
 use crate::run::Records;
 use crate::settings::Settings;
 
@@ -27,6 +28,7 @@ pub(super) struct Saved<'w> {
     counter: Res<'w, DeathCounter>,
     settings: Res<'w, Settings>,
     records: Res<'w, Records>,
+    quests: Res<'w, QuestBook>,
 }
 
 impl Saved<'_> {
@@ -35,10 +37,13 @@ impl Saved<'_> {
             || self.counter.is_changed()
             || self.settings.is_changed()
             || self.records.is_changed()
+            || self.quests.is_changed()
     }
 
     fn data(&self) -> SaveData {
-        to_save(&self.progress, &self.counter, &self.settings, &self.records)
+        let mut data = to_save(&self.progress, &self.counter, &self.settings, &self.records);
+        data.quests = self.quests.clone();
+        data
     }
 }
 

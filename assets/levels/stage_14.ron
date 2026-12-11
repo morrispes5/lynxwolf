@@ -1,0 +1,88 @@
+// Stage 14: Cinder Run (docs/LEVELS.md, Act II). Ash falls on a burnt ridge, and every
+// trap here keeps time: the wolf wins by waiting for the right beat, not by running.
+//
+// - Three jets in a row at the start (cols 11, 13, 15) fire one after another: start
+//   when the first one dies and run just behind the wave. Jump the spike after them
+//   (Subtle).
+// - A fake flag (col 27), then three rows of ghost blocks over a wide pit (cols 36-46),
+//   each solid on its own beat: hop from one to the next as it firms up.
+// - A gate (Subtle), then the corridor under the slab (cols 59-74): no room to jump, and
+//   three jets that take turns. Stop between them and go when the one ahead dies.
+// - The wolf in a sheepskin (col 92) and a plush decoy (col 98) before the real sheep.
+// - Secret: the step plank (cols 56-57) leads onto the slab, which ends at a rock; walk
+//   into its left face.
+// - Alternate catch: the bell at col 102 lures the sheep back from the far wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 14,
+    name: "Cinder Run",
+    mood: Ashfall,
+    biome: Rocky,
+    music: Hollow,
+    tiles_ascii: r#"
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#......................................................................####........................................#
+#......................................................................%..#........................................#
+#......................................................................%..#........................................#
+#..........................................................################........................................#
+#..........................................................################........................................#
+#.......................................................==.........................................................#
+#.W................................................C.............................C.................................#
+#####################...###########..............###########################...#####################################
+#####################...###########..............###########################...#####################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (110, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "EVERYTHING HERE RUNS ON A SCHEDULE. EXCEPT YOU.",
+            "TICK, TOCK, WOLF. TICK, TOCK.",
+        ],
+    ),
+    traps: [
+        (kind: FlameJet(period_s: 2.4, on_s: 1.0), at: (11, 14), telegraph: Clear),
+        (kind: FlameJet(period_s: 2.4, on_s: 1.0, offset_s: 2.0), at: (13, 14), telegraph: Clear),
+        (kind: FlameJet(period_s: 2.4, on_s: 1.0, offset_s: 1.6), at: (15, 14), telegraph: Clear),
+        (kind: HiddenSpike(), at: (18, 14), telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (27, 14), telegraph: Subtle),
+        (kind: GhostBlocks(solid_s: 1.4), at: (36, 15), width: 3, telegraph: Clear),
+        (kind: GhostBlocks(solid_s: 1.4, offset_s: 2.2), at: (40, 15), width: 3, telegraph: Clear),
+        (kind: GhostBlocks(solid_s: 1.4, offset_s: 1.4), at: (44, 15), width: 3, telegraph: Clear),
+        (kind: IronGate(), at: (54, 14), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (61, 14), telegraph: Clear),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8, offset_s: 1.6), at: (65, 14), telegraph: Clear),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8, offset_s: 0.8), at: (69, 14), telegraph: Clear),
+        (kind: WolfInSheepSkin(), at: (92, 14), telegraph: Subtle),
+        (kind: DecoySheep(), at: (98, 14), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Cinders, at: (3, 14)),
+        (kind: Rock, at: (6, 14)),
+        (kind: Snag, at: (25, 14)),
+        (kind: Cinders, at: (30, 14)),
+        (kind: Monolith, at: (33, 14)),
+        (kind: Cinders, at: (50, 14)),
+        (kind: Cairn, at: (63, 10)),
+        (kind: Cinders, at: (84, 14)),
+        (kind: Snag, at: (88, 14)),
+        (kind: Bones, at: (95, 14)),
+        (kind: Rock, at: (106, 14)),
+        (kind: Cinders, at: (113, 14)),
+    ],
+    objects: [
+        (kind: Bell, at: (102, 14)),
+    ],
+    catches: [Lured],
+    // The fourteenth scrapbook page: the flock's timing notes for the jets.
+    secret: Some((at: (72, 10), scene: "stage_14")),
+)

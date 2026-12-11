@@ -1,0 +1,7 @@
+// Stage 14 secret (Act II): the flock's timing notes for the jets.
+Scene(steps: [
+    Say(who: Flock, text: "HEY! THOSE ARE OUR TIMING NOTES!", secs: 2.5),
+    Show(art: "scrapbook/page_14", secs: 2.5),
+    Say(who: Owl, text: "HOO. ONE, TWO, THREE, BURN. VERY TIDY.", secs: 2.8),
+    Say(who: Wolf, text: "I CAN COUNT TOO.", secs: 1.6),
+])

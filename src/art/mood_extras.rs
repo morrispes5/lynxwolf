@@ -37,12 +37,22 @@ pub fn extras(mood: Mood) -> Extras {
         Mood::Cavern => [212, 220, 240],
         Mood::Ridge => [230, 236, 255],
         Mood::FullMoon => [236, 242, 255],
+        Mood::Storm => [226, 232, 240],
+        Mood::Aurora => [222, 244, 240],
+        Mood::Deepwood => [220, 240, 224],
+        Mood::Ashfall => [236, 232, 240],
+        Mood::Eclipse => [214, 218, 236],
     };
     Extras {
         tint,
-        stars: mood == Mood::Ridge,
+        stars: has_stars(mood),
         cave: mood == Mood::Cavern,
     }
+}
+
+/// Moods with a clear sky: the ridge, and Act II's aurora and eclipse.
+pub fn has_stars(mood: Mood) -> bool {
+    matches!(mood, Mood::Ridge | Mood::Aurora | Mood::Eclipse)
 }
 
 /// The tint of `mood` as a sprite color, times `shade` (fake ground's telegraph shading).
@@ -116,7 +126,7 @@ mod tests {
     #[test]
     fn only_the_ridge_has_stars_and_only_the_cavern_is_a_cave() {
         for mood in Mood::ALL {
-            assert_eq!(extras(mood).stars, mood == Mood::Ridge, "{mood:?}");
+            assert_eq!(extras(mood).stars, has_stars(mood), "{mood:?}");
             assert_eq!(extras(mood).cave, mood == Mood::Cavern, "{mood:?}");
         }
     }

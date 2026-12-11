@@ -1,0 +1,88 @@
+// Stage 15: Eclipse (docs/LEVELS.md, Act II finale). The moon goes dark and the flock
+// throws everything from the second night at once. Most telegraphs are Subtle.
+//
+// - A spike (Subtle) and soft turf right behind it (cols 9-11): two jumps back to back.
+// - A headwind over the pit at cols 25-27: wait until it drops, then jump.
+// - The ghost stairs (cols 42-49) climb over a deep pit, each step solid on its own beat,
+//   up to the high tier. Fog on the tier (cols 56-58) flips the keys: stop in it.
+// - Jump off the tier's end: a plush decoy waits where you would land (col 66). Then a
+//   gate (Subtle) and a fake flag (col 76).
+// - A tailwind carries the wolf over the five-tile pit (cols 81-85): jump while it blows.
+// - Under the low ceiling: fangs (cols 100 and 107) and a wolf in a sheepskin (col 104)
+//   between them. The sheep is a wolf in disguise: land on its head.
+// - Secret: after the jump down, turn back and walk into the tier's foot (col 62).
+// - Alternate catch: bite the rope over the disguise and the crate lands on it.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 15,
+    name: "Eclipse",
+    mood: Eclipse,
+    biome: Forest,
+    music: Hollow,
+    tiles_ascii: r#"
+#..........................................................................................................................#
+#..........................................................................................................................#
+#..........................................................................................................................#
+#..........................................................................................................................#
+#..........................................................................................................................#
+#..........................................................................................................................#
+#..........................................................................................................................#
+#..........................................................................................................................#
+#...................................................C......................................................................#
+#..................................................############.................................#######################....#
+#..................................................############.................................#######################....#
+#..................................................############............................................................#
+#..................................................############............................................................#
+#..................................................#######....%............................................................#
+#.W...........................C....................#######....%.........................C..................................#
+#########...#############...#############..........##############################.....######################################
+#########...#############...#############..........##############################.....######################################
+"#,
+    sheep: (
+        kind: WolfDisguise(),
+        at: (114, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "LIGHTS OUT, WOLF. THIS IS THE LAST ONE.",
+            "WHO SAID I WAS A SHEEP?",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (5, 14), telegraph: Subtle),
+        (kind: FakeGround(hold_s: 0.25), at: (9, 15), width: 3, telegraph: Subtle),
+        (kind: WindGust(force: -60.0, period_s: 3.0, on_s: 1.2), at: (21, 14), width: 7, telegraph: Clear),
+        (kind: GhostBlocks(solid_s: 1.4), at: (42, 13), width: 2, telegraph: Clear),
+        (kind: GhostBlocks(solid_s: 1.4, offset_s: 2.2), at: (45, 11), width: 2, telegraph: Clear),
+        (kind: GhostBlocks(solid_s: 1.4, offset_s: 1.4), at: (48, 9), width: 2, telegraph: Clear),
+        (kind: FogInverter(height: 3), at: (56, 8), width: 3, telegraph: Subtle),
+        (kind: DecoySheep(), at: (66, 14), telegraph: Subtle),
+        (kind: IronGate(), at: (72, 14), telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (76, 14), telegraph: Subtle),
+        (kind: WindGust(force: 60.0, period_s: 3.0, on_s: 1.4), at: (79, 14), width: 8, telegraph: Clear),
+        (kind: CeilingFangs(), at: (100, 11), telegraph: Subtle),
+        (kind: WolfInSheepSkin(), at: (104, 14), telegraph: Subtle),
+        (kind: CeilingFangs(), at: (107, 11), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Birch, at: (3, 14)),
+        (kind: Thorns, at: (14, 14)),
+        (kind: Monolith, at: (32, 14)),
+        (kind: Birch, at: (37, 14)),
+        (kind: Thorns, at: (53, 8)),
+        (kind: Fern, at: (69, 14)),
+        (kind: Snag, at: (89, 14)),
+        (kind: Monolith, at: (93, 14)),
+        (kind: Cobweb, at: (97, 11)),
+        (kind: Bones, at: (110, 14)),
+        (kind: Cobweb, at: (117, 11)),
+        (kind: Birch, at: (121, 14)),
+    ],
+    objects: [
+        (kind: Rope(length: 1), at: (114, 11)),
+    ],
+    catches: [Crushed],
+    // The fifteenth scrapbook page: the eclipse over the whole flock.
+    secret: Some((at: (59, 14), scene: "stage_15")),
+)

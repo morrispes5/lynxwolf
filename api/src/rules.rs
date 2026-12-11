@@ -10,8 +10,8 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Stages that have a board. Matches `stage_01.ron` to `stage_10.ron`.
-pub const STAGE_COUNT: u32 = 10;
+/// Stages that have a board. Matches `stage_01.ron` to `stage_15.ron` (Act II, M14).
+pub const STAGE_COUNT: u32 = 15;
 /// Nickname length, in characters, after trimming.
 pub const NICKNAME_MIN: usize = 3;
 pub const NICKNAME_MAX: usize = 10;

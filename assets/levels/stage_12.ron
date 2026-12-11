@@ -1,0 +1,87 @@
+// Stage 12: Aurora Steps (docs/LEVELS.md, Act II). Terraces under the northern lights:
+// up two tiers, along the top, and down again. Nothing here is flat for long.
+//
+// - A step up onto the first terrace and a spike on it (Subtle), then fangs under a
+//   rock shelf (cols 19 and 23): keep running, they fall behind you.
+// - The lift (cols 26-27) rides from a tile under the terrace to a tile over the high
+//   tier; drop onto it, and step off at the top. It is an overconfident log stood on
+//   its end: it turns around when you land on it, so board it on its way down.
+// - Along the high tier a crate drops where you stop (col 36). A four-tile jump down
+//   leaves the tier; the flag past it (col 48) is fake.
+// - Fog over the last terrace (cols 63-66) flips the keys just before a spike (col 69):
+//   stop in it and let it pass.
+//   The bale after it (col 71) throws you onto the wall; the real flag is below it.
+// - The sheep is a wolf in disguise under a low ceiling with fangs in it: land on its head.
+// - Second route: planks two rows over the high tier's end skip the jump down and the
+//   fake flag. Secret: they end at a rock in the sky; walk into its left face.
+// - Alternate catch: bite the rope over the disguise and the crate lands on it.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 12,
+    name: "Aurora Steps",
+    mood: Aurora,
+    biome: Rocky,
+    music: Hollow,
+    tiles_ascii: r#"
+#......................................................................................................#
+#......................................................................................................#
+#......................................................................................................#
+#......................................................................................................#
+#...............................................................#######................................#
+#...............................................................%.....#................................#
+#...............................................................%.....#................................#
+#...............##########................=====...=====...=====.#######................................#
+#...............##########....C..........................................###...........................#
+#...........................#############................................###........################...#
+#...........................#############................................###........################...#
+#...........................#############................................###...........................#
+#...........................#############....############...################...........................#
+#........#################..#############....############...################...........................#
+#.W......#################..#############....############...################..C........................#
+#########################################....############...############################################
+#########################################....############...############################################
+"#,
+    sheep: (
+        kind: WolfDisguise(),
+        at: (96, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "NICE LIGHTS UP HERE. SHAME ABOUT THE STAIRS.",
+            "COME CLOSER. I DON'T BITE. MUCH.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (13, 12), telegraph: Subtle),
+        (kind: CeilingFangs(), at: (19, 9), telegraph: Clear),
+        (kind: CeilingFangs(), at: (23, 9), telegraph: Subtle),
+        (kind: TrollPlatform(path_tiles: 6, vertical: true, speed: 30.0), at: (26, 14), width: 2, telegraph: Subtle),
+        (kind: FallingCrate(), at: (36, 5), telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (48, 11), telegraph: Subtle),
+        (kind: FogInverter(height: 3), at: (63, 11), width: 4, telegraph: Clear),
+        (kind: HiddenSpike(), at: (69, 11), telegraph: Clear),
+        (kind: BounceBale(), at: (71, 11), telegraph: Clear),
+        (kind: CeilingFangs(), at: (87, 11), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Grass, at: (4, 14)),
+        (kind: Rock, at: (7, 14)),
+        (kind: Crystals, at: (11, 12)),
+        (kind: Fern, at: (16, 12)),
+        (kind: Cairn, at: (32, 8)),
+        (kind: Crystals, at: (39, 8)),
+        (kind: Rock, at: (46, 11)),
+        (kind: Grass, at: (52, 11)),
+        (kind: Snag, at: (55, 11)),
+        (kind: Flowers, at: (81, 14)),
+        (kind: Owl, at: (91, 14)),
+        (kind: Drift, at: (100, 14)),
+    ],
+    objects: [
+        (kind: Rope(length: 1), at: (96, 11)),
+    ],
+    catches: [Crushed],
+    // The twelfth scrapbook page: the flock's new trap blueprints, kept above the lights.
+    secret: Some((at: (66, 6), scene: "stage_12")),
+)

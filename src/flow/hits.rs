@@ -92,22 +92,35 @@ pub const CELL: Vec2 = Vec2::new(64.0, 48.0);
 pub const CELL_GAP: f32 = 12.0;
 /// Stage select columns. 10 stages fit in two rows of five.
 pub const SELECT_COLUMNS: usize = 5;
+/// Stages on one page of the stage select (one act). More stages go on the next page.
+pub const STAGES_PER_PAGE: usize = 10;
 
-/// Center of stage cell `i`.
+/// The page (act) that stage cell `i` is on.
+pub fn page_of(i: usize) -> usize {
+    i / STAGES_PER_PAGE
+}
+
+/// Center of stage cell `i`, on its own page.
 pub fn cell_center(i: usize) -> Vec2 {
+    let i = i % STAGES_PER_PAGE;
     let (col, row) = ((i % SELECT_COLUMNS) as f32, (i / SELECT_COLUMNS) as f32);
     let step = CELL + Vec2::splat(CELL_GAP);
     let first = -(SELECT_COLUMNS as f32 - 1.0) * step.x / 2.0;
     Vec2::new(first + col * step.x, 34.0 - row * step.y)
 }
 
-/// The stage cell under `at`, out of `count`.
-pub fn cell_at(count: usize, at: Vec2) -> Option<usize> {
-    (0..count).find(|&i| HitBox::new(cell_center(i), CELL / 2.0).contains(at))
+/// The stage cell under `at`, out of `count`, on page `page`.
+pub fn cell_at(count: usize, page: usize, at: Vec2) -> Option<usize> {
+    let first = page * STAGES_PER_PAGE;
+    (first..count.min(first + STAGES_PER_PAGE))
+        .find(|&i| HitBox::new(cell_center(i), CELL / 2.0).contains(at))
 }
 
 pub const STAGES_BACK: Button = button("BACK", -206.0, 118.0, 22.0);
 pub const STAGES_BOARD: Button = button("LEADERBOARD", 186.0, -118.0, 44.0);
+/// Page buttons beside the grid, shown when there is more than one act.
+pub const STAGES_PREV: Button = button("PREV", -213.0, 4.0, 19.0);
+pub const STAGES_NEXT: Button = button("NEXT", 213.0, 4.0, 19.0);
 
 // Win screen: any tap goes on.
 
@@ -221,9 +234,22 @@ mod tests {
     #[test]
     fn stage_cells_are_hit_where_they_are_drawn() {
         for i in 0..10 {
-            assert_eq!(cell_at(10, cell_center(i)), Some(i));
+            assert_eq!(cell_at(10, 0, cell_center(i)), Some(i));
         }
-        assert_eq!(cell_at(10, Vec2::new(0.0, 100.0)), None);
+        assert_eq!(cell_at(10, 0, Vec2::new(0.0, 100.0)), None);
+        // The second act reuses the same places, only for its own stages.
+        assert_eq!(cell_at(15, 1, cell_center(12)), Some(12));
+        assert_eq!(cell_at(15, 1, cell_center(7)), None, "no cell 17");
+        assert_eq!(page_of(9), 0);
+        assert_eq!(page_of(10), 1);
+    }
+
+    #[test]
+    fn page_buttons_clear_the_grid() {
+        let grid = cell_center(4).x + CELL.x / 2.0;
+        for b in [STAGES_PREV, STAGES_NEXT] {
+            assert!(b.hit.center.x.abs() - b.hit.half.x > grid, "{}", b.label);
+        }
     }
 
     #[test]
@@ -251,6 +277,8 @@ mod tests {
         for b in [
             STAGES_BACK,
             STAGES_BOARD,
+            STAGES_PREV,
+            STAGES_NEXT,
             BOARD_PREV,
             BOARD_NEXT,
             BOARD_BACK,

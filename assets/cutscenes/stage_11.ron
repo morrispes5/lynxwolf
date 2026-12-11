@@ -1,0 +1,7 @@
+// Stage 11 secret (Act II): the rematch poster, nailed up in a rock over the storm.
+Scene(steps: [
+    Say(who: Flock, text: "HE CAME BACK? AFTER DINNER?", secs: 2.5),
+    Show(art: "scrapbook/page_11", secs: 2.5),
+    Say(who: Owl, text: "HOO. THE REMATCH. BIGGER TRAPS, SAME BETS.", secs: 3.0),
+    Say(who: Wolf, text: "I'M STILL HUNGRY.", secs: 1.8),
+])

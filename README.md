@@ -96,14 +96,18 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M10 | Helpful objects, more ways to catch the sheep, secret walls, cutscenes, medals | Done |
 | M11 | The ten stages reworked: second routes, one secret and scene per stage, the dinner epilogue | Done in the headless tests; a full browser run of every route is open |
 | M12 | "Add a stage" guide, README media, size check; human playtests (laptop and phone) and tuning | Guide, media and size check done; the playtests need people |
+| M13 | Daily quests (three a day) and a streak, kept in the save on your device | Built |
+| M14 | Act II: stages 11 to 20, harder (Subtle telegraphs, combined traps, short timing windows) | Stages 11 to 15 built and cleared in the headless tests; 16 to 20 planned |
+| M15 | More art and variety: new props and moods, new trap kinds, a third theme | Props and moods built; new traps and the theme planned |
+| M16 | Accounts and cloud save | Deferred: only with the owner's approval |
 
-*Status as of 9 December 2026 (M12).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 11 December 2026 (M13 to M15).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
 ## How to play
 
-**Goal:** reach the sheep at the far end of the stage and catch it. Ten stages, unlocked in order.
+**Goal:** reach the sheep at the far end of the stage and catch it. Fifteen stages in two acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen).
 
 ### Controls
 
@@ -142,7 +146,7 @@ The arrow keys always work. Left, right and jump each have **one extra key you c
 - **Read the level.** Every trap warns you in a visual way, so the game is fully playable muted. If one trap kills you twice, its warning gets stronger.
 - The HUD shows your deaths in this stage and in total. The death counter is the "troll meter" of the game.
 
-### The ten stages
+### The stages
 
 | # | Name | New idea | Traps | Goal sheep |
 |---|---|---|---|---|
@@ -156,6 +160,11 @@ The arrow keys always work. Left, right and jump each have **one extra key you c
 | 8 | Fang Ceiling | Look up | Ceiling fangs, falling crate | Wolf in sheep's clothing |
 | 9 | Fake Flag Ridge | A checkpoint can be a lie | Fake checkpoint, troll platform, iron gate, decoy sheep | Runner |
 | 10 | The Sheep Who Wasn't | Everything you learned, in one run | All 14 trap kinds | Wolf in sheep's clothing |
+| 11 | Storm Crossing | Act II: ride the wind over a pit too wide to jump | Wind gust, flame jets, troll log, ghost blocks, gate, decoy | Runner |
+| 12 | Aurora Steps | Up a lift that turns around, then back down | Troll lift, fog, bounce bale, ceiling fangs | Wolf in sheep's clothing |
+| 13 | Deepwood Hollow | A locked door and a lever up on a ledge | Bounce bale, fog, fake ground, troll log, gate | Runner |
+| 14 | Cinder Run | Wait for the beat: a jet wave and a corridor with no room to jump | Flame jets, ghost blocks, wolf in a sheepskin, decoy | Runner |
+| 15 | Eclipse | The Act II finale, with Subtle telegraphs | Headwind and tailwind, ghost stairs, fog, decoy, fangs | Wolf in sheep's clothing |
 
 The full design (the "troll moment" of each stage, sketches and tuning notes) lives in [`docs/LEVELS.md`](docs/LEVELS.md).
 
@@ -780,6 +789,10 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M10 Systems | Springs, levers, doors, cages, bells; more ways to catch the sheep; secret walls; short cutscenes; medals |
 | M11 Ten stages, finished | Every stage gets a second route and an optional secret with a scene. Find all ten secrets for a different ending |
 | M12 Release polish | Playtests on a laptop and a phone, tuning, and a guide that makes stage 11 a data file |
+| M13 Daily quests | Three quests a day and a streak, saved on the device (no account) |
+| M14 Act II | Stages 11 to 20, the second night, clearly harder but still fair |
+| M15 More variety | New props, moods, trap kinds and a theme for Act II |
+| M16 Accounts (deferred) | Optional login and cloud save, only once the owner approves |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

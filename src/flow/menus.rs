@@ -23,6 +23,8 @@ pub enum MenuItem {
     QuitToTitle,
     /// Touch players only: fullscreen and landscape (`index.html` does it on the next tap).
     Fullscreen,
+    /// Today's quests and the streak (M13).
+    Quests,
 }
 
 impl MenuItem {
@@ -36,17 +38,24 @@ impl MenuItem {
             MenuItem::Restart => "RESTART STAGE",
             MenuItem::QuitToTitle => "QUIT TO TITLE",
             MenuItem::Fullscreen => "FULLSCREEN",
+            MenuItem::Quests => "DAILY QUESTS",
         }
     }
 }
 
-/// `docs/GAME_DESIGN.md` 11: Title (Play, Stages, Settings).
-pub const TITLE_ITEMS: [MenuItem; 3] = [MenuItem::Play, MenuItem::Stages, MenuItem::Settings];
-/// The title for touch players adds FULLSCREEN (ROADMAP 3.4): a phone browser only goes
-/// fullscreen from a tap.
-const TITLE_ITEMS_TOUCH: [MenuItem; 4] = [
+/// `docs/GAME_DESIGN.md` 11: Title (Play, Stages, Settings), plus the daily quests (M13).
+pub const TITLE_ITEMS: [MenuItem; 4] = [
     MenuItem::Play,
     MenuItem::Stages,
+    MenuItem::Quests,
+    MenuItem::Settings,
+];
+/// The title for touch players adds FULLSCREEN (ROADMAP 3.4): a phone browser only goes
+/// fullscreen from a tap.
+const TITLE_ITEMS_TOUCH: [MenuItem; 5] = [
+    MenuItem::Play,
+    MenuItem::Stages,
+    MenuItem::Quests,
     MenuItem::Settings,
     MenuItem::Fullscreen,
 ];
@@ -200,6 +209,7 @@ fn title_menu(
         }
         Some(MenuItem::Stages) => exits.next.set(GameState::StageSelect),
         Some(MenuItem::Settings) => exits.overlay.set(Overlay::Settings),
+        Some(MenuItem::Quests) => exits.overlay.set(Overlay::Quests),
         Some(MenuItem::Fullscreen) => {
             exits.fullscreen.write(FullscreenRequest);
         }

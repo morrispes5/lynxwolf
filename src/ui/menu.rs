@@ -11,7 +11,10 @@ use crate::art::Art;
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, palette};
 use crate::death::DeathCounter;
-use crate::flow::hits::{CELL, STAGES_BACK, STAGES_BOARD, cell_center};
+use crate::flow::hits::{
+    CELL, STAGES_BACK, STAGES_BOARD, STAGES_NEXT, STAGES_PER_PAGE, STAGES_PREV, cell_center,
+    page_of,
+};
 use crate::flow::{GameState, StageCursor, is_unlocked};
 use crate::leaderboard::BoardConfig;
 use crate::level::LevelLibrary;
@@ -66,6 +69,23 @@ fn clear_menu(mut commands: Commands, menus: Query<Entity, With<MenuRoot>>) {
     for menu in &menus {
         commands.entity(menu).despawn();
     }
+}
+
+/// The line under the logo: which act (page) is shown, when there is more than one.
+pub fn act_title(page: usize, pages: usize) -> String {
+    const ACTS: [&str; 4] = [
+        "ACT I: THE FIRST NIGHT",
+        "ACT II: THE SECOND NIGHT",
+        "ACT III: THE LONG NIGHT",
+        "ACT IV: THE LAST NIGHT",
+    ];
+    if pages <= 1 {
+        return "PICK A STAGE".to_owned();
+    }
+    let name = ACTS
+        .get(page)
+        .map_or_else(|| format!("ACT {}", page + 1), |s| (*s).to_owned());
+    format!("{name}   {}/{pages}", page + 1)
 }
 
 /// What the stage select shows.
@@ -125,15 +145,19 @@ fn draw_stage_select(
                 Anchor::TOP_CENTER,
                 Vec2::new(0.0, top),
             ));
+            let page = page_of(cursor.0);
+            let pages = stages.len().div_ceil(STAGES_PER_PAGE);
             root.spawn(text(
-                "PICK A STAGE",
+                act_title(page, pages),
                 1,
                 palette::AMBER,
                 Anchor::TOP_CENTER,
                 Vec2::new(0.0, top - 24.0),
             ));
 
-            for (i, stage) in stages.iter().enumerate() {
+            let first = page * STAGES_PER_PAGE;
+            let on_page = stages.iter().enumerate().skip(first).take(STAGES_PER_PAGE);
+            for (i, stage) in on_page {
                 let center = cell_center(i);
                 let open = is_unlocked(stage, &progress);
                 if i == cursor.0 {
@@ -232,6 +256,10 @@ fn draw_stage_select(
                 ),
             ));
             button(root, &STAGES_BACK);
+            if pages > 1 {
+                button(root, &STAGES_PREV);
+                button(root, &STAGES_NEXT);
+            }
             if config.as_ref().is_some_and(|c| c.enabled()) {
                 button(root, &STAGES_BOARD);
             }

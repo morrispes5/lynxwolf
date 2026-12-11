@@ -1,0 +1,88 @@
+// Stage 13: Deepwood Hollow (docs/LEVELS.md, Act II). The deepest, darkest wood: the
+// flock hides its traps where the light does not reach, and the way on is locked.
+//
+// - A spike at the start (Subtle) and a pit, then a bale that throws the wolf up onto a
+//   plateau four tiles high.
+// - On the plateau: a spike (Subtle), fog that flips the keys (cols 29-32): stop in it
+//   and let it pass, then turf that gives way (cols 34-36) over a pit to the bottom.
+// - The door at col 60 is shut. Its lever stands on the one rock tile in the plank ledge
+//   (col 48): hop up the step plank, pull it, and drop back off the ledge's left end.
+//   Fangs wait under the rock by the door (col 57) for a wolf that stops there.
+// - A fake flag (col 70), then the overconfident log over the wide pit (cols 76-86):
+//   board it on its way back to you. A gate (Subtle) and a spike guard the last stretch.
+// - Secret: the ledge ends at a rock; walk into its left face.
+// - Alternate catch: chase the sheep to the far wall, then run back to the lever at
+//   col 99: the cage on the branch drops on it.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 13,
+    name: "Deepwood Hollow",
+    mood: Deepwood,
+    biome: Forest,
+    music: Hollow,
+    tiles_ascii: r#"
+#...........................................................#................................................#
+#...........................................................#................................................#
+#...........................................................#................................................#
+#...........................................................#................................................#
+#...........................................................#................................................#
+#...........................................................#................................................#
+#...........................................................#................................................#
+#...........................................................#................................................#
+#.......................................................#####................................................#
+#.......................................................%...#................................................#
+#.......................................................%...#.........................................########
+#.....................############...##......===#=======#####................................................#
+#.....................############...##......................................................................#
+#.....................############...##..===.................................................................#
+#.W...................############...##.C......................C.............................................#
+##########...#####################...#######################################...........#######################
+##########...#####################...#######################################...........#######################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (104, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "DARK IN HERE, ISN'T IT? WE LIKE IT DARK.",
+            "THE DOOR WAS LOCKED FOR YOUR SAFETY.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (6, 14), telegraph: Subtle),
+        (kind: BounceBale(), at: (19, 14), telegraph: Clear),
+        (kind: HiddenSpike(), at: (26, 10), telegraph: Subtle),
+        (kind: FogInverter(height: 3), at: (29, 10), width: 4, telegraph: Clear),
+        (kind: FakeGround(hold_s: 0.25), at: (34, 11), width: 3, telegraph: Subtle),
+        (kind: CeilingFangs(), at: (57, 12), telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (70, 14), telegraph: Subtle),
+        (kind: TrollPlatform(path_tiles: 7), at: (77, 15), width: 2, telegraph: Subtle),
+        (kind: IronGate(), at: (91, 14), telegraph: Subtle),
+        (kind: HiddenSpike(), at: (95, 14), telegraph: Clear),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Birch, at: (3, 14)),
+        (kind: Thorns, at: (8, 14)),
+        (kind: Mushrooms, at: (14, 14)),
+        (kind: Fern, at: (17, 14)),
+        (kind: Monolith, at: (23, 10)),
+        (kind: Thorns, at: (38, 10)),
+        (kind: Birch, at: (52, 14)),
+        (kind: Owl, at: (65, 14)),
+        (kind: Thorns, at: (73, 14)),
+        (kind: Birch, at: (88, 14)),
+        (kind: Mushrooms, at: (93, 14)),
+        (kind: Moss, at: (105, 11)),
+    ],
+    objects: [
+        (kind: Lever(id: 1, once: true), at: (48, 10)),
+        (kind: Door(id: 1, height: 3), at: (60, 14)),
+        (kind: Lever(id: 2), at: (99, 14)),
+        (kind: Cage(id: 2), at: (108, 11)),
+    ],
+    catches: [Caged],
+    // The thirteenth scrapbook page: the flock's map of the deep wood, X marks the spot.
+    secret: Some((at: (58, 10), scene: "stage_13")),
+)

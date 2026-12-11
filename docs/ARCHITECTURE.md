@@ -138,6 +138,11 @@ lynxwolf/
 │   ├── death.rs                # DeathPlugin
 │   ├── dev.rs                  # DevShortcuts: Tab skip in debug builds or with ?playtest
 │   ├── save.rs                 # SavePlugin, save format (JSON) and progress
+│   ├── quests/                 # QuestPlugin (M13): daily quests and the streak
+│   │   ├── data.rs             # QuestKind, QuestBook (saved), progress and streak rules
+│   │   ├── roll.rs             # The day's three quests from the day number and what is open
+│   │   ├── clock.rs            # Today's day number (browser local time, UTC natively)
+│   │   └── mod.rs              # Clock, roll and progress systems; QuestDone message
 │   ├── save/
 │   │   ├── store.rs            # localStorage (web) / file (native) / memory (tests)
 │   │   └── tests.rs
@@ -166,7 +171,9 @@ lynxwolf/
     ├── touch.rs                # Injected touches: stick, jump, pause, multi-touch, portrait
     ├── tap_menus.rs            # Every menu played with taps, screen keyboard
     ├── touch_settings.rs       # Touch settings change the controls; haptics
-    └── art.rs                  # ArtPlugin dresses every level, also after a level switch
+    ├── art.rs                  # ArtPlugin dresses every level, also after a level switch
+    └── act_two/                # Act II (M14): each stage cleared from the spawn with keys and no
+                                # death, plus its secret and alternate catches (one file per stage)
 ```
 
 Keep each file small. If a file passes about 300 lines, split it.
@@ -282,7 +289,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 }
 ```
 
-- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted; version 5 added `settings.touch` (M7: control size and opacity as steps 0 to 2, stick side, vibration), which starts at the defaults. Version 6 added `settings.hints` (M9), on by default. Version 7 added `settings.skin`, the wolf's coat (`grey` or a Wild Trails coat); an unknown name reads as `grey`, so the rest of the save still loads. Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
+- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted; version 5 added `settings.touch` (M7: control size and opacity as steps 0 to 2, stick side, vibration), which starts at the defaults. Version 6 added `settings.hints` (M9), on by default. Version 7 added `settings.skin`, the wolf's coat (`grey` or a Wild Trails coat); an unknown name reads as `grey`, so the rest of the save still loads. Version 8 added `secrets` and `catches` (M10), and version 9 the daily quest book `quests` (M13). Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is ignored (logged) and the game starts fresh.
 - Keys are stored by name (Bevy's `KeyCode` names), and only keys from the remap table are accepted. An unknown name falls back to the default key.
 - `SavePlugin` writes every change in the frame it happens (death, stage cleared) and on game exit. On the web the tab can be reloaded or closed without warning, so nothing is held back. A failed write (storage blocked or full) is retried after 2 s.
 - Dev levels (`sandbox.ron`, id 0) count deaths for the HUD but are left out of `deaths_total` and the save.
@@ -404,9 +411,18 @@ The validator grows with them:
 
 Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with both empty. Medals (`src/ui/medals.rs`) are computed from `Progress`, `Records` (a best run with no deaths) and the level's `secret` and `catch_methods()`; nothing about medals is stored on its own.
 
+**Daily quests and the streak (M13, built).** `src/quests/`, `QuestPlugin`:
+- `QuestBook` (a resource, saved) holds the day number the quests were rolled for, the three quests and their progress, the streak, the best streak, the last day that counted, perfect days and quests done in total.
+- `Today` is the day number (days since 1970). On the web it follows the browser's local time (`js_sys::Date`), natively UTC; it is read every 30 s in `PreUpdate`, and when it changes the book rolls a new day with `bypass_change_detection`, so a roll alone does not write the save.
+- `roll(day, context)` picks three quests from different families with a seeded hash of the day, only from what the player can do (`quests::context` reads the library, `Progress` and `Records`).
+- Progress comes from `StageCleared` (with `StageRun` for deaths and time), `PlayerDied` and `SecretFound`, counted levels only, in `FixedPostUpdate`. A finished quest sends `QuestDone` (the toast in `src/ui/quest_view.rs`) and a sound. The first quest done in a day moves the streak; a missed day starts it again.
+- The overlay `Overlay::Quests` opens from DAILY QUESTS on the title menu; the title screen shows the day's count and the streak.
+
+**Save v9 (M13).** Adds `quests`, the `QuestBook`. A v8 save migrates with an empty book, and an empty book is left out of the JSON, so the game still writes nothing before the player does something. No account: the streak lives on the device (accounts are M16, deferred).
+
 **Tests.**
 - Touch: headless tests inject `TouchInput` events.
-- Routes: each alternate route is played with scripted keys in `tests/routes.rs`.
+- Routes: each alternate route is played with scripted keys in `tests/routes.rs`. Act II stages are played whole from the spawn in `tests/act_two/`, waiting on trap clocks (`tests/common/route.rs`) the way a player watches the telegraphs.
 - Cutscenes: scripts are parsed and checked like levels.
 - Moods: a unit test checks the contrast of danger red and help amber on every mood.
 

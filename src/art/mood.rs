@@ -179,6 +179,59 @@ pub fn mood_colors(mood: Mood) -> MoodColors {
                 0x1d2333,
             )
         },
+        // Act II (M14). Slate storm clouds over rain-dark pines; a heavy fog band.
+        Mood::Storm => colors(
+            0x101418,
+            0x2e363e,
+            0x262d34,
+            (0xa6b0ba, 40),
+            0x1e242a,
+            0x171b20,
+        ),
+        // A clear polar night: navy above, a green-teal glow low on the horizon.
+        Mood::Aurora => colors(
+            0x0a0f1e,
+            0x1f4a48,
+            0x1e3a3e,
+            (0x9ee0c8, 26),
+            0x172a30,
+            0x111d24,
+        ),
+        // Old forest under a thick canopy: dark moss green from top to bottom.
+        Mood::Deepwood => colors(
+            0x0c140f,
+            0x23362a,
+            0x1f2f24,
+            (0x9cc4a4, 30),
+            0x18241c,
+            0x121b15,
+        ),
+        // Grey-violet haze. Cold ash, not fire: nothing warm, so red and amber stay alone.
+        Mood::Ashfall => colors(
+            0x1a1a20,
+            0x3c3a44,
+            0x34323b,
+            (0xbab4c4, 38),
+            0x2a2830,
+            0x212026,
+        ),
+        // The moon is covered: a dim grey ring, a near-black sky.
+        Mood::Eclipse => MoodColors {
+            moon: Some(Moon {
+                radius: 14,
+                height: 170.0,
+                offset: 60.0,
+                color: rgb(0x4a4e5a),
+            }),
+            ..colors(
+                0x07080d,
+                0x1c2030,
+                0x181b28,
+                (0x8a90a8, 22),
+                0x12141e,
+                0x0c0e15,
+            )
+        },
     }
 }
 

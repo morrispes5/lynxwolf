@@ -18,6 +18,7 @@ use lynxwolf::level::{CurrentLevel, LevelLibrary, LevelPlugin};
 use lynxwolf::objects::ObjectsPlugin;
 use lynxwolf::physics::PhysicsPlugin;
 use lynxwolf::player::PlayerPlugin;
+use lynxwolf::quests::QuestPlugin;
 use lynxwolf::run::RunPlugin;
 use lynxwolf::save::SavePlugin;
 use lynxwolf::sheep::SheepPlugin;
@@ -40,7 +41,7 @@ pub fn base_app(save: Option<String>) -> App {
             (TrapPlugin, ObjectsPlugin, CutscenePlugin),
             SheepPlugin,
             LevelPlugin,
-            RunPlugin,
+            (RunPlugin, QuestPlugin),
             LeaderboardPlugin,
             SavePlugin::in_memory(save),
             FlowPlugin {
