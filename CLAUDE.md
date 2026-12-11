@@ -48,7 +48,7 @@ trunk build --release  # output in dist/
 - **Fixed timestep** for physics (`FixedUpdate`).
 - **Pixel-perfect rendering** at the fixed low resolution. Do not render at native size.
 - **Error handling:** no `unwrap()` in gameplay or save code. Use `Result` or log and recover. `unwrap` is OK in tests.
-- **Naming:** Rust standard (snake_case functions, CamelCase types). Level files: `stage_01.ron` to `stage_10.ron`.
+- **Naming:** Rust standard (snake_case functions, CamelCase types). Level files: `stage_01.ron` to `stage_20.ron` (two acts of ten; the next is `stage_21.ron`).
 - **Files:** keep each file under about 300 lines. Split when it grows.
 - **Comments:** explain why, not what. Keep doc comments on public items.
 - **Save data:** always go through `save.rs`. Keep the JSON version field.

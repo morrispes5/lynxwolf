@@ -28,7 +28,7 @@ The goal is to find **unfair or broken spots**, not to prove the stages are hard
 | Arrows + Enter | Pick in every menu. The game opens on the title: Play starts the next stage to beat, Stages opens the stage select |
 
 A / D and Space can be changed in Settings (title or pause menu); the arrow keys always work.
-| Tab | **Playtest shortcut** (only with `?playtest` or a debug build): jump to the next level file, ignoring locks. After `stage_10` come the dev levels `trap_lab` and `sandbox` (not part of the game) |
+| Tab | **Playtest shortcut** (only with `?playtest` or a debug build): jump to the next level file, ignoring locks. After `stage_20` come the dev levels `swing_lab` and `trap_lab` (not part of the game). For Act II (stages 11 to 20), use [PLAYTEST_ACT2.md](./PLAYTEST_ACT2.md) |
 
 Notes for an agent with computer use:
 - A jump needs the key **held** for a higher jump. If your tool can only tap keys, short hops are all you get; note that in the report instead of marking the jump impossible.
