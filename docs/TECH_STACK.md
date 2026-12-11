@@ -138,6 +138,10 @@ M12 size check (after M8 to M11: moods, biomes, ambient life, props, coats, sign
 
 M12 frame rate, measured the same way as M4 (headless Chromium, SwiftShader, 960x540): title 22.0 FPS (14 draws a frame), stage 1 17.3 FPS (64 draws), stage 10 16.1 FPS (99 draws). The stages are where M4 left them (16.8 and 16.7). The title fell from 59.5 because of its animated scenes (M8), which a CPU renderer fills pixel by pixel. This still says nothing about a real GPU: the 60 FPS check on a real laptop is open.
 
+M15 size check (after M13 to M15: daily quests, stages 11 to 15, five moods, four props, two trap kinds, the `Ember` theme, quest toast lines): **13.55 MB raw (12.92 MiB), 4.10 MB gzip**, measured 11 December 2026 from `trunk build --release`. That is +180 KB raw over M12 across three milestones, inside "about +300 KB per milestone". Music and art are rendered at startup, so the third theme adds code, not a sound file.
+
+M15 frame rate, the same headless Chromium and SwiftShader at 960x540 on the cloud session's machine (a different machine from M12, so compare within the row): title 27.2 FPS, stage 1 22.7, stage 10 22.4, stage 15 22.3. The new Act II stages cost the same as the old ones. The 60 FPS check on a real laptop is still open.
+
 M4 size experiments:
 - Moving Bevy's `multi_threaded` feature to native builds only: -21 KB raw, -11 KB gzip. Not worth a second Bevy dependency block; not kept.
 - The size is almost all Bevy's renderer and ECS. The only big cut left would be leaving Bevy's renderer for a smaller one, which is out of scope for v1.

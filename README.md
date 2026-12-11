@@ -98,7 +98,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M12 | "Add a stage" guide, README media, size check; human playtests (laptop and phone) and tuning | Guide, media and size check done; the playtests need people |
 | M13 | Daily quests (three a day) and a streak, kept in the save on your device | Built |
 | M14 | Act II: stages 11 to 20, harder (Subtle telegraphs, combined traps, short timing windows) | Stages 11 to 15 built and cleared in the headless tests; 16 to 20 planned |
-| M15 | More art and variety: new props and moods, new trap kinds, a third theme | Props and moods built; new traps and the theme planned |
+| M15 | More art and variety: new props and moods, new trap kinds, a third theme | Done: 4 props, 5 moods, 2 trap kinds (`Pendulum`, `MudTide`), the `Ember` theme, quest toast lines |
 | M16 | Accounts and cloud save | Deferred: only with the owner's approval |
 
 *Status as of 11 December 2026 (M13 to M15).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
@@ -171,7 +171,7 @@ The full design (the "troll moment" of each stage, sketches and tuning notes) li
 ### Trap catalogue
 
 <details>
-<summary><b>All 14 trap kinds</b> (click to expand)</summary>
+<summary><b>All 16 trap kinds</b> (click to expand)</summary>
 
 <br>
 
@@ -191,6 +191,8 @@ The full design (the "troll moment" of each stage, sketches and tuning notes) li
 | `IronGate` | Iron Tooth Gate | Slams down when you come close, crushes if you are under it | Shakes, shadow on the floor | Red floor mark while raised |
 | `DecoySheep` | Decoy | A plush sheep that never blinks. Touching it triggers a bleat and stuns you for 2 s | Flat shadow, never blinks | Red seam |
 | `WolfInSheepSkin` | Wolf in Sheep's Skin | Shows its teeth when you get close. Stomp it or avoid it | Never blinks, teeth show before it bites | Grey ears poke out |
+| `Pendulum` | Swing Log | A log on a rope swings from the ceiling. Only the log hurts | The swinging log itself | Red bands on the log ends |
+| `MudTide` | Rising Bog | Ankle-deep most of the time, then it rises and swallows you | Faint bubbles before it rises | Bright bubbles |
 
 The `Clear` hints are what you get after a trap has killed you twice (`TELEGRAPH_UPGRADE_DEATHS = 2`). Source of truth: [`src/traps/kinds.rs`](src/traps/kinds.rs); the full audit is in [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) §7.5.
 
@@ -338,7 +340,7 @@ The rule of the house: **one plugin per feature**, and a plugin never reaches in
 | `PhysicsPlugin` | Gravity, AABB collision against solid tiles, one-way platforms, moving carriers, wind push, render interpolation | [`src/physics/`](src/physics) |
 | `PlayerPlugin` | Reads the keyboard into one `InputState`, runs, jumps, coyote time, jump buffer | [`src/player/`](src/player) |
 | `LevelPlugin` | Parses level files, spawns tiles, checkpoints, traps, sheep and wolf, reloads the stage | [`src/level/`](src/level) |
-| `TrapPlugin` | Trigger, behaviour and reset rule of the 14 trap kinds | [`src/traps/`](src/traps) |
+| `TrapPlugin` | Trigger, behaviour and reset rule of the 16 trap kinds | [`src/traps/`](src/traps) |
 | `SheepPlugin` | Runner AI, the disguised wolf, catching the sheep | [`src/sheep/`](src/sheep) |
 | `DeathPlugin` | `PlayerDied` message and the death counter (per stage and total) | [`src/death.rs`](src/death.rs) |
 | `RunPlugin` | Current attempt (deaths and game ticks) and the best run per stage | [`src/run.rs`](src/run.rs) |
@@ -486,6 +488,7 @@ Every trap is a Bevy entity with a `Trap` component (`kind`, `telegraph`, `reset
 | `cycles.rs` | `FlameJet`, `GhostBlocks`, `WindGust` (timed) |
 | `movers.rs` | `TrollPlatform`, `BounceBale` |
 | `lures.rs` | `FogInverter`, `DecoySheep`, `WolfInSheepSkin`, `FakeCheckpoint` |
+| `swings.rs` | `Pendulum`, `MudTide` (M15, timed; pure swing and tide maths unit tested) |
 | `timeline.rs` | Pure timing maths: cycles, drops, platform paths (no Bevy types, unit tested) |
 
 **The telegraph rule.** `Telegraph` is `None`, `Subtle` or `Clear`. The loader refuses `None` for everything except `TrollPlatform`. Each trap counts how often it has killed the wolf (`deaths_caused`), and after `TELEGRAPH_UPGRADE_DEATHS = 2` deaths its telegraph is upgraded. Everything that draws or sounds a warning asks `effective_telegraph(base, deaths_caused)`, so "the hint gets clearer the more it kills you" is one function, not twenty `if`s.

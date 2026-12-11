@@ -136,6 +136,8 @@ Telegraph levels: **none** (fully hidden), **subtle** (only visible if you look)
 | 10 | `wind_gust` | Gust Fan | Periodic, timer | Pushes the wolf sideways | Clear: leaves blow across the screen | `period_s`, `force`, `telegraph_s` |
 | 11 | `fake_checkpoint` | Fake Flag | Wolf touches it | Looks like a checkpoint (amber), but it is red and does not save | Subtle: wrong colour (red instead of amber) | `is_real: false` |
 | 12 | `iron_gate` | Iron Tooth Gate | Wolf passes a trigger | Gate slams down from the ceiling and crushes if the wolf is under it | Clear: a long "creak" and a shadow on the floor | `trigger_x`, `slam_delay_s` |
+| 13 | `pendulum` | Swing Log (M15) | Timer | A log on a rope hangs from the ceiling and swings left and right; touching the log kills | Clear: red bands on the log ends | `length`, `period_s`, `angle_deg`, `offset_s` |
+| 14 | `mud_tide` | Rising Bog (M15) | Timer | A bog that is ankle-deep most of the time, then rises and swallows anything standing in it | Clear: bubbles before it rises, a red surface line | `height`, `period_s`, `rise_s`, `high_s`, `telegraph_s`, `offset_s` |
 
 ### 7.2 Trap data schema (RON, example)
 
@@ -173,6 +175,8 @@ Where the code differs from the table above (the code and `src/traps/kinds.rs` a
 - Falls from a troll platform, ghost blocks, or a bale count as that trap's deaths, so their telegraphs upgrade too.
 - `offset_s` on timed traps is added to the clock: a positive value runs the cycle earlier. To make a second ghost set appear 1 s after the first, use `offset_s: 2.0` with the 3 s period.
 - M4 adds sounds (section 12), but every telegraph is still visual: the game must be playable muted.
+- `pendulum` (M15) hangs from the ceiling tile above `at` (the loader refuses one with nothing to hang from, or one that would swing below the grid). It swings `angle_deg` each way over `period_s`, right first, and the log is the only part that hurts: the rope is safe. Walk under it right behind the log.
+- `mud_tide` (M15) is a zone `width` wide and `height` tall above a floor. It is ankle-deep and safe most of the cycle, bubbles for `telegraph_s`, rises over `rise_s`, stays up `high_s`, then sinks at the end of the period. A plank over the bog stays dry. Its clock works like the other timed traps (`offset_s`).
 
 ### 7.5 Telegraph audit (M4)
 
@@ -194,6 +198,8 @@ Every trap kind, checked in the code (`src/traps/`) and the art. "Subtle" is wha
 | `fake_checkpoint` | Flag a little too red | Red flag with a notch cut in it | Sounds like a real flag (the joke) |
 | `decoy_sheep` | Flat shadow under it; it never blinks | Red seam | Bleat when touched |
 | `wolf_in_sheep_skin` | Never blinks; shows its teeth before it can bite | Grey ears poke out | Growl when it shows |
+| `pendulum` (M15) | The swinging log itself | Red bands on the log ends | None (timed) |
+| `mud_tide` (M15) | Faint bubbles before it rises | Bright bubbles | None (timed) |
 
 Result: no trap kind was missing a hint, so M4 added no new visual telegraphs; the sounds above are the new layer. The weakest Subtle hints are the look-alike sheep (only "never blinks"); both upgrade after two deaths like every trap.
 
@@ -344,7 +350,7 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - Two background themes, rendered at startup by `src/audio/music/` (tunes as note data in `themes.rs`):
   - `Hunt`, the main theme: an eight-bar loop in D minor at 112 BPM (bell melody, plucks, a pulsing bass, a soft pad, an offbeat tick), about 17 seconds. Menus and stages 1 to 5.
   - `Hollow`, deeper in the forest: A minor at 92 BPM, long bell notes with a flat second and a raised seventh, one long bass note a bar, a quiet tick, about 21 seconds. Stages 6 to 10.
-- A level file picks its theme with `music: Hunt` or `music: Hollow` (default `Hunt`). Both loops run all the time and a switch crossfades over about a second, so a tune never restarts. Music plays at 35% of the MUSIC setting, so at equal settings it sits under the effects.
+- A level file picks its theme with `music: Hunt`, `music: Hollow` or `music: Ember` (default `Hunt`). `Ember` (M15) is Act II's theme: E minor with a flat second, 128 BPM, a four-on-the-floor bass. All loops run all the time and a switch crossfades over about a second, so a tune never restarts. Music plays at 35% of the MUSIC setting, so at equal settings it sits under the effects.
 - The theme is the one Codex wrote for PR #11, with three fixes from the port: the script played all four melody bars at once in every bar (its phrase index was computed but never used), so each bar now plays its own notes; notes fade out over 8 ms instead of cutting off; the pad is tuned to whole cycles so the loop has no click.
 
 ---

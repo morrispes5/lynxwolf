@@ -163,6 +163,8 @@ pub enum Music {
     Hunt,
     /// Slower and uneasy, for deeper in the forest.
     Hollow,
+    /// Fast and driving, for the second night (Act II).
+    Ember,
 }
 
 /// The stage's sheep.

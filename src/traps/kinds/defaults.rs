@@ -90,3 +90,21 @@ pub fn stun_s() -> f32 {
 pub fn reveal_px() -> f32 {
     24.0
 }
+pub fn pendulum_length() -> u32 {
+    3
+}
+pub fn pendulum_period_s() -> f32 {
+    2.6
+}
+pub fn pendulum_angle_deg() -> f32 {
+    55.0
+}
+pub fn tide_period_s() -> f32 {
+    4.0
+}
+pub fn tide_rise_s() -> f32 {
+    0.5
+}
+pub fn tide_high_s() -> f32 {
+    1.2
+}

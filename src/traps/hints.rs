@@ -29,6 +29,8 @@ pub fn hint_for(kind: &TrapKind) -> &'static str {
         TrapKind::IronGate { .. } => "WAIT FOR THE SHAKE, THEN RUN",
         TrapKind::DecoySheep { .. } => "THAT SHEEP IS A DOLL. LOOK CLOSER",
         TrapKind::WolfInSheepSkin { .. } => "TEETH? LAND ON ITS HEAD",
+        TrapKind::Pendulum { .. } => "GO RIGHT BEHIND THE LOG, NOT UNDER IT",
+        TrapKind::MudTide { .. } => "BUBBLES MEAN THE BOG RISES. GET UP",
     }
 }
 
@@ -60,6 +62,8 @@ mod tests {
             "IronGate()",
             "DecoySheep()",
             "WolfInSheepSkin()",
+            "Pendulum()",
+            "MudTide()",
         ];
         for text in kinds {
             let kind: TrapKind = ron::from_str(text).unwrap();

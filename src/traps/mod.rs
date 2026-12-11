@@ -11,6 +11,7 @@ pub mod lures;
 pub mod mech;
 pub mod movers;
 mod spawn;
+pub mod swings;
 pub mod timeline;
 
 use bevy::prelude::*;
@@ -68,6 +69,7 @@ impl Plugin for TrapPlugin {
                     droppers::update_droppers,
                     cycles::update_cycles,
                     movers::update_platforms,
+                    swings::update_swings,
                 )
                     .in_set(PhysicsSet::Control),
             )

@@ -191,5 +191,7 @@ mod tests {
         assert_eq!(theme_for(false, Music::Hollow), Music::Hunt);
         assert_eq!(theme_for(true, Music::Hollow), Music::Hollow);
         assert_eq!(theme_for(true, Music::Hunt), Music::Hunt);
+        assert_eq!(theme_for(true, Music::Ember), Music::Ember);
+        assert_eq!(theme_for(false, Music::Ember), Music::Hunt);
     }
 }

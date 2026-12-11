@@ -14,9 +14,9 @@ use crate::level::data::Music;
 pub struct WebAudio {
     ctx: AudioContext,
     master: GainNode,
-    /// Each theme's own volume, indexed by [`theme_slot`]. Both loops run all the time;
-    /// switching fades one in and the other out, so a switch never restarts a tune.
-    music: [GainNode; 2],
+    /// Each theme's own volume, indexed by [`theme_slot`]. All loops run all the time;
+    /// switching fades one in and the others out, so a switch never restarts a tune.
+    music: [GainNode; 3],
     /// Indexed by `Cue as usize` (the order of [`Cue::ALL`]).
     buffers: Vec<AudioBuffer>,
 }
@@ -45,6 +45,7 @@ impl WebAudio {
         let music = [
             start_music(&ctx, &music::HUNT)?,
             start_music(&ctx, &music::HOLLOW)?,
+            start_music(&ctx, &music::EMBER)?,
         ];
         // index.html resumes this context from inside the first key or pointer handler,
         // which is when browsers allow sound to start.
@@ -60,7 +61,7 @@ impl WebAudio {
     }
 
     /// Sets the theme's volume (0.0 to 1.0).
-    /// Fades `theme` to `gain` (0.0 to 1.0) and the other theme out.
+    /// Fades `theme` to `gain` (0.0 to 1.0) and the other themes out.
     pub fn set_music(&self, theme: Music, gain: f32) {
         let now = self.ctx.current_time();
         for (slot, node) in self.music.iter().enumerate() {
@@ -107,6 +108,7 @@ fn theme_slot(theme: Music) -> usize {
     match theme {
         Music::Hunt => 0,
         Music::Hollow => 1,
+        Music::Ember => 2,
     }
 }
 

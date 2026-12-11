@@ -166,3 +166,13 @@ fn secret_walls_hide_in_ground_above_a_floor() {
         layout_error(hole)
     );
 }
+
+#[test]
+fn a_log_needs_a_ceiling_and_a_bog_a_floor() {
+    assert!(error("(kind: Pendulum(), at: (3, 1), telegraph: Clear)").contains("no ceiling"));
+    assert_eq!(
+        error("(kind: MudTide(), at: (3, 3), width: 2, telegraph: Clear)"),
+        ""
+    );
+    assert!(error("(kind: MudTide(), at: (3, 2), telegraph: Clear)").contains("no ground"));
+}

@@ -23,7 +23,7 @@ const LOG_HEIGHT: f32 = 8.0;
 const IRON: Color = Color::srgb(0.22, 0.23, 0.27);
 
 /// The parts every trap entity has.
-fn base(placement: TrapPlacement, home: Vec2, size: Vec2, z: f32) -> impl Bundle {
+pub(super) fn base(placement: TrapPlacement, home: Vec2, size: Vec2, z: f32) -> impl Bundle {
     (
         Name::new(format!("Trap: {}", placement.kind.id())),
         StageEntity,
@@ -35,7 +35,7 @@ fn base(placement: TrapPlacement, home: Vec2, size: Vec2, z: f32) -> impl Bundle
 }
 
 /// A child sprite that shows (part of) a trap's telegraph.
-fn mark(color: Color, size: Vec2, at: Vec2) -> impl Bundle {
+pub(super) fn mark(color: Color, size: Vec2, at: Vec2) -> impl Bundle {
     (
         TelegraphMark,
         Sprite::from_color(color, size),
@@ -53,6 +53,9 @@ pub fn spawn_trap(commands: &mut Commands, placement: TrapPlacement) {
     let mech = Mech::start(&placement.kind);
 
     match placement.kind {
+        TrapKind::Pendulum { .. } | TrapKind::MudTide { .. } => {
+            super::swings::spawn(commands, placement);
+        }
         TrapKind::FakeGround { .. } => {
             let size = Vec2::new(width_px, TILE_SIZE);
             let home = Vec2::new(left + width_px / 2.0, placement.first_tile.y);

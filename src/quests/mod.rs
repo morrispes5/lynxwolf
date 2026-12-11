@@ -6,6 +6,7 @@
 
 pub mod clock;
 pub mod data;
+pub mod quips;
 pub mod roll;
 
 use bevy::prelude::*;

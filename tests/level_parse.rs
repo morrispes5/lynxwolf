@@ -92,7 +92,7 @@ fn the_leaderboard_knows_every_stage() {
 }
 
 #[test]
-fn stages_six_to_ten_play_the_hollow_theme() {
+fn each_act_plays_its_theme() {
     use lynxwolf::level::data::Music;
     for (file, text) in LEVEL_FILES {
         let Ok(level) = parse_level(text) else {
@@ -102,7 +102,11 @@ fn stages_six_to_ten_play_the_hollow_theme() {
         if !file.starts_with("stage_") {
             continue;
         }
-        let expected = if id >= 6 { Music::Hollow } else { Music::Hunt };
+        let expected = match id {
+            11.. => Music::Ember,
+            6.. => Music::Hollow,
+            _ => Music::Hunt,
+        };
         assert_eq!(level.data.music, expected, "{file}");
     }
 }
