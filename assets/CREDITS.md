@@ -27,7 +27,7 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Wolf, sheep, ground tiles, trap images and the wolf-head logo: `assets/art/*.pix`,
   pixel art drawn as text for Lynxwolf (original). M8 added the wolf's die frames and the
   sheep's look-back and laugh frames to `wolf.pix` and `sheep.pix` (PR #33). The tile, trap and logo sheets were laid
-  out by small scripts once, then kept and edited as data.
+  out by small scripts once, then kept and edited as data. M15 added the swing log and the bog (`traps.pix`).
 - Scenery props (grass, fern, rock, mushrooms, stump, owl, and in M8 lantern, signpost, vines,
   moss, tent, pillar, crystals, bones, lantern glow, and reeds, flowers, cairn, fence, snag,
   snow drift and cobweb, and in M15 thorns, monolith, cinders and birch):
@@ -54,6 +54,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   and `preview.png`, drawn for Lynxwolf by Codex in PR #11 (original).
 - Background theme: an eight-bar loop composed for Lynxwolf by Codex as a generator script
   in PR #11 (original), ported to `src/audio/music/` and rendered at startup.
+- The `Hollow` (M6) and `Ember` (M15) themes: note data written for Lynxwolf in
+  `src/audio/music/themes.rs` (original), rendered by the same synth.
 - Wild Trails pack (six wolf coats, their title scenes and motes): `assets/art/wild_trails/`,
   drawn for Lynxwolf by Codex on the `art/wild-trails-pack` branch (original; the coats are
   recoloured from the wolf's own poses). The coats' die frames were recoloured from

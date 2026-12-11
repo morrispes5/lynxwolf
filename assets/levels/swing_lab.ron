@@ -1,0 +1,26 @@
+// Dev level (not a stage): the M15 traps, on flat ground under a low roof.
+// The headless tests in tests/swings.rs use it; press Tab in game until "Swing Lab" shows.
+//
+// col 10: a swinging log hung from the roof, low enough to hit a standing wolf.
+// cols 20-22: a bog that rises two tiles and sinks again; the plank over it is safe.
+// col 34: the goal is a Runner. Chase it into the wall.
+LevelData(
+    id: 0,
+    name: "Swing Lab",
+    tiles_ascii: r#"
+########################################
+#......................................#
+#......................................#
+#......................................#
+#...................=====..............#
+#......................................#
+#.W....................................#
+########################################
+########################################
+"#,
+    sheep: (kind: Runner(), at: (34, 6)),
+    traps: [
+        (kind: Pendulum(length: 5), at: (10, 1), telegraph: Clear),
+        (kind: MudTide(), at: (20, 6), width: 3, telegraph: Clear),
+    ],
+)

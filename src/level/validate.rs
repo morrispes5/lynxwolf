@@ -185,12 +185,23 @@ fn check_trap(level: &Level, trap: &TrapDef, name: &str) -> Result<(), String> {
                 return Err(format!("{name} overlaps solid ground at {tile:?}"));
             }
         }
+        if trap.kind.needs_ceiling_above() && !solid_above(level, (col, trap.at.1)) {
+            return Err(format!(
+                "{name} at {:?} has no ceiling to hang from",
+                (col, trap.at.1)
+            ));
+        }
         if trap.kind.needs_ground_below() && !solid_below(level, (col, trap.at.1)) {
             return Err(format!(
                 "{name} at {:?} has no ground to stand on",
                 (col, trap.at.1)
             ));
         }
+    }
+    if let TrapKind::Pendulum { length, .. } = trap.kind
+        && trap.at.1 + length as usize >= level.layout.height
+    {
+        return Err(format!("{name} swings below the bottom of the grid"));
     }
     if let TrapKind::TrollPlatform {
         path_tiles,

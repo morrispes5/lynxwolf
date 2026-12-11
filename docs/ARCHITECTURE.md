@@ -123,7 +123,8 @@ lynxwolf/
 │   │   ├── droppers.rs         # falling_crate, ceiling_fangs, iron_gate
 │   │   ├── cycles.rs           # flame_jet, ghost_blocks, wind_gust
 │   │   ├── movers.rs           # troll_platform, bounce_bale
-│   │   └── lures.rs            # fog_inverter, decoy_sheep, wolf_in_sheep_skin, fake_checkpoint
+│   │   ├── lures.rs            # fog_inverter, decoy_sheep, wolf_in_sheep_skin, fake_checkpoint
+│   │   └── swings.rs           # pendulum, mud_tide (M15)
 │   ├── sheep/
 │   │   ├── mod.rs
 │   │   └── ai.rs

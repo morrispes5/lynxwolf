@@ -1,5 +1,6 @@
-//! The two background themes as note data. Both are original, written for Lynxwolf:
-//! `HUNT` by Codex (PR #11, see `assets/CREDITS.md`), `HOLLOW` for the later stages.
+//! The background themes as note data. All are original, written for Lynxwolf: `HUNT` by
+//! Codex (PR #11, see `assets/CREDITS.md`), `HOLLOW` for the later stages, `EMBER` for
+//! Act II.
 
 use super::Tone::{Bell, Pluck};
 use super::{Note, Theme};
@@ -112,4 +113,50 @@ pub const HOLLOW: Theme = Theme {
     bass_level: 0.22,
     pad: [(45, 1.0), (52, 0.6)],
     tick_level: 0.02,
+};
+
+/// Act II, stages 11 and on: E minor with a Phrygian flat second (F) at 128 BPM. A driving
+/// four-on-the-floor bass and short pluck runs that climb and fall back, so the second night
+/// feels faster than the first without getting louder.
+pub const EMBER: Theme = Theme {
+    bpm: 128.0,
+    melody: &[
+        &[
+            n(76, 0.0, 0.25, 0.18, Pluck),
+            n(77, 0.5, 0.25, 0.16, Pluck),
+            n(79, 1.0, 0.5, 0.20, Bell),
+            n(76, 2.0, 0.25, 0.16, Pluck),
+            n(74, 2.5, 0.25, 0.15, Pluck),
+            n(71, 3.0, 0.75, 0.20, Bell),
+        ],
+        &[
+            n(76, 0.0, 0.25, 0.18, Pluck),
+            n(79, 0.5, 0.25, 0.16, Pluck),
+            n(83, 1.0, 0.75, 0.21, Bell),
+            n(81, 2.0, 0.25, 0.16, Pluck),
+            n(79, 2.5, 0.25, 0.15, Pluck),
+            n(77, 3.0, 0.75, 0.20, Bell),
+        ],
+        &[
+            n(72, 0.0, 0.25, 0.18, Pluck),
+            n(76, 0.5, 0.25, 0.16, Pluck),
+            n(79, 1.0, 0.5, 0.20, Bell),
+            n(81, 1.75, 0.25, 0.15, Pluck),
+            n(79, 2.0, 0.5, 0.18, Bell),
+            n(76, 3.0, 0.75, 0.20, Bell),
+        ],
+        &[
+            n(71, 0.0, 0.5, 0.19, Bell),
+            n(74, 0.75, 0.25, 0.15, Pluck),
+            n(77, 1.0, 0.5, 0.20, Bell),
+            n(75, 2.0, 0.5, 0.18, Bell),
+            n(76, 2.5, 1.25, 0.22, Bell),
+        ],
+    ],
+    bass: &[40, 41, 36, 35, 40, 41, 38, 35],
+    bass_hits: &[0.0, 1.0, 2.0, 3.0],
+    bass_beats: 0.75,
+    bass_level: 0.18,
+    pad: [(52, 1.0), (59, 0.6)],
+    tick_level: 0.035,
 };

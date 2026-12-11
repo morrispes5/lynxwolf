@@ -26,14 +26,19 @@ fn source(samples: &[f32]) -> AudioSource {
     }
 }
 
-/// Renders every cue and starts both themes, silent until the music volume is set.
+/// Renders every cue and starts every theme, silent until the music volume is set.
 pub fn setup(mut commands: Commands, mut sources: ResMut<Assets<AudioSource>>) {
     let cues = Cue::ALL
         .iter()
         .map(|&cue| sources.add(source(&render(&voice(cue)))))
         .collect();
     commands.insert_resource(Sounds(cues));
-    for (theme, notes) in [(Music::Hunt, &music::HUNT), (Music::Hollow, &music::HOLLOW)] {
+    let themes = [
+        (Music::Hunt, &music::HUNT),
+        (Music::Hollow, &music::HOLLOW),
+        (Music::Ember, &music::EMBER),
+    ];
+    for (theme, notes) in themes {
         commands.spawn((
             Name::new("Music"),
             Theme(theme),

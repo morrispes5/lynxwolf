@@ -10,7 +10,7 @@ mod themes;
 use std::f32::consts::TAU;
 
 use super::synth::SAMPLE_RATE;
-pub use themes::{HOLLOW, HUNT};
+pub use themes::{EMBER, HOLLOW, HUNT};
 
 /// Length of every loop.
 pub const BARS: usize = 8;
@@ -182,7 +182,7 @@ fn add_ticks(out: &mut [f32], theme: &Theme) {
 mod tests {
     use super::*;
 
-    const THEMES: [(&str, Theme); 2] = [("hunt", HUNT), ("hollow", HOLLOW)];
+    const THEMES: [(&str, Theme); 3] = [("hunt", HUNT), ("hollow", HOLLOW), ("ember", EMBER)];
 
     #[test]
     fn each_loop_is_eight_bars_long_and_in_range() {
@@ -228,8 +228,10 @@ mod tests {
 
     #[test]
     fn the_themes_sound_different() {
-        let (hunt, hollow) = (render(&HUNT), render(&HOLLOW));
-        assert_ne!(hunt.len(), hollow.len(), "different tempos");
+        let lens = [HUNT, HOLLOW, EMBER].map(|t| render(&t).len());
+        assert_ne!(lens[0], lens[1], "different tempos");
+        assert_ne!(lens[0], lens[2], "different tempos");
+        assert_ne!(lens[1], lens[2], "different tempos");
     }
 
     #[test]

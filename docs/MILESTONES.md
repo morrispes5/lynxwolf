@@ -332,10 +332,10 @@ Tasks:
 Tasks:
 - [x] Four new props: thorns, monolith, cinders, birch (`assets/art/decor.pix`)
 - [x] Five new moods (M14)
-- [ ] Two or three new trap kinds for stages 16 to 20 (each a `TrapKind` variant, one behavior system, a hint line and art), for example a rising-water tile, a pendulum log, a crumbling ceiling
-- [ ] A third music theme for Act II
-- [ ] New sheep taunts and wolf lines for the quest toasts
-- [ ] Size and frame-rate check against the M12 numbers (TECH_STACK)
+- [x] Two new trap kinds for stages 16 to 20, each a `TrapKind` variant, one behavior system (`src/traps/swings.rs`), a hint line and art: `Pendulum` (a swinging log hung from the ceiling) and `MudTide` (a bog that rises on a timer). Lab level `swing_lab.ron`, tests in `tests/swings.rs`
+- [x] A third music theme for Act II: `Ember` (E minor with a flat second, 128 BPM), used by stages 11 and later
+- [x] New sheep taunts and wolf lines for the quest toasts (`src/quests/quips.rs`: three lines per quest family, picked by the day)
+- [x] Size and frame-rate check against the M12 numbers (TECH_STACK)
 
 **Done when:** every Act II stage uses at least one prop or trap that Act I does not, and the build stays within the size budget.
 

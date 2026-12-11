@@ -9,6 +9,7 @@ use super::screens::{SETTINGS_Z, backdrop, hint, new_root};
 use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, palette};
 use crate::flow::Overlay;
+use crate::quests::quips::{Speaker, quip};
 use crate::quests::{Quest, QuestBook, QuestDone, Today};
 use crate::ui::text::PixelText;
 
@@ -162,6 +163,7 @@ fn show_toast(
     mut done: MessageReader<QuestDone>,
     cameras: Query<Entity, With<MainCamera>>,
     toasts: Query<Entity, With<QuestToast>>,
+    today: Option<Res<Today>>,
 ) {
     // Several at once (a clear can finish two): the last one shows, the rest still count.
     let Some(last) = done.read().last() else {
@@ -182,6 +184,18 @@ fn show_toast(
             Anchor::CENTER,
             Transform::from_xyz(0.0, TOAST_Y, 150.0),
         ))
+        .with_children(|toast| {
+            let (speaker, quip) = quip(last.0, today.map_or(0, |t| t.day));
+            let color = match speaker {
+                Speaker::Wolf => palette::WOLF_GREY,
+                Speaker::Sheep => palette::SHEEP_WHITE,
+            };
+            toast.spawn((
+                PixelText::new(quip, 1, color),
+                Anchor::CENTER,
+                Transform::from_xyz(0.0, -9.0, 0.0),
+            ));
+        })
         .id();
     commands.entity(camera).add_child(toast);
 }

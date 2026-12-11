@@ -12,7 +12,7 @@ use crate::traps::Trap;
 use crate::traps::kinds::TrapKind;
 
 /// Every trap image this module draws, for the startup check and the tests.
-pub const KEYS: [&str; 7] = [
+pub const KEYS: [&str; 9] = [
     "traps/spike",
     "traps/fangs",
     "traps/crate",
@@ -20,6 +20,8 @@ pub const KEYS: [&str; 7] = [
     "traps/ghost",
     "traps/log",
     "traps/bale",
+    "traps/swinglog",
+    "traps/mud",
 ];
 
 pub fn plugin(app: &mut App) {
@@ -54,6 +56,8 @@ pub fn look(kind: &TrapKind) -> Look {
         TrapKind::GhostBlocks { .. } => tiled("traps/ghost", false, true),
         TrapKind::TrollPlatform { .. } => tiled("traps/log", false, false),
         TrapKind::BounceBale { .. } => tiled("traps/bale", true, false),
+        TrapKind::Pendulum { .. } => tiled("traps/swinglog", false, false),
+        TrapKind::MudTide { .. } => tiled("traps/mud", true, false),
         TrapKind::DecoySheep { .. } | TrapKind::WolfInSheepSkin { .. } => Look::SheepDouble,
         _ => Look::Placeholder,
     }
@@ -101,6 +105,8 @@ mod tests {
             "GhostBlocks()",
             "TrollPlatform()",
             "BounceBale()",
+            "Pendulum()",
+            "MudTide()",
         ];
         for id in kinds {
             let kind: TrapKind = ron::from_str(id).unwrap();

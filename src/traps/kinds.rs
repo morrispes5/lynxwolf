@@ -156,6 +156,44 @@ pub enum TrapKind {
         #[serde(default = "defaults::reveal_px")]
         reveal_px: f32,
     },
+    /// "Swinging Log" (M15): a log on a rope that hangs from the ceiling over its `at` tile
+    /// and swings on a clock. Any touch kills. The rope and the log are always in view;
+    /// Clear also marks the two ends of the swing.
+    Pendulum {
+        /// From the top of its `at` tile down to the log's middle, in tiles.
+        #[serde(default = "defaults::pendulum_length")]
+        length: u32,
+        /// Seconds for one swing there and back.
+        #[serde(default = "defaults::pendulum_period_s")]
+        period_s: f32,
+        /// Widest angle from straight down, in degrees.
+        #[serde(default = "defaults::pendulum_angle_deg")]
+        angle_deg: f32,
+        /// Seconds added to the clock (positive = earlier), as for `FlameJet`.
+        #[serde(default)]
+        offset_s: f32,
+    },
+    /// "Rising Bog" (M15): mud in a basin that rises on a clock and sinks again. The mud
+    /// kills while it is up. Bubbles come first.
+    MudTide {
+        /// Highest level in tiles, going up from the bottom of its `at` row.
+        #[serde(default = "defaults::two")]
+        height: u32,
+        #[serde(default = "defaults::tide_period_s")]
+        period_s: f32,
+        /// Seconds to rise (and again to sink).
+        #[serde(default = "defaults::tide_rise_s")]
+        rise_s: f32,
+        /// Seconds it stays at the top.
+        #[serde(default = "defaults::tide_high_s")]
+        high_s: f32,
+        /// Bubbles before it rises.
+        #[serde(default = "defaults::warn_s")]
+        telegraph_s: f32,
+        /// Seconds added to the clock (positive = earlier), as for `FlameJet`.
+        #[serde(default)]
+        offset_s: f32,
+    },
 }
 
 impl TrapKind {
@@ -176,6 +214,8 @@ impl TrapKind {
             TrapKind::IronGate { .. } => "iron_gate",
             TrapKind::DecoySheep { .. } => "decoy_sheep",
             TrapKind::WolfInSheepSkin { .. } => "wolf_in_sheep_skin",
+            TrapKind::Pendulum { .. } => "pendulum",
+            TrapKind::MudTide { .. } => "mud_tide",
         }
     }
 
@@ -191,7 +231,8 @@ impl TrapKind {
             TrapKind::FlameJet { height, .. }
             | TrapKind::FogInverter { height, .. }
             | TrapKind::WindGust { height, .. }
-            | TrapKind::IronGate { height, .. } => (*height).max(1),
+            | TrapKind::IronGate { height, .. }
+            | TrapKind::MudTide { height, .. } => (*height).max(1),
             _ => 1,
         }
     }
@@ -200,7 +241,10 @@ impl TrapKind {
     pub fn needs_ground_below(&self) -> bool {
         matches!(
             self,
-            TrapKind::HiddenSpike { .. } | TrapKind::FlameJet { .. } | TrapKind::IronGate { .. }
+            TrapKind::HiddenSpike { .. }
+                | TrapKind::FlameJet { .. }
+                | TrapKind::IronGate { .. }
+                | TrapKind::MudTide { .. }
         )
     }
 
@@ -208,66 +252,17 @@ impl TrapKind {
     pub fn is_zone(&self) -> bool {
         matches!(
             self,
-            TrapKind::FogInverter { .. } | TrapKind::WindGust { .. }
+            TrapKind::FogInverter { .. } | TrapKind::WindGust { .. } | TrapKind::MudTide { .. }
         )
+    }
+
+    /// Kinds that hang from the solid tile above their `at` tile.
+    pub fn needs_ceiling_above(&self) -> bool {
+        matches!(self, TrapKind::Pendulum { .. })
     }
 }
 
 mod defaults;
 
-/// How visible the warning for a trap is.
-#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Telegraph {
-    /// Fully hidden.
-    None,
-    /// Only visible if you look for it.
-    #[default]
-    Subtle,
-    /// Obvious, at least after one death.
-    Clear,
-}
-
-impl Telegraph {
-    /// One step more visible. Used after the wolf dies to the same trap twice.
-    pub fn upgraded(self) -> Telegraph {
-        match self {
-            Telegraph::None => Telegraph::Subtle,
-            Telegraph::Subtle | Telegraph::Clear => Telegraph::Clear,
-        }
-    }
-}
-
-/// Deaths on the same trap after which its telegraph gets stronger (`GAME_DESIGN.md` 7.3).
-pub const TELEGRAPH_UPGRADE_DEATHS: u32 = 2;
-
-/// The telegraph to show, given how often this trap has killed the wolf.
-pub fn effective_telegraph(base: Telegraph, deaths_caused: u32) -> Telegraph {
-    if deaths_caused >= TELEGRAPH_UPGRADE_DEATHS {
-        base.upgraded()
-    } else {
-        base
-    }
-}
-
-/// What happens to a trap when the wolf dies.
-#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ResetRule {
-    /// Back to its starting state, so the trick can be learned and tried again.
-    #[default]
-    OnDeath,
-    /// Stays as it is (for example, a bridge that stays broken).
-    Never,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn telegraph_upgrades_after_two_deaths() {
-        assert_eq!(effective_telegraph(Telegraph::Subtle, 1), Telegraph::Subtle);
-        assert_eq!(effective_telegraph(Telegraph::Subtle, 2), Telegraph::Clear);
-        assert_eq!(effective_telegraph(Telegraph::None, 5), Telegraph::Subtle);
-        assert_eq!(effective_telegraph(Telegraph::Clear, 9), Telegraph::Clear);
-    }
-}
+mod telegraph;
+pub use telegraph::{ResetRule, TELEGRAPH_UPGRADE_DEATHS, Telegraph, effective_telegraph};
