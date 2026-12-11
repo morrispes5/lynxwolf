@@ -1,0 +1,78 @@
+// Stage 16: Rising Mire (docs/LEVELS.md, Act II). A sunken wood where the bog breathes:
+// most of the time it is ankle-deep and safe, then it bubbles and swallows the floor.
+//
+// - The first bog (cols 10-15, Clear) teaches the beat: wait for it to sink, then wade.
+// - Jump the pit (cols 19-21) into the second bog (cols 22-26, Subtle). Its beat is slower,
+//   so leave as soon as it sinks.
+// - The plank road (cols 36-50) over a long, shallow bog: a ghost plank in the middle
+//   (cols 42-44) is only there on its beat.
+// - Two bogs (cols 60-64 and 67-71) take turns around a dry stump (cols 65-66): cross one,
+//   wait on the stump, cross the other.
+// - A spike (Subtle, col 76) and soft turf over the last pit (cols 81-83).
+// - Secret: hop the step and the mound (cols 86-93), drop off its far side, and walk back
+//   into its right foot (col 93).
+// - Alternate catch: the bell at col 98 lures the sheep back from the far wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 16,
+    name: "Rising Mire",
+    mood: Bog,
+    biome: Logs,
+    music: Ember,
+    tiles_ascii: r#"
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#.......................................................................................######.................#
+#...................................====.......====..............##.....................#....%.................#
+#.W...........................C..........................C.......##...................###....%.................#
+###################...###########################################################...############################
+###################...###########################################################...############################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (106, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "MIND THE MUD. IT HAS A MIND OF ITS OWN.",
+            "I CAN SWIM. CAN YOU?",
+        ],
+    ),
+    traps: [
+        (kind: MudTide(), at: (10, 14), width: 6, telegraph: Clear),
+        (kind: MudTide(period_s: 5.0), at: (22, 14), width: 5, telegraph: Subtle),
+        (kind: MudTide(height: 1, period_s: 3.0, rise_s: 0.4, high_s: 1.4), at: (36, 14), width: 17, telegraph: Subtle),
+        (kind: GhostBlocks(solid_s: 1.6), at: (42, 13), width: 3, telegraph: Clear),
+        (kind: MudTide(), at: (60, 14), width: 5, telegraph: Subtle),
+        (kind: MudTide(offset_s: 2.0), at: (67, 14), width: 5, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (76, 14), telegraph: Subtle),
+        (kind: FakeGround(hold_s: 0.25), at: (81, 15), width: 3, telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Reeds, at: (5, 14)),
+        (kind: Stump, at: (28, 14)),
+        (kind: Fern, at: (32, 14)),
+        (kind: Snag, at: (55, 14)),
+        (kind: Reeds, at: (73, 14)),
+        (kind: Mushrooms, at: (79, 14)),
+        (kind: Birch, at: (96, 14)),
+        (kind: Thorns, at: (102, 14)),
+    ],
+    objects: [
+        (kind: Bell, at: (98, 14)),
+    ],
+    catches: [Lured],
+    // The sixteenth scrapbook page: the flock's tide table.
+    secret: Some((at: (90, 14), scene: "stage_16")),
+)

@@ -332,11 +332,11 @@ Asked for by the owner on 11 Dec 2026: the ten stages were too easy, and the gam
 
 - Stages 11 to 20 are the second night, in pages of ten on the stage select. Each stage gets one of five new moods.
 - Harder means: Subtle telegraphs as the rule, two or three trap kinds combined in each section, checkpoints only after the hardest parts, and timing windows of about one second (the jet wave on stage 14 lets you start up to about 0.9 s after the first jet dies). It does not mean blind deaths: every trap still warns, and every stage has a headless full clear with no death in `tests/act_two/`.
-- Stages 11 to 15 are built (LEVELS.md). Stages 16 to 20 should bring the new trap kinds of M15.
+- Stages 11 to 20 are built (LEVELS.md). Stages 16 to 20 use the M15 traps: the swinging log and the rising bog.
 
 ### 11.3 More art (M15)
 
-- New props (thorns, monolith, cinders, birch), the five moods, and scrapbook pages 11 to 15 are built. Next: two or three new trap kinds for stages 16 to 20, a third theme, and more taunts.
+- Built: new props (thorns, monolith, cinders, birch), six moods (Dawn for stage 20), scrapbook pages 11 to 20, two trap kinds (`Pendulum`, `MudTide`), the `Ember` theme and the quest toast lines.
 
 ### 11.4 Accounts (M16, deferred)
 

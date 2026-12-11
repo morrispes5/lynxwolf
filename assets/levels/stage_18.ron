@@ -1,0 +1,84 @@
+// Stage 18: Sunken Belfry (docs/LEVELS.md, Act II). A stone bell tower half drowned in a
+// bog. The logs still swing from its beams, and now they swing over the mud.
+//
+// - The first bog (cols 12-18) sits under a log (col 15): two clocks at once. Wait for the
+//   bog to sink, then go behind the log.
+// - Stepping stones (cols 33-49) over a fast bog. A short log (col 43) swings over the third
+//   stone: wait on the second, then hop across the third while the log swings away.
+// - A headwind (cols 70-79) blows over a bog (cols 73-78): cross between gusts, while the
+//   bog is down.
+// - Soft turf over a pit (cols 86-88, Subtle) and a spike (col 92).
+// - One last log (col 100) before the lever.
+// - Secret: the spring by the second flag (col 56) throws the wolf onto the plank road;
+//   walk right into the room's wall (col 61).
+// - Alternate catch: the lever (col 107) drops the cage over the far corner.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 18,
+    name: "Sunken Belfry",
+    mood: Hollow,
+    biome: Rocky,
+    music: Ember,
+    tiles_ascii: r#"
+#....................................................................................................................#
+#....................................................................................................................#
+#....................................................................................................................#
+#....................................................................................................................#
+#....................................................................................................................#
+#....................................................................................................................#
+#.......###############.............###########.................................................#########............#
+#.......###############.............###########.................................................#########............#
+#.......###############.............###########..............######.............................#########............#
+#............................................................%....#..................................................#
+#............................................................%....#..........................................#########
+#........................................................====######..................................................#
+#....................................................................................................................#
+#................................##...##...##...##...................................................................#
+#.W......................C.......##...##...##...##....C............................C.................................#
+######################################################################################...#############################
+######################################################################################...#############################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (112, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "FOR WHOM THE BELL TOLLS? FOR YOU.",
+            "THE MUD LIKES YOU. STAY A WHILE.",
+        ],
+    ),
+    traps: [
+        (kind: MudTide(period_s: 6.0), at: (12, 14), width: 7, telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.2, offset_s: 1.5), at: (15, 9), telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (31, 14), width: 2, telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (35, 14), width: 3, telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (40, 14), width: 3, telegraph: Subtle),
+        (kind: Pendulum(length: 4, period_s: 2.6), at: (43, 9), telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (45, 14), width: 3, telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (50, 14), width: 3, telegraph: Subtle),
+        (kind: WindGust(force: -60.0, period_s: 3.0, on_s: 1.0), at: (70, 14), width: 10, telegraph: Clear),
+        (kind: MudTide(period_s: 6.0, offset_s: 2.0), at: (73, 14), width: 6, telegraph: Subtle),
+        (kind: FakeGround(hold_s: 0.25), at: (86, 15), width: 3, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (92, 14), telegraph: Subtle),
+        (kind: Pendulum(length: 5), at: (100, 9), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Lantern, at: (5, 14)),
+        (kind: Pillar, at: (23, 14)),
+        (kind: Bones, at: (28, 14)),
+        (kind: Mushrooms, at: (64, 14)),
+        (kind: Reeds, at: (81, 14)),
+        (kind: Crystals, at: (95, 14)),
+        (kind: Cobweb, at: (98, 9)),
+    ],
+    objects: [
+        (kind: Spring, at: (56, 14)),
+        (kind: Lever(id: 1), at: (107, 14)),
+        (kind: Cage(id: 1), at: (116, 11)),
+    ],
+    catches: [Caged],
+    // The eighteenth scrapbook page: the belfry's bell, rung for every wolf in the mud.
+    secret: Some((at: (64, 10), scene: "stage_18")),
+)

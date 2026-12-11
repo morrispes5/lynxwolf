@@ -1,0 +1,7 @@
+// Stage 17 secret (Act II): the flock's drawing of how to hang a log.
+Scene(steps: [
+    Say(who: Flock, text: "YOU WERE NOT MEANT TO LOOK BEHIND YOU!", secs: 2.6),
+    Show(art: "scrapbook/page_17", secs: 2.5),
+    Say(who: Owl, text: "HOO. ROPE, LOG, ROOF. SIMPLE.", secs: 2.4),
+    Say(who: Wolf, text: "NOW I KNOW WHERE TO BITE.", secs: 1.8),
+])

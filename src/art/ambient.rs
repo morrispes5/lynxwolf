@@ -54,6 +54,8 @@ pub fn ambience(mood: Mood) -> Ambience {
         Mood::Deepwood => (70, 6, 3, 2, 0, 1),
         Mood::Ashfall => (0, 2, 3, 0, 12, 0),
         Mood::Eclipse => (20, 0, 2, 0, 0, 3),
+        // The birds wake first.
+        Mood::Dawn => (10, 4, 3, 4, 0, 0),
     };
     Ambience {
         firefly_chance,

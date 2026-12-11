@@ -1,0 +1,88 @@
+// Stage 20: First Light (docs/LEVELS.md, the Act II finale). The second night ends, and
+// the flock spends its last trick on every clock it has. Everything is Subtle.
+//
+// - A spike (col 6), then the bog under the log (cols 12-18, log at col 15).
+// - A jet (col 27) and a log (col 32) on one beat.
+// - Stepping stones (cols 45-61) over a fast bog, a short log over the third stone (col 55).
+// - Three logs (cols 75, 80 and 85) in the tailwind (cols 70-89): ride it through.
+// - Up the step (cols 94-95) onto the plateau (cols 96-109): a plush decoy (col 100) under
+//   a short log (col 103).
+// - Under the low ceiling: fangs (cols 114 and 121), a wolf in a sheepskin (col 118), and
+//   the sheep, who is a wolf in disguise. Land on its head.
+// - Secret: drop off the plateau's far end and walk back into its foot (col 109).
+// - Alternate catch: bite the rope over the disguise and the crate lands on it.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 20,
+    name: "First Light",
+    mood: Dawn,
+    biome: Forest,
+    music: Ember,
+    tiles_ascii: r#"
+#........................................................................................................................................#
+#........................................................................................................................................#
+#........................................................................................................................................#
+#........................................................................................................................................#
+#........................................................................................................................................#
+#.................................................................................................###########............................#
+#.......#################################...........#######............###################........###########............................#
+#.......#################################...........#######............###################........###########............................#
+#.......#################################...........#######............###################...............................................#
+#................................................................................................................#########################
+#................................................................................................................#########################
+#........................................................................................................................................#
+#...............................................................................................##############...........................#
+#............................................##...##...##...##..................................##########...%...........................#
+#.W.....................................C....##...##...##...##.....C.......................C..############...%...........................#
+##########################################################################################################################################
+##########################################################################################################################################
+"#,
+    sheep: (
+        kind: WolfDisguise(),
+        at: (128, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "THE SUN IS UP. GAME OVER, WOLF.",
+            "ONE LAST TRICK. THE BEST ONE.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (6, 14), telegraph: Subtle),
+        (kind: MudTide(period_s: 6.0), at: (12, 14), width: 7, telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.2, offset_s: 1.5), at: (15, 9), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8), at: (27, 14), telegraph: Subtle),
+        (kind: Pendulum(length: 5, offset_s: 0.9), at: (32, 9), telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (43, 14), width: 2, telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (47, 14), width: 3, telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (52, 14), width: 3, telegraph: Subtle),
+        (kind: Pendulum(length: 4, period_s: 2.6), at: (55, 9), telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (57, 14), width: 3, telegraph: Subtle),
+        (kind: MudTide(period_s: 2.4, rise_s: 0.3, high_s: 1.2), at: (62, 14), width: 3, telegraph: Subtle),
+        (kind: WindGust(force: 60.0, period_s: 3.0, on_s: 1.4), at: (70, 14), width: 20, telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.0, offset_s: 1.2), at: (75, 9), telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.0, offset_s: 0.6), at: (80, 9), telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.0), at: (85, 9), telegraph: Subtle),
+        (kind: DecoySheep(), at: (100, 11), telegraph: Subtle),
+        (kind: Pendulum(length: 3), at: (103, 8), telegraph: Subtle),
+        (kind: CeilingFangs(), at: (114, 11), telegraph: Subtle),
+        (kind: WolfInSheepSkin(), at: (118, 14), telegraph: Subtle),
+        (kind: CeilingFangs(), at: (121, 11), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Birch, at: (3, 14)),
+        (kind: Stump, at: (21, 14)),
+        (kind: Fern, at: (36, 14)),
+        (kind: Bones, at: (66, 14)),
+        (kind: Monolith, at: (92, 14)),
+        (kind: Thorns, at: (111, 14)),
+        (kind: Cobweb, at: (125, 11)),
+    ],
+    objects: [
+        (kind: Rope(length: 1), at: (128, 11)),
+    ],
+    catches: [Crushed],
+    // The twentieth scrapbook page: the flock at sunrise.
+    secret: Some((at: (107, 14), scene: "stage_20")),
+)

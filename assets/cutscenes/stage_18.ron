@@ -1,0 +1,7 @@
+// Stage 18 secret (Act II): the belfry's tally of wolves in the mud.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. THE BELL ROPE GOES UP HERE.", secs: 2.4),
+    Show(art: "scrapbook/page_18", secs: 2.5),
+    Say(who: Flock, text: "ONE RING FOR EVERY WOLF IN THE MUD.", secs: 2.6),
+    Say(who: Wolf, text: "THAT IS A LOT OF RINGS.", secs: 1.6),
+])

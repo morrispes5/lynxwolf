@@ -148,7 +148,7 @@ pub fn wait_for(app: &mut App, max: usize, what: &str, mut done: impl FnMut(&mut
 }
 
 /// The trap whose area covers column `col` on row `row`.
-fn trap_at(app: &mut App, col: usize, row_y: Option<f32>) -> Entity {
+pub fn trap_at(app: &mut App, col: usize, row_y: Option<f32>) -> Entity {
     let x = (col as f32 + 0.5) * TILE_SIZE;
     let world = app.world_mut();
     let mut q = world.query::<(Entity, &Trap)>();

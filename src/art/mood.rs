@@ -232,6 +232,24 @@ pub fn mood_colors(mood: Mood) -> MoodColors {
                 0x0c0e15,
             )
         },
+        // First light (stage 20): indigo above, a cold pale band on the horizon. Cool on
+        // purpose, so no sky colour comes near the warning red or the help amber.
+        Mood::Dawn => MoodColors {
+            moon: Some(Moon {
+                radius: 10,
+                height: 120.0,
+                offset: -150.0,
+                color: rgb(0xd8dcea),
+            }),
+            ..colors(
+                0x0e1428,
+                0x3c4a74,
+                0x222a44,
+                (0x9aa6c8, 22),
+                0x1a2036,
+                0x131828,
+            )
+        },
     }
 }
 
