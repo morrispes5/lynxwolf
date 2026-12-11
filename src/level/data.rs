@@ -121,10 +121,21 @@ pub enum Mood {
     Cavern,
     Ridge,
     FullMoon,
+    // Act II, the second night (M14): stages 11 and later.
+    /// Slate storm clouds, rain-dark pines.
+    Storm,
+    /// A clear polar night with a green-teal glow on the horizon and stars.
+    Aurora,
+    /// Old dark-green forest, thick canopy, fireflies.
+    Deepwood,
+    /// Grey-violet haze with flakes of ash drifting down (cold ash, not fire).
+    Ashfall,
+    /// The moon covered: a dim grey ring in a near-black sky, stars.
+    Eclipse,
 }
 
 impl Mood {
-    pub const ALL: [Mood; 11] = [
+    pub const ALL: [Mood; 16] = [
         Mood::Night,
         Mood::Dusk,
         Mood::Nightfall,
@@ -136,6 +147,11 @@ impl Mood {
         Mood::Cavern,
         Mood::Ridge,
         Mood::FullMoon,
+        Mood::Storm,
+        Mood::Aurora,
+        Mood::Deepwood,
+        Mood::Ashfall,
+        Mood::Eclipse,
     ];
 }
 

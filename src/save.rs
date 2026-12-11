@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::cutscene::SecretFound;
 use crate::death::DeathCounter;
 use crate::level::LevelLibrary;
+use crate::quests::QuestBook;
 use crate::run::Records;
 use crate::settings::Settings;
 use crate::sheep::{CatchMethod, StageCleared};
@@ -28,8 +29,9 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// changes. Version 2 added [`Settings`]; version 3 added [`Records`] (best runs and the
 /// leaderboard nickname); version 4 added the music volume; version 5 added the touch
 /// controls' settings; version 6 added the hints switch; version 7 added the wolf's coat;
-/// version 8 added the found secrets and the ways each stage was cleared (medals).
-pub const SAVE_VERSION: u32 = 8;
+/// version 8 added the found secrets and the ways each stage was cleared (medals);
+/// version 9 added the daily quests and the streak ([`QuestBook`]).
+pub const SAVE_VERSION: u32 = 9;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -50,6 +52,11 @@ pub struct SaveData {
     pub secrets: Vec<u32>,
     /// The ways each stage has been cleared, by stage id.
     pub catches: BTreeMap<u32, Vec<CatchMethod>>,
+    /// Today's quests and the streak (M13). Left out while nothing has been done with it:
+    /// the same day rolls the same quests again, and a save is only written when something
+    /// happened (tests/progress.rs).
+    #[serde(skip_serializing_if = "QuestBook::is_blank")]
+    pub quests: QuestBook,
 }
 
 impl Default for SaveData {
@@ -64,6 +71,7 @@ impl Default for SaveData {
             records: Records::default(),
             secrets: Vec::new(),
             catches: BTreeMap::new(),
+            quests: QuestBook::default(),
         }
     }
 }
@@ -107,6 +115,9 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             // v7 had no medals. No secret was found before v8, and the ways old clears
             // used were not kept, so both start empty; a stage's next clear adds its way.
             7 => SaveData { version: 8, ..data },
+            // v8 had no quests; `#[serde(default)]` gave an empty book, and the first
+            // frame rolls today's quests. The streak starts at zero.
+            8 => SaveData { version: 9, ..data },
             v => return Err(SaveError::Version(v)),
         };
     }
@@ -195,6 +206,7 @@ pub fn to_save(
             .iter()
             .map(|(id, ways)| (*id, ways.iter().copied().collect()))
             .collect(),
+        quests: QuestBook::default(),
     }
 }
 
@@ -236,6 +248,7 @@ impl Plugin for SavePlugin {
             }
         };
         let last_written = encode(&loaded).ok();
+        let quests = loaded.quests.clone();
         let (progress, counter, settings, records) = from_save(loaded);
         // Nothing has failed yet, so no wait.
         let mut retry = Timer::from_seconds(RETRY_AFTER_S, TimerMode::Once);
@@ -246,6 +259,7 @@ impl Plugin for SavePlugin {
             .insert_resource(counter)
             .insert_resource(settings)
             .insert_resource(records)
+            .insert_resource(quests)
             .insert_resource(SaveState {
                 last_written,
                 retry,

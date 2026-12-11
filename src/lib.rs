@@ -19,6 +19,7 @@ pub mod level;
 pub mod objects;
 pub mod physics;
 pub mod player;
+pub mod quests;
 pub mod run;
 pub mod save;
 pub mod settings;

@@ -48,6 +48,12 @@ pub fn ambience(mood: Mood) -> Ambience {
         Mood::Cavern => (0, 0, 4, 0, 0, 3),
         Mood::Ridge => (10, 6, 0, 3, 4, 0),
         Mood::FullMoon => (45, 4, 2, 2, 0, 1),
+        // Act II: the storm blows leaves, the deepwood glows, the ash falls like snow.
+        Mood::Storm => (0, 12, 4, 0, 0, 1),
+        Mood::Aurora => (15, 0, 0, 1, 6, 0),
+        Mood::Deepwood => (70, 6, 3, 2, 0, 1),
+        Mood::Ashfall => (0, 2, 3, 0, 12, 0),
+        Mood::Eclipse => (20, 0, 2, 0, 0, 3),
     };
     Ambience {
         firefly_chance,

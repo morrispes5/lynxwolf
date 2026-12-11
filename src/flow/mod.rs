@@ -6,6 +6,7 @@ pub mod board;
 pub mod hits;
 pub mod menus;
 pub mod options;
+pub mod quests;
 
 use bevy::prelude::*;
 
@@ -15,7 +16,9 @@ use crate::player::input::{InputDevice, InputState};
 use crate::save::Progress;
 pub use board::BoardMenu;
 pub use hits::SELECT_COLUMNS;
-use hits::{STAGES_BACK, STAGES_BOARD, cell_at};
+use hits::{
+    STAGES_BACK, STAGES_BOARD, STAGES_NEXT, STAGES_PER_PAGE, STAGES_PREV, cell_at, page_of,
+};
 pub use menus::{FullscreenRequest, MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS, title_items};
 pub use options::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
 
@@ -55,6 +58,8 @@ pub enum Overlay {
     Settings,
     /// Stage boards (M5).
     Board,
+    /// Today's quests and the streak (M13), from the title.
+    Quests,
 }
 
 /// Position of the stage select cursor in [`LevelLibrary::stages`].
@@ -88,7 +93,12 @@ impl Plugin for FlowPlugin {
             .add_systems(OnEnter(GameState::StageSelect), (clear_presses, aim_cursor))
             .add_systems(OnEnter(GameState::Playing), clear_presses)
             .add_systems(OnEnter(GameState::Won), clear_presses)
-            .add_plugins((menus::plugin, options::plugin, board::plugin))
+            .add_plugins((
+                menus::plugin,
+                options::plugin,
+                board::plugin,
+                quests::plugin,
+            ))
             .add_systems(
                 Update,
                 (
@@ -160,11 +170,17 @@ fn stage_select(
     // for touch players only, so only their taps count.
     if let Some(at) = input.tap.take() {
         let touch = *device == InputDevice::Touch;
+        let page = page_of(cursor.0);
+        let pages = stages.len().div_ceil(STAGES_PER_PAGE);
         if touch && STAGES_BACK.hit.contains(at) {
             input.back_pressed = true;
         } else if touch && STAGES_BOARD.hit.contains(at) {
             input.board_pressed = true;
-        } else if let Some(i) = cell_at(stages.len(), at) {
+        } else if touch && pages > 1 && STAGES_PREV.hit.contains(at) {
+            turn_page(&mut cursor, page.saturating_sub(1), &mut sfx);
+        } else if touch && pages > 1 && STAGES_NEXT.hit.contains(at) {
+            turn_page(&mut cursor, (page + 1).min(pages - 1), &mut sfx);
+        } else if let Some(i) = cell_at(stages.len(), page, at) {
             if cursor.0 != i {
                 cursor.0 = i;
             }
@@ -192,6 +208,13 @@ fn stage_select(
         }
         Some(stage) => info!("stage {} is locked", stage.id),
         None => {}
+    }
+}
+
+/// Puts the cursor on the first stage of `page`.
+fn turn_page(cursor: &mut ResMut<StageCursor>, page: usize, sfx: &mut MessageWriter<Sfx>) {
+    if cursor.set_if_neq(StageCursor(page * STAGES_PER_PAGE)) {
+        sfx.write(Sfx(Cue::MenuMove));
     }
 }
 

@@ -139,9 +139,10 @@ fn quit_to_title_from_the_pause_menu() {
 #[test]
 fn jump_can_be_remapped_and_the_change_is_saved() {
     let mut app = title_app();
-    // Title: Play, Stages, Settings.
-    tap(&mut app, KeyCode::ArrowDown);
-    tap(&mut app, KeyCode::ArrowDown);
+    // Title: Play, Stages, Daily quests, Settings.
+    for _ in 0..3 {
+        tap(&mut app, KeyCode::ArrowDown);
+    }
     tap(&mut app, KeyCode::Enter);
     assert_eq!(overlay(&app), Overlay::Settings);
 
@@ -185,8 +186,9 @@ fn jump_can_be_remapped_and_the_change_is_saved() {
 #[test]
 fn volume_music_and_shake_change_from_the_settings_screen() {
     let mut app = title_app();
-    tap(&mut app, KeyCode::ArrowDown);
-    tap(&mut app, KeyCode::ArrowDown);
+    for _ in 0..3 {
+        tap(&mut app, KeyCode::ArrowDown);
+    }
     tap(&mut app, KeyCode::Enter);
     let before = app.world().resource::<Settings>().clone();
     tap(&mut app, KeyCode::ArrowLeft);
@@ -213,4 +215,18 @@ fn a_jump_makes_a_sound() {
     tap(&mut app, KeyCode::Space);
     tick(&mut app, 3);
     assert!(heard(&app, Cue::Jump));
+}
+
+#[test]
+fn daily_quests_open_from_the_title_and_close_with_escape() {
+    let mut app = title_app();
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::ArrowDown);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(overlay(&app), Overlay::Quests);
+    let book = app.world().resource::<lynxwolf::quests::QuestBook>();
+    assert_eq!(book.quests.len(), 3, "today's quests are rolled at once");
+    tap(&mut app, KeyCode::Escape);
+    assert_eq!(overlay(&app), Overlay::None);
+    assert_eq!(state(&app), GameState::Title);
 }

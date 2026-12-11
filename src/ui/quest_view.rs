@@ -1,0 +1,223 @@
+//! The daily quests screen (M13, logic in `crate::flow::quests` and `crate::quests`) and the
+//! "QUEST DONE" toast shown in play when a quest finishes.
+
+use bevy::prelude::*;
+use bevy::sprite::Anchor;
+
+use super::menu::text;
+use super::screens::{SETTINGS_Z, backdrop, hint, new_root};
+use crate::camera::MainCamera;
+use crate::config::{VIEW_HEIGHT, palette};
+use crate::flow::Overlay;
+use crate::quests::{Quest, QuestBook, QuestDone, Today};
+use crate::ui::text::PixelText;
+
+/// Space between two quest rows.
+const ROW_STEP: f32 = 26.0;
+/// How long the toast stays up.
+const TOAST_S: f32 = 3.0;
+/// Under the hint line (`hint_view`), over the stage.
+const TOAST_Y: f32 = VIEW_HEIGHT / 2.0 - 48.0;
+
+#[derive(Component, Debug)]
+struct QuestRoot;
+
+/// The toast on screen, removed when its timer ends.
+#[derive(Component, Debug)]
+struct QuestToast(Timer);
+
+pub(super) fn plugin(app: &mut App) {
+    app.add_message::<QuestDone>()
+        .add_systems(Update, draw_quests.run_if(in_state(Overlay::Quests)))
+        .add_systems(OnExit(Overlay::Quests), clear_root)
+        .add_systems(Update, (fade_toast, show_toast).chain());
+}
+
+fn clear_root(mut commands: Commands, roots: Query<Entity, With<QuestRoot>>) {
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
+}
+
+/// `[X]` or `[ ]` and the progress, as one short line.
+pub fn progress_line(quest: &Quest) -> String {
+    let goal = quest.kind.goal();
+    if quest.done() {
+        "DONE!".to_owned()
+    } else if goal > 1 {
+        format!("{}/{goal}", quest.progress)
+    } else {
+        "TO DO".to_owned()
+    }
+}
+
+/// The streak line, with a word that fits its length.
+pub fn streak_line(streak: u32) -> String {
+    match streak {
+        0 => "NO STREAK YET. FINISH A QUEST TODAY!".to_owned(),
+        1 => "STREAK: 1 DAY. COME BACK TOMORROW!".to_owned(),
+        n => format!("STREAK: {n} DAYS IN A ROW!"),
+    }
+}
+
+fn draw_quests(
+    mut commands: Commands,
+    book: Res<QuestBook>,
+    today: Res<Today>,
+    cameras: Query<Entity, With<MainCamera>>,
+    roots: Query<Entity, With<QuestRoot>>,
+) {
+    if !book.is_changed() && !today.is_changed() && !roots.is_empty() {
+        return;
+    }
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    let root = new_root(
+        &mut commands,
+        camera,
+        &roots,
+        (Name::new("Quests"), QuestRoot),
+        SETTINGS_Z,
+    );
+    let streak = book.streak_on(today.day);
+    commands.entity(root).with_children(|root| {
+        root.spawn(backdrop(1.0));
+        root.spawn(text(
+            "DAILY QUESTS",
+            2,
+            palette::SHEEP_WHITE,
+            Anchor::TOP_CENTER,
+            Vec2::new(0.0, 118.0),
+        ));
+        root.spawn(text(
+            "NEW ONES EVERY DAY AT MIDNIGHT",
+            1,
+            palette::WOLF_GREY,
+            Anchor::TOP_CENTER,
+            Vec2::new(0.0, 96.0),
+        ));
+        for (i, quest) in book.quests.iter().enumerate() {
+            let y = 62.0 - i as f32 * ROW_STEP;
+            let (color, mark) = if quest.done() {
+                (palette::AMBER, palette::AMBER)
+            } else {
+                (palette::SHEEP_WHITE, palette::WOLF_GREY)
+            };
+            root.spawn((
+                Sprite::from_color(palette::STONE.with_alpha(0.6), Vec2::new(360.0, 20.0)),
+                Transform::from_xyz(0.0, y, 0.2),
+            ));
+            root.spawn(text(
+                quest.kind.text(),
+                1,
+                color,
+                Anchor::CENTER_LEFT,
+                Vec2::new(-170.0, y),
+            ));
+            root.spawn(text(
+                progress_line(quest),
+                1,
+                mark,
+                Anchor::CENTER_RIGHT,
+                Vec2::new(170.0, y),
+            ));
+        }
+        if book.quests.is_empty() {
+            root.spawn(text(
+                "NO QUESTS YET. OPEN A STAGE FIRST.",
+                1,
+                palette::WOLF_GREY,
+                Anchor::CENTER,
+                Vec2::new(0.0, 36.0),
+            ));
+        }
+        root.spawn(text(
+            streak_line(streak),
+            1,
+            if streak > 0 {
+                palette::AMBER
+            } else {
+                palette::WOLF_GREY
+            },
+            Anchor::CENTER,
+            Vec2::new(0.0, -32.0),
+        ));
+        root.spawn(text(
+            format!(
+                "BEST STREAK {}   PERFECT DAYS {}   QUESTS DONE {}",
+                book.best_streak, book.perfect_days, book.done_total
+            ),
+            1,
+            palette::WOLF_GREY,
+            Anchor::CENTER,
+            Vec2::new(0.0, -50.0),
+        ));
+        hint(root, "ENTER OR ESC: BACK", "TAP TO GO BACK");
+    });
+}
+
+fn show_toast(
+    mut commands: Commands,
+    mut done: MessageReader<QuestDone>,
+    cameras: Query<Entity, With<MainCamera>>,
+    toasts: Query<Entity, With<QuestToast>>,
+) {
+    // Several at once (a clear can finish two): the last one shows, the rest still count.
+    let Some(last) = done.read().last() else {
+        return;
+    };
+    let Some(camera) = cameras.iter().next() else {
+        return;
+    };
+    for old in &toasts {
+        commands.entity(old).despawn();
+    }
+    let line = format!("QUEST DONE: {}", last.0.text());
+    let toast = commands
+        .spawn((
+            Name::new("Quest toast"),
+            QuestToast(Timer::from_seconds(TOAST_S, TimerMode::Once)),
+            PixelText::new(line, 1, palette::AMBER),
+            Anchor::CENTER,
+            Transform::from_xyz(0.0, TOAST_Y, 150.0),
+        ))
+        .id();
+    commands.entity(camera).add_child(toast);
+}
+
+fn fade_toast(
+    mut commands: Commands,
+    time: Res<Time<Real>>,
+    mut toasts: Query<(Entity, &mut QuestToast)>,
+) {
+    for (entity, mut toast) in &mut toasts {
+        if toast.0.tick(time.delta()).is_finished() {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::quests::QuestKind;
+
+    #[test]
+    fn lines_fit_the_font() {
+        let mut quest = Quest::new(QuestKind::Trolled { count: 10 });
+        quest.progress = 3;
+        for line in [
+            progress_line(&quest),
+            progress_line(&Quest::new(QuestKind::Secret)),
+            streak_line(0),
+            streak_line(1),
+            streak_line(12),
+        ] {
+            assert!(
+                line.chars().all(crate::ui::font::has_glyph),
+                "{line} has a letter the font lacks"
+            );
+        }
+    }
+}

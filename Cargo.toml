@@ -43,6 +43,8 @@ bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
 # Both are already in Bevy's dependency tree; listing them only makes them usable here.
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
+# `Date`, for the day the daily quests are rolled for (src/quests/clock.rs).
+js-sys = "0.3"
 # localStorage for the save file, WebAudio for sound effects, and fetch for the leaderboard.
 # Bevy already depends on web-sys; this only adds features.
 web-sys = { version = "0.3", features = [

@@ -12,6 +12,7 @@ use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::flow::hits::{Button, LIST_BAR, PAUSE_LIST_TOP, TITLE_LIST_TOP, list_row_y};
 use crate::flow::{GameState, MenuCursor, MenuItem, Overlay, PAUSE_ITEMS, PlayPhase, title_items};
 use crate::player::input::InputDevice;
+use crate::quests::{QuestBook, Today};
 use crate::ui::text::PixelText;
 use crate::ui::touch_view::{KeyboardOnly, TouchOnly};
 
@@ -166,11 +167,14 @@ fn draw_title(
     cursor: Res<MenuCursor>,
     device: Res<InputDevice>,
     art: Option<Res<Art>>,
+    (book, today): (Option<Res<QuestBook>>, Option<Res<Today>>),
     cameras: Query<Entity, With<MainCamera>>,
     roots: Query<Entity, With<TitleRoot>>,
 ) {
+    let quests_changed = book.as_ref().is_some_and(|b| b.is_changed())
+        || today.as_ref().is_some_and(|t| t.is_changed());
     // The list has one more line for touch players, so the device redraws it too.
-    if !cursor.is_changed() && !device.is_changed() && !roots.is_empty() {
+    if !cursor.is_changed() && !device.is_changed() && !quests_changed && !roots.is_empty() {
         return;
     }
     let Some(camera) = cameras.iter().next() else {
@@ -229,6 +233,21 @@ fn draw_title(
         ));
         spawn_list(root, art, title_items(*device), cursor.0, TITLE_LIST_TOP);
         hint(root, "ARROWS: MOVE   ENTER: PICK", "TAP TO PICK");
+        if let (Some(book), Some(today)) = (&book, &today) {
+            // The day's score in a corner, so a returning player sees the streak at once.
+            let done = book.quests.iter().filter(|q| q.done()).count();
+            root.spawn(text(
+                format!(
+                    "QUESTS {done}/{}  STREAK {}",
+                    book.quests.len(),
+                    book.streak_on(today.day)
+                ),
+                1,
+                palette::AMBER,
+                Anchor::BOTTOM_LEFT,
+                Vec2::new(-232.0, -VIEW_HEIGHT / 2.0 + 10.0),
+            ));
+        }
     });
 }
 

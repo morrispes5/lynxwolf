@@ -308,3 +308,34 @@ fn a_v7_save_starts_with_no_medals_and_medals_round_trip() {
     assert_eq!(back.catches.len(), 1);
     assert_eq!(back.catches[&2].len(), 2);
 }
+
+#[test]
+fn a_v8_save_gets_an_empty_quest_book() {
+    let data = decode(r#"{ "version": 8, "unlocked_stage": 4, "cleared": [1, 2, 3] }"#).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    assert_eq!(data.quests, crate::quests::QuestBook::default());
+    assert_eq!(data.unlocked_stage, 4);
+}
+
+#[test]
+fn quests_and_the_streak_survive_a_round_trip() {
+    use crate::quests::{Quest, QuestBook, QuestEvent, QuestKind};
+    let mut book = QuestBook::default();
+    book.start_day(
+        20_433,
+        vec![
+            Quest::new(QuestKind::Trolled { count: 10 }),
+            Quest::new(QuestKind::Catch {
+                method: CatchMethod::Caged,
+            }),
+        ],
+    );
+    book.apply(QuestEvent::Died, 20_433);
+    let data = SaveData {
+        quests: book.clone(),
+        ..SaveData::default()
+    };
+    let back = decode(&encode(&data).unwrap()).unwrap();
+    assert_eq!(back.quests, book);
+    assert_eq!(back.quests.quests[0].progress, 1);
+}
