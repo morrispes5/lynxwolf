@@ -1,0 +1,7 @@
+// Stage 20 secret (the Act II finale): the flock at sunrise.
+Scene(steps: [
+    Say(who: Flock, text: "NOT THE SUNRISE ROOM! IT IS OUR BEST ONE!", secs: 2.6),
+    Show(art: "scrapbook/page_20", secs: 2.6),
+    Say(who: Owl, text: "HOO. MORNING ALREADY. GOOD NIGHT, ALL.", secs: 2.8),
+    Say(who: Wolf, text: "SAME TIME TOMORROW NIGHT.", secs: 1.8),
+])

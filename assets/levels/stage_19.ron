@@ -1,0 +1,81 @@
+// Stage 19: Pendulum Pines (docs/LEVELS.md, Act II). A storm in the pines, and the flock
+// has turned the old trees into a clock: every log, jet and ghost keeps the same time.
+//
+// - A spike (Subtle, col 7). Then a jet (col 17) and a log (col 22) on one beat: go when
+//   the jet dies, and the log is already swinging away.
+// - A ghost bridge (cols 40-42) over a pit, with a log right above it.
+// - Three logs (cols 57, 62 and 67) in a row, a beat apart. The tailwind (cols 52-71)
+//   carries the wolf through faster than they swing back: wait for it and ride it.
+// - A fake flag (col 78). Up the step (cols 82-83) onto the plateau: a plush decoy (col 88) sits under a
+//   short log (col 91). Touch it and you are stunned under the log: jump it.
+// - A spike (col 102) after the plateau.
+// - Secret: drop off the plateau's far end and walk back into its foot (col 97).
+// - Alternate catch: the bell at col 106 lures the sheep back from the far wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 19,
+    name: "Pendulum Pines",
+    mood: Storm,
+    biome: Forest,
+    music: Ember,
+    tiles_ascii: r#"
+#......................................................................................................................#
+#......................................................................................................................#
+#......................................................................................................................#
+#......................................................................................................................#
+#......................................................................................................................#
+#.....................................................................................###########......................#
+#............#####################################...###################..............###########......................#
+#............#####################################...###################..............###########......................#
+#............#####################################...###################...............................................#
+#......................................................................................................................#
+#......................................................................................................................#
+#......................................................................................................................#
+#...................................................................................##############.....................#
+#...................................................................................##########...%.....................#
+#.W............................................C..........................C.......############...%.....................#
+######################################.......###########################################################################
+######################################.......###########################################################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (114, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "EVERYTHING HERE KEEPS TIME. EXCEPT YOU.",
+            "TICK, TOCK, WOLF. TICK, TOCK.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (7, 14), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8), at: (17, 14), telegraph: Subtle),
+        (kind: Pendulum(length: 5, offset_s: 0.9), at: (22, 9), telegraph: Subtle),
+        (kind: GhostBlocks(period_s: 2.6, solid_s: 1.4), at: (40, 15), width: 3, telegraph: Subtle),
+        (kind: Pendulum(length: 5, offset_s: 1.15), at: (41, 9), telegraph: Subtle),
+        (kind: WindGust(force: 60.0, period_s: 3.0, on_s: 1.4), at: (52, 14), width: 20, telegraph: Clear),
+        (kind: Pendulum(length: 5, period_s: 3.0, offset_s: 1.2), at: (57, 9), telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.0, offset_s: 0.6), at: (62, 9), telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.0), at: (67, 9), telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (78, 14), telegraph: Subtle),
+        (kind: DecoySheep(), at: (88, 11), telegraph: Subtle),
+        (kind: Pendulum(length: 3), at: (91, 8), telegraph: Subtle),
+        (kind: HiddenSpike(), at: (102, 14), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Birch, at: (4, 14)),
+        (kind: Fern, at: (11, 14)),
+        (kind: Stump, at: (30, 14)),
+        (kind: Rock, at: (35, 14)),
+        (kind: Thorns, at: (50, 14)),
+        (kind: Snag, at: (76, 14)),
+        (kind: Birch, at: (110, 14)),
+    ],
+    objects: [
+        (kind: Bell, at: (106, 14)),
+    ],
+    catches: [Lured],
+    // The nineteenth scrapbook page: the flock's clock of the pines.
+    secret: Some((at: (95, 14), scene: "stage_19")),
+)

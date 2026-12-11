@@ -132,10 +132,13 @@ pub enum Mood {
     Ashfall,
     /// The moon covered: a dim grey ring in a near-black sky, stars.
     Eclipse,
+    /// First light at the end of the second night: indigo above, a cold pale band low on
+    /// the horizon, the last stars and a thin moon going down.
+    Dawn,
 }
 
 impl Mood {
-    pub const ALL: [Mood; 16] = [
+    pub const ALL: [Mood; 17] = [
         Mood::Night,
         Mood::Dusk,
         Mood::Nightfall,
@@ -152,6 +155,7 @@ impl Mood {
         Mood::Deepwood,
         Mood::Ashfall,
         Mood::Eclipse,
+        Mood::Dawn,
     ];
 }
 

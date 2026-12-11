@@ -43,9 +43,12 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   as text for Lynxwolf (original, M10).
 - Stage select medals (flag, star, page, paw): `assets/art/medals.pix`, drawn as text for
   Lynxwolf (original, M10).
-- Scrapbook pages (ten 48x32 scenes shown in the secret cutscenes, plus the dinner picture
+- Scrapbook pages (twenty 48x32 scenes shown in the secret cutscenes, plus the dinner picture
   for the epilogue): `assets/art/scrapbook.pix`,
-  drawn for Lynxwolf (original, M11). Laid out by a small script once, then kept as data.
+  drawn for Lynxwolf (original: pages 1 to 10 in M11, 11 to 20 in M14). Laid out by small
+  scripts once, then kept as data.
+- The Act II sky moods (Storm, Aurora, Deepwood, Ashfall, Eclipse, Dawn): colour values in
+  `src/art/mood.rs`, chosen for Lynxwolf (original).
 - `favicon.svg`: generated from `assets/art/logo.pix` (original).
 - Sound effects: generated at startup by the synth in `src/audio/synth.rs` from numbers
   written for Lynxwolf (original).

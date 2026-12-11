@@ -3,6 +3,8 @@
 //! hard, so this is the proof that they are fair: every jump is within reach and every
 //! timed trap leaves a window. Second routes and secrets are checked from a nearby spot.
 
+#[path = "../common/clocks.rs"]
+mod clocks;
 #[path = "../common/mod.rs"]
 mod common;
 #[path = "../common/keys.rs"]
@@ -15,9 +17,15 @@ mod stage_12;
 mod stage_13;
 mod stage_14;
 mod stage_15;
+mod stage_16;
+mod stage_17;
+mod stage_18;
+mod stage_19;
+mod stage_20;
 
 use bevy::prelude::*;
 
+use clocks::*;
 use common::{app_with, standing_in, teleport_wolf, tick};
 use lynxwolf::flow::PlayPhase;
 use lynxwolf::sheep::{CatchMethod, StageCleared};

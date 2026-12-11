@@ -1,0 +1,7 @@
+// Stage 19 secret (Act II): the flock's clock of the pines.
+Scene(steps: [
+    Say(who: Flock, text: "THAT IS THE CLOCK ROOM. NO WOLVES.", secs: 2.5),
+    Show(art: "scrapbook/page_19", secs: 2.5),
+    Say(who: Owl, text: "HOO. EVERY TRAP ON ONE BEAT. CLEVER.", secs: 2.6),
+    Say(who: Wolf, text: "THEN I KNOW THE BEAT TOO.", secs: 1.7),
+])

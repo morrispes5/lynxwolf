@@ -2,7 +2,7 @@
 
 # 🐺 Lynxwolf
 
-**An original 2D troll platformer about a hungry grey wolf, ten trap-filled stages, and a trickster sheep.**
+**An original 2D troll platformer about a hungry grey wolf, twenty trap-filled stages, and a trickster sheep.**
 
 Written in Rust with [Bevy](https://bevyengine.org), compiled to WebAssembly, and played in the browser.
 
@@ -97,7 +97,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M11 | The ten stages reworked: second routes, one secret and scene per stage, the dinner epilogue | Done in the headless tests; a full browser run of every route is open |
 | M12 | "Add a stage" guide, README media, size check; human playtests (laptop and phone) and tuning | Guide, media and size check done; the playtests need people |
 | M13 | Daily quests (three a day) and a streak, kept in the save on your device | Built |
-| M14 | Act II: stages 11 to 20, harder (Subtle telegraphs, combined traps, short timing windows) | Stages 11 to 15 built and cleared in the headless tests; 16 to 20 planned |
+| M14 | Act II: stages 11 to 20, harder (Subtle telegraphs, combined traps, short timing windows) | All ten built and cleared in the headless tests; human playtests open |
 | M15 | More art and variety: new props and moods, new trap kinds, a third theme | Done: 4 props, 5 moods, 2 trap kinds (`Pendulum`, `MudTide`), the `Ember` theme, quest toast lines |
 | M16 | Accounts and cloud save | Deferred: only with the owner's approval |
 
@@ -107,7 +107,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 
 ## How to play
 
-**Goal:** reach the sheep at the far end of the stage and catch it. Fifteen stages in two acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen).
+**Goal:** reach the sheep at the far end of the stage and catch it. Twenty stages in two acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen).
 
 ### Controls
 
@@ -164,7 +164,12 @@ The arrow keys always work. Left, right and jump each have **one extra key you c
 | 12 | Aurora Steps | Up a lift that turns around, then back down | Troll lift, fog, bounce bale, ceiling fangs | Wolf in sheep's clothing |
 | 13 | Deepwood Hollow | A locked door and a lever up on a ledge | Bounce bale, fog, fake ground, troll log, gate | Runner |
 | 14 | Cinder Run | Wait for the beat: a jet wave and a corridor with no room to jump | Flame jets, ghost blocks, wolf in a sheepskin, decoy | Runner |
-| 15 | Eclipse | The Act II finale, with Subtle telegraphs | Headwind and tailwind, ghost stairs, fog, decoy, fangs | Wolf in sheep's clothing |
+| 15 | Eclipse | Everything from the second night so far, Subtle | Headwind and tailwind, ghost stairs, fog, decoy, fangs | Wolf in sheep's clothing |
+| 16 | Rising Mire | The floor is a bog that breathes: wait for it to sink | Rising bogs, ghost plank, spike, soft turf | Runner |
+| 17 | Swing Hall | Logs swing from the roof: walk right behind them | Swinging logs, gate, fake flag, wolf in a sheepskin | Wolf in sheep's clothing |
+| 18 | Sunken Belfry | Two clocks at once: a bog under a log | Bogs, logs, stepping stones, headwind | Runner |
+| 19 | Pendulum Pines | Everything keeps one beat | Jet and log, ghost bridge, logs in a tailwind, decoy under a log | Runner |
+| 20 | First Light | The Act II finale at dawn, all Subtle | Every Act II combination, fangs, sheepskin | Wolf in sheep's clothing |
 
 The full design (the "troll moment" of each stage, sketches and tuning notes) lives in [`docs/LEVELS.md`](docs/LEVELS.md).
 

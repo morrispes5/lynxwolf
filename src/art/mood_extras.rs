@@ -42,6 +42,7 @@ pub fn extras(mood: Mood) -> Extras {
         Mood::Deepwood => [220, 240, 224],
         Mood::Ashfall => [236, 232, 240],
         Mood::Eclipse => [214, 218, 236],
+        Mood::Dawn => [230, 234, 250],
     };
     Extras {
         tint,
@@ -50,9 +51,12 @@ pub fn extras(mood: Mood) -> Extras {
     }
 }
 
-/// Moods with a clear sky: the ridge, and Act II's aurora and eclipse.
+/// Moods with a clear sky: the ridge, and Act II's aurora, eclipse and dawn.
 pub fn has_stars(mood: Mood) -> bool {
-    matches!(mood, Mood::Ridge | Mood::Aurora | Mood::Eclipse)
+    matches!(
+        mood,
+        Mood::Ridge | Mood::Aurora | Mood::Eclipse | Mood::Dawn
+    )
 }
 
 /// The tint of `mood` as a sprite color, times `shade` (fake ground's telegraph shading).

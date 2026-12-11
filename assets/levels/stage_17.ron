@@ -1,0 +1,81 @@
+// Stage 17: Swing Hall (docs/LEVELS.md, Act II). An old stone hall where the flock hung
+// logs from the roof. Only the log hurts; the rope is safe. Walk right behind a log as it
+// swings away, never toward it.
+//
+// - The first log (col 15, Clear) shows the beat. Then two logs (cols 24 and 30) a beat
+//   apart: follow the first and the second is already on its way out.
+// - A log hangs over the pit (cols 37-39): jump while it swings away.
+// - The low hall (cols 48-66): three short logs that swing fast, one after another.
+// - A gate (Subtle, col 70) and a fake flag (col 74).
+// - A log over the landing of the last pit (cols 81-83).
+// - Under the low ceiling: a wolf in a sheepskin (col 100), then the sheep, who is a wolf
+//   in disguise. Land on its head.
+// - Secret: at the very start, walk left into the wall behind the spawn (col 4).
+// - Alternate catch: bite the rope over the disguise and the crate lands on it.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 17,
+    name: "Swing Hall",
+    mood: Cavern,
+    biome: Rocky,
+    music: Ember,
+    tiles_ascii: r#"
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#..................................................................................................................#
+#.........#################################.....###################.................#########......................#
+#.........#################################.....###################.................#########......................#
+#.........#################################.....###################.................#########......................#
+#...............................................###################.............................#################..#
+#...............................................###################.............................#################..#
+#..................................................................................................................#
+#####..............................................................................................................#
+#...%..............................................................................................................#
+#...%.W.....................................C.................................C....................................#
+#####################################...#########################################...################################
+#####################################...#########################################...################################
+"#,
+    sheep: (
+        kind: WolfDisguise(),
+        at: (107, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "TICK. TOCK. BONK.",
+            "WE HUNG THOSE LOGS OURSELVES. WITH LOVE.",
+        ],
+    ),
+    traps: [
+        (kind: Pendulum(length: 5, period_s: 3.2), at: (15, 9), telegraph: Clear),
+        (kind: Pendulum(length: 5, period_s: 3.0), at: (24, 9), telegraph: Subtle),
+        (kind: Pendulum(length: 5, period_s: 3.0, offset_s: 1.9), at: (30, 9), telegraph: Subtle),
+        (kind: Pendulum(length: 5, offset_s: 1.3), at: (38, 9), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6), at: (52, 11), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6, offset_s: 1.7), at: (57, 11), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6, offset_s: 0.8), at: (62, 11), telegraph: Subtle),
+        (kind: IronGate(), at: (70, 14), telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (74, 14), telegraph: Subtle),
+        (kind: Pendulum(length: 5, offset_s: 1.3), at: (88, 9), telegraph: Subtle),
+        (kind: WolfInSheepSkin(), at: (100, 14), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Crystals, at: (9, 14)),
+        (kind: Bones, at: (19, 14)),
+        (kind: Pillar, at: (34, 14)),
+        (kind: Rock, at: (46, 14)),
+        (kind: Cobweb, at: (54, 11)),
+        (kind: Monolith, at: (67, 14)),
+        (kind: Crystals, at: (93, 14)),
+        (kind: Cobweb, at: (110, 11)),
+    ],
+    objects: [
+        (kind: Rope(length: 1), at: (107, 11)),
+    ],
+    catches: [Crushed],
+    // The seventeenth scrapbook page: how to hang a log.
+    secret: Some((at: (2, 14), scene: "stage_17")),
+)

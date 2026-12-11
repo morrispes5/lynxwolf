@@ -1,0 +1,7 @@
+// Stage 16 secret (Act II): the flock's tide table for the bog.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. A DRY ROOM IN A WET WOOD.", secs: 2.5),
+    Show(art: "scrapbook/page_16", secs: 2.5),
+    Say(who: Flock, text: "IT IS A TIDE TABLE. FOR MUD.", secs: 2.5),
+    Say(who: Wolf, text: "WHO TIMES MUD?", secs: 1.5),
+])

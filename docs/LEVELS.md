@@ -36,7 +36,12 @@ Sketches are about 40 columns wide (tiles). Real stages can be wider. The camera
 | 12 | Aurora Steps | Northern lights | Go up, then down | `troll_platform` (vertical), `fog_inverter`, `bounce_bale`, `ceiling_fangs` | Wolf in sheep's clothing | The lift turns around the moment you land on it |
 | 13 | Deepwood Hollow | Deep wood | Unlock the way | `bounce_bale`, `fog_inverter`, `fake_ground`, `troll_platform`, door and lever | Runner | The door was locked "for your safety" |
 | 14 | Cinder Run | Ashfall | Wait for the beat | `flame_jet` (wave and corridor), `ghost_blocks` (three beats), `wolf_in_sheep_skin` | Runner (decoy first) | No room to jump in the corridor |
-| 15 | Eclipse | Eclipse (Act II finale) | Everything, Subtle | `wind_gust` (both ways), `ghost_blocks` (stairs), `fog_inverter`, `decoy_sheep`, `ceiling_fangs` | Wolf in sheep's clothing | The decoy waits where you land |
+| 15 | Eclipse | Eclipse | Everything, Subtle | `wind_gust` (both ways), `ghost_blocks` (stairs), `fog_inverter`, `decoy_sheep`, `ceiling_fangs` | Wolf in sheep's clothing | The decoy waits where you land |
+| 16 | Rising Mire | Bog | Wait for the mud | `mud_tide` (five bogs), `ghost_blocks`, `hidden_spike`, `fake_ground` | Runner | The floor is safe until it is not |
+| 17 | Swing Hall | Cavern | Walk behind the log | `pendulum` (seven logs, long and short), `iron_gate`, `fake_checkpoint`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The secret is behind you at the start |
+| 18 | Sunken Belfry | Hollow | Two clocks at once | `mud_tide` under `pendulum`, stepping stones, `wind_gust` (headwind) over a bog, `fake_ground` | Runner | The bog and the log never agree |
+| 19 | Pendulum Pines | Storm | Everything on one beat | `flame_jet` and `pendulum`, `ghost_blocks` under a log, three logs in a `wind_gust`, `decoy_sheep` under a log | Runner | The decoy stuns you under the log |
+| 20 | First Light | Dawn (Act II finale) | All the clocks, Subtle | Every Act II combo, then `ceiling_fangs`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The night ends on the hardest run |
 
 > Planned rework (M9 to M11, [ROADMAP.md](./ROADMAP.md) sections 5 to 7): stage 1 becomes the tutorial, and every stage gets a second route, an optional secret with a short cutscene, its own color mood, and an alternate way to catch the sheep where it fits. The stage sections below describe the stages as they are now; each M11 PR updates its own section.
 
@@ -297,7 +302,7 @@ Notes: this stage is the test. Keep the traps fair. Every trap should have been 
 
 ## Act II: the second night (M14)
 
-Stages 11 to 15 are built; 16 to 20 are planned (MILESTONES M14). The layouts are in the level files, each with a header comment that walks through the stage; the sections below give the intent. Jump limits for Act II design: a full running jump clears 4 tiles and rises 2.6; a spring or bale throws about 5.2 tiles up; a tailwind of 60 px/s stretches a jump to 5 tiles, and a headwind of 60 px/s over a pit stops one.
+Stages 11 to 20 are built (MILESTONES M14); 16 to 20 use the M15 traps, the swinging log (`pendulum`) and the rising bog (`mud_tide`). The layouts are in the level files, each with a header comment that walks through the stage; the sections below give the intent. Jump limits for Act II design: a full running jump clears 4 tiles and rises 2.6; a spring or bale throws about 5.2 tiles up; a tailwind of 60 px/s stretches a jump to 5 tiles, and a headwind of 60 px/s over a pit stops one.
 
 ### Stage 11: Storm Crossing
 
@@ -332,6 +337,43 @@ Stages 11 to 15 are built; 16 to 20 are planned (MILESTONES M14). The layouts ar
 - **Mood:** Eclipse. **Biome:** forest. **Sheep:** wolf in disguise. The Act II finale.
 - **Flow:** a spike and soft turf back to back, a headwind that holds the wolf back over a pit (wait for it to drop), ghost stairs that climb over a deep pit to the high tier, fog on the tier, a decoy right where a wolf walking off the tier lands (take a running jump), a gate and a fake flag, a tailwind over a five-tile pit, and under a low ceiling two fangs with a sheepskin wolf between them.
 - **Secret:** after the jump down, turn back and walk into the tier's foot.
+- **Alternate catch:** the rope over the disguise (Crushed).
+
+Stages 16 to 20 were tuned with small simulations of the log and bog clocks before the headless runs, so each timed section leaves a window of roughly half a second to a second at least twice per cycle. Where two clocks meet (a bog under a log, a headwind over a bog), the window comes back every few seconds rather than every beat.
+
+### Stage 16: Rising Mire
+
+- **Mood:** Bog. **Biome:** logs. **Sheep:** Runner. Teaches the rising bog.
+- **Flow:** a first bog with a Clear telegraph, a pit straight into a slower bog, a plank road over a long shallow bog with a ghost plank in the middle, two bogs that take turns around a dry stump, a spike and soft turf over the last pit, then a step and a mound.
+- **Secret:** drop off the mound's far side and walk back into its foot.
+- **Alternate catch:** the bell (Lured).
+
+### Stage 17: Swing Hall
+
+- **Mood:** Cavern. **Biome:** rocky. **Sheep:** wolf in disguise. Teaches the swinging log: go right behind it as it swings back toward you.
+- **Flow:** one slow log (Clear), a pair a beat apart, a log over a pit, a low hall of three short logs in a wave, a gate and a fake flag, a log over the landing of the last pit, then a sheepskin and the disguise under a low ceiling.
+- **Secret:** at the very start, walk left into the wall behind the spawn.
+- **Alternate catch:** the rope over the disguise (Crushed).
+
+### Stage 18: Sunken Belfry
+
+- **Mood:** Hollow. **Biome:** rocky. **Sheep:** Runner.
+- **Flow:** a bog under a log (two clocks: go as the bog sinks and the log swings back), stepping stones over a fast bog with a short log over the third stone, a headwind over a bog, soft turf over a pit and a spike, one last log before the lever.
+- **Secret:** the spring by the second flag throws the wolf onto a plank road; walk into the room at its end.
+- **Alternate catch:** the lever drops the cage over the far corner (Caged).
+
+### Stage 19: Pendulum Pines
+
+- **Mood:** Storm. **Biome:** forest. **Sheep:** Runner.
+- **Flow:** a spike, a jet and a log on one beat, a ghost bridge with a log right above it, three logs in a row that only the tailwind carries the wolf through in time, a fake flag, a step onto a plateau where a decoy waits under a short log (touch it and the stun holds you under the log), a spike.
+- **Secret:** drop off the plateau's far end and walk back into its foot.
+- **Alternate catch:** the bell (Lured).
+
+### Stage 20: First Light
+
+- **Mood:** Dawn (new for this stage). **Biome:** forest. **Sheep:** wolf in disguise. The Act II finale: every Act II combination in one run, all Subtle.
+- **Flow:** a spike, the bog under the log, the jet and the log, the stepping stones, three logs in the tailwind, the plateau with the decoy under a log, then the low ceiling with two fangs and a sheepskin before the disguise.
+- **Secret:** drop off the plateau's far end and walk back into its foot.
 - **Alternate catch:** the rope over the disguise (Crushed).
 
 ## Level file format (implemented in M2)
@@ -462,7 +504,7 @@ A new stage is data: one level file and one cutscene file. `build.rs` embeds eve
 - A secret off the main path, never behind an unseen trap. Checked: a `%` block touches solid ground and has a floor under every tile.
 - An alternate catch where it fits (bell, lever and cage, or rope and crate). Checked: each listed catch has its object.
 - Checked: at least five props, at most one owl, a column away from every trap; at least two sheep taunts.
-- Checked: `music: Ember` (stages 11 and later). Any `mood` (stages 1 to 10 are one night in order; later stages are free, and Act II uses Storm, Aurora, Deepwood, Ashfall and Eclipse).
+- Checked: `music: Ember` (stages 11 and later). Any `mood` (stages 1 to 10 are one night in order; later stages are free: Act II uses Storm, Aurora, Deepwood, Ashfall, Eclipse and Dawn, and reuses Bog, Cavern and Hollow).
 - Hints: a trap that kills three times shows its hint line (`src/traps/hints.rs`), so a new trap kind needs one.
 
 **What else follows on its own:** the stage unlocks after stage 10 and the win screen moves to after it. The epilogue then needs its page too, since it plays once every stage's page is found. The medals show its secret and its catches.

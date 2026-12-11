@@ -315,13 +315,14 @@ Tasks:
 - [x] Stage 15, Eclipse: the Act II finale (headwind, ghost stairs over a deep pit, decoy under the drop, tailwind, sheepskin, fangs, disguise); tier-foot secret; rope
 - [x] Scrapbook pages 11 to 15 and their scenes; the dinner epilogue now needs all fifteen
 - [x] Full-clear, secret and alternate-catch tests for each stage (`tests/act_two/`)
-- [ ] Stages 16 to 20 (one PR each), with new trap kinds from M15 where they fit
-- [ ] Human playtest of stages 11 to 15: a player who finished Act I clears each in under 10 minutes; tune from the notes
+- [x] Stages 16 to 20 with the M15 traps (built in one PR at the owner's request to work milestone by milestone): 16 Rising Mire (bogs; mound secret; bell), 17 Swing Hall (logs; secret behind the spawn; rope), 18 Sunken Belfry (bog under log, stones, headwind over a bog; spring secret; lever and cage), 19 Pendulum Pines (jet and log, ghost bridge under a log, logs in a tailwind, decoy under a log; plateau secret; bell), 20 First Light (every combination; new Dawn mood; plateau secret; rope)
+- [x] Scrapbook pages 16 to 20 and their scenes; the dinner epilogue now needs all twenty
+- [ ] Human playtest of stages 11 to 20: a player who finished Act I clears each in under 10 minutes; tune from the notes
 - [ ] Browser run of every Act II route
 
 **Done when:** a player who finished stages 1 to 10 clears stages 11 to 20 in a browser, and says Act II is harder but fair.
 
-**Estimate:** 3 to 5 weeks part-time (stages 11 to 15 built on 11 Dec 2026).
+**Estimate:** 3 to 5 weeks part-time (stages 11 to 20 built on 11 Dec 2026; the playtests are left).
 
 ---
 
