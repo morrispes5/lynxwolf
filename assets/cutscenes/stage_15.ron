@@ -1,0 +1,7 @@
+// Stage 15 secret (Act II finale): the eclipse over the whole flock.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. THE MOON IS GONE. THE FLOCK IS NOT.", secs: 2.8),
+    Show(art: "scrapbook/page_15", secs: 2.5),
+    Say(who: Flock, text: "WE PLANNED THE ECLIPSE. PROBABLY.", secs: 2.5),
+    Say(who: Wolf, text: "YOU DID NOT.", secs: 1.5),
+])

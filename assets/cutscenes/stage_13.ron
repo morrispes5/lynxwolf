@@ -1,0 +1,7 @@
+// Stage 13 secret (Act II): the flock's map of the deep wood.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. A MAP. THEY DREW THE WHOLE WOOD.", secs: 2.8),
+    Show(art: "scrapbook/page_13", secs: 2.5),
+    Say(who: Flock, text: "THE X IS WHERE WE KEEP THE SNACKS.", secs: 2.5),
+    Say(who: Wolf, text: "NOTED.", secs: 1.5),
+])

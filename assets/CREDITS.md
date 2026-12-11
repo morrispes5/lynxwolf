@@ -30,8 +30,9 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   out by small scripts once, then kept and edited as data.
 - Scenery props (grass, fern, rock, mushrooms, stump, owl, and in M8 lantern, signpost, vines,
   moss, tent, pillar, crystals, bones, lantern glow, and reeds, flowers, cairn, fence, snag,
-  snow drift and cobweb): `assets/art/decor.pix`, drawn as text for Lynxwolf
-  (original, PR #19, PR #31, PR #34 and PR #40).
+  snow drift and cobweb, and in M15 thorns, monolith, cinders and birch):
+  `assets/art/decor.pix`, drawn as text for Lynxwolf (original, PR #19, PR #31, PR #34,
+  PR #40 and M15).
 - Ambient life (firefly, leaves, mist, birds, snowflake, bat): `assets/art/ambient.pix`, drawn
   as text for Lynxwolf (original, M8; snow and bats in PR #40). The mist's dither was laid out by a small script once.
 - Ground tiles for the rocky and log biomes: `assets/art/rocky.pix` and `assets/art/logs.pix`,

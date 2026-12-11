@@ -1,0 +1,7 @@
+// Stage 12 secret (Act II): the flock's blueprints for the second night's traps.
+Scene(steps: [
+    Say(who: Flock, text: "DON'T LOOK! THOSE ARE THE PLANS!", secs: 2.5),
+    Show(art: "scrapbook/page_12", secs: 2.5),
+    Say(who: Owl, text: "HOO. EVERY TRAP, DRAWN TWICE AS MEAN.", secs: 2.8),
+    Say(who: Wolf, text: "YOU SPELLED SPIKE WRONG.", secs: 1.8),
+])

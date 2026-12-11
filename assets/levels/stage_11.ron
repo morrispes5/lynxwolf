@@ -1,0 +1,86 @@
+// Stage 11: Storm Crossing (docs/LEVELS.md, Act II). The second night starts in a storm,
+// and the flock rebuilt every trap meaner: Subtle telegraphs, longer gaps, fewer flags.
+//
+// - A spike right at the start (Subtle), then turf that gives way under a running wolf
+//   (cols 17-19): jump it.
+// - The five-tile pit (cols 23-27) is too wide for a plain jump. The gust over it blows
+//   right on a cycle: jump while it blows (the leaves show it coming).
+// - Two flame jets that take turns (cols 33 and 36), then the overconfident log over the
+//   wide pit (cols 40-50): it turns around when you land on it, so board it on its way
+//   back to you.
+// - Ghost blocks that are solid for 1.4 s of every 3 (cols 63-69), then a gate (Subtle)
+//   and a plush decoy before the real sheep.
+// - Second route: the spring at col 53 throws the wolf onto a plank road over the ghosts.
+// - Secret: the road ends under a rock in the sky. Hop up and walk into its left face.
+// - Alternate catch: the bell at col 98 lures the sheep back from the far wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 11,
+    name: "Storm Crossing",
+    mood: Storm,
+    biome: Logs,
+    music: Hollow,
+    tiles_ascii: r#"
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#........................................................................#######...............................#
+#........................................................................%.....#...............................#
+#........................................................................%.....#...............................#
+#.......................................................................=#######...............................#
+#......................................................=====..====..====.......................................#
+#..............................................................................................................#
+#..............................................................................................................#
+#.W...........................C.............................................C..................................#
+###########...###...###.....############...........############..........#######################################
+###########...###...###.....############...........############..........#######################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (106, 14),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "ROUND TWO. THE FLOCK WANTS A REMATCH.",
+            "THE WIND IS ON MY SIDE TONIGHT.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (6, 14), telegraph: Subtle),
+        (kind: FakeGround(hold_s: 0.25), at: (17, 15), width: 3, telegraph: Subtle),
+        (kind: WindGust(force: 60.0, period_s: 3.0, on_s: 1.4), at: (21, 14), width: 8, telegraph: Clear),
+        (kind: FlameJet(period_s: 2.0, on_s: 0.8), at: (33, 14), telegraph: Clear),
+        (kind: FlameJet(period_s: 2.0, on_s: 0.8, offset_s: 1.0), at: (36, 14), telegraph: Clear),
+        (kind: TrollPlatform(path_tiles: 7), at: (41, 15), width: 2, telegraph: Subtle),
+        (kind: GhostBlocks(solid_s: 1.4), at: (63, 15), width: 3, telegraph: Clear),
+        (kind: GhostBlocks(solid_s: 1.4, offset_s: 2.2), at: (67, 15), width: 3, telegraph: Clear),
+        (kind: IronGate(), at: (84, 14), telegraph: Subtle),
+        (kind: DecoySheep(), at: (92, 14), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps (docs/LEVELS.md).
+    decor: [
+        (kind: Grass, at: (3, 14)),
+        (kind: Reeds, at: (9, 14)),
+        (kind: Rock, at: (15, 14)),
+        (kind: Fern, at: (38, 14)),
+        (kind: Stump, at: (56, 14)),
+        (kind: Mushrooms, at: (60, 14)),
+        (kind: Snag, at: (74, 14)),
+        (kind: Grass, at: (80, 14)),
+        (kind: Fence, at: (88, 14)),
+        (kind: Owl, at: (95, 14)),
+        (kind: Flowers, at: (101, 14)),
+        (kind: Grass, at: (109, 14)),
+    ],
+    objects: [
+        (kind: Spring, at: (53, 14)),
+        (kind: Bell, at: (98, 14)),
+    ],
+    catches: [Lured],
+    // The eleventh scrapbook page: the rematch poster, nailed up in a rock in the sky.
+    secret: Some((at: (76, 9), scene: "stage_11")),
+)

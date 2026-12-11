@@ -47,10 +47,18 @@ pub enum DecorKind {
     Drift,
     /// A grey cobweb hanging from a ceiling.
     Cobweb,
+    /// A dark bramble with pale thorns: scenery, it does not hurt (traps do).
+    Thorns,
+    /// A tall standing stone with a worn violet carving.
+    Monolith,
+    /// A grey heap of cold ash, for the ashfall (grey, never ember red).
+    Cinders,
+    /// A pale birch, taller than a tile column.
+    Birch,
 }
 
 impl DecorKind {
-    pub const ALL: [DecorKind; 21] = [
+    pub const ALL: [DecorKind; 25] = [
         DecorKind::Grass,
         DecorKind::Fern,
         DecorKind::Rock,
@@ -72,6 +80,10 @@ impl DecorKind {
         DecorKind::Snag,
         DecorKind::Drift,
         DecorKind::Cobweb,
+        DecorKind::Thorns,
+        DecorKind::Monolith,
+        DecorKind::Cinders,
+        DecorKind::Birch,
     ];
 
     /// Whether it hangs from the tile above instead of standing on the tile below.
