@@ -12,7 +12,8 @@ use bevy::prelude::*;
 use keys::key;
 use lynxwolf::audio::{AudioPlugin, Cue, Sfx};
 use lynxwolf::flow::{
-    GameState, MenuCursor, Overlay, PlayPhase, SETTINGS_ROWS, SettingsMenu, SettingsRow,
+    GameState, MenuCursor, MenuItem, Overlay, PlayPhase, SETTINGS_ROWS, SettingsMenu, SettingsRow,
+    TITLE_ITEMS,
 };
 use lynxwolf::level::ActiveStage;
 use lynxwolf::save::{SaveStore, decode};
@@ -136,11 +137,19 @@ fn quit_to_title_from_the_pause_menu() {
     assert!(!app.world().resource::<Time<Virtual>>().is_paused());
 }
 
+/// The Settings line of the keyboard title list.
+fn settings_item() -> usize {
+    TITLE_ITEMS
+        .iter()
+        .position(|i| *i == MenuItem::Settings)
+        .expect("settings on the title")
+}
+
 #[test]
 fn jump_can_be_remapped_and_the_change_is_saved() {
     let mut app = title_app();
-    // Title: Play, Stages, Daily quests, Settings.
-    for _ in 0..3 {
+    // Down to Settings, wherever the title list puts it.
+    for _ in 0..settings_item() {
         tap(&mut app, KeyCode::ArrowDown);
     }
     tap(&mut app, KeyCode::Enter);
@@ -186,7 +195,7 @@ fn jump_can_be_remapped_and_the_change_is_saved() {
 #[test]
 fn volume_music_and_shake_change_from_the_settings_screen() {
     let mut app = title_app();
-    for _ in 0..3 {
+    for _ in 0..settings_item() {
         tap(&mut app, KeyCode::ArrowDown);
     }
     tap(&mut app, KeyCode::Enter);

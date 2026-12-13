@@ -29,6 +29,7 @@ use super::ascii::{self, AsciiLevel};
 use super::decor::DecorDef;
 use super::secret::SecretDef;
 use super::signs::SignDef;
+use super::totem::TotemDef;
 use crate::objects::ObjectDef;
 use crate::sheep::CatchMethod;
 use crate::sheep::ai::SheepKind;
@@ -72,6 +73,9 @@ pub struct LevelData {
     /// The stage's secret page and the scene it plays (`super::secret`).
     #[serde(default)]
     pub secret: Option<SecretDef>,
+    /// A coat's totem hidden in the stage (M17, `super::totem`).
+    #[serde(default)]
+    pub coat: Option<TotemDef>,
 }
 
 impl LevelData {

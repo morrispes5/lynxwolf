@@ -14,7 +14,7 @@ use crate::level::{ActiveStage, Ground, Plank, SecretWall};
 use crate::physics::{Position, Solid};
 use crate::traps::Trap;
 use crate::traps::behaviors::fake_ground_shade;
-use crate::traps::kinds::{TrapKind, effective_telegraph};
+use crate::traps::kinds::TrapKind;
 
 /// Every tile this module draws, for the startup check and the tests.
 pub const KEYS: [&str; 13] = [
@@ -94,7 +94,7 @@ fn is_fake_ground(trap: &Trap) -> bool {
 /// got from the trap plugin, so the telegraph reads the same with art and next to real
 /// ground in the same light.
 fn fake_tint(trap: &Trap, mood: Mood) -> Color {
-    let shade = fake_ground_shade(effective_telegraph(trap.telegraph, trap.deaths_caused));
+    let shade = fake_ground_shade(trap.shown_telegraph());
     tint_color(mood, shade)
 }
 

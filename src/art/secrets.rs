@@ -1,13 +1,15 @@
 //! Secrets (ROADMAP 6.4). Secret walls (`%`, `crate::level::SecretWall`) are ground tiles
 //! with a hairline crack on one of them, faded to half while the wolf is inside, so the
 //! player sees they found something; the tiles themselves come from `terrain`, like any
-//! ground run. The secret spot is a scrapbook page (`crate::cutscene::SecretSpot`).
+//! ground run. The secret spot is a scrapbook page (`crate::cutscene::SecretSpot`); a coat's
+//! totem (M17) is drawn here too.
 
 use bevy::prelude::*;
 
 use super::Art;
 use super::actors::dress;
 use super::terrain::TerrainTile;
+use crate::coats::totem::{CoatTotem, owned, totem_key};
 use crate::config::TILE_SIZE;
 use crate::cutscene::SecretSpot;
 use crate::cutscene::secret::already_found;
@@ -33,7 +35,7 @@ const FADE_PER_S: f32 = 4.0;
 struct Crack;
 
 pub(super) fn plugin(app: &mut App) {
-    app.add_systems(Update, (crack_walls, fade_walls, dress_pages));
+    app.add_systems(Update, (crack_walls, fade_walls, dress_pages, dress_totems));
 }
 
 /// A page found on an earlier visit is drawn this see-through.
@@ -51,6 +53,26 @@ fn dress_pages(
             dress(&mut sprite, image);
         }
         if found {
+            sprite.color.set_alpha(FOUND_ALPHA);
+        }
+    }
+}
+
+/// Coat totems (M17) wear their coat's art, faded like a found page once the coat is owned.
+fn dress_totems(
+    art: Res<Art>,
+    stage: Option<Res<ActiveStage>>,
+    progress: Option<Res<Progress>>,
+    mut totems: Query<(&CoatTotem, &mut Sprite), Added<CoatTotem>>,
+) {
+    for (totem, mut sprite) in &mut totems {
+        if let Some(image) = art.get(&totem_key(totem.coat)) {
+            dress(&mut sprite, image);
+        }
+        if stage
+            .as_deref()
+            .is_some_and(|s| owned(totem.coat, s, progress.as_deref()))
+        {
             sprite.color.set_alpha(FOUND_ALPHA);
         }
     }

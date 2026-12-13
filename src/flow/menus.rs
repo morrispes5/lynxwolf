@@ -25,6 +25,8 @@ pub enum MenuItem {
     Fullscreen,
     /// Today's quests and the streak (M13).
     Quests,
+    /// Every coat, its skill and where to find it (M17).
+    Coats,
 }
 
 impl MenuItem {
@@ -39,23 +41,27 @@ impl MenuItem {
             MenuItem::QuitToTitle => "QUIT TO TITLE",
             MenuItem::Fullscreen => "FULLSCREEN",
             MenuItem::Quests => "DAILY QUESTS",
+            MenuItem::Coats => "COATS",
         }
     }
 }
 
-/// `docs/GAME_DESIGN.md` 11: Title (Play, Stages, Settings), plus the daily quests (M13).
-pub const TITLE_ITEMS: [MenuItem; 4] = [
+/// `docs/GAME_DESIGN.md` 11: Title (Play, Stages, Settings), plus the daily quests (M13)
+/// and the coats (M17).
+pub const TITLE_ITEMS: [MenuItem; 5] = [
     MenuItem::Play,
     MenuItem::Stages,
     MenuItem::Quests,
+    MenuItem::Coats,
     MenuItem::Settings,
 ];
 /// The title for touch players adds FULLSCREEN (ROADMAP 3.4): a phone browser only goes
 /// fullscreen from a tap.
-const TITLE_ITEMS_TOUCH: [MenuItem; 5] = [
+const TITLE_ITEMS_TOUCH: [MenuItem; 6] = [
     MenuItem::Play,
     MenuItem::Stages,
     MenuItem::Quests,
+    MenuItem::Coats,
     MenuItem::Settings,
     MenuItem::Fullscreen,
 ];
@@ -210,6 +216,7 @@ fn title_menu(
         Some(MenuItem::Stages) => exits.next.set(GameState::StageSelect),
         Some(MenuItem::Settings) => exits.overlay.set(Overlay::Settings),
         Some(MenuItem::Quests) => exits.overlay.set(Overlay::Quests),
+        Some(MenuItem::Coats) => exits.overlay.set(Overlay::Coats),
         Some(MenuItem::Fullscreen) => {
             exits.fullscreen.write(FullscreenRequest);
         }

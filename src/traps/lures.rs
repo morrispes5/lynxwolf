@@ -5,7 +5,7 @@ use bevy::prelude::*;
 
 use super::Trap;
 use super::behaviors::TelegraphMark;
-use super::kinds::{Telegraph, TrapKind, effective_telegraph};
+use super::kinds::{Telegraph, TrapKind};
 use super::mech::{MarkOnly, Mech};
 use super::timeline::Phase;
 use crate::config::palette;
@@ -43,7 +43,7 @@ pub fn show_flag_notch(
     mut notches: Query<&mut Visibility, With<FlagNotch>>,
 ) {
     for (trap, mech, children) in &traps {
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
         let shown = level == Telegraph::Clear && mech.drop.phase != Phase::Active;
         let wanted = if shown {
             Visibility::Inherited
@@ -67,7 +67,7 @@ pub fn update_lures(
     mut deaths: MessageWriter<PlayerDied>,
 ) {
     for (entity, trap, mut mech, mut sprite, mut vis, kids) in &mut traps {
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
         let area = Aabb::new(trap.home, trap.size / 2.0);
         for (pos, prev, body, mut vel, mut effects) in &mut wolves {
             let wolf = Aabb::new(pos.0, body.half);

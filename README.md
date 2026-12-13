@@ -100,6 +100,8 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M14 | Act II: stages 11 to 20, harder (Subtle telegraphs, combined traps, short timing windows) | All ten built and cleared in the headless tests; human playtests open |
 | M15 | More art and variety: new props and moods, new trap kinds, a third theme | Done: 4 props, 5 moods, 2 trap kinds (`Pendulum`, `MudTide`), the `Ember` theme, quest toast lines |
 | M16 | Accounts and cloud save | Deferred: only with the owner's approval |
+| M17 | Coats with skills: start as the grey wolf, find each coat's totem in a stage, some only with another coat's skill | In progress |
+| M18 | Shop | Deferred: everything stays free until the owner decides |
 
 *Status as of 11 December 2026 (M13 to M15).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
@@ -801,6 +803,8 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M14 Act II | Stages 11 to 20, the second night, clearly harder but still fair |
 | M15 More variety | New props, moods, trap kinds and a theme for Act II |
 | M16 Accounts (deferred) | Optional login and cloud save, only once the owner approves |
+| M17 Coats with skills | Start as the grey wolf; win six more coats, each with a skill, from totems hidden in the stages |
+| M18 Shop (deferred) | Nothing is sold until the owner decides; coats won by play stay free |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

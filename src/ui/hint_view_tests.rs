@@ -25,6 +25,7 @@ fn gate(deaths: u32) -> Trap {
         deaths_caused: deaths,
         home: Vec2::ZERO,
         size: Vec2::splat(16.0),
+        clear_sight: false,
     }
 }
 

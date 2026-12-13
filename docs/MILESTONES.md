@@ -352,6 +352,31 @@ Planned scope, for when it is approved: an optional account that keeps the save 
 
 ---
 
+## M17: Coats with skills, found in the stages
+
+**Goal:** a new player starts with the grey wolf only. Each other coat has one skill and is won by finding its totem hidden in a stage; some totems need a skill from a later stage, so the player comes back to earlier stages. Asked for by the owner on 13 Dec 2026. Design: [ROADMAP](./ROADMAP.md) section 12.
+
+Tasks:
+- [x] `src/coats/`: one skill per coat (`Skill`), the skill of the coat worn (`ActiveSkill`), and the owned coats in the save (save v10). The v9 to v10 step puts every player back in the grey wolf; all other coats start locked (owner's choice, 13 Dec 2026)
+- [x] Skills in the game: High Jump (Glacier), Double Jump (Tempest), Fire Hide (Cinder: flame jets do not burn), Clear Sight (Orchid: every warning shows as Clear), Light Step (Bracken: dark turf does not crumble), Steady (Dune: wind does not push)
+- [x] A coat totem in a level file (`coat: Some(CoatTotem(at, coat))`), its art, the pickup, a toast that names the coat and its skill
+- [x] Settings steps only through owned coats; a COATS screen on the title lists all seven with their skill, and for a locked one, the stage of its totem and the skill it needs
+- [x] Leaderboard stays fair: only runs in the grey wolf become a best run and can be posted (owner's choice, 13 Dec 2026). A coat run still counts for clears, quests, medals and pages
+- [ ] Six totems: Glacier on stage 4, Bracken on stage 8, Orchid on stage 10 (no skill needed), Tempest on stage 12 (needs High Jump), Cinder on stage 6 (needs Double Jump), Dune on stage 14 (needs Fire Hide). Each with a headless route test, and a test that the totem is out of reach without its skill
+- [x] A dev level `coat_lab.ron` with every skill to try; `tests/coats.rs` shows each skill does its part and the grey wolf cannot
+
+**Done when:** a fresh save has only the grey wolf; playing finds Glacier on stage 4; the COATS screen says where the others are; and Cinder can only be had by going back to stage 6 with Tempest.
+
+**Estimate:** 2 weeks part-time.
+
+---
+
+## M18 (deferred): Shop
+
+**Not started, and not to be started without the owner's approval.** The owner said on 13 Dec 2026 that buying coats or other things may come later, once the game is serious, and that everything stays free with no payment until then. A shop needs a payment service and very likely accounts (M16), and the budget rule in `CLAUDE.md` (no paid services, nothing that needs a credit card) has to be revisited with the owner first. Coats won by play stay free whatever happens.
+
+---
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)

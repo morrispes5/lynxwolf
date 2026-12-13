@@ -341,3 +341,31 @@ Asked for by the owner on 11 Dec 2026: the ten stages were too easy, and the gam
 ### 11.4 Accounts (M16, deferred)
 
 - Only with the owner's approval, and within the budget rule. An optional account would carry the save across devices; the game stays fully playable without one.
+
+## 12. Coats with skills (M17)
+
+Asked for by the owner on 13 Dec 2026: at the start a player has one coat, the grey wolf. Every other coat has a skill and is unlocked by finding it in the game, so missing one means playing a stage again. Nothing is bought; a shop is M18 and deferred.
+
+### 12.1 The coats and their skills
+
+| Coat | Skill | What it does | Totem | Needs |
+|---|---|---|---|---|
+| Grey | none | The default; the only coat on the leaderboard | owned from the start | |
+| Glacier (blue) | High Jump | Jumps about 3.4 tiles high instead of 2.7: a 3-tile ledge is in reach | stage 4 | |
+| Bracken | Light Step | Dark turf (`fake_ground`) does not crumble under the wolf | stage 8 | |
+| Orchid | Clear Sight | Every trap warns as if it were Clear | stage 10 | |
+| Tempest | Double Jump | One more jump in the air, a little weaker than the first | stage 12 | High Jump |
+| Cinder (fire) | Fire Hide | Flame jets do not burn the wolf | stage 6 | Double Jump |
+| Dune | Steady | Wind gusts do not push the wolf | stage 14 | Fire Hide |
+
+- Totems are a new pickup, apart from the scrapbook pages, so the pages and the epilogue stay as they are.
+- The first three need no skill; they are hidden like pages. The last three are visible but out of reach without the skill they need, which is the reason to come back: Cinder sits on stage 6, behind a ledge only Tempest's double jump reaches, so a player who finished the game still has a reason to replay Act I.
+- The COATS screen tells the player each coat's skill and, while it is locked, where its totem is and what it needs. Nothing is hidden from the player that the player needs to know.
+- A coat is worn from the settings screen and only an owned one can be picked. Changing coats is free.
+
+### 12.2 Fairness
+
+- Every stage stays clearable in the grey wolf. Skills make stages easier; they never become the only way through. The headless clears in `tests/` stay in the grey wolf.
+- Leaderboard: only a run played entirely in the grey wolf becomes a best run and can be posted. A coat worn at any moment of the run marks it. Clears, quests, medals and pages count in any coat. (Owner's choice, 13 Dec 2026, over a mixed board with a coat icon.)
+- Existing saves: the v10 step puts the player back in the grey wolf, and every other coat must be found (owner's choice, 13 Dec 2026).
+

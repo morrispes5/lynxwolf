@@ -63,5 +63,7 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   drawn for Lynxwolf by Codex on the `art/wild-trails-pack` branch (original; the coats are
   recoloured from the wolf's own poses). The coats' die frames were recoloured from
   `wolf.pix` when the pack was merged (PR #39).
+- Coat totems (M17): `assets/art/totems.pix`, a carved wolf post with a stone in each coat's
+  colour, drawn as text for Lynxwolf (original).
 - Night sky and pine forest backdrop: generated at startup from a fixed seed in
   `src/art/forest.rs` (original).

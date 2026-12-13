@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use super::Trap;
 use super::behaviors::TelegraphMark;
-use super::kinds::{Telegraph, TrapKind, effective_telegraph};
+use super::kinds::{Telegraph, TrapKind};
 use super::mech::{MarkOnly, Mech};
 use super::timeline::step_platform;
 use crate::audio::{Cue, Sfx};
@@ -68,7 +68,7 @@ pub fn update_platforms(
         pos.0 = next;
 
         // No hint at first (the only kind allowed that); a crack after it has killed.
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
         for child in kids.into_iter().flatten() {
             if let Ok((mut vis, mut crack)) = marks.get_mut(*child) {
                 crack.color = if level == Telegraph::Clear {
@@ -120,7 +120,7 @@ pub fn show_bale_springs(
         if !matches!(trap.kind, TrapKind::BounceBale { .. }) {
             continue;
         }
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
         for child in kids.iter() {
             if let Ok(mut vis) = marks.get_mut(child) {
                 vis.set_if_neq(if level == Telegraph::Clear {

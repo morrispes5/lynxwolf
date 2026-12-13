@@ -17,6 +17,7 @@ pub mod timeline;
 use bevy::prelude::*;
 
 use crate::audio::Sfx;
+use crate::coats::{ActiveSkill, Skill, SkillSet};
 use crate::physics::PhysicsSet;
 use behaviors::{
     kill_on_spikes, reset_traps_on_death, show_telegraphs, update_fake_ground, update_spikes,
@@ -38,6 +39,31 @@ pub struct Trap {
     pub home: Vec2,
     /// Size of the trap's area in world px.
     pub size: Vec2,
+    /// The worn coat's Clear Sight (M17): every warning shows as Clear. Copied from
+    /// [`crate::coats::ActiveSkill`] by [`share_clear_sight`].
+    pub clear_sight: bool,
+}
+
+impl Trap {
+    /// The telegraph to show now: the level file's, upgraded after deaths, or Clear with
+    /// Clear Sight.
+    pub fn shown_telegraph(&self) -> Telegraph {
+        if self.clear_sight {
+            Telegraph::Clear
+        } else {
+            kinds::effective_telegraph(self.telegraph, self.deaths_caused)
+        }
+    }
+}
+
+/// Copies Clear Sight onto every trap, touching only those that change.
+fn share_clear_sight(skill: Option<Res<ActiveSkill>>, mut traps: Query<&mut Trap>) {
+    let sight = skill.is_some_and(|s| s.0 == Some(Skill::ClearSight));
+    for mut trap in &mut traps {
+        if trap.clear_sight != sight {
+            trap.clear_sight = sight;
+        }
+    }
 }
 
 /// Where and how to place a trap, already converted to world space by the level loader.
@@ -61,6 +87,7 @@ pub struct TrapPlugin;
 impl Plugin for TrapPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<Sfx>()
+            .add_systems(PreUpdate, share_clear_sight.after(SkillSet))
             .add_systems(
                 FixedUpdate,
                 (

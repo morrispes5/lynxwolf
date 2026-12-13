@@ -8,6 +8,7 @@ pub mod app;
 pub mod art;
 pub mod audio;
 pub mod camera;
+pub mod coats;
 pub mod config;
 pub mod crash;
 pub mod cutscene;

@@ -6,6 +6,7 @@ use bevy::window::WindowResolution;
 use crate::art::ArtPlugin;
 use crate::audio::AudioPlugin;
 use crate::camera::CameraPlugin;
+use crate::coats::CoatsPlugin;
 use crate::config::{FIXED_HZ, VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::cutscene::CutscenePlugin;
 use crate::death::DeathPlugin;
@@ -57,7 +58,7 @@ impl Plugin for AppPlugin {
             (TrapPlugin, ObjectsPlugin, CutscenePlugin),
             SheepPlugin,
             LevelPlugin,
-            (RunPlugin, QuestPlugin),
+            (RunPlugin, QuestPlugin, CoatsPlugin),
             LeaderboardPlugin,
             CameraPlugin,
             SavePlugin::default(),

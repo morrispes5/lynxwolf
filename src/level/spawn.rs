@@ -8,6 +8,7 @@ use super::data::Level;
 use super::decor::{Decor, DecorKind};
 use super::signs::Sign;
 use super::{Ground, LevelBounds, Plank, SecretWall, Sky, StageEntity, ascii, tile_center};
+use crate::coats::spawn_totem;
 use crate::config::{TILE_SIZE, palette};
 use crate::cutscene::spawn_secret;
 use crate::objects::{BellLure, ObjectKind, ObjectPlacement, spawn_object};
@@ -144,6 +145,10 @@ pub(super) fn spawn_level(
     if let Some(secret) = &level.data.secret {
         let (col, row) = level.from_top(secret.at);
         spawn_secret(commands, tile_center(col, row), &secret.scene);
+    }
+    if let Some(totem) = &level.data.coat {
+        let (col, row) = level.from_top(totem.at);
+        spawn_totem(commands, tile_center(col, row), totem.coat);
     }
 
     for prop in &level.data.decor {

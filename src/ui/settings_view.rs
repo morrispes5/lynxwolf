@@ -11,7 +11,7 @@ use crate::camera::MainCamera;
 use crate::config::palette;
 use crate::flow::hits::{SETTINGS_PANEL_HALF as PANEL_HALF, settings_row_y};
 use crate::flow::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
-use crate::settings::{MAX_VOLUME, Settings, key_label};
+use crate::settings::{MAX_VOLUME, Settings, WolfSkin, key_label};
 
 /// The value column of a settings row.
 fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> String {
@@ -34,6 +34,14 @@ fn value_text(row: SettingsRow, settings: &Settings, menu: &SettingsMenu) -> Str
         SettingsRow::Vibrate if settings.touch.vibrate => "ON".into(),
         SettingsRow::Vibrate => "OFF".into(),
         SettingsRow::Back => String::new(),
+    }
+}
+
+/// What the coat row's hint says: the worn coat's skill, or where to find more.
+pub fn coat_hint(coat: WolfSkin) -> String {
+    match coat.skill() {
+        Some(skill) => format!("{}: {}", skill.name(), skill.effect()),
+        None => "NO SKILL. MORE COATS ARE HIDDEN IN THE STAGES: TITLE > COATS".to_owned(),
     }
 }
 
@@ -158,6 +166,12 @@ pub(super) fn draw_settings(
                 "TAP A ROW. LEFT HALF: LESS, RIGHT HALF: MORE.",
             )
         };
+        // On the coat row, the coat's skill (M17) instead of the keys.
+        if SETTINGS_ROWS.get(menu.cursor) == Some(&SettingsRow::Skin) && menu.waiting.is_none() {
+            let line = coat_hint(settings.skin);
+            hint(root, &line, &line);
+            return;
+        }
         hint(root, keys, touch);
     });
 }
@@ -176,5 +190,20 @@ fn spawn_volume_bar(root: &mut ChildSpawnerCommands, volume: u8, y: f32) {
             Sprite::from_color(color, Vec2::new(6.0, 8.0)),
             Transform::from_xyz(x, y, 1.0),
         ));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ui::font::has_glyph;
+
+    #[test]
+    fn every_coat_hint_fits_the_font_and_the_screen() {
+        for coat in WolfSkin::ALL {
+            let line = coat_hint(coat);
+            assert!(line.chars().all(has_glyph), "{line}");
+            assert!(line.len() * 6 <= 470, "{line}");
+        }
     }
 }
