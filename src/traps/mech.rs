@@ -10,6 +10,7 @@ use super::Trap;
 use super::behaviors::TelegraphMark;
 use super::kinds::{ResetRule, TrapKind};
 use super::timeline::Drop;
+use crate::coats::{ActiveSkill, Skill};
 use crate::death::{DeathCause, PlayerDied};
 use crate::physics::aabb::Aabb;
 use crate::physics::{Body, Position, Solid};
@@ -48,17 +49,23 @@ pub struct Hazard {
     pub on: bool,
 }
 
-/// Kills the wolf on any live hazard. One death per tick at most.
+/// Kills the wolf on any live hazard. One death per tick at most. Fire Hide (M17) walks
+/// through flame jets.
 pub fn kill_on_hazards(
     wolves: Query<(&Position, &Body), With<Player>>,
-    hazards: Query<(Entity, &Hazard, &Position)>,
+    hazards: Query<(Entity, &Hazard, &Position, Option<&Trap>)>,
+    skill: Option<Res<ActiveSkill>>,
     mut deaths: MessageWriter<PlayerDied>,
 ) {
+    let fireproof = skill.is_some_and(|s| s.0 == Some(Skill::FireHide));
+    let burns = |trap: Option<&Trap>| {
+        !(fireproof && trap.is_some_and(|t| matches!(t.kind, TrapKind::FlameJet { .. })))
+    };
     for (wolf_pos, wolf_body) in &wolves {
         let wolf = Aabb::new(wolf_pos.0, wolf_body.half);
-        let hit = hazards
-            .iter()
-            .find(|(_, h, pos)| h.on && wolf.overlaps(&Aabb::new(pos.0, h.half)));
+        let hit = hazards.iter().find(|(_, h, pos, trap)| {
+            h.on && burns(*trap) && wolf.overlaps(&Aabb::new(pos.0, h.half))
+        });
         if let Some((entity, ..)) = hit {
             deaths.write(PlayerDied {
                 cause: DeathCause::Trap(entity),

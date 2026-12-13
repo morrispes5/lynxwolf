@@ -60,6 +60,8 @@ pub enum Overlay {
     Board,
     /// Today's quests and the streak (M13), from the title.
     Quests,
+    /// Every coat and its skill (M17), from the title.
+    Coats,
 }
 
 /// Position of the stage select cursor in [`LevelLibrary::stages`].

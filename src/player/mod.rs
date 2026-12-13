@@ -7,6 +7,7 @@ pub mod tuning;
 use bevy::prelude::*;
 
 use crate::audio::{Cue, Sfx};
+use crate::coats::{ActiveSkill, tuned};
 use crate::config::palette;
 use crate::death::{DeathCause, PlayerDied};
 use crate::level::LevelBounds;
@@ -123,12 +124,14 @@ fn eye_offset(facing: Facing, tuning: &MovementTuning) -> Vec2 {
 fn control_player(
     time: Res<Time>,
     tuning: Res<MovementTuning>,
+    skill: Option<Res<ActiveSkill>>,
     mut input: ResMut<InputState>,
     mut players: Query<PlayerControl<'_>, With<Player>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
     let dt = time.delta_secs();
     let pressed = std::mem::take(&mut input.jump_pressed);
+    let tuning = tuned(skill.and_then(|s| s.0), *tuning);
 
     for (mut vel, mut jump_state, contacts, mut facing, mut effects) in &mut players {
         let grounded = contacts.floor;

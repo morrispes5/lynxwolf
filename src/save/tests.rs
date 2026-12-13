@@ -1,4 +1,5 @@
 use super::*;
+use crate::death::DeathCounter;
 use crate::run::{BestRun, Records};
 use crate::settings::{Settings, TouchSettings};
 

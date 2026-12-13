@@ -294,5 +294,6 @@ fn trap(placement: TrapPlacement, home: Vec2, size: Vec2) -> Trap {
         deaths_caused: 0,
         home,
         size,
+        clear_sight: false,
     }
 }

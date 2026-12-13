@@ -31,6 +31,7 @@ pub fn validate(level: &Level) -> Result<(), LevelError> {
     check_catches(level).map_err(LevelError::Invalid)?;
     super::secret::check_secret_walls(level).map_err(LevelError::Invalid)?;
     super::secret::check_secret(level).map_err(LevelError::Invalid)?;
+    super::totem::check_totem(level).map_err(LevelError::Invalid)?;
     Ok(())
 }
 

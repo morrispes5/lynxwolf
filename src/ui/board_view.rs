@@ -87,14 +87,15 @@ fn run_columns(deaths: u32, time_ms: u32) -> (String, String) {
     (format!("{SKULL} {deaths}"), format_time(time_ms))
 }
 
-/// The line under the board: the player's best, or why there is none.
+/// The line under the board: the player's best, or why there is none. Only runs in the grey
+/// wolf are best runs (M17), so it says so.
 fn best_line(best: Option<&BestRun>) -> String {
     match best {
         Some(run) => {
             let (deaths, time) = run_columns(run.deaths, run.time_ms);
-            format!("YOUR BEST: {deaths}  {time}")
+            format!("YOUR BEST IN GREY: {deaths}  {time}")
         }
-        None => "YOUR BEST: NO CLEAR YET".to_owned(),
+        None => "YOUR BEST IN GREY: NO CLEAR YET".to_owned(),
     }
 }
 
@@ -330,9 +331,9 @@ mod tests {
         };
         assert_eq!(
             best_line(Some(&run)),
-            format!("YOUR BEST: {SKULL} 3  0:35.20")
+            format!("YOUR BEST IN GREY: {SKULL} 3  0:35.20")
         );
-        assert_eq!(best_line(None), "YOUR BEST: NO CLEAR YET");
+        assert_eq!(best_line(None), "YOUR BEST IN GREY: NO CLEAR YET");
     }
 
     #[test]

@@ -10,6 +10,7 @@ pub mod markers;
 pub mod secret;
 pub mod signs;
 mod spawn;
+pub mod totem;
 mod validate;
 
 use bevy::ecs::system::SystemParam;

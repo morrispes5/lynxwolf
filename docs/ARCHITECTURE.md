@@ -48,6 +48,7 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | `SheepPlugin` | The trickster sheep AI: run, decoy, disguise |
 | `DeathPlugin` | Death counter per stage and total, death events |
 | `SavePlugin` | localStorage read/write for progress and deaths |
+| `CoatsPlugin` | Coats with skills (M17): owned coats, the worn coat's `ActiveSkill`, totems, keeping coat runs off the board |
 | `AudioPlugin` | Generated SFX and two looping themes (`music/`), all rendered at startup: hears game events, plays them through WebAudio |
 | `UiPlugin` | HUD (death counter, stage name) and drawing of every menu screen |
 | `ArtPlugin` | Pixel art over the placeholders, sprite animation, scenery props, sky and parallax forest (visual only, no gameplay) |
@@ -420,6 +421,14 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 - The overlay `Overlay::Quests` opens from DAILY QUESTS on the title menu; the title screen shows the day's count and the streak.
 
 **Save v9 (M13).** Adds `quests`, the `QuestBook`. A v8 save migrates with an empty book, and an empty book is left out of the JSON, so the game still writes nothing before the player does something. No account: the streak lives on the device (accounts are M16, deferred).
+
+**Coats with skills (M17, `src/coats/`).**
+- `WolfSkin::skill()` gives each coat but grey one `Skill`. `ActiveSkill` holds the worn coat's skill; it is set in `PreUpdate` (`SkillSet`), after `keep_owned_coat` puts a coat that is not owned back to grey.
+- The skill is read where it acts, each through the public `ActiveSkill` resource: the jump (`coats::tuned` gives `control_player` a `MovementTuning` with a higher `jump_velocity` or `air_jumps`), flame jets in `traps::mech::kill_on_hazards`, dark turf in `traps::behaviors::update_fake_ground`, wind in `traps::cycles`, and telegraphs through `Trap::shown_telegraph` (Clear Sight is copied onto each `Trap` after `SkillSet`).
+- A level's `coat` totem (`level::totem::TotemDef`) spawns a `CoatTotem`; touching it sends `CoatFound`, which adds the coat to `Progress::coats` on counted stages and shows the toast (`ui::coats_view`). The COATS screen (`Overlay::Coats`) reads the totems from the level files, so it always says the right stage.
+- `StageRun::coat_worn` is set by any tick in a coat with a skill; `run::finish_run` then keeps the run out of `Records`, so only grey runs can be posted.
+
+**Save v10 (M17).** Adds `coats`, the owned coats (grey is never listed). The v9 to v10 step sets the worn coat back to grey and owns no coat, because before v10 every coat was free.
 
 **Tests.**
 - Touch: headless tests inject `TouchInput` events.

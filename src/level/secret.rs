@@ -23,23 +23,29 @@ pub fn check_secret(level: &Level) -> Result<(), String> {
     let Some(secret) = &level.data.secret else {
         return Ok(());
     };
-    let at = secret.at;
-    let layout = &level.layout;
-    if at.0 >= layout.width || at.1 >= layout.height {
-        return Err(format!("secret at {at:?} is outside the grid"));
-    }
-    let tile = level.from_top(at);
-    if layout.is_floor(tile.0, tile.1) {
-        return Err(format!("secret at {at:?} is inside solid ground"));
-    }
-    if tile == layout.spawn || layout.checkpoints.contains(&tile) || at == level.data.sheep.at {
-        return Err(format!(
-            "secret at {at:?} is on the spawn, a checkpoint or the sheep"
-        ));
-    }
+    check_spot(level, secret.at, "secret")?;
     let name = &secret.scene;
     if name.is_empty() || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         return Err(format!("secret scene {name:?} is not a plain file name"));
+    }
+    Ok(())
+}
+
+/// A pickup (`what`) at `at` floats in open air inside the grid, off the spawn, the
+/// checkpoints and the sheep.
+pub(super) fn check_spot(level: &Level, at: Tile, what: &str) -> Result<(), String> {
+    let layout = &level.layout;
+    if at.0 >= layout.width || at.1 >= layout.height {
+        return Err(format!("{what} at {at:?} is outside the grid"));
+    }
+    let tile = level.from_top(at);
+    if layout.is_floor(tile.0, tile.1) {
+        return Err(format!("{what} at {at:?} is inside solid ground"));
+    }
+    if tile == layout.spawn || layout.checkpoints.contains(&tile) || at == level.data.sheep.at {
+        return Err(format!(
+            "{what} at {at:?} is on the spawn, a checkpoint or the sheep"
+        ));
     }
     Ok(())
 }

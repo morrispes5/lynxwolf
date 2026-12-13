@@ -1,11 +1,12 @@
 //! Which coat the wolf wears. The grey wolf is the default; the others come from the Wild
-//! Trails pack (`assets/art/wild_trails/`). Changing it only swaps the wolf's frames: the
-//! hitbox, the physics and the colour rule (red danger, amber help) stay the same.
+//! Trails pack (`assets/art/wild_trails/`). Since M17 each other coat has one skill and is
+//! owned only once its totem is found (`crate::coats`). The hitbox and the colour rule (red
+//! danger, amber help) stay the same in every coat.
 
 use serde::{Deserialize, Deserializer, Serialize};
 
 /// The wolf's coat. Stored by name in the save, added in save version 7.
-#[derive(Serialize, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Serialize, Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "lowercase")]
 pub enum WolfSkin {
     #[default]

@@ -22,6 +22,11 @@ pub struct MovementTuning {
     pub coyote_time: f32,
     /// Seconds before landing during which a jump press is remembered.
     pub jump_buffer: f32,
+    /// Jumps the wolf may make in the air before landing again. 0 for the grey wolf; the
+    /// Double Jump coat gives 1 (`crate::coats`).
+    pub air_jumps: u8,
+    /// Upward speed of a jump made in the air, in px/s.
+    pub air_jump_velocity: f32,
 }
 
 impl Default for MovementTuning {
@@ -36,6 +41,8 @@ impl Default for MovementTuning {
             jump_cut: 0.5,
             coyote_time: 0.10,
             jump_buffer: 0.12,
+            air_jumps: 0,
+            air_jump_velocity: 0.0,
         }
     }
 }
@@ -75,6 +82,8 @@ pub struct JumpState {
     pub rising_from_jump: bool,
     /// True only on the tick the wolf left the ground (for the jump sound).
     pub took_off: bool,
+    /// Air jumps left before the wolf lands (refilled on the ground).
+    pub air_jumps_left: u8,
 }
 
 /// Input for one fixed tick of [`step_jump`].
@@ -101,6 +110,7 @@ pub fn step_jump(
     if grounded {
         state.coyote_left = t.coyote_time;
         state.rising_from_jump = false;
+        state.air_jumps_left = t.air_jumps;
     } else {
         state.coyote_left = (state.coyote_left - dt).max(0.0);
     }
@@ -115,6 +125,13 @@ pub fn step_jump(
         vy = t.jump_velocity;
         state.buffer_left = 0.0;
         state.coyote_left = 0.0;
+        state.rising_from_jump = true;
+        state.took_off = true;
+    } else if input.pressed && !grounded && state.air_jumps_left > 0 {
+        // A fresh press in the air, past coyote time: the Double Jump coat jumps again.
+        vy = t.air_jump_velocity;
+        state.air_jumps_left -= 1;
+        state.buffer_left = 0.0;
         state.rising_from_jump = true;
         state.took_off = true;
     } else if state.rising_from_jump && !input.held && vy > 0.0 {
@@ -245,5 +262,36 @@ mod tests {
         let g = 620.0;
         let h = t.jump_velocity * t.jump_velocity / (2.0 * g);
         assert!((h / 16.0 - 2.66).abs() < 0.05, "height {h}");
+    }
+
+    #[test]
+    fn air_jumps_only_with_the_coat_and_refill_on_landing() {
+        let mut s = JumpState::default();
+        let grey = MovementTuning::default();
+        step_jump(&mut s, 0.0, true, press(), DT, &grey);
+        for _ in 0..10 {
+            step_jump(&mut s, 50.0, false, hold(), DT, &grey);
+        }
+        assert_eq!(step_jump(&mut s, 50.0, false, press(), DT, &grey), 50.0);
+
+        let two = MovementTuning {
+            air_jumps: 1,
+            air_jump_velocity: 200.0,
+            ..grey
+        };
+        let mut s = JumpState::default();
+        step_jump(&mut s, 0.0, true, press(), DT, &two);
+        for _ in 0..10 {
+            step_jump(&mut s, 50.0, false, hold(), DT, &two);
+        }
+        assert_eq!(step_jump(&mut s, 50.0, false, press(), DT, &two), 200.0);
+        assert!(s.took_off);
+        assert_eq!(
+            step_jump(&mut s, -20.0, false, press(), DT, &two),
+            -20.0,
+            "only one"
+        );
+        step_jump(&mut s, 0.0, true, JumpInput::default(), DT, &two);
+        assert_eq!(s.air_jumps_left, 1, "landing gives it back");
     }
 }

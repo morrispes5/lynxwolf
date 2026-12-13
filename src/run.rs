@@ -31,6 +31,9 @@ pub struct StageRun {
     pub ticks: u32,
     /// The sheep was caught: the clock and the death count stop.
     pub finished: bool,
+    /// A coat with a skill was worn at some point of the attempt (M17). Such a run is never
+    /// a best run, so the board only ranks the grey wolf.
+    pub coat_worn: bool,
 }
 
 impl StageRun {
@@ -159,7 +162,7 @@ fn finish_run(
             continue;
         }
         run.finished = true;
-        if clear.counted && run.counted {
+        if clear.counted && run.counted && !run.coat_worn {
             let best = BestRun {
                 deaths: run.deaths,
                 time_ms: run.time_ms(),

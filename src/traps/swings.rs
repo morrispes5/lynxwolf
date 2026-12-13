@@ -7,7 +7,7 @@ use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
-use super::kinds::{Telegraph, TrapKind, effective_telegraph};
+use super::kinds::{Telegraph, TrapKind};
 use super::mech::{Hazard, MarkOnly, MarkParts, Mech};
 use super::spawn::{base, mark};
 use super::{Trap, TrapPlacement};
@@ -152,7 +152,7 @@ pub fn update_swings(
 ) {
     let dt = time.delta_secs();
     for (trap, mut mech, mut pos, mut hazard, mut sprite, kids) in &mut traps {
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
         match trap.kind {
             TrapKind::Pendulum {
                 length,

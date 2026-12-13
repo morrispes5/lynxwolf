@@ -1,0 +1,133 @@
+// Coat totems (M17, ROADMAP 12): a carved wolf post with a stone in the coat's colour on
+// top and in its chest. Original pixel art for Lynxwolf. Wood like the objects (x, w, y);
+// the stone is the only colour, and no stone is danger red.
+k #1a1b20
+x #7d6143
+w #a07b52
+y #3e2e20
+b #4f8fe0
+c #a9d4ff
+d #4f8a3a
+e #a6d07a
+f #e07a1e
+g #ffc46a
+h #9a4fc8
+i #dcaaf2
+j #c99a4a
+l #f2dca0
+m #5f7290
+n #c3cfe6
+= glacier
+....kbbk....
+...kbccbk...
+....kbbk....
+...kxxxxk...
+..kxwwwwxk..
+..kxkwwkxk..
+..kxwwwwxk..
+..kxwkkwxk..
+...kxwwxk...
+..kxxxxxxk..
+..kxyyyyxk..
+..kxwbbwxk..
+..kxyyyyxk..
+..kxwwwwxk..
+..kxyyyyxk..
+.kkxxxxxxkk.
+kyyyyyyyyyyk
+kkkkkkkkkkkk
+= bracken
+....kddk....
+...kdeedk...
+....kddk....
+...kxxxxk...
+..kxwwwwxk..
+..kxkwwkxk..
+..kxwwwwxk..
+..kxwkkwxk..
+...kxwwxk...
+..kxxxxxxk..
+..kxyyyyxk..
+..kxwddwxk..
+..kxyyyyxk..
+..kxwwwwxk..
+..kxyyyyxk..
+.kkxxxxxxkk.
+kyyyyyyyyyyk
+kkkkkkkkkkkk
+= cinder
+....kffk....
+...kfggfk...
+....kffk....
+...kxxxxk...
+..kxwwwwxk..
+..kxkwwkxk..
+..kxwwwwxk..
+..kxwkkwxk..
+...kxwwxk...
+..kxxxxxxk..
+..kxyyyyxk..
+..kxwffwxk..
+..kxyyyyxk..
+..kxwwwwxk..
+..kxyyyyxk..
+.kkxxxxxxkk.
+kyyyyyyyyyyk
+kkkkkkkkkkkk
+= orchid
+....khhk....
+...khiihk...
+....khhk....
+...kxxxxk...
+..kxwwwwxk..
+..kxkwwkxk..
+..kxwwwwxk..
+..kxwkkwxk..
+...kxwwxk...
+..kxxxxxxk..
+..kxyyyyxk..
+..kxwhhwxk..
+..kxyyyyxk..
+..kxwwwwxk..
+..kxyyyyxk..
+.kkxxxxxxkk.
+kyyyyyyyyyyk
+kkkkkkkkkkkk
+= dune
+....kjjk....
+...kjlljk...
+....kjjk....
+...kxxxxk...
+..kxwwwwxk..
+..kxkwwkxk..
+..kxwwwwxk..
+..kxwkkwxk..
+...kxwwxk...
+..kxxxxxxk..
+..kxyyyyxk..
+..kxwjjwxk..
+..kxyyyyxk..
+..kxwwwwxk..
+..kxyyyyxk..
+.kkxxxxxxkk.
+kyyyyyyyyyyk
+kkkkkkkkkkkk
+= tempest
+....kmmk....
+...kmnnmk...
+....kmmk....
+...kxxxxk...
+..kxwwwwxk..
+..kxkwwkxk..
+..kxwwwwxk..
+..kxwkkwxk..
+...kxwwxk...
+..kxxxxxxk..
+..kxyyyyxk..
+..kxwmmwxk..
+..kxyyyyxk..
+..kxwwwwxk..
+..kxyyyyxk..
+.kkxxxxxxkk.
+kyyyyyyyyyyk
+kkkkkkkkkkkk

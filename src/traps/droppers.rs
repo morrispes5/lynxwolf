@@ -4,7 +4,7 @@ use bevy::prelude::*;
 
 use super::Trap;
 use super::behaviors::TelegraphMark;
-use super::kinds::{Telegraph, TrapKind, effective_telegraph};
+use super::kinds::{Telegraph, TrapKind};
 use super::mech::{Hazard, MarkOnly, MarkParts, Mech, WolfBox, WolfOnly, sync_solid, wolf_boxes};
 use super::timeline::{DropRules, Phase, step_drop};
 use crate::config::palette;
@@ -130,7 +130,7 @@ pub fn update_droppers(
         let trigger = triggered(&trap.kind, home_box, &wolves);
         mech.drop = step_drop(mech.drop, trigger, dt, &rules);
         let d = mech.drop;
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
 
         // Shake by one pixel while warning: every dropper gets at least this hint.
         let shake = if d.phase == Phase::Warning && (d.t * 30.0) as i32 % 2 == 0 {

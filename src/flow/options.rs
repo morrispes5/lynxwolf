@@ -7,8 +7,10 @@ use bevy::prelude::*;
 use super::hits::settings_row_at;
 use super::{Overlay, clear_presses};
 use crate::audio::{Cue, Sfx};
+use crate::coats::step_owned;
 use crate::player::input::InputState;
-use crate::settings::{Action, MAX_TOUCH_STEP, MAX_VOLUME, Settings};
+use crate::save::Progress;
+use crate::settings::{Action, MAX_TOUCH_STEP, MAX_VOLUME, Settings, WolfSkin};
 
 /// One line of the settings screen.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,6 +106,7 @@ fn settings_menu(
     mut input: ResMut<InputState>,
     mut menu: ResMut<SettingsMenu>,
     mut settings: ResMut<Settings>,
+    progress: Option<Res<Progress>>,
     mut overlay: ResMut<NextState<Overlay>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
@@ -183,8 +186,13 @@ fn settings_menu(
             sfx.write(Sfx(Cue::MenuPick));
         }
         Some(SettingsRow::Skin) if nav.x != 0 || confirm => {
-            // Enter steps forward, so a keyboard-only player can cycle the coats too.
-            settings.skin = settings.skin.step(if nav.x != 0 { nav.x } else { 1 });
+            // Enter steps forward, so a keyboard-only player can cycle the coats too. Only
+            // owned coats (M17); the COATS screen shows the others.
+            let dx = if nav.x != 0 { nav.x } else { 1 };
+            settings.skin = match progress.as_deref() {
+                Some(progress) => step_owned(settings.skin, dx, progress),
+                None => WolfSkin::Grey,
+            };
             sfx.write(Sfx(Cue::MenuMove));
         }
         Some(SettingsRow::TouchSize) if nav.x != 0 => {

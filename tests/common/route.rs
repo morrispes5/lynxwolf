@@ -186,10 +186,18 @@ pub fn cycle_at(app: &mut App, col: usize) -> Cycle {
     }
 }
 
-/// True while the ghost blocks over column `col` are solid.
+/// True while the ghost blocks over column `col` are solid. Looks only at ghost blocks: a
+/// wide bog or wind zone can cover the same column, and query order is not fixed.
 pub fn ghost_solid(app: &mut App, col: usize) -> bool {
-    let entity = trap_at(app, col, None);
-    app.world().get::<Solid>(entity).is_some()
+    let x = (col as f32 + 0.5) * TILE_SIZE;
+    let world = app.world_mut();
+    let mut q = world.query::<(&Trap, Has<Solid>)>();
+    q.iter(world)
+        .find(|(t, _)| {
+            matches!(t.kind, TrapKind::GhostBlocks { .. }) && (t.home.x - x).abs() < t.size.x / 2.0
+        })
+        .map(|(_, solid)| solid)
+        .unwrap_or_else(|| panic!("no ghost blocks at column {col}"))
 }
 
 /// The x (tiles) of the left edge of the moving platform over column `col` at its start.

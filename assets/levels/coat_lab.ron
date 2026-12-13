@@ -1,0 +1,37 @@
+// Dev level (not a stage): one test per coat skill (M17). tests/coats.rs uses it; press
+// Tab in game until "Coat Lab" shows. Every part is out of reach of the grey wolf.
+//
+// cols 8-10: a 3-tile block. Only High Jump (Glacier) lands on top.
+// cols 16-18: a 4-tile block. Only Double Jump (Tempest) gets on top.
+// col 24: a flame jet that never stops. Fire Hide (Cinder) walks through.
+// cols 30-32: dark turf over a pit. Light Step (Bracken) can stand on it.
+// cols 36-40: a wind that always blows left. Steady (Dune) does not move.
+// col 43: a hidden spike with a Subtle warning. Clear Sight (Orchid) shows it Clear.
+// col 47: the Glacier totem. A dev level does not keep the coat.
+// col 52: the goal is a Runner. Chase it into the wall.
+LevelData(
+    id: 0,
+    name: "Coat Lab",
+    tiles_ascii: r#"
+########################################################
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#...............###....................................#
+#.......###.....###....................................#
+#.......###.....###....................................#
+#.W.....###.....###....................................#
+##############################...#######################
+##############################...#######################
+"#,
+    sheep: (kind: Runner(), at: (52, 9)),
+    traps: [
+        (kind: FlameJet(period_s: 2.0, on_s: 2.0, telegraph_s: 0.0), at: (24, 9), telegraph: Clear),
+        (kind: FakeGround(hold_s: 0.4, respawn_s: 2.0), at: (30, 10), width: 3, telegraph: Clear),
+        (kind: WindGust(period_s: 2.0, on_s: 2.0, telegraph_s: 0.0, force: -60.0, height: 2), at: (36, 9), width: 5, telegraph: Clear),
+        (kind: HiddenSpike(), at: (43, 9), telegraph: Subtle),
+    ],
+    coat: Some((at: (47, 9), coat: "glacier")),
+)

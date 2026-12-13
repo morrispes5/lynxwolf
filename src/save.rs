@@ -10,15 +10,17 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::cutscene::SecretFound;
-use crate::death::DeathCounter;
 use crate::level::LevelLibrary;
 use crate::quests::QuestBook;
 use crate::run::Records;
-use crate::settings::Settings;
+use crate::settings::{Settings, WolfSkin};
 use crate::sheep::{CatchMethod, StageCleared};
 
+mod convert;
 mod flush;
 mod store;
+
+pub use convert::{from_save, to_save};
 
 use flush::{SaveState, flush_save};
 pub use store::{SaveError, SaveStore};
@@ -30,8 +32,9 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// leaderboard nickname); version 4 added the music volume; version 5 added the touch
 /// controls' settings; version 6 added the hints switch; version 7 added the wolf's coat;
 /// version 8 added the found secrets and the ways each stage was cleared (medals);
-/// version 9 added the daily quests and the streak ([`QuestBook`]).
-pub const SAVE_VERSION: u32 = 9;
+/// version 9 added the daily quests and the streak ([`QuestBook`]); version 10 added the
+/// owned coats (M17).
+pub const SAVE_VERSION: u32 = 10;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -57,6 +60,8 @@ pub struct SaveData {
     /// happened (tests/progress.rs).
     #[serde(skip_serializing_if = "QuestBook::is_blank")]
     pub quests: QuestBook,
+    /// Coats won from their totems (M17). The grey wolf is always owned and never listed.
+    pub coats: Vec<WolfSkin>,
 }
 
 impl Default for SaveData {
@@ -72,6 +77,7 @@ impl Default for SaveData {
             secrets: Vec::new(),
             catches: BTreeMap::new(),
             quests: QuestBook::default(),
+            coats: Vec::new(),
         }
     }
 }
@@ -118,6 +124,18 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             // v8 had no quests; `#[serde(default)]` gave an empty book, and the first
             // frame rolls today's quests. The streak starts at zero.
             8 => SaveData { version: 9, ..data },
+            // v9 let every coat be worn. From v10 a coat is won from its totem, so every
+            // player starts again in the grey wolf with no coat owned (owner's choice,
+            // 13 Dec 2026).
+            9 => {
+                let mut data = SaveData {
+                    version: 10,
+                    ..data
+                };
+                data.settings.skin = WolfSkin::Grey;
+                data.coats.clear();
+                data
+            }
             v => return Err(SaveError::Version(v)),
         };
     }
@@ -137,6 +155,8 @@ pub struct Progress {
     pub secrets: BTreeSet<u32>,
     /// The ways each stage has been cleared.
     pub catches: BTreeMap<u32, BTreeSet<CatchMethod>>,
+    /// Coats won from their totems (M17), never the grey wolf.
+    pub coats: BTreeSet<WolfSkin>,
 }
 
 impl Default for Progress {
@@ -146,6 +166,7 @@ impl Default for Progress {
             cleared: BTreeSet::new(),
             secrets: BTreeSet::new(),
             catches: BTreeMap::new(),
+            coats: BTreeSet::new(),
         }
     }
 }
@@ -157,56 +178,10 @@ impl Progress {
         let next = stage.saturating_add(1).min(last_stage.max(1));
         self.unlocked_stage = self.unlocked_stage.max(next);
     }
-}
 
-/// Splits a save into the game's resources. Dev level ids (0) are dropped.
-pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings, Records) {
-    let mut per_stage = data.deaths_per_stage;
-    per_stage.remove(&0);
-    let progress = Progress {
-        unlocked_stage: data.unlocked_stage.max(1),
-        cleared: data.cleared.into_iter().filter(|&id| id > 0).collect(),
-        secrets: data.secrets.into_iter().filter(|&id| id > 0).collect(),
-        catches: data
-            .catches
-            .into_iter()
-            .filter(|(id, _)| *id > 0)
-            .map(|(id, ways)| (id, ways.into_iter().collect()))
-            .collect(),
-    };
-    let counter = DeathCounter {
-        per_stage,
-        total: data.deaths_total,
-    };
-    let mut records = data.records;
-    records.best_runs.remove(&0);
-    (progress, counter, data.settings, records)
-}
-
-/// Builds a save from the game's resources. Dev level deaths are not saved.
-pub fn to_save(
-    progress: &Progress,
-    counter: &DeathCounter,
-    settings: &Settings,
-    records: &Records,
-) -> SaveData {
-    let mut deaths_per_stage = counter.per_stage.clone();
-    deaths_per_stage.remove(&0);
-    SaveData {
-        version: SAVE_VERSION,
-        unlocked_stage: progress.unlocked_stage,
-        deaths_total: counter.total,
-        deaths_per_stage,
-        cleared: progress.cleared.iter().copied().collect(),
-        settings: settings.clone(),
-        records: records.clone(),
-        secrets: progress.secrets.iter().copied().collect(),
-        catches: progress
-            .catches
-            .iter()
-            .map(|(id, ways)| (*id, ways.iter().copied().collect()))
-            .collect(),
-        quests: QuestBook::default(),
+    /// True for the grey wolf and every coat whose totem was found.
+    pub fn owns(&self, coat: WolfSkin) -> bool {
+        coat == WolfSkin::Grey || self.coats.contains(&coat)
     }
 }
 

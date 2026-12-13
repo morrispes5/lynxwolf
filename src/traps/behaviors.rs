@@ -4,9 +4,9 @@ use bevy::prelude::*;
 
 use super::Trap;
 use super::kinds::{
-    FakeGroundPhase, ResetRule, SpikePhase, Telegraph, TrapKind, effective_telegraph,
-    step_fake_ground, step_spike,
+    FakeGroundPhase, ResetRule, SpikePhase, Telegraph, TrapKind, step_fake_ground, step_spike,
 };
+use crate::coats::{ActiveSkill, Skill};
 use crate::config::{TILE_SIZE, palette};
 use crate::death::{DeathCause, PlayerDied};
 use crate::physics::aabb::{Aabb, Contacts};
@@ -50,16 +50,20 @@ pub fn update_fake_ground(
     time: Res<Time>,
     wolves: Query<WolfFeet<'_>, WolfNotTrap>,
     mut traps: Query<(Entity, &Trap, &mut FakeGround, &mut Position)>,
+    skill: Option<Res<ActiveSkill>>,
 ) {
     let dt = time.delta_secs();
+    // Light Step (M17): dark turf holds the wolf, as if no one stood on it.
+    let light = skill.is_some_and(|s| s.0 == Some(Skill::LightStep));
     for (entity, trap, mut ground, mut pos) in &mut traps {
         let TrapKind::FakeGround { hold_s, respawn_s } = trap.kind else {
             continue;
         };
         let top = Aabb::new(trap.home, trap.size / 2.0);
-        let stood_on = wolves.iter().any(|(p, b, c)| {
-            c.floor && ground.0.is_solid() && Aabb::new(p.0, b.half).is_standing_on(&top)
-        });
+        let stood_on = !light
+            && wolves.iter().any(|(p, b, c)| {
+                c.floor && ground.0.is_solid() && Aabb::new(p.0, b.half).is_standing_on(&top)
+            });
         let before = ground.0;
         ground.0 = step_fake_ground(before, stood_on, dt, hold_s, respawn_s);
 
@@ -206,7 +210,7 @@ pub fn show_telegraphs(
     mut marks: Query<&mut Sprite, (With<TelegraphMark>, Without<Trap>)>,
 ) {
     for (trap, mut sprite, children) in &mut traps {
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
         match trap.kind {
             TrapKind::FakeGround { .. } => {
                 let darken = fake_ground_shade(level);

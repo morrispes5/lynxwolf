@@ -4,9 +4,10 @@ use bevy::prelude::*;
 
 use super::Trap;
 use super::behaviors::TelegraphMark;
-use super::kinds::{Telegraph, TrapKind, effective_telegraph};
+use super::kinds::{Telegraph, TrapKind};
 use super::mech::{Hazard, MarkOnly, MarkParts, Mech, sync_solid};
 use super::timeline::{Cycle, cycle, ghost};
+use crate::coats::{ActiveSkill, Skill};
 use crate::config::palette;
 use crate::physics::aabb::Aabb;
 use crate::physics::{Body, Position, Push, Solid};
@@ -35,10 +36,13 @@ pub fn update_cycles(
     mut wolves: Query<WolfPush<'_>, (With<Player>, Without<Trap>)>,
     mut traps: Query<Timed<'_>, Without<TelegraphMark>>,
     mut marks: Query<MarkParts<'_>, MarkOnly>,
+    skill: Option<Res<ActiveSkill>>,
 ) {
     let dt = time.delta_secs();
+    // Steady (M17): the wind blows, but it does not move the wolf.
+    let steady = skill.is_some_and(|s| s.0 == Some(Skill::Steady));
     for (entity, trap, mut mech, mut vis, hazard, sprite, solid, kids) in &mut traps {
-        let level = effective_telegraph(trap.telegraph, trap.deaths_caused);
+        let level = trap.shown_telegraph();
         let area = Aabb::new(trap.home, trap.size / 2.0);
         match trap.kind {
             TrapKind::FlameJet {
@@ -102,7 +106,7 @@ pub fn update_cycles(
             } => {
                 mech.clock += dt;
                 let phase = cycle(mech.clock, period_s, on_s, telegraph_s, offset_s);
-                if phase == Cycle::On {
+                if phase == Cycle::On && !steady {
                     for (p, b, mut push) in &mut wolves {
                         if Aabb::new(p.0, b.half).overlaps(&area) {
                             push.0.x += force;
