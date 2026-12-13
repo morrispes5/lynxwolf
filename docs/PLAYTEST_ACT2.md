@@ -76,6 +76,19 @@ Catching: a **runner** sheep flees; corner it at a wall. A **wolf in disguise** 
 - [ ] Frame rate (`?fps`): note the typical number on stages 11, 17 and 20.
 - [ ] Browser console (DevTools): copy any red error.
 
+## 6b. Coats and totems (M17)
+
+A fresh save starts with the grey wolf only. Six coats are won from totems (carved posts) in stages 4, 6, 8, 10, 12 and 14. Use `Tab` with `?playtest` to reach a stage.
+
+- [ ] Title > COATS shows `COATS 1/7`; every locked coat says its skill and the stage of its totem. Settings > WOLF COAT cannot pick a locked coat.
+- [ ] Stage 4: walk left into the right face of the second plateau, from the ground past it. A `NEW COAT: GLACIER!` toast shows. Wear it in Settings and check the hint line under the coat names its skill.
+- [ ] Stage 12, in Glacier: from just right of the spawn, jump up-left onto the ledge over it. Tempest. In grey the same jump must fall short.
+- [ ] Stage 6, in Tempest: the rock over the ground at cols 24-26 is reached with a double jump (press jump again in the air). Cinder. In Glacier it must stay out of reach.
+- [ ] Stage 14, in Cinder: jump from the step plank by the start into the kiln and walk through its flame. Dune. In grey the flame kills.
+- [ ] Stage 8: drop through the second pit into the tunnel and walk left into its left end. Bracken. Stage 10: run off the end of the shelf over the fangs with a full jump into the room over the rope. Orchid.
+- [ ] Wear any coat but grey and clear a stage: the clear counts (stage select), but no POST option shows and the board line says `YOUR BEST IN GREY`.
+- [ ] Note how each skill feels (too strong, too weak, unclear) in "Difficulty, short".
+
 ## 7. Report template (please return this)
 
 Save it as `playtest-act2-YYYY-MM-DD.md` and send it back as it is.
@@ -117,6 +130,10 @@ Spots skipped because of tool limits, with the reason.
 ## Daily quests and streak
 
 (section 5 ticked, the three quests written down, anything odd)
+
+## Coats and totems
+
+(the 6b checklist, ticked or with a note per line)
 
 ## Global checks
 

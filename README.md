@@ -100,10 +100,10 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M14 | Act II: stages 11 to 20, harder (Subtle telegraphs, combined traps, short timing windows) | All ten built and cleared in the headless tests; human playtests open |
 | M15 | More art and variety: new props and moods, new trap kinds, a third theme | Done: 4 props, 5 moods, 2 trap kinds (`Pendulum`, `MudTide`), the `Ember` theme, quest toast lines |
 | M16 | Accounts and cloud save | Deferred: only with the owner's approval |
-| M17 | Coats with skills: start as the grey wolf, find each coat's totem in a stage, some only with another coat's skill | In progress |
+| M17 | Coats with skills: start as the grey wolf, find each coat's totem in a stage, some only with another coat's skill | Built: six coats in stages 4 to 14, the grey-only board; human playtests open |
 | M18 | Shop | Deferred: everything stays free until the owner decides |
 
-*Status as of 11 December 2026 (M13 to M15).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 13 December 2026 (M13 to M15, M17).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 

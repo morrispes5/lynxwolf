@@ -164,6 +164,8 @@ Notes: the bale (`b`) launches the wolf at 1.4× jump velocity, and the spike is
 
 ---
 
+**M17 coat totem: Glacier (High Jump).** The second plateau is hollow too (cols 41-43, rows 13-14). Walk left into its right face (col 44) from the ground past it; the totem is inside. No skill needed. `tests/totems.rs` walks in.
+
 ## Stage 5: Fog Walk
 
 - **Theme**: thick fog. Limited visibility.
@@ -209,6 +211,8 @@ Notes: the jets fire from the floor (`^`). Wind gusts push the wolf right, so th
 
 **M11 second route, secret and alternate catch.** The grid moved up four rows to fit a cellar below the camp (every `at` moved with it; the wide pit is now six tiles deep). Second route: a spring at col 50 throws the wolf onto the lane's roof, out of the flames and the headwind; a hole at cols 76-77 drops back into the lane by the dead end. Secret: fall into the first pit (cols 15-17) and steer left. Its left side is a secret wall, and the cellar behind the tent holds the lantern schedule (scene `stage_06`, "LIGHT THEM LATE"). Steps lead back up through planks at cols 9-11. Alternate catch: a lever on the roof past the hole drops a cage on the sheep while it still idles at col 74 (`Caged`). The lane's headwind now ends at col 71 to leave room for the cage. `tests/second_routes.rs` plays the roof, the cellar and its steps, and the cage.
 ---
+
+**M17 coat totem: Cinder (Fire Hide), needs Double Jump.** A rock floats four tiles over the ground at cols 24-26 (row 7) with the totem on it. A high jump rises about 3.4 tiles, so only a double jump lands on it, and the spring (col 50) and the roof are too far away to help. `tests/totems.rs` lands on it with a double jump and sweeps every jump from every tile nearby in grey and in High Jump without reaching it.
 
 ## Stage 7: Ghost Hall
 
@@ -256,6 +260,8 @@ Notes: `v` is a ceiling fang. Each fang has a `drip` telegraph (a drop of water,
 **M11 second route, secret and alternate catch.** The grid moved up three rows (the ceiling above was solid) to fit a tunnel under the floor. The second pit (cols 31-33) no longer drops out of the level: it opens into the tunnel, which runs under the crate at col 42 and the fangs at 48-49. A step at cols 58-59 leads up through planks at cols 57-60. The tunnel's right end (col 63) is a secret wall; the flock's knitting circle meets in the alcove behind it (scene `stage_08`). Alternate catch: a crate on a short rope hangs over the disguise. Jump at it from the left and bite the rope, and the crate drops on it (`Crushed`). `tests/second_routes.rs` plays all three.
 ---
 
+**M17 coat totem: Bracken (Light Step).** Drop into the tunnel through the second pit and walk left: the tunnel's left end (col 30, rows 14-15) is a secret wall too, and the totem waits in the pocket behind it. No skill needed. `tests/totems.rs` walks in.
+
 ## Stage 9: Fake Flag Ridge
 
 - **Theme**: a hilltop with a windy ridge.
@@ -300,6 +306,8 @@ Notes: this stage is the test. Keep the traps fair. Every trap should have been 
 
 ---
 
+**M17 coat totem: Orchid (Clear Sight).** A room sits over the rope at the far end (cols 121-128, floor level with the shelf over the fangs). Run off the end of the shelf with a full jump and you sail through its left face (col 121, rows 6-7) onto its floor; the totem is at the back. No skill needed. `tests/totems.rs` makes the jump.
+
 ## Act II: the second night (M14)
 
 Stages 11 to 20 are built (MILESTONES M14); 16 to 20 use the M15 traps, the swinging log (`pendulum`) and the rising bog (`mud_tide`). The layouts are in the level files, each with a header comment that walks through the stage; the sections below give the intent. Jump limits for Act II design: a full running jump clears 4 tiles and rises 2.6; a spring or bale throws about 5.2 tiles up; a tailwind of 60 px/s stretches a jump to 5 tiles, and a headwind of 60 px/s over a pit stops one.
@@ -317,6 +325,7 @@ Stages 11 to 20 are built (MILESTONES M14); 16 to 20 use the M15 traps, the swin
 - **Flow:** terraces with a Subtle spike and fangs under a shelf, a vertical troll lift up to the high tier (it turns around when you land, so board it on its way down), a crate and a fake flag on the tier, fog right before a spike, and a bale onto a wall.
 - **Second route and secret:** planks over the high tier's end skip the jump down and the fake flag, and end at a rock with the page.
 - **Alternate catch:** the rope over the disguise (Crushed).
+- **Coat totem (M17):** Tempest (Double Jump) on a two-tile ledge three tiles over the spawn (cols 1-2, row 12). Needs High Jump: the step at col 9 is six tiles away, too far for a grey jump. `tests/totems.rs` sweeps it in grey.
 
 ### Stage 13: Deepwood Hollow
 
@@ -331,6 +340,7 @@ Stages 11 to 20 are built (MILESTONES M14); 16 to 20 use the M15 traps, the swin
 - **Flow:** three jets that fire one after another (start when the first dies and run behind the wave; about 0.9 s of slack), a Subtle spike, a fake flag, three rows of ghost blocks with three beats over a wide pit, a gate, then a corridor under a slab with three jets on different beats and no room to jump: stop between them.
 - **Secret:** the step plank by the gate leads onto the slab, which ends at a rock with the page.
 - **Alternate catch:** the bell (Lured).
+- **Coat totem (M17):** Dune (Steady) in a kiln over the start (cols 5-10, rows 7-11), reached from a step plank (cols 3-4). A jet that never stops fills its door from floor to roof (col 7, three tiles high), so it needs Fire Hide. `tests/totems.rs` walks through in Cinder and sweeps it in grey and in Double Jump.
 
 ### Stage 15: Eclipse
 
