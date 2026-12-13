@@ -359,13 +359,15 @@ Planned scope, for when it is approved: an optional account that keeps the save 
 Tasks:
 - [x] `src/coats/`: one skill per coat (`Skill`), the skill of the coat worn (`ActiveSkill`), and the owned coats in the save (save v10). The v9 to v10 step puts every player back in the grey wolf; all other coats start locked (owner's choice, 13 Dec 2026)
 - [x] Skills in the game: High Jump (Glacier), Double Jump (Tempest), Fire Hide (Cinder: flame jets do not burn), Clear Sight (Orchid: every warning shows as Clear), Light Step (Bracken: dark turf does not crumble), Steady (Dune: wind does not push)
-- [x] A coat totem in a level file (`coat: Some(CoatTotem(at, coat))`), its art, the pickup, a toast that names the coat and its skill
+- [x] A coat totem in a level file (`coat: Some((at: (col, row), coat: "glacier", needs: Some(HighJump)))`), its art, the pickup, a toast that names the coat and its skill
 - [x] Settings steps only through owned coats; a COATS screen on the title lists all seven with their skill, and for a locked one, the stage of its totem and the skill it needs
 - [x] Leaderboard stays fair: only runs in the grey wolf become a best run and can be posted (owner's choice, 13 Dec 2026). A coat run still counts for clears, quests, medals and pages
-- [ ] Six totems: Glacier on stage 4, Bracken on stage 8, Orchid on stage 10 (no skill needed), Tempest on stage 12 (needs High Jump), Cinder on stage 6 (needs Double Jump), Dune on stage 14 (needs Fire Hide). Each with a headless route test, and a test that the totem is out of reach without its skill
+- [x] Six totems: Glacier on stage 4, Bracken on stage 8, Orchid on stage 10 (no skill needed), Tempest on stage 12 (needs High Jump), Cinder on stage 6 (needs Double Jump), Dune on stage 14 (needs Fire Hide). Each with a headless route test, and a test that the totem is out of reach without its skill
 - [x] A dev level `coat_lab.ron` with every skill to try; `tests/coats.rs` shows each skill does its part and the grey wolf cannot
 
 **Done when:** a fresh save has only the grey wolf; playing finds Glacier on stage 4; the COATS screen says where the others are; and Cinder can only be had by going back to stage 6 with Tempest.
+
+Status (13 Dec 2026): every task is built. The systems came in #55, the six totems in the PR after it. `tests/totems.rs` checks that the six can be won in an order the skills allow and sweeps every jump near each skill-gated totem without its skill. Still open: a human playtest of the totems and of how each skill feels.
 
 **Estimate:** 2 weeks part-time.
 
