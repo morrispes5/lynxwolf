@@ -1,0 +1,7 @@
+// Stage 23 secret (Act III): the plan of the lever house.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. A PLAN, WITH THE WRONG DOORS.", secs: 2.5),
+    Show(art: "scrapbook/page_23", secs: 2.5),
+    Say(who: Wolf, text: "THEY ARE ALL WRONG DOORS.", secs: 1.9),
+    Say(who: Flock, text: "EXCEPT ONE. GUESS.", secs: 1.7),
+])

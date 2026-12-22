@@ -1,0 +1,7 @@
+// Stage 29 secret (Act III): the map of the hill.
+Scene(steps: [
+    Say(who: Wolf, text: "A MAP OF THE HILL.", secs: 1.6),
+    Show(art: "scrapbook/page_29", secs: 2.5),
+    Say(who: Flock, text: "EVERY ROOM SAYS OURS. READ IT.", secs: 2.2),
+    Say(who: Wolf, text: "THE DOOR SAID PULL. I PULLED.", secs: 2.1),
+])

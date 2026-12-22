@@ -11,7 +11,7 @@ pub mod secret;
 pub mod signs;
 mod spawn;
 pub mod totem;
-mod validate;
+pub(crate) mod validate;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;

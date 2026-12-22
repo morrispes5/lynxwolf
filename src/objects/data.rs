@@ -36,6 +36,10 @@ pub enum ObjectKind {
         #[serde(default = "two")]
         length: u8,
     },
+    /// A tunnel the sheep dug (M20). Burrows come in pairs with the same `id`: the wolf
+    /// goes in one and comes out of the other. The way out only works again once the wolf
+    /// has stepped off it.
+    Burrow { id: u8 },
 }
 
 fn two() -> u8 {
@@ -52,6 +56,7 @@ impl ObjectKind {
             ObjectKind::Cage { .. } => "cage",
             ObjectKind::Bell => "bell",
             ObjectKind::Rope { .. } => "rope",
+            ObjectKind::Burrow { .. } => "burrow",
         }
     }
 

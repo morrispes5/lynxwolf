@@ -1,0 +1,89 @@
+// Stage 28: The Clock Barn (docs/LEVELS.md, Act III). Three floors of logs, jets and ghosts, and
+// one clock for all of them: 2.6 seconds.
+//
+// - Ground, left to right: a log (col 10), a jet (col 17), a log (col 24), a ghost bridge over a
+//   pit (cols 32-34), and the planks at the right end (cols 49-54).
+// - Second floor, right to left: a jet (col 42), a low log (col 36), ghost boards (cols 28-30)
+//   over the ground floor, a jet (col 21), then the planks at the left (cols 1-6).
+// - Top floor, left to right: three logs in a wave (cols 14, 20 and 26), a jet (col 35), a decoy
+//   (col 39), and the sheep under the bell tower.
+// - Secret: from the second plank on the right, walk into the clock case (col 55).
+// - Alternate catch: the bell on the top floor.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 28,
+    name: "The Clock Barn",
+    mood: Deepwood,
+    biome: Forest,
+    music: Clockwork,
+    tiles_ascii: r#"
+#......................................................#####
+#......................................................#####
+#......................................................#####
+#......................................................#####
+#......................................................#####
+#......................................................#####
+################################################.......#####
+#......................................................#####
+#......................................................#####
+#................o.....o.........o........o............#####
+#.o....................................................#####
+#........C....................C........................#####
+#===...#####################################################
+#....o.................................................#####
+#...===................................o...............#####
+#..........o............o....o.........................#####
+#===.................................................o.#####
+#.............................................C........#####
+############################...##################...===#####
+#.................................................o....#####
+#................................................===...%o..#
+#.....o.......o......o...........o.......o........o....%...#
+#...................................................===#####
+#.W.........................C..........................#####
+################################...#########################
+################################...#########################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (51, 11),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "TWO POINT SIX SECONDS. ALWAYS.",
+            "YOU ARE LATE, WOLF.",
+        ],
+    ),
+    traps: [
+        (kind: Pendulum(length: 3, period_s: 2.6), at: (10, 19), telegraph: Clear),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8), at: (17, 23), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6, offset_s: 0.65), at: (24, 19), telegraph: Subtle),
+        (kind: GhostBlocks(period_s: 2.6, solid_s: 1.6), at: (32, 24), width: 3, telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8, offset_s: 0.6), at: (42, 17), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6, offset_s: 1.3), at: (36, 13), telegraph: Subtle),
+        (kind: GhostBlocks(period_s: 2.6, solid_s: 1.6, offset_s: 0.8), at: (28, 18), width: 3, telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8), at: (21, 17), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6), at: (14, 7), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6, offset_s: 0.65), at: (20, 7), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6, offset_s: 1.3), at: (26, 7), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8), at: (35, 11), telegraph: Subtle),
+        (kind: DecoySheep(), at: (39, 11), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Lantern, at: (5, 23)),
+        (kind: Birch, at: (37, 23)),
+        (kind: Stump, at: (44, 23)),
+        (kind: Moss, at: (47, 19)),
+        (kind: Mushrooms, at: (25, 17)),
+        (kind: Lantern, at: (12, 17)),
+        (kind: Cobweb, at: (8, 13)),
+        (kind: Fence, at: (48, 11)),
+    ],
+    objects: [
+        (kind: Bell, at: (45, 11)),
+    ],
+    catches: [Lured],
+    // The twenty-eighth scrapbook page: the clock, and the sheep who winds it.
+    secret: Some((at: (58, 21), scene: "stage_28")),
+)

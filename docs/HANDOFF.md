@@ -23,7 +23,7 @@ Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added 
 | M17 Coats with skills | **Built** (13 Dec 2026, #55 and the totems PR after it): a new save has only the grey wolf (save v10 resets old saves to grey); six coats each with a skill (`src/coats/`), won from totems in stages 4, 6, 8, 10, 12 and 14. Cinder (stage 6) needs Tempest's double jump, Tempest (stage 12) needs Glacier's high jump, Dune (stage 14) needs Cinder's fire hide, so the player comes back to earlier stages. Only grey runs become best runs and can be posted. COATS screen on the title menu. Tests: `tests/coats.rs`, `tests/totems.rs`. Left: a human playtest of the totems and how each skill feels. |
 | M19 More music | **Built** (22 Dec 2026): a song engine and twelve songs (`src/audio/music/`). Open: the owner's ears. |
 | M18 Coins and a shop | **Built** (22 Dec 2026): 10 to 16 coins in each of the 20 stages, a purse in the save (v11), and a SHOP on the title that sells gear, trails and title songs for them. No real money. Open: the owner's view on prices. |
-| M20 Act III | **Planned** (22 Dec 2026): stages 21 to 30 with floors. |
+| M20 Act III | **Built** (22 Dec 2026): stages 21 to 30, two to five floors each, with routes that turn back, burrows, doors, a mood, a song, a cutscene, a page and an alternate catch. Each is cleared with no death by recorded keys (`tests/act_three/`). Open: a human playtest, above all whether people find the way. |
 | M16 Accounts | **Deferred.** Not to be started without the owner's approval (CLAUDE.md); the owner said on 11 Dec 2026 that login comes later. |
 | M12 | **In progress (PR #49):** the "Add a stage" guide and templates (`docs/LEVELS.md`, `docs/stage_template.ron`, `docs/cutscene_template.ron`), tried with a scratch stage 11 that needed only `STAGE_COUNT` in the game, plus the D1 stage-range migration template (`docs/stage_range_migration.sql`) for the leaderboard; README media in `docs/media/`; the size and frame-rate check in TECH_STACK. **Needs people:** the two playtests (a first-time player on a laptop, one on an Android phone, PLAYTEST.md), tuning from their notes, and the owner's decision on an assist option. |
 
@@ -284,8 +284,16 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 **22 Dec 2026, M18 (coins and a shop).**
 
 - Coins are `o` in the level grid. Placed by hand on all 20 stages (248 in total), most of them off the straight line: on planks, in secret rooms, over pits, in the cellar of stage 3 and on the upper way of stages 6, 10 and 12. No ground was changed, because the leaderboard compares runs of the same stage.
-- `tests/common/explore.rs` searches where a grey wolf can get to with the game's own movement functions. It found two coins that could not be reached (stage 6 under the ledge, stage 18 on the bell roof), which were moved.
+- `tests/common/explore/` searches where a grey wolf can get to with the game's own movement functions. It found two coins that could not be reached (stage 6 under the ledge, stage 18 on the bell roof), which were moved.
 - The owner left open what the shop sells. Chosen: looks and title songs only, never help, so the board stays fair and the coats of M17 are still won by play.
 - Checked: 522 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android. Release build in headless Chromium: the title with the new SHOP entry, all three shelves, buying a crown and a trail, both worn in stage 20, and the purse and the goods kept in `localStorage`; no console error from the game. WASM 13.80 MB raw, 4.17 MB gzip.
 - Not checked: no person has played for coins yet, so prices are a guess from the numbers in ROADMAP 13. The shop has not been tapped on a real phone.
 
+**22 Dec 2026, M20 (Act III, stages with floors).**
+
+- The owner found every stage one floor from left to right. Stages 21 to 30 go up, down and back; stages 1 to 20 keep their layouts because of the leaderboard.
+- `examples/pilot` looks for a way through a stage in the real headless game and writes down the keys; `tests/act_three/` plays them back. It is a tool for "can it be done with 0.2 s to spare", not for "is it fun" or "is it clear where to go".
+- What it found: stage 27 could be finished by falling off its bridge (the yard has a roof now), stage 26's cellar could be entered without the lever (a door now), stage 29's two crates could close the way for good (a spike and a log now), and a bell pulled sheep on other floors (fixed in `objects::logic::within_reach`, for every stage).
+- Checked: 549 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android; `api/` 27 tests, fmt and clippy clean. Release build in headless Chromium: the stage select shows Act III as page 3, and all ten stages load with no error. WASM 13.87 MB raw, 4.18 MB gzip.
+- Not checked: no person has played stages 21 to 30. The stage headers say how long the pilot took; a first-time player will need much longer.
+- Seen on the way: flame jets, fog and wind are still plain coloured boxes in every stage. Next small PR.

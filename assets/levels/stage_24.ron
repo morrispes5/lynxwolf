@@ -1,0 +1,98 @@
+// Stage 24: Burrow Town (docs/LEVELS.md, Act III). No stairs here: the flock digs. Six rooms on
+// three floors, and the burrows are the only doors.
+//
+// - Ground, left room: a bog (cols 8-12), then burrow 1 (col 21) to the middle floor.
+// - Middle floor, left room: burrow 1 lets you out at col 12. Left is burrow 3 (col 3), right is
+//   burrow 2 (col 21), past a spike (col 16).
+// - Burrow 3 leads to the ground's right room: coins over two bogs, and only the way back.
+// - Burrow 2 leads up to the top floor's right room (col 46): soft turf (cols 38-40) and a jet
+//   (col 32), then burrow 4 (col 27).
+// - Burrow 4 leads to the middle floor's right room: a swinging log (col 35), then burrow 5 (col
+//   46).
+// - Burrow 5 comes out in the top floor's left room, behind the sheep.
+// - Secret: in the coin room, the far wall is soft.
+// - Alternate catch: the bell at col 8 calls the sheep into your corner.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 24,
+    name: "Burrow Town",
+    mood: Bog,
+    biome: Forest,
+    music: Mire,
+    tiles_ascii: r#"
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+##################################################
+#......................###.......................#
+#......................###.......................#
+#...........o..........###....o......o...o.......#
+#......................###.......................#
+#......................###.................C.....#
+######################################...#########
+#......................###.......................#
+#......................###.......................#
+#....o..o........o.....###.......o.......o.......#
+#......................###.......................#
+#.......C..............###....C..................#
+##################################################
+#......................###..................######
+#.........o............###.......o......o...######
+#....o..........o......###....o.....o.....o.######
+#......................###..................%...##
+#.W....................###..................%o..##
+##################################################
+##################################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (18, 11),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "WE DIG. YOU GUESS.",
+            "THAT BURROW? NO. THAT ONE? ALSO NO.",
+        ],
+    ),
+    traps: [
+        (kind: MudTide(), at: (8, 23), width: 5, telegraph: Clear),
+        (kind: HiddenSpike(), at: (16, 17), width: 2, telegraph: Subtle),
+        (kind: MudTide(period_s: 3.2, rise_s: 0.4, high_s: 1.0), at: (32, 23), width: 4, telegraph: Subtle),
+        (kind: MudTide(period_s: 3.2, rise_s: 0.4, high_s: 1.0, offset_s: 1.6), at: (38, 23), width: 4, telegraph: Subtle),
+        (kind: FakeGround(), at: (38, 12), width: 3, telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (32, 11), telegraph: Subtle),
+        (kind: Pendulum(length: 3), at: (35, 13), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Reeds, at: (5, 23)),
+        (kind: Stump, at: (15, 23)),
+        (kind: Moss, at: (6, 13)),
+        (kind: Mushrooms, at: (10, 17)),
+        (kind: Fern, at: (44, 11)),
+        (kind: Moss, at: (44, 7)),
+        (kind: Mushrooms, at: (33, 17)),
+        (kind: Stump, at: (41, 17)),
+        (kind: Moss, at: (14, 7)),
+        (kind: Bones, at: (13, 11)),
+    ],
+    objects: [
+        (kind: Burrow(id: 1), at: (21, 23)),
+        (kind: Burrow(id: 1), at: (12, 17)),
+        (kind: Burrow(id: 2), at: (21, 17)),
+        (kind: Burrow(id: 2), at: (46, 11)),
+        (kind: Burrow(id: 3), at: (3, 17)),
+        (kind: Burrow(id: 3), at: (27, 23)),
+        (kind: Burrow(id: 4), at: (27, 11)),
+        (kind: Burrow(id: 4), at: (27, 17)),
+        (kind: Burrow(id: 5), at: (46, 17)),
+        (kind: Burrow(id: 5), at: (3, 11)),
+        (kind: Bell, at: (8, 11)),
+    ],
+    catches: [Lured],
+    // The twenty-fourth scrapbook page: the map of the burrows, upside down.
+    secret: Some((at: (47, 23), scene: "stage_24")),
+)

@@ -170,3 +170,29 @@ fn a_level_reload_silences_the_bell() {
         "the new level's sheep is not pulled"
     );
 }
+
+#[test]
+fn a_burrow_leads_to_its_other_mouth_and_back() {
+    let mut app = app_with(LAB);
+    put(&mut app, (54, 9), 0.0);
+    key(&mut app, KeyCode::ArrowRight, true);
+    let out = standing_in(&app, (11, 5));
+    let near = |app: &mut App| wolf(app).0.distance(out) < 12.0;
+    let mut ticks = 0;
+    while !near(&mut app) && ticks < 90 {
+        tick(&mut app, 1);
+        ticks += 1;
+    }
+    key(&mut app, KeyCode::ArrowRight, false);
+    assert!(near(&mut app), "out on the ledge");
+    // Standing in the way out does not send it back.
+    tick(&mut app, 60);
+    assert!((wolf(&mut app).0.y - out.y).abs() < 1.0);
+    // Off it and in again does.
+    put(&mut app, (9, 5), 0.0);
+    key(&mut app, KeyCode::ArrowRight, true);
+    tick(&mut app, 60);
+    key(&mut app, KeyCode::ArrowRight, false);
+    let floor = standing_in(&app, (56, 9));
+    assert!(wolf(&mut app).0.distance(floor) < 60.0, "back at the start");
+}

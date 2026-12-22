@@ -3,7 +3,7 @@
 //!
 //! `,` a grey wolf (or the coat named) can touch a coin there, `.` it cannot.
 
-#[path = "../tests/common/explore.rs"]
+#[path = "../tests/common/explore/mod.rs"]
 mod explore;
 
 use explore::Explorer;

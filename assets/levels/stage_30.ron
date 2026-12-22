@@ -1,0 +1,107 @@
+// Stage 30: The Flock's Keep (docs/LEVELS.md, Act III). The last one. The keep is five floors
+// high and the sheep is on the roof.
+//
+// - Yard (cols 1-12): a spike (col 6). The front door (col 14) only opens from the inside: climb
+//   the planks outside, up to the window (row 23).
+// - Second floor (row 23), left to right: a jet (col 21), ghost boards (cols 27-29), and the
+//   well at the right end (cols 54-59), which goes both ways.
+// - Third floor (row 17), right to left: a log (col 46), then door 2 (col 32), shut. The burrow
+//   next to it (col 35) comes out in the great hall, by lever 2 (col 20). Pull it, dig back, and
+//   go on: ghost boards (cols 25-27) and the planks at the left (cols 15-20).
+// - Fourth floor (row 11), left to right: fangs (col 27), two jets that take turns (cols 34 and
+//   40), a sheepskin (col 47), and the lift at the right end (col 56).
+// - The roof (row 5), right to left: the headwind over a gap (cols 40-43), a flag that lies (col
+//   33), and the last sheep, with the tower at its back.
+// - Secret: the great hall (row 29), right end of the well, the wall is soft (col 60).
+// - Alternate catch: the bell on the roof (col 28).
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 30,
+    name: "The Flock's Keep",
+    mood: Dawn,
+    biome: Rocky,
+    music: Dawnbreak,
+    tiles_ascii: r#"
+#.............#.............................................####
+#.............#.............................................####
+#.............#.............................................####
+#.............#..........................o....o.............####
+#.............#.............................................####
+#.............#....................................C........####
+#.............##########################....############..######
+#.............#.............................................####
+#.............#.............................................####
+#.............#...............o......o......o...............####
+#.............#.............................................####
+#.............#.......C.............................C.......####
+#.............#===...###################################..######
+#.............#....o........................................####
+#.............#...===.......................................####
+#.............#...........o..............o.............o....####
+#.............#===..........................................####
+#.............#.......C...........................C.........####
+#.............###########...##########################...===####
+#.............#........................................o....####
+#.............#.......................................===...####
+#..........o..#.........o...o.........o.......o...........o.####
+#.o......................................................===####
+#................C..........................................####
+#===..o..##################...########################===...####
+#...........................................................####
+#....===..o..............................................===####
+#.............................o.............o...............####
+#........===..........................................===...%o.#
+#.W....................C....................................%..#
+################################################################
+################################################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (23, 5),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "YOU CLIMBED ALL THAT FOR ONE SHEEP?",
+            "FINE. BUT I AM NOT SORRY.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (6, 29), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (21, 23), telegraph: Subtle),
+        (kind: GhostBlocks(period_s: 3.0, solid_s: 1.8), at: (27, 24), width: 3, telegraph: Subtle),
+        (kind: Pendulum(length: 3), at: (46, 13), telegraph: Subtle),
+        (kind: GhostBlocks(period_s: 3.0, solid_s: 1.8, offset_s: 1.0), at: (25, 18), width: 3, telegraph: Subtle),
+        (kind: CeilingFangs(), at: (27, 7), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (34, 11), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8, offset_s: 1.2), at: (40, 11), telegraph: Subtle),
+        (kind: WolfInSheepSkin(), at: (47, 11), telegraph: Subtle),
+        (kind: TrollPlatform(path_tiles: 6, speed: 48.0, reverse_on_step: false, vertical: true), at: (56, 12), width: 2, telegraph: Clear),
+        (kind: WindGust(force: 70.0, period_s: 3.0, on_s: 1.4), at: (37, 5), width: 10, telegraph: Subtle),
+        (kind: FakeCheckpoint(), at: (33, 5), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Fence, at: (11, 29)),
+        (kind: Pillar, at: (37, 29)),
+        (kind: Lantern, at: (33, 23)),
+        (kind: Pillar, at: (43, 23)),
+        (kind: Cobweb, at: (40, 13)),
+        (kind: Lantern, at: (29, 17)),
+        (kind: Pillar, at: (30, 11)),
+        (kind: Crystals, at: (50, 11)),
+        (kind: Cairn, at: (20, 5)),
+        (kind: Flowers, at: (46, 29)),
+    ],
+    objects: [
+        (kind: Door(id: 1, height: 5), at: (14, 29)),
+        (kind: Lever(id: 1, once: true), at: (16, 29)),
+        (kind: Door(id: 2, height: 5), at: (32, 17)),
+        (kind: Burrow(id: 1), at: (35, 17)),
+        (kind: Burrow(id: 1), at: (17, 29)),
+        (kind: Lever(id: 2, once: true), at: (20, 29)),
+        (kind: Bell, at: (28, 5)),
+    ],
+    catches: [Lured],
+    // The thirtieth scrapbook page, the last of the three acts: the wolf, at the table.
+    secret: Some((at: (62, 29), scene: "stage_30")),
+)

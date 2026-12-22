@@ -1,0 +1,93 @@
+// Stage 23: The Lever House (docs/LEVELS.md, Act III). You start in the middle, and the middle
+// is shut. Left opens right, right opens up.
+//
+// - The start is in the hall (col 25). The door on the right (col 32) is shut.
+// - Left: a spike (col 18) and a crate (col 12), then the planks at the left end (cols 1-6).
+// - Second floor, left half: soft boards (cols 10-12) back down to the hall, a jet (col 15), and
+//   lever 1 at the wall (col 22). It opens the door in the hall.
+// - Drop through the hatch (cols 19-20) back into the hall and go right: a gate (col 39), then
+//   the planks at the right end (cols 45-50).
+// - Second floor, right half: a swinging log (col 37) before lever 2 (col 29).
+// - Back to the planks and up. Loft, right to left: fangs (col 38), a decoy (col 33), and door 2
+//   (col 26), open now, with the sheep behind it.
+// - Secret: second floor, right half: past lever 2 the wall is soft (col 27).
+// - Alternate catch: lever 3, on the shelf over col 19, drops a cage on the sheep while it still
+//   grazes.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 23,
+    name: "The Lever House",
+    mood: LanternCamp,
+    biome: Logs,
+    music: Lantern,
+    tiles_ascii: r#"
+#..................................................#
+#..................................................#
+#..................................................#
+#..................................................#
+#..................................................#
+#..................................................#
+###########################.........#####..........#
+#.........................#........................#
+#.........................#........................#
+#......o........o..##........o.....o...............#
+#..................................................#
+#.....................#....................C.......#
+#############################################.o.===#
+#.......................####.......................#
+#.......................####.................===.o.#
+#..................o....####.....o......o..........#
+#....o.....o............#..%..................o.===#
+#.......C...............#..%...............C.......#
+#...===###...######==########################===.o.#
+#.o................................................#
+#===............................................===#
+#....o...o.....o.....o.......o.......o........o....#
+#...===......................................===...#
+#........................W.........C...............#
+####################################################
+####################################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (12, 11),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "I HAVE THE KEYS. ALL OF THEM.",
+            "WRONG LEVER. PROBABLY.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (18, 23), telegraph: Subtle),
+        (kind: FallingCrate(), at: (12, 19), telegraph: Subtle),
+        (kind: FakeGround(), at: (10, 18), width: 3, telegraph: Subtle),
+        (kind: FlameJet(), at: (15, 17), telegraph: Subtle),
+        (kind: IronGate(), at: (39, 23), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.8), at: (37, 13), telegraph: Subtle),
+        (kind: DecoySheep(), at: (33, 11), telegraph: Subtle),
+        (kind: CeilingFangs(), at: (38, 7), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Lantern, at: (22, 23)),
+        (kind: Tent, at: (28, 23)),
+        (kind: Lantern, at: (41, 23)),
+        (kind: Stump, at: (6, 23)),
+        (kind: Lantern, at: (33, 17)),
+        (kind: Fence, at: (30, 11)),
+        (kind: Lantern, at: (23, 11)),
+        (kind: Mushrooms, at: (41, 17)),
+    ],
+    objects: [
+        (kind: Door(id: 1, height: 5), at: (32, 23)),
+        (kind: Lever(id: 1, once: true), at: (22, 17)),
+        (kind: Lever(id: 2, once: true), at: (29, 17)),
+        (kind: Door(id: 2, height: 3), at: (26, 11)),
+        (kind: Lever(id: 3, once: true), at: (19, 8)),
+        (kind: Cage(id: 3), at: (12, 7)),
+    ],
+    catches: [Caged],
+    // The twenty-third scrapbook page: the plan of the house, with the wrong doors marked.
+    secret: Some((at: (25, 17), scene: "stage_23")),
+)

@@ -2,7 +2,7 @@
 
 # 🐺 Lynxwolf
 
-**An original 2D troll platformer about a hungry grey wolf, twenty trap-filled stages, and a trickster sheep.**
+**An original 2D troll platformer about a hungry grey wolf, thirty trap-filled stages, and a trickster sheep.**
 
 Written in Rust with [Bevy](https://bevyengine.org), compiled to WebAssembly, and played in the browser.
 
@@ -103,7 +103,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M17 | Coats with skills: start as the grey wolf, find each coat's totem in a stage, some only with another coat's skill | Built: six coats in stages 4 to 14, the grey-only board; human playtests open |
 | M18 | Coins in every stage and a shop for looks and songs, no real money | Next |
 | M19 | More music: twelve songs in sections, a new main theme | Built; waiting for the owner's ears |
-| M20 | Act III: stages 21 to 30, with floors and routes that turn back | Planned |
+| M20 | Act III: stages 21 to 30, with floors and routes that turn back | All ten built and cleared in the headless tests; human playtests open |
 
 *Status as of 13 December 2026 (M13 to M15, M17).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
@@ -111,7 +111,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 
 ## How to play
 
-**Goal:** reach the sheep at the far end of the stage and catch it. Twenty stages in two acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen).
+**Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen).
 
 ### Controls
 
@@ -820,7 +820,7 @@ The design, the reasons for the order, the risks and the decisions still open ar
 |---|---|
 | [`docs/PRD.md`](docs/PRD.md) | Product goals, scope, requirements, risks |
 | [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) | Core loop, movement feel, trap catalogue and telegraph audit, sheep behaviours, art and audio direction |
-| [`docs/LEVELS.md`](docs/LEVELS.md) | The twenty stages and the level file format |
+| [`docs/LEVELS.md`](docs/LEVELS.md) | The thirty stages and the level file format |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Plugins, level loading, trap system, save format, leaderboard API |
 | [`docs/TECH_STACK.md`](docs/TECH_STACK.md) | Every tool choice, free-tier limits, measured WASM sizes |
 | [`docs/MILESTONES.md`](docs/MILESTONES.md) | M1 to M12 with tasks and "done when" checks |

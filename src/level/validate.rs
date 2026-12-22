@@ -128,7 +128,7 @@ fn check_decor(level: &Level, prop: &DecorDef, name: &str) -> Result<(), String>
     for trap in &level.data.traps {
         let trap_first = trap.at.0.saturating_sub(1 + reach);
         let trap_last = trap.at.0 + trap.width as usize + reach;
-        if (trap_first..=trap_last).contains(&at.0) {
+        if (trap_first..=trap_last).contains(&at.0) && same_floor(level, at, trap.at.1) {
             return Err(format!(
                 "{name} at {at:?} is next to the {} at {:?}; keep props a column away from traps",
                 trap.kind.id(),
@@ -265,6 +265,14 @@ fn check_path(
         }
     }
     Ok(())
+}
+
+/// Whether nothing solid lies between the tile and row `row` in its column: what is on
+/// another floor of the stage cannot hide or crowd a trap.
+pub(crate) fn same_floor(level: &Level, (col, from): Tile, row: usize) -> bool {
+    // Soft ground overhead belongs to the floor above, so its own row counts as between.
+    let mut between = if row < from { row..from } else { from + 1..row };
+    !between.any(|r| solid(level, (col, r)))
 }
 
 fn inside(level: &Level, (col, row): Tile) -> bool {

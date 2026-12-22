@@ -1,0 +1,7 @@
+# Stage 22, by examples/pilot.rs
+30. 108r 8l 7. 90r 8l 7. 10l 8r 1. 14r 3rj 21r 45l
+7r 7. 7r 6l 7. 10l 8r 1. 14r 26rj 6r 12l 37. 108r
+8l 7. 108r 7. 91l 151. 78l 8r 139. 10r 8l 1. 14l 3lj
+21l 9r 7. 72l 8r 7. 10r 8l 1. 14l 26lj 6l 12r 7.
+78l 8r 7. 7r 6l 7. 7r 6l 7. 7r 6l 7. 18l 8r
+7. 3rj 1r 18l

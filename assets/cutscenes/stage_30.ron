@@ -1,0 +1,8 @@
+// Stage 30 secret (Act III): a place at the table.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. THE LAST PAGE OF THE BOOK.", secs: 2.3),
+    Show(art: "scrapbook/page_30", secs: 2.5),
+    Say(who: Flock, text: "THERE WAS ALWAYS A FOURTH CHAIR.", secs: 2.4),
+    Say(who: Wolf, text: "...I BROUGHT NOTHING.", secs: 1.8),
+    Say(who: Flock, text: "YOU BROUGHT THE BOOK BACK.", secs: 2.2),
+])

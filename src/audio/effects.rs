@@ -213,5 +213,16 @@ pub fn voice(cue: Cue) -> Voice {
             steps: &[1.0, 1.5, 1.335, 2.0],
             ..BASE
         },
+        // Down a hole and up again.
+        Cue::Dig => Voice {
+            wave: Wave::Triangle,
+            from_hz: 330.0,
+            to_hz: 300.0,
+            sustain_s: 0.24,
+            decay_s: 0.08,
+            volume: 0.3,
+            steps: &[1.0, 0.75, 0.56, 0.75, 1.12],
+            ..BASE
+        },
     }
 }

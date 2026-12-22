@@ -397,15 +397,15 @@ Approved by the owner on 22 Dec 2026, who left open what the shop sells. In-game
 | Moonrise | D minor, 100 | title, menus, stage 10 |
 | The Den | F major, 92, swing | the shop (M18) |
 | The Hunt | D minor, 112 | stages 1 to 3 |
-| Mud Boots (`Mire`) | G minor, 104, swing | stages 4 and 16 |
-| Thin Ice (`Frost`) | E minor, 84 | stages 5 and 12 |
-| Lantern Waltz | A minor, 138, three beats a bar | stage 6 |
-| Hollow Wood | A minor, 92 | stages 7, 8, 13 and 18 |
-| Headwind (`Storm`) | C minor, 144 | stages 9 and 11 |
-| Ember Run | E minor with a flat second, 128 | stages 14 and 15 |
-| Tick Tock (`Clockwork`) | A minor, 108 | stages 17 and 19 |
-| Upstairs (`Tower`) | F minor, 122 | Act III (M20) |
-| Dawnbreak | D major, 116 | stage 20, later stage 30 |
+| Mud Boots (`Mire`) | G minor, 104, swing | stages 4, 16, 24 and 26 |
+| Thin Ice (`Frost`) | E minor, 84 | stages 5, 12 and 27 |
+| Lantern Waltz | A minor, 138, three beats a bar | stages 6 and 23 |
+| Hollow Wood | A minor, 92 | stages 7, 8, 13, 18 and 22 |
+| Headwind (`Storm`) | C minor, 144 | stages 9, 11 and 25 |
+| Ember Run | E minor with a flat second, 128 | stages 14, 15 and 29 |
+| Tick Tock (`Clockwork`) | A minor, 108 | stages 17, 19 and 28 |
+| Upstairs (`Tower`) | F minor, 122 | stage 21 |
+| Dawnbreak | D major, 116 | stages 20 and 30 |
 
 ## 15. Act III: stages with floors (M20)
 
@@ -413,3 +413,4 @@ Approved by the owner on 22 Dec 2026, who left open what the shop sells. In-game
 - **Shape:** grids taller than the screen, two to four floors, with a route that goes left, back to the middle, up and down again. The camera already follows the wolf in both directions.
 - **What makes a floor worth it:** each floor changes something on another (a lever upstairs opens the door downstairs, a shortcut falls open, a trap passed on the way up comes back on the way down).
 - **Stages 1 to 20 keep their layouts**, because the leaderboard compares runs of the same stage. They gain coins (M18), some of them off the straight line.
+- **Built** (22 Dec 2026): ten stages of two to five floors, the `Burrow` object, 16 to 22 coins each, ten scrapbook pages with their scenes. What each stage does is in LEVELS.md, "Act III"; how each was proved fair is in ARCHITECTURE.md, "The pilot".

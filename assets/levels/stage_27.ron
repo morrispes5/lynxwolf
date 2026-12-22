@@ -1,0 +1,95 @@
+// Stage 27: Twin Towers (docs/LEVELS.md, Act III). Two towers and one bridge. The sheep sits
+// between them, on the ground, behind a wall you have to go around by going over.
+//
+// - Left tower, ground: a spike (col 9), then up: planks right (cols 13-18), planks left (cols
+//   1-6) past a crate (col 12), a jet (col 12), and the spring on the third floor (col 16).
+// - The bridge (row 11): from the left roof the gusts (cols 21-26 and 30-35) carry you over a
+//   gap each side of the middle boards (cols 27-29). Fall, and you climb back from the roof
+//   below (row 17) by the planks at its left end.
+// - Right tower, down: a spike (col 44), the hole on the right (cols 49-52), fangs (col 47), the
+//   hole on the left (cols 39-42), a gate (col 45), and the hole on the right again.
+// - Ground: through the right tower's back door (col 37) into the yard, a decoy (col 31), and
+//   one more sheep by the left tower's wall. That one has teeth: land on its head.
+// - Secret: in the right tower's cellar corner, the outer wall is soft (col 53).
+// - Alternate catch: the rope in the yard.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 27,
+    name: "Twin Towers",
+    mood: Aurora,
+    biome: Rocky,
+    music: Frost,
+    tiles_ascii: r#"
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#......................................................#
+#.............o.........o........o.......o.............#
+#...........................o..........................#
+#.................C...................C................#
+#############.....###......===......#############....###
+#..................##...............##.................#
+#............==....##...==..........##.............o...#
+#..............o...##...............##....o............#
+#....o.............##===............##.................#
+#........C.........##...............##.......C.........#
+#===...################################....#############
+#.o................##...............##.......#.........#
+#...===............##...............##..o..............#
+#....o.............##...............##............o....#
+#===.............o.########.........##.................#
+#........C.........##...............##.................#
+#############.o.===##...............#############....###
+#..................##...............##...............###
+#............===...##...............##...............###
+#....o.............##.......o.....o.....o..........o.###
+#...............===##................................%.#
+#.W................##.......................C........%.#
+########################################################
+########################################################
+"#,
+    sheep: (
+        kind: WolfDisguise(),
+        at: (23, 29),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "THE VIEW IS BETTER FROM UP THERE.",
+            "OVER, WOLF. NOT THROUGH. OVER.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (9, 29), telegraph: Subtle),
+        (kind: FallingCrate(), at: (12, 19), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8), at: (12, 17), telegraph: Subtle),
+        (kind: WindGust(force: 60.0, period_s: 3.0, on_s: 1.6), at: (21, 11), width: 6, telegraph: Clear),
+        (kind: WindGust(force: 60.0, period_s: 3.0, on_s: 1.6, offset_s: 1.5), at: (30, 11), width: 6, telegraph: Clear),
+        (kind: HiddenSpike(), at: (44, 11), telegraph: Subtle),
+        (kind: CeilingFangs(), at: (47, 13), telegraph: Subtle),
+        (kind: IronGate(height: 4), at: (45, 23), telegraph: Subtle),
+        (kind: DecoySheep(), at: (31, 29), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Cairn, at: (5, 29)),
+        (kind: Pillar, at: (12, 29)),
+        (kind: Cobweb, at: (3, 25)),
+        (kind: Crystals, at: (8, 11)),
+        (kind: Pillar, at: (41, 11)),
+        (kind: Cairn, at: (52, 17)),
+        (kind: Crystals, at: (47, 29)),
+        (kind: Drift, at: (3, 11)),
+    ],
+    objects: [
+        (kind: Spring, at: (16, 17)),
+        (kind: Rope(length: 3), at: (23, 23)),
+    ],
+    catches: [Crushed],
+    // The twenty-seventh scrapbook page: two towers, one very long scarf.
+    secret: Some((at: (54, 29), scene: "stage_27")),
+)

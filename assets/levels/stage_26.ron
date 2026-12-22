@@ -1,0 +1,92 @@
+// Stage 26: Mud Cellar (docs/LEVELS.md, Act III). The mill has a wet cellar and a dry attic, and
+// the way goes through both, twice.
+//
+// - Middle floor (the start), left to right: a spike (col 9) and soft boards (cols 15-17) that
+//   drop you into the cellar early. The mill wheel hall (cols 26-29) is open to the cellar: jump
+//   down into it.
+// - Cellar, right: two bogs that take turns (cols 31-34 and 39-42), then the planks at the right
+//   end (cols 47-52), all the way up to the attic.
+// - Attic, right to left: a log (col 40), a gap over the wheel hall with ghost boards (cols
+//   26-28), a jet (col 19), and the ladder down at the left end (cols 1-5).
+// - That ladder ends where you started. The lever at the attic's left end (col 9) has opened the
+//   cellar door (col 13) meanwhile.
+// - Drop through the soft boards on purpose, and go left: a last bog (cols 8-11), and the sheep
+//   in the corner.
+// - Secret: the wheel hall's right wall is soft (col 32): jump in from the middle floor's end.
+// - Alternate catch: the bell in the cellar (col 14), once the door is open.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 26,
+    name: "Mud Cellar",
+    mood: Bog,
+    biome: Logs,
+    music: Mire,
+    tiles_ascii: r#"
+#....................................................#
+#....................................................#
+#....................................................#
+#....................................................#
+#....................................................#
+#....................................................#
+#...................................###########......#
+#....................................................#
+#....................................................#
+#.............o............o........o................#
+#....................................................#
+#............................................C.......#
+#===######################...##################...===#
+#....o........................###########.....#.o....#
+#.o.===.......................###########.....#===...#
+#...........o...o...........o.###########.....#....o.#
+#===............................%..o.####.....#.o.===#
+#....W...............C..........%....####.....#......#
+###############...########....#################===...#
+#..................................................o.#
+#..........o.....................o.....o..........===#
+#....................o.....o....................o....#
+#..............................................===...#
+#............................................C.......#
+######################################################
+######################################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (5, 23),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "MUD IS GOOD FOR THE WOOL.",
+            "WET FEET, WOLF?",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (9, 17), telegraph: Subtle),
+        (kind: FakeGround(), at: (15, 18), width: 3, telegraph: Clear),
+        (kind: MudTide(period_s: 3.6, rise_s: 0.4, high_s: 1.2), at: (31, 23), width: 4, telegraph: Subtle),
+        (kind: MudTide(period_s: 3.6, rise_s: 0.4, high_s: 1.2, offset_s: 1.8), at: (39, 23), width: 4, telegraph: Subtle),
+        (kind: Pendulum(length: 3), at: (40, 7), telegraph: Subtle),
+        (kind: GhostBlocks(period_s: 3.0, solid_s: 1.8), at: (26, 12), width: 3, telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (19, 11), telegraph: Subtle),
+        (kind: MudTide(period_s: 3.4, rise_s: 0.4, high_s: 1.2), at: (8, 23), width: 4, telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Fence, at: (7, 17)),
+        (kind: Stump, at: (12, 17)),
+        (kind: Lantern, at: (19, 17)),
+        (kind: Reeds, at: (24, 23)),
+        (kind: Mushrooms, at: (37, 23)),
+        (kind: Mushrooms, at: (33, 11)),
+        (kind: Lantern, at: (12, 11)),
+        (kind: Moss, at: (21, 19)),
+        (kind: Stump, at: (20, 23)),
+    ],
+    objects: [
+        (kind: Door(id: 1, height: 5), at: (13, 23)),
+        (kind: Lever(id: 1, once: true), at: (9, 11)),
+        (kind: Bell, at: (14, 23)),
+    ],
+    catches: [Lured],
+    // The twenty-sixth scrapbook page: the mill grinds mud. Nobody asked why.
+    secret: Some((at: (35, 17), scene: "stage_26")),
+)

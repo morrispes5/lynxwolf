@@ -1,0 +1,7 @@
+// Stage 28 secret (Act III): the clock and the sheep who winds it.
+Scene(steps: [
+    Say(who: Flock, text: "SHH. SHE IS WINDING IT.", secs: 2.0),
+    Show(art: "scrapbook/page_28", secs: 2.5),
+    Say(who: Owl, text: "HOO. TWO POINT SIX SECONDS. EACH.", secs: 2.4),
+    Say(who: Wolf, text: "AND IF SHE SLEEPS IN?", secs: 1.7),
+])

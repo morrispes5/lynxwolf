@@ -1,9 +1,13 @@
 //! The objects' rules as pure functions, so they are tested without an app.
 
+use bevy::math::Vec2;
+
 use crate::config::TILE_SIZE;
 
 /// A ringing bell pulls a Runner sheep that is within this many tiles of it.
 pub const BELL_REACH_TILES: f32 = 10.0;
+/// ...and less than this many tiles above or below it, which is one floor.
+pub const BELL_FLOOR_TILES: f32 = 5.0;
 /// How long a bell's pull lasts, in seconds.
 pub const BELL_LURE_S: f32 = 4.0;
 /// A lured sheep stops this close to the bell, in px.
@@ -44,9 +48,11 @@ pub fn flip(on: bool, once: bool, touching_now: bool, touched_before: bool) -> b
     if once { true } else { !on }
 }
 
-/// Whether a sheep at `sheep_x` hears a bell at `bell_x`.
-pub fn within_reach(sheep_x: f32, bell_x: f32) -> bool {
-    (sheep_x - bell_x).abs() <= BELL_REACH_TILES * TILE_SIZE
+/// Whether a sheep hears a bell. It only listens on its own floor: it could not walk to
+/// one on another.
+pub fn within_reach(sheep: Vec2, bell: Vec2) -> bool {
+    let gap = (sheep - bell).abs() / TILE_SIZE;
+    gap.x <= BELL_REACH_TILES && gap.y < BELL_FLOOR_TILES
 }
 
 /// A lured sheep's horizontal speed: toward the bell at `speed`, zero once it is there.
@@ -95,8 +101,13 @@ mod tests {
 
     #[test]
     fn the_bell_pulls_near_sheep_to_it_and_stops_there() {
-        assert!(within_reach(0.0, BELL_REACH_TILES * TILE_SIZE));
-        assert!(!within_reach(0.0, BELL_REACH_TILES * TILE_SIZE + 1.0));
+        let far = BELL_REACH_TILES * TILE_SIZE;
+        assert!(within_reach(Vec2::ZERO, Vec2::new(far, 0.0)));
+        assert!(!within_reach(Vec2::ZERO, Vec2::new(far + 1.0, 0.0)));
+        // One floor up, right overhead.
+        let floor = BELL_FLOOR_TILES * TILE_SIZE;
+        assert!(within_reach(Vec2::ZERO, Vec2::new(0.0, floor - 1.0)));
+        assert!(!within_reach(Vec2::ZERO, Vec2::new(0.0, floor)));
         assert_eq!(lured_vx(0.0, 50.0, 40.0), 40.0);
         assert_eq!(lured_vx(80.0, 50.0, 40.0), -40.0);
         assert_eq!(lured_vx(49.0, 50.0, 40.0), 0.0);
