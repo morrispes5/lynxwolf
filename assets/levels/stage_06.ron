@@ -11,8 +11,9 @@
 //   the flames and the headwind. A hole at cols 76-77 drops back into the lane by the
 //   dead end. The grid moved up four rows to fit the cellar below.
 // - Secret: fall into the first pit (cols 15-17) and steer left: its left side is a
-//   secret wall, and the cellar behind the tent holds the lantern schedule. Steps lead
-//   up through the planks at cols 9-11.
+//   secret wall, and the cellar behind the tent holds the lantern schedule. Two steps
+//   (cols 11, then 10) lead up through the planks at cols 9-11. The first is one tile
+//   high: the ceiling over cols 12-14 leaves no room to jump two.
 // - Alternate catch: a lever on the roof, past the hole, drops a cage on the sheep while
 //   it still idles at its start (col 74). The headwind ends at col 71 to leave room.
 // - The sheep is a Runner in the lane. It runs to the dead end at the right wall.
@@ -37,7 +38,7 @@ LevelData(
 #.W.................C............................C................................#
 #########===###...#######################......####################################
 #########....o%...#######################......####################################
-#########.##..%...#######################......####################################
+#########.#...%...#######################......####################################
 #########.##..%...#######################......####################################
 ###############...#######################......####################################
 ###############...#######################......####################################

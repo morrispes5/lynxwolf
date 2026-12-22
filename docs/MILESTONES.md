@@ -451,6 +451,23 @@ Tasks:
 
 ---
 
+## M23: Bug hunt
+
+**Goal:** find what the route tests cannot, because they only play the right way. Asked for by the owner on 22 Dec 2026, before a tester plays Act III.
+
+Tasks:
+- [x] A program that presses random keys (`examples/monkey`): every stage as the grey wolf and in four coats, and random keys and touches on every screen
+- [x] A search for places the wolf can get to but not leave, on every stage, kept as a test (`tests/dead_ends.rs`)
+- [x] Stage 6: the cellar with the secret page can be left by its steps again
+- [x] A save this build cannot read is copied aside instead of being written over (`src/save/aside.rs`)
+- [x] Title: the drifting motes keep off the menu and the bottom line (seen in the owner's phone screenshot)
+- [x] HUD: the stage's coins say "HERE 12/12"; "STAGE 12/12" read as the stage's number
+- [ ] The owner sees the title and the HUD on the phone
+
+**Done when:** the monkey and the dead-end search find nothing on any stage, and the owner has seen the fixes on the phone.
+
+---
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)

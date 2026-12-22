@@ -17,6 +17,7 @@ use crate::settings::{Settings, WolfSkin};
 use crate::sheep::{CatchMethod, StageCleared};
 use crate::shop::Purse;
 
+mod aside;
 mod convert;
 mod flush;
 mod store;
@@ -222,17 +223,7 @@ impl SavePlugin {
 impl Plugin for SavePlugin {
     fn build(&self, app: &mut App) {
         // Load now, not in `Startup`, so every plugin sees the saved counts from frame one.
-        let loaded = match self.store.read() {
-            Ok(Some(text)) => decode(&text).unwrap_or_else(|err| {
-                warn!("save ignored, starting fresh: {err}");
-                SaveData::default()
-            }),
-            Ok(None) => SaveData::default(),
-            Err(err) => {
-                warn!("save could not be read, starting fresh: {err}");
-                SaveData::default()
-            }
-        };
+        let loaded = aside::load(&self.store);
         let last_written = encode(&loaded).ok();
         let quests = loaded.quests.clone();
         let purse = loaded.purse.clone().check();

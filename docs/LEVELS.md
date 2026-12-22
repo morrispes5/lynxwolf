@@ -223,7 +223,7 @@ W.............................................................
 Notes: the jets fire from the floor (`^`). Wind gusts push the wolf right, so the wolf must use the gust to clear the second gap.
 
 
-**M11 second route, secret and alternate catch.** The grid moved up four rows to fit a cellar below the camp (every `at` moved with it; the wide pit is now six tiles deep). Second route: a spring at col 50 throws the wolf onto the lane's roof, out of the flames and the headwind; a hole at cols 76-77 drops back into the lane by the dead end. Secret: fall into the first pit (cols 15-17) and steer left. Its left side is a secret wall, and the cellar behind the tent holds the lantern schedule (scene `stage_06`, "LIGHT THEM LATE"). Steps lead back up through planks at cols 9-11. Alternate catch: a lever on the roof past the hole drops a cage on the sheep while it still idles at col 74 (`Caged`). The lane's headwind now ends at col 71 to leave room for the cage. `tests/second_routes.rs` plays the roof, the cellar and its steps, and the cage.
+**M11 second route, secret and alternate catch.** The grid moved up four rows to fit a cellar below the camp (every `at` moved with it; the wide pit is now six tiles deep). Second route: a spring at col 50 throws the wolf onto the lane's roof, out of the flames and the headwind; a hole at cols 76-77 drops back into the lane by the dead end. Secret: fall into the first pit (cols 15-17) and steer left. Its left side is a secret wall, and the cellar behind the tent holds the lantern schedule (scene `stage_06`, "LIGHT THEM LATE"). Two steps (cols 11, then 10) lead back up through planks at cols 9-11; until 22 Dec 2026 the first was two tiles high under a ceiling too low to jump it, so after the page the only way out was the pit. Alternate catch: a lever on the roof past the hole drops a cage on the sheep while it still idles at col 74 (`Caged`). The lane's headwind now ends at col 71 to leave room for the cage. `tests/second_routes.rs` plays the roof, the cellar and its steps, and the cage.
 ---
 
 **M17 coat totem: Cinder (Fire Hide), needs Double Jump.** A rock floats four tiles over the ground at cols 24-26 (row 7) with the totem on it. A high jump rises about 3.4 tiles, so only a double jump lands on it, and the spring (col 50) and the roof are too far away to help. `tests/totems.rs` lands on it with a double jump and sweeps every jump from every tile nearby in grey and in High Jump without reaching it.
@@ -613,6 +613,7 @@ A new stage is data: one level file and one cutscene file. `build.rs` embeds eve
 - Each trap telegraphed, and only kinds the player has met before (or a new `TrapKind`, with its behavior system and an entry in GAME_DESIGN.md).
 - A checkpoint before any trap that can kill in one hit.
 - A straight route that a player who skips everything can finish, and a second route.
+- No place the wolf can get to but not leave, with the doors open or shut. Checked (`tests/dead_ends.rs`).
 - A secret off the main path, never behind an unseen trap. Checked: a `%` block touches solid ground and has a floor under every tile.
 - An alternate catch where it fits (bell, lever and cage, or rope and crate). Checked: each listed catch has its object.
 - Checked: at least five props, at most one owl, a column away from every trap; at least two sheep taunts.
