@@ -24,6 +24,8 @@ Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added 
 | M19 More music | **Built** (22 Dec 2026): a song engine and twelve songs (`src/audio/music/`). Open: the owner's ears. |
 | M18 Coins and a shop | **Built** (22 Dec 2026): 10 to 16 coins in each of the 20 stages, a purse in the save (v11), and a SHOP on the title that sells gear, trails and title songs for them. No real money. Open: the owner's view on prices. |
 | M20 Act III | **Built** (22 Dec 2026): stages 21 to 30, two to five floors each, with routes that turn back, burrows, doors, a mood, a song, a cutscene, a page and an alternate catch. Each is cleared with no death by recorded keys (`tests/act_three/`). Open: a human playtest, above all whether people find the way. |
+| M21 Documents that check themselves | **Done** (22 Dec 2026): `docs/FACTS.md`, `docs/SOURCE_MAP.md`, `tests/docs/`. |
+| M22 Fire, fog and wind; phone build | **Built** (22 Dec 2026). Open: the owner plays the new APK. |
 | M16 Accounts | **Deferred.** Not to be started without the owner's approval (CLAUDE.md); the owner said on 11 Dec 2026 that login comes later. |
 | M12 | **In progress (PR #49):** the "Add a stage" guide and templates (`docs/LEVELS.md`, `docs/stage_template.ron`, `docs/cutscene_template.ron`), tried with a scratch stage 11 that needed only `STAGE_COUNT` in the game, plus the D1 stage-range migration template (`docs/stage_range_migration.sql`) for the leaderboard; README media in `docs/media/`; the size and frame-rate check in TECH_STACK. **Needs people:** the two playtests (a first-time player on a laptop, one on an Android phone, PLAYTEST.md), tuning from their notes, and the owner's decision on an assist option. |
 
@@ -41,6 +43,13 @@ Merged pull requests, newest first:
 - #3 M3, #2 M2, #1 M1.
 
 ## 2. Open items, in priority order
+
+**For the owner after M22 (22 Dec 2026), newest first.** Nothing here blocks code work.
+   - Install the new APK (version 0.2.0) and play Act III on the phone; say where it stutters, where the thumbs are in the way, and which stage is unclear.
+   - Stages 21 to 30 have been played by a program only. Which are too long, too hard or confusing?
+   - Shop prices and coins per stage (`docs/FACTS.md`): too cheap or too slow?
+   - The twelve songs, by ear.
+   - The signing key secrets (DEPLOYMENT section 10). Without them every update means uninstalling first, which deletes the save, so a player now loses coins, coats and stages.
 
 -1. **Act II and daily quests (11 Dec 2026, merged in PR #51 at the owner's request):** still open: a browser run (`trunk serve`, `?playtest`, Tab to stage 11) of each new stage, and the quest screen on a phone. On the deploy from `main`, CI must apply D1 migration `0004_stage_range.sql` before the Worker, or stage 11+ scores are refused. The epilogue now needs every page (twenty since PR #53), so a player who had all ten sees it only after clearing stage 20 with all twenty found.
 
@@ -296,10 +305,19 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - What it found: stage 27 could be finished by falling off its bridge (the yard has a roof now), stage 26's cellar could be entered without the lever (a door now), stage 29's two crates could close the way for good (a spike and a log now), and a bell pulled sheep on other floors (fixed in `objects::logic::within_reach`, for every stage).
 - Checked: 549 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android; `api/` 27 tests, fmt and clippy clean. Release build in headless Chromium: the stage select shows Act III as page 3, and all ten stages load with no error. WASM 13.87 MB raw, 4.18 MB gzip.
 - Not checked: no person has played stages 21 to 30. The stage headers say how long the pilot took; a first-time player will need much longer.
-- Seen on the way: flame jets, fog and wind are still plain coloured boxes in every stage. Next small PR.
+- Seen on the way: flame jets, fog and wind are still plain coloured boxes in every stage. Drawn in M22.
 
 **22 Dec 2026, M21 (documents that check themselves).**
 
 - The owner asked that everything is documented, so that an agent does not make things up as the code grows. `tests/docs/` now writes and checks `docs/FACTS.md` and `docs/SOURCE_MAP.md`, and checks that every file the documents name exists.
 - Its first run found eight stale names in the documents and two in code comments. The hand-written folder tree in ARCHITECTURE section 4 listed six files and a folder that do not exist and left out six folders of `src/`; the source map replaces it.
 - It cannot check prose: what a stage feels like, why something was chosen, what is still open.
+
+**22 Dec 2026, M22 (fire, fog and wind; the phone build).**
+
+- Flame jets, fog and wind were plain coloured boxes in every stage since M3. They are drawn now (`src/art/elements.rs`, `assets/art/elements.pix`): a nozzle that is always there, a warning in the shape of the flame to come, flames, fog with ragged edges, leaves in the wind. Zones and timing are untouched; the fog's edges are drawn outside the zone, so what turns the controls around is never bigger than what looks thick.
+- The first version of the fire warning left the amber column behind a faint shimmer. In the browser it still looked like a box, and the fog like a block, so both were drawn again.
+- `Beat` (`src/traps/cycles.rs`) is the public way for art to know where a timed trap is in its cycle.
+- The phone: quests, coats, the shop and page 3 of the stage select are played by tap in `tests/tap_menus.rs`. The app's version is 0.2.0.
+- Checked: 563 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android. Release build in headless Chromium, stages 5, 13, 15, 28 and 29: jets, warning, fog and leaves seen on screen, no error from the page. WASM 13.92 MB raw, 4.20 MB gzip.
+- Not checked: the APK on a real phone, and how the new art reads for a person in a hurry.

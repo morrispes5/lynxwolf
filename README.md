@@ -101,11 +101,13 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M15 | More art and variety: new props and moods, new trap kinds, a third theme | Done: 4 props, 5 moods, 2 trap kinds (`Pendulum`, `MudTide`), the `Ember` theme, quest toast lines |
 | M16 | Accounts and cloud save | Deferred: only with the owner's approval |
 | M17 | Coats with skills: start as the grey wolf, find each coat's totem in a stage, some only with another coat's skill | Built: six coats in stages 4 to 14, the grey-only board; human playtests open |
-| M18 | Coins in every stage and a shop for looks and songs, no real money | Next |
+| M18 | Coins in every stage and a shop for looks and songs, no real money | Built; the owner's view on prices is open |
 | M19 | More music: twelve songs in sections, a new main theme | Built; waiting for the owner's ears |
 | M20 | Act III: stages 21 to 30, with floors and routes that turn back | All ten built and cleared in the headless tests; human playtests open |
+| M21 | Documents that check themselves against the game | Done |
+| M22 | Fire, fog and wind drawn; the phone build brought up to date | Built; the owner's phone check is open |
 
-*Status as of 13 December 2026 (M13 to M15, M17).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 22 December 2026 (M13 to M15, M17 to M22).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -809,6 +811,8 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M18 Coins and a shop | Coins to find in every stage, spent on looks and songs; no real money, and coats are still won by play |
 | M19 More music | Twelve songs with verses, choruses and bridges, rendered in Rust |
 | M20 Act III | Stages 21 to 30: several floors, routes that turn back, more traps |
+| M21 Documents that check themselves | Facts and a source map written from the game; CI fails when a document names something that is not there |
+| M22 Fire, fog and wind | Drawn flames, fog and leaves in every stage; the phone build brought up to date |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

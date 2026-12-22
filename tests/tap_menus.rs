@@ -9,17 +9,19 @@ mod touches;
 use bevy::prelude::*;
 
 use lynxwolf::flow::hits::{
-    self, BOARD_NEXT, BOARD_POST, PAUSE_LIST_TOP, STAGES_BACK, STAGES_BOARD, TITLE_LIST_TOP,
-    cell_center, keyboard, list_row_y, settings_row_y,
+    self, BOARD_NEXT, BOARD_POST, PAUSE_LIST_TOP, STAGES_BACK, STAGES_BOARD, STAGES_NEXT,
+    TITLE_LIST_TOP, cell_center, keyboard, list_row_y, settings_row_y,
 };
+use lynxwolf::flow::shop::{SHOP_BACK, SHOP_PICK, row_box, shelf_box};
 use lynxwolf::flow::{
     BoardMenu, GameState, MenuItem, Overlay, PAUSE_ITEMS, PlayPhase, SETTINGS_ROWS, SettingsRow,
-    title_items,
+    Shelf, title_items,
 };
 use lynxwolf::leaderboard::{BoardConfig, Submit, SubmitState};
 use lynxwolf::level::ActiveStage;
 use lynxwolf::run::{BestRun, Records};
 use lynxwolf::settings::Settings;
+use lynxwolf::shop::{Good, Purse};
 use lynxwolf::touch::InputDevice;
 use setup::{base_app, load, tick};
 use touches::tap_at;
@@ -41,7 +43,11 @@ fn go(app: &mut App, to: GameState) {
 
 /// The game on the title, as a touch player.
 fn title_app() -> App {
-    let mut app = base_app(None);
+    title_with(None)
+}
+
+fn title_with(save: Option<&str>) -> App {
+    let mut app = base_app(save.map(str::to_owned));
     load(&mut app, "stage_01.ron");
     *app.world_mut().resource_mut::<InputDevice>() = InputDevice::Touch;
     go(&mut app, GameState::Title);
@@ -189,4 +195,61 @@ fn a_nickname_is_typed_and_posted_on_the_screen_keyboard() {
     assert_eq!(records.nickname, "WOLF");
     assert_eq!(app.world().resource::<Submit>().state, SubmitState::Sending);
     assert_eq!(app.world().resource::<BoardMenu>().naming, None);
+}
+
+#[test]
+fn next_turns_to_act_three_and_a_cell_plays_a_stage_there() {
+    let mut app = title_with(Some(r#"{"version":11,"unlocked_stage":21}"#));
+    tap(&mut app, title_row(MenuItem::Stages));
+    // Back to page 1, wherever the cursor opened, then on to page 3.
+    for _ in 0..2 {
+        tap(&mut app, hits::STAGES_PREV.hit.center);
+    }
+    for _ in 0..2 {
+        tap(&mut app, STAGES_NEXT.hit.center);
+    }
+    tap(&mut app, cell_center(20));
+    tick(&mut app, 3);
+    assert_eq!(state(&app), GameState::Playing);
+    assert_eq!(app.world().resource::<ActiveStage>().id, 21);
+}
+
+#[test]
+fn the_shop_works_by_tap() {
+    let mut app = title_with(Some(r#"{"version":11,"purse":{"coins":100}}"#));
+    tap(&mut app, title_row(MenuItem::Shop));
+    assert_eq!(overlay(&app), Overlay::Shop);
+    let purse = |app: &App| app.world().resource::<Purse>().clone();
+    // Trails, second row: the first tap only selects, the second buys.
+    tap(&mut app, shelf_box(Shelf::Trails).center);
+    let bubbles = Shelf::Trails.goods()[1];
+    tap(&mut app, row_box(1).center);
+    assert_eq!(purse(&app).coins, 100, "looking is free");
+    tap(&mut app, row_box(1).center);
+    assert_eq!(purse(&app).coins, 100 - bubbles.price());
+    assert!(purse(&app).owns(bubbles) && purse(&app).uses(bubbles));
+    // The button does the same for what is selected.
+    tap(&mut app, SHOP_PICK.center);
+    assert!(!purse(&app).uses(bubbles), "taken off");
+    tap(&mut app, shelf_box(Shelf::Songs).center);
+    let song = Shelf::Songs.goods()[0];
+    tap(&mut app, SHOP_PICK.center);
+    assert!(matches!(song, Good::Song(_)) && purse(&app).owns(song));
+    tap(&mut app, SHOP_BACK.hit.center);
+    assert_eq!(overlay(&app), Overlay::None);
+    assert_eq!(state(&app), GameState::Title);
+}
+
+#[test]
+fn quests_and_coats_open_and_close_by_tap() {
+    for (item, screen) in [
+        (MenuItem::Quests, Overlay::Quests),
+        (MenuItem::Coats, Overlay::Coats),
+    ] {
+        let mut app = title_app();
+        tap(&mut app, title_row(item));
+        assert_eq!(overlay(&app), screen);
+        tap(&mut app, Vec2::ZERO);
+        assert_eq!(overlay(&app), Overlay::None);
+    }
 }

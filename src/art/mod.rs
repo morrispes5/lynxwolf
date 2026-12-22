@@ -13,6 +13,7 @@ mod backdrop;
 mod death_fx;
 mod decor;
 mod effects;
+mod elements;
 mod forest;
 pub mod gear;
 pub mod mood;
@@ -33,7 +34,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 18] = [
+const SHEETS: [(&str, &str); 19] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -56,6 +57,7 @@ const SHEETS: [(&str, &str); 18] = [
     ("rocky", include_str!("../../assets/art/rocky.pix")),
     ("logs", include_str!("../../assets/art/logs.pix")),
     ("traps", include_str!("../../assets/art/traps.pix")),
+    ("elements", include_str!("../../assets/art/elements.pix")),
     ("logo", include_str!("../../assets/art/logo.pix")),
     ("decor", include_str!("../../assets/art/decor.pix")),
     ("ambient", include_str!("../../assets/art/ambient.pix")),
@@ -83,6 +85,7 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(ambient_draw::KEYS)
         .chain(objects::KEYS)
         .chain(gear::keys())
+        .chain(elements::keys())
         .chain([
             secrets::CRACK,
             secrets::PAGE,
@@ -139,6 +142,7 @@ impl Plugin for ArtPlugin {
                 effects::plugin,
                 terrain::plugin,
                 traps::plugin,
+                elements::plugin,
                 backdrop::plugin,
                 decor::plugin,
                 ambient_draw::plugin,

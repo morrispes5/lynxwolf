@@ -437,6 +437,20 @@ Tasks:
 
 ---
 
+## M22: Fire, fog and wind drawn, and the phone build brought up to date
+
+**Goal:** no trap is a plain coloured box any more, and the phone gets everything since M13. The boxes were found in the browser check of Act III; the owner asked for the new phone build on 22 Dec 2026.
+
+Tasks:
+- [x] Flame jets with an iron nozzle, a shimmer and flowing flames; fog with a drifting texture; leaves that fly before and in the wind (`src/art/elements.rs`, `assets/art/elements.pix`), in every stage
+- [x] The warning is the amber ghost of the flame to come, not fainter over its area than the plain column it replaces (tested), and a test checks that what is drawn is what burns (`tests/art.rs`)
+- [x] The screens since M13 played by tap in the tests: quests, coats, shop, Act III's page
+- [ ] The APK from `main`, version 0.2.0, downloaded and played by the owner
+
+**Done when:** the owner has played Act III on the phone.
+
+---
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)

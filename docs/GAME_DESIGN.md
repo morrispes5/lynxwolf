@@ -190,9 +190,9 @@ Every trap kind, checked in the code (`src/traps/`) and the art. "Subtle" is wha
 | `ceiling_fangs` | Look like rock; a drip falls first | Red tips, plus the drip | Drip, then slam |
 | `iron_gate` | Shakes, shadow on the floor before it slams | Red floor mark while raised | Creak, then slam |
 | `troll_platform` | None (the one kind allowed none) | Crack mark (shadow, then red) | None |
-| `flame_jet` | Faint heat shimmer before it fires | Stronger shimmer | None (timed) |
+| `flame_jet` | Faint heat shimmer before it fires (an iron nozzle shows where, always) | Stronger shimmer | None (timed) |
 | `ghost_blocks` | Blink before they vanish | Faint outline while gone | None (timed) |
-| `wind_gust` | Faint streaks before the gust | Stronger streaks | None (timed) |
+| `wind_gust` | Faint streaks and leaves before the gust | Stronger streaks and leaves | None (timed) |
 | `fog_inverter` | Visible fog patch (red while it flips you) | Red patch before you enter | Whoosh on entry |
 | `bounce_bale` | The bale itself | Springs on top | Bounce |
 | `fake_checkpoint` | Flag a little too red | Red flag with a notch cut in it | Sounds like a real flag (the joke) |

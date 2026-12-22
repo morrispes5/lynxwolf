@@ -6,12 +6,15 @@ mod setup;
 use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
 
-use lynxwolf::art::ArtPlugin;
+use lynxwolf::art::{Art, ArtPlugin};
 use lynxwolf::level::decor::Decor;
 use lynxwolf::level::{Ground, LEVEL_FILES};
 use lynxwolf::player::Player;
 use lynxwolf::traps::Trap;
+use lynxwolf::traps::cycles::Beat;
 use lynxwolf::traps::kinds::TrapKind;
+use lynxwolf::traps::mech::Hazard;
+use lynxwolf::traps::timeline::Cycle;
 
 fn dressed_app(file: &str) -> App {
     let mut app = setup::base_app(None);
@@ -109,9 +112,75 @@ fn traps_wear_their_art() {
             drawn += 1;
         }
     }
-    // The lab's crate, fangs, gate, ghosts, log, bale, decoy and skin. Flame, wind and
-    // fog stay shapes; fake flags and fake ground are drawn by other parts.
-    assert_eq!(drawn, 8);
+    // The lab's crate, fangs, gate, ghosts, log, bale, decoy, skin and fog. Fake flags and
+    // fake ground are drawn by other parts, flames and wind by their children (below).
+    assert_eq!(drawn, 9);
+}
+
+/// The names of the sprites that show on this trap now.
+fn showing(app: &App, trap: Entity) -> Vec<&'static str> {
+    let world = app.world();
+    let art = world.resource::<Art>();
+    let kids = world.get::<Children>(trap).expect("parts");
+    let names = [
+        "nozzle",
+        "shimmer",
+        "shimmer_tip",
+        "flame",
+        "flame_tip",
+        "gust",
+        "blown",
+    ];
+    let mut out = Vec::new();
+    for kid in kids.iter() {
+        if world.get::<Visibility>(kid) == Some(&Visibility::Hidden) {
+            continue;
+        }
+        let image = world.get::<Sprite>(kid).map(|s| s.image.clone());
+        for name in names {
+            let mut frames = (0..4).map(|i| art.get(&format!("elements/{name}_{i}")));
+            let one = art.get(&format!("elements/{name}"));
+            if image.is_some() && (one == image || frames.any(|f| f == image)) {
+                out.push(name);
+            }
+        }
+    }
+    out.sort();
+    out.dedup();
+    out
+}
+
+#[test]
+fn a_jet_shimmers_then_burns_and_leaves_fly_before_the_wind() {
+    let mut app = dressed_app("trap_lab.ron");
+    let world = app.world_mut();
+    let mut timed = world.query::<(Entity, &Trap, &Beat)>();
+    let timed: Vec<(Entity, bool)> = timed
+        .iter(world)
+        .map(|(e, t, _)| (e, matches!(t.kind, TrapKind::FlameJet { .. })))
+        .collect();
+    assert_eq!(timed.len(), 2, "a jet and a gust in the lab");
+    let mut seen = Vec::new();
+    for _ in 0..600 {
+        setup::tick(&mut app, 1);
+        for (trap, jet) in &timed {
+            let beat = app.world().get::<Beat>(*trap).unwrap().0;
+            let burns = app.world().get::<Hazard>(*trap).is_some_and(|h| h.on);
+            let want: &[&str] = match (jet, beat) {
+                (true, Cycle::Off) => &["nozzle"],
+                (true, Cycle::Warn) => &["nozzle", "shimmer", "shimmer_tip"],
+                (true, Cycle::On) => &["flame", "flame_tip", "nozzle"],
+                (false, Cycle::Off) => &[],
+                (false, _) => &["blown", "gust"],
+            };
+            assert_eq!(showing(&app, *trap), want, "{beat:?}");
+            assert_eq!(burns, *jet && beat == Cycle::On, "drawn as it is");
+            if !seen.contains(&(*jet, beat)) {
+                seen.push((*jet, beat));
+            }
+        }
+    }
+    assert_eq!(seen.len(), 6, "every part of both cycles: {seen:?}");
 }
 
 #[test]

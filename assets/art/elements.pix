@@ -1,0 +1,419 @@
+// Fire, fog and wind (M22), original for Lynxwolf: the traps that are a zone and not a thing.
+// Laid out by a small script once, then kept as data. Flames are danger red with a pale core;
+// amber is only in the shimmer, the warning the hint text names. The fog is drawn light,
+// because the trap tints it (grey, or red while it turns the controls around). Every frame of
+// flame, shimmer and fog repeats without a seam.
+l #ff7a88
+r #d7263d
+d #8a1626
+w #fbe3e6
+a #ffb000
+k #23252c
+m #3a3d47
+h #5b5f6b
+n #2a2c33
+f #ffffff
+g #dfe3ec
+y #ffd98a
+o #8d7a4a
+b #b89a5c
+q #dfe5ee
+= flame_0
+.drrrrllwwllrrrd
+.dddrrllwwllrrrr
+..ddrrllwwllrrrr
+...drrllwlllrrrd
+...drlllwlllrrd.
+..drrlllwlllrd..
+..drrrllwwllrd..
+..drrrrlwwllrd..
+..ddrrllwwlrrdd.
+.ddrrrlwwwlrrdd.
+ddrrrlwwwlrrrdd.
+drrrlwwwlrrrrd..
+rrrllwwllrrrrd..
+drrlwwwllrrrrd..
+drrllwwllllrrd..
+drrrlllwwwlrrddd
+= flame_1
+...drlllwlllrrd.
+..drrlllwlllrd..
+..drrrllwwllrd..
+..drrrrlwwllrd..
+..ddrrllwwlrrdd.
+.ddrrrlwwwlrrdd.
+ddrrrlwwwlrrrdd.
+drrrlwwwlrrrrd..
+rrrllwwllrrrrd..
+drrlwwwllrrrrd..
+drrllwwllllrrd..
+drrrlllwwwlrrddd
+.drrrrllwwllrrrd
+.dddrrllwwllrrrr
+..ddrrllwwllrrrr
+...drrllwlllrrrd
+= flame_2
+..ddrrllwwlrrdd.
+.ddrrrlwwwlrrdd.
+ddrrrlwwwlrrrdd.
+drrrlwwwlrrrrd..
+rrrllwwllrrrrd..
+drrlwwwllrrrrd..
+drrllwwllllrrd..
+drrrlllwwwlrrddd
+.drrrrllwwllrrrd
+.dddrrllwwllrrrr
+..ddrrllwwllrrrr
+...drrllwlllrrrd
+...drlllwlllrrd.
+..drrlllwlllrd..
+..drrrllwwllrd..
+..drrrrlwwllrd..
+= flame_3
+rrrllwwllrrrrd..
+drrlwwwllrrrrd..
+drrllwwllllrrd..
+drrrlllwwwlrrddd
+.drrrrllwwllrrrd
+.dddrrllwwllrrrr
+..ddrrllwwllrrrr
+...drrllwlllrrrd
+...drlllwlllrrd.
+..drrlllwlllrd..
+..drrrllwwllrd..
+..drrrrlwwllrd..
+..ddrrllwwlrrdd.
+.ddrrrlwwwlrrdd.
+ddrrrlwwwlrrrdd.
+drrrlwwwlrrrrd..
+= flame_tip_0
+.........dd.....
+.........dd.....
+.........ddd....
+........dddd....
+.......ddrdd....
+......dddrrdd...
+......ddrrrrd...
+......ddrlrrdd..
+......drrllrdd..
+.....drrllrrrr..
+...ddrllllrdrr..
+dddrrlwllrrdrrd.
+ddrrlwwlrrrdrrd.
+drrllwwlrrrrrrd.
+drrlllwllllrrrd.
+drrrlllwwwlrrrdd
+= flame_tip_1
+................
+................
+.......dd.......
+.......drd......
+.......rrrd.....
+......drrrd.....
+.....drlrrd.....
+...ddrllrd......
+..ddrllrrdd.....
+..drrllrrrddd...
+..drrlllrrrrd...
+..drrrrllllrrd..
+..drrrrlwwlrrrdd
+..drrrrlwwllrrrr
+..drrrllwwllrrrr
+..drrrllwlllrrrd
+= flame_tip_2
+.......d........
+......dd........
+.....drd........
+...drrd.........
+..drrrd.........
+..drrrd.........
+.drrrrrrdd......
+.ddrrrrrrrd.....
+..dddrrllrrd....
+....drrlllrrddd.
+....drrlllrrrrd.
+...drrllllrrrrd.
+...drrllllrrrr..
+...rrllllllrrrd.
+..drrrllwlllrrd.
+..drrrrlwwllrrd.
+= flame_tip_3
+.......d........
+.....ddd........
+.....ddd........
+.......dddd.....
+.......drrrd....
+......drrrrd....
+.....drrrrrddd..
+.....drrrrrddd..
+....drrrrrrrd...
+...drrrrrrrrd...
+...drrrlllrrd...
+..drrrrlwlrrd...
+..drrrrlwlrrdd..
+.ddrrrlwwlrrddd.
+dddrrlwwwlrrddd.
+drrrlwwwlrrrrd..
+= shimmer_0
+.aa.a...y...a.aa
+.aaa.a.y.y.y.a.a
+..aaa...y...a.a.
+...a.a.y...y.a.a
+...aay..yy..a.a.
+..aa...y...y.a..
+..a.a...y...aa..
+..aa.a.y.y.y.a..
+..aaa...y...aaa.
+.aaa.a.y.y.a.aa.
+aaa.ayy.yya.aaa.
+aa.a.y.y.a.a.a..
+a.a...y...a.aa..
+aa.y.y.y.a.a.a..
+a.a...y..y..aa..
+aa.a...y.y.a.aaa
+= shimmer_1
+...aay..yy..a.a.
+..aa...y...y.a..
+..a.a...y...aa..
+..aa.a.y.y.y.a..
+..aaa...y...aaa.
+.aaa.a.y.y.a.aa.
+aaa.ayy.yya.aaa.
+aa.a.y.y.a.a.a..
+a.a...y...a.aa..
+aa.y.y.y.a.a.a..
+a.a...y..y..aa..
+aa.a...y.y.a.aaa
+.aa.a...y...a.aa
+.aaa.a.y.y.y.a.a
+..aaa...y...a.a.
+...a.a.y...y.a.a
+= shimmer_2
+..aaa...y...aaa.
+.aaa.a.y.y.a.aa.
+aaa.ayy.yya.aaa.
+aa.a.y.y.a.a.a..
+a.a...y...a.aa..
+aa.y.y.y.a.a.a..
+a.a...y..y..aa..
+aa.a...y.y.a.aaa
+.aa.a...y...a.aa
+.aaa.a.y.y.y.a.a
+..aaa...y...a.a.
+...a.a.y...y.a.a
+...aay..yy..a.a.
+..aa...y...y.a..
+..a.a...y...aa..
+..aa.a.y.y.y.a..
+= shimmer_3
+a.a...y...a.aa..
+aa.y.y.y.a.a.a..
+a.a...y..y..aa..
+aa.a...y.y.a.aaa
+.aa.a...y...a.aa
+.aaa.a.y.y.y.a.a
+..aaa...y...a.a.
+...a.a.y...y.a.a
+...aay..yy..a.a.
+..aa...y...y.a..
+..a.a...y...aa..
+..aa.a.y.y.y.a..
+..aaa...y...aaa.
+.aaa.a.y.y.a.aa.
+aaa.ayy.yya.aaa.
+aa.a.y.y.a.a.a..
+= shimmer_tip_0
+.........aa.....
+.........aa.....
+.........aaa....
+........aaaa....
+.......aa.aa....
+......aaaa.aa...
+......aaa.a.a...
+......aa...aaa..
+......a.ay..aa..
+.....a.a...a.a..
+...aa....yaaa...
+aaaa...y.a.a.aa.
+aaa...y.a.aaa.a.
+aa.y.y.y.a.a.aa.
+a.a..yy..y..a.a.
+aa.a...y.y.a.aaa
+= shimmer_tip_1
+................
+................
+.......aa.......
+.......a.a......
+........a.a.....
+......aa.aa.....
+.....aa.a.a.....
+...aaa.y.a......
+..aaay..aaa.....
+..aa...a.aaaa...
+..a.ay..a.a.a...
+..aa.a.y...a.a..
+..a.a.a.y...a.aa
+..aa.a.y.y.y.a.a
+..a.a...y...a.a.
+..aa.a.y...y.a.a
+= shimmer_tip_2
+.......a........
+......aa........
+.....aaa........
+...a.aa.........
+..a.a.a.........
+..aa.aa.........
+.aa.a.a.aa......
+.aaa.a.a.aa.....
+..aaa.a...aa....
+....aa.y...aaaa.
+....a.a..ya.a.a.
+...a.a.y...a.aa.
+...aa....ya.a...
+...a...y...a.aa.
+..a.a...yy..a.a.
+..aa.a.y.y.y.aa.
+= shimmer_tip_3
+.......a........
+.....aaa........
+.....aaa........
+.......aaaa.....
+.......aa.aa....
+......aa.a.a....
+.....aa.a.aaaa..
+.....a.a.a.aaa..
+....a.a.a.a.a...
+...a.a.a.a.aa...
+...aa.a..ya.a...
+..aa.a.y...aa...
+..a.a.a.yya.aa..
+.aaa.a.y...aaaa.
+aaa.ayy.yya.aaa.
+aa.a.y.y.a.a.a..
+= nozzle
+.khhhhhhhhhhhhk.
+kmnmnmnmnmnmnmnk
+kmnmnmnmnmnmnmnk
+kkkkkkkkkkkkkkkk
+= fog_0
+fffffffffffffffffggggggggggggggg
+ffffffffffffffffggggggfffffggfff
+ffffffggfffffffffggffffffffgggff
+fffggggffffffffffffffffffggggggg
+gggggggfffffffffffffffffgggggggg
+fggggggfffffffffffffffffgggggggf
+fffgggffffffffggfffffffffggfffff
+fffffffffffffgggggfffggggggfffff
+ffffffffffffffffffffgggggggggfff
+ggggffffffffffffffffffggggggfffg
+fggffffffffgggffffffffggffffffff
+ffffffffffggggggffgggggggfffffff
+ffffffffffgggggggggggggggfffffff
+ffffffffffggggfffgggggggffffffff
+fffffffffggffffffffgggffffffffgg
+gfffffffffffffffffffggfffffggggg
+= fog_1
+fffffffffgggggggggggggggffffffff
+ffffffffggggggfffffggfffffffffff
+fffffffffggffffffffgggffffffffgg
+fffffffffffffffffgggggggfffggggf
+ffffffffffffffffgggggggggggggggf
+ffffffffffffffffgggggggffggggggf
+ffffffggfffffffffggffffffffgggff
+fffffgggggfffggggggfffffffffffff
+ffffffffffffgggggggggfffffffffff
+ffffffffffffffggggggfffgggggffff
+fffgggffffffffggfffffffffggfffff
+ffggggggffgggggggfffffffffffffff
+ffgggggggggggggggfffffffffffffff
+ffggggfffgggggggffffffffffffffff
+fggffffffffgggffffffffggffffffff
+ffffffffffffggfffffggggggfffffff
+= fog_2
+fgggggggggggggggffffffffffffffff
+ggggggfffffggfffffffffffffffffff
+fggffffffffgggffffffffggffffffff
+fffffffffgggggggfffggggfffffffff
+ffffffffgggggggggggggggfffffffff
+ffffffffgggggggffggggggfffffffff
+fffffffffggffffffffgggffffffffgg
+ggfffggggggffffffffffffffffffggg
+ffffgggggggggfffffffffffffffffff
+ffffffggggggfffgggggffffffffffff
+ffffffggfffffffffggffffffffgggff
+ffgggggggfffffffffffffffffgggggg
+gggggggggfffffffffffffffffgggggg
+fgggggggffffffffffffffffffggggff
+fffgggffffffffggfffffffffggfffff
+ffffggfffffggggggfffffffffffffff
+= fog_3
+ggggggggfffffffffffffffffggggggg
+fffggfffffffffffffffffffggggggff
+fffgggffffffffggfffffffffggfffff
+fgggggggfffggggfffffffffffffffff
+gggggggggggggggfffffffffffffffff
+gggggggffggggggfffffffffffffffff
+fggffffffffgggffffffffggffffffff
+gggffffffffffffffffffgggggfffggg
+gggggfffffffffffffffffffffffgggg
+ggggfffgggggffffffffffffffffffgg
+fffffffffggffffffffgggffffffffgg
+gfffffffffffffffffggggggffgggggg
+gfffffffffffffffffgggggggggggggg
+ffffffffffffffffffggggfffggggggg
+ffffffggfffffffffggffffffffgggff
+fffggggggfffffffffffffffffffggff
+= fog_edge_0
+................................
+................................
+............................f.f.
+...f...............f.....f.fffff
+f.f.f...f.........f.f...f.ffffff
+ffffff.f.f.f.....fffff.fffffffff
+fffffffffffff.f.ffffffffffffffff
+ffffffffffffffffffffffffffffffff
+= fog_edge_1
+................................
+................................
+....................f.f.........
+...........f.....f.fffff...f....
+f.........f.f...f.fffffff.f.f...
+.f.f.....fffff.fffffffffffffff.f
+fffff.f.ffffffffffffffffffffffff
+ffffffffffffffffffffffffffffffff
+= fog_edge_2
+................................
+................................
+............f.f.................
+...f.....f.fffff...f............
+..f.f...f.fffffff.f.f...f.......
+.fffff.fffffffffffffff.f.f.f....
+fffffffffffffffffffffffffffff.f.
+ffffffffffffffffffffffffffffffff
+= fog_edge_3
+................................
+................................
+....f.f.........................
+.f.fffff...f...............f....
+f.fffffff.f.f...f.........f.f...
+ffffffffffffff.f.f.f.....fffff.f
+fffffffffffffffffffff.f.ffffffff
+ffffffffffffffffffffffffffffffff
+= gust
+..........qqq...
+.........q...q..
+qqqqqqqqqqqqq...
+................
+..qqqqqqqq......
+= blown_0
+.oo..
+oobo.
+.obb.
+= blown_1
+..ob.
+.oob.
+oo...
+= blown_2
+ob...
+oob..
+.oo..

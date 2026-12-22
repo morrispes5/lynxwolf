@@ -18,6 +18,10 @@ const NOZZLE_PX: f32 = 3.0;
 /// Width of the wind zone streaks' travel, as a fraction of the zone width per second.
 const STREAK_SPEED: f32 = 0.9;
 
+/// Where a flame jet or a gust is in its cycle, for whoever draws it.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Beat(pub Cycle);
+
 type Timed<'a> = (
     Entity,
     &'a Trap,
@@ -27,6 +31,7 @@ type Timed<'a> = (
     Option<&'a mut Sprite>,
     Has<Solid>,
     Option<&'a Children>,
+    Option<&'a mut Beat>,
 );
 type WolfPush<'a> = (&'a Position, &'a Body, &'a mut Push);
 
@@ -41,7 +46,7 @@ pub fn update_cycles(
     let dt = time.delta_secs();
     // Steady (M17): the wind blows, but it does not move the wolf.
     let steady = skill.is_some_and(|s| s.0 == Some(Skill::Steady));
-    for (entity, trap, mut mech, mut vis, hazard, sprite, solid, kids) in &mut traps {
+    for (entity, trap, mut mech, mut vis, hazard, sprite, solid, kids, beat) in &mut traps {
         let level = trap.shown_telegraph();
         let area = Aabb::new(trap.home, trap.size / 2.0);
         match trap.kind {
@@ -54,6 +59,9 @@ pub fn update_cycles(
             } => {
                 mech.clock += dt;
                 let phase = cycle(mech.clock, period_s, on_s, telegraph_s, offset_s);
+                if let Some(mut beat) = beat {
+                    beat.set_if_neq(Beat(phase));
+                }
                 if let Some(mut hazard) = hazard {
                     hazard.on = phase == Cycle::On;
                 }
@@ -106,6 +114,9 @@ pub fn update_cycles(
             } => {
                 mech.clock += dt;
                 let phase = cycle(mech.clock, period_s, on_s, telegraph_s, offset_s);
+                if let Some(mut beat) = beat {
+                    beat.set_if_neq(Beat(phase));
+                }
                 if phase == Cycle::On && !steady {
                     for (p, b, mut push) in &mut wolves {
                         if Aabb::new(p.0, b.half).overlaps(&area) {

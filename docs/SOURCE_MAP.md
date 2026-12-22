@@ -18,6 +18,8 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/art/death_fx.rs` | The wolf's death, drawn: a short squash where it died |
 | `src/art/decor.rs` | Draws the scenery props that level files place (`crate::level::decor`) and makes the owls blink |
 | `src/art/effects.rs` | One-shot art: short frame strips that play once over the level and then remove themselves |
+| `src/art/elements.rs` | Fire, fog and wind, drawn (M22): the traps that are a zone and not a thing |
+| `src/art/elements_tests.rs` | Fire and fog repeat without a seam, and the drawn warning is not fainter than the plain one |
 | `src/art/forest.rs` | Generated backdrop art: the sky gradient and the pine and fog strips (`docs/GAME_DESIGN.md` section 11) |
 | `src/art/gear.rs` | What the shop sells, drawn (M18): the spinning coins in a stage, the thing the wolf wears and the trail behind it |
 | `src/art/mod.rs` | `ArtPlugin`: original pixel art drawn over the gameplay placeholders |
