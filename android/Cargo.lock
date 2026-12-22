@@ -3287,6 +3287,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "jni 0.21.1",
+ "js-sys",
  "lynxwolf-api",
  "ndk-context",
  "ron",

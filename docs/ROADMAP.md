@@ -344,7 +344,7 @@ Asked for by the owner on 11 Dec 2026: the ten stages were too easy, and the gam
 
 ## 12. Coats with skills (M17)
 
-Asked for by the owner on 13 Dec 2026: at the start a player has one coat, the grey wolf. Every other coat has a skill and is unlocked by finding it in the game, so missing one means playing a stage again. Nothing is bought; a shop is M18 and deferred.
+Asked for by the owner on 13 Dec 2026: at the start a player has one coat, the grey wolf. Every other coat has a skill and is unlocked by finding it in the game, so missing one means playing a stage again. Coats are never sold; the shop (M18, section 13) sells looks and songs only.
 
 ### 12.1 The coats and their skills
 
@@ -369,3 +369,38 @@ Asked for by the owner on 13 Dec 2026: at the start a player has one coat, the g
 - Leaderboard: only a run played entirely in the grey wolf becomes a best run and can be posted. A coat worn at any moment of the run marks it. Clears, quests, medals and pages count in any coat. (Owner's choice, 13 Dec 2026, over a mixed board with a coat icon.)
 - Existing saves: the v10 step puts the player back in the grey wolf, and every other coat must be found (owner's choice, 13 Dec 2026).
 
+## 13. Coins and a shop (M18)
+
+Approved by the owner on 22 Dec 2026, who left open what the shop sells. In-game coins only; there is no way to pay with money.
+
+- **Where coins come from:** placed in the stages, mostly on the harder or longer way (above a trap, on a second floor, behind a secret wall), each paying once per save and kept even if the wolf dies right after. Daily quests and first clears pay too.
+- **What they buy:** things the wolf wears, trails, and songs for the title screen.
+- **What they never buy:** skills, coats, skips or lives. A shop that sells an easier game would make the leaderboard unfair and the coats of M17 pointless.
+
+## 14. More music (M19)
+
+- **Why:** the owner found the music repetitive. Each loop was eight bars, so a stage that takes five minutes played the same melody fifteen times.
+- **How:** a song is now text in sections, played in an order such as verse, chorus, verse, bridge, chorus. The engine adds the second voice, the echo and the drums, so a new song is about forty lines of notes (`src/audio/music/songs/`).
+- **Cost:** no downloads and no asset licences. A song is 6 to 9 MB of samples once rendered, so the jukebox keeps three and forgets the rest.
+
+| Song | Key and speed | Plays |
+|---|---|---|
+| Moonrise | D minor, 100 | title, menus, stage 10 |
+| The Den | F major, 92, swing | the shop (M18) |
+| The Hunt | D minor, 112 | stages 1 to 3 |
+| Mud Boots (`Mire`) | G minor, 104, swing | stages 4 and 16 |
+| Thin Ice (`Frost`) | E minor, 84 | stages 5 and 12 |
+| Lantern Waltz | A minor, 138, three beats a bar | stage 6 |
+| Hollow Wood | A minor, 92 | stages 7, 8, 13 and 18 |
+| Headwind (`Storm`) | C minor, 144 | stages 9 and 11 |
+| Ember Run | E minor with a flat second, 128 | stages 14 and 15 |
+| Tick Tock (`Clockwork`) | A minor, 108 | stages 17 and 19 |
+| Upstairs (`Tower`) | F minor, 122 | Act III (M20) |
+| Dawnbreak | D major, 116 | stage 20, later stage 30 |
+
+## 15. Act III: stages with floors (M20)
+
+- **Why:** the owner played the first stages and found them all one floor from left to right.
+- **Shape:** grids taller than the screen, two to four floors, with a route that goes left, back to the middle, up and down again. The camera already follows the wolf in both directions.
+- **What makes a floor worth it:** each floor changes something on another (a lever upstairs opens the door downstairs, a shortcut falls open, a trap passed on the way up comes back on the way down).
+- **Stages 1 to 20 keep their layouts**, because the leaderboard compares runs of the same stage. They gain coins (M18), some of them off the straight line.

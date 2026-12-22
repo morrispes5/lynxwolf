@@ -73,7 +73,6 @@ fn levels_md_example_is_valid() {
     parse_level(example).unwrap_or_else(|err| panic!("LEVELS.md example: {err}"));
 }
 
-/// The second half of the game, deeper in the forest, has its own slower theme.
 /// The template in the "Add a stage" guide (docs/LEVELS.md) passes every check as it is.
 #[test]
 fn the_stage_template_is_valid() {
@@ -91,24 +90,35 @@ fn the_leaderboard_knows_every_stage() {
     assert_eq!(ids, (1..=count).collect::<Vec<_>>(), "raise STAGE_COUNT");
 }
 
+/// The owner asked for more varied music (22 Dec 2026): no song for more than three stages
+/// in a row, at least five in every act, and the act ends on its own.
 #[test]
-fn each_act_plays_its_theme() {
+fn the_music_changes_with_the_stages() {
     use lynxwolf::level::data::Music;
-    for (file, text) in LEVEL_FILES {
-        let Ok(level) = parse_level(text) else {
-            continue;
-        };
-        let id = level.data.id;
-        if !file.starts_with("stage_") {
-            continue;
-        }
-        let expected = match id {
-            11.. => Music::Ember,
-            6.. => Music::Hollow,
-            _ => Music::Hunt,
-        };
-        assert_eq!(level.data.music, expected, "{file}");
+    let songs: Vec<Music> = LEVEL_FILES
+        .iter()
+        .filter(|(f, _)| f.starts_with("stage_"))
+        .map(|(f, text)| {
+            let level = parse_level(text).unwrap_or_else(|err| panic!("{f}: {err}"));
+            level.data.music
+        })
+        .collect();
+    for four in songs.windows(4) {
+        assert!(four.iter().any(|m| *m != four[0]), "{four:?} in a row");
     }
+    for (act, songs) in songs.chunks(10).enumerate() {
+        let different: BTreeSet<Music> = songs.iter().copied().collect();
+        assert!(different.len() >= 5, "act {}: {different:?}", act + 1);
+        let last = songs.last().copied();
+        let finale = if act == 0 {
+            Music::Moonrise
+        } else {
+            Music::Dawnbreak
+        };
+        assert_eq!(last, Some(finale), "act {}", act + 1);
+    }
+    // Songs written for a screen are not used up by a stage.
+    assert!(!songs.contains(&Music::Den));
 }
 
 #[test]

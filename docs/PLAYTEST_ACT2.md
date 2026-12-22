@@ -72,7 +72,7 @@ Catching: a **runner** sheep flees; corner it at a wall. A **wolf in disguise** 
 - [ ] Clearing a stage shows the clear panel; its headline says how the sheep was caught (`CAUGHT!`, `STOMPED!`, `CAGED!`, `LURED!` or `CRUSHED!`).
 - [ ] Leaderboard (writes to the **live** board, so use the nickname `QA-TEST`): clear one stage from 16 to 20, post the score, and check it shows on that stage's board. The owner removes it afterwards with the admin workflow.
 - [ ] Each Act II stage loads in its own look (storm, aurora, deep wood, ash, eclipse, bog, cavern, hollow, storm, dawn).
-- [ ] Music: the Act II stages play a different theme from Act I. Volume 0 is silent.
+- [ ] Music (M19): the title and the stages play different songs, a song lasts about a minute or more before it repeats, no song is much louder than another, and a change of stage fades over without a stutter. Volume 0 is silent. Note any song that annoys you after two minutes.
 - [ ] Frame rate (`?fps`): note the typical number on stages 11, 17 and 20.
 - [ ] Browser console (DevTools): copy any red error.
 

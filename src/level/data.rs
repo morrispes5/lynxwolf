@@ -23,7 +23,7 @@
 
 use std::fmt;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::ascii::{self, AsciiLevel};
 use super::decor::DecorDef;
@@ -163,16 +163,53 @@ impl Mood {
     ];
 }
 
-/// Which background theme a stage plays (`crate::audio::music` has the tunes).
-#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// Which song a stage plays (`crate::audio::music` has the notes).
+#[derive(
+    Deserialize, Serialize, Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash,
+)]
 pub enum Music {
-    /// The main theme: brisk and cheeky. Also plays in the menus.
+    /// The main theme: the title and the menus, and stage 10 under the full moon.
+    Moonrise,
+    /// The shop.
+    Den,
+    /// Brisk and cheeky.
     #[default]
     Hunt,
+    /// A silly swing for the bogs.
+    Mire,
+    /// Slow and glassy, for fog and northern lights.
+    Frost,
+    /// A waltz for the lantern camp.
+    Lantern,
     /// Slower and uneasy, for deeper in the forest.
     Hollow,
-    /// Fast and driving, for the second night (Act II).
+    /// Fast and driving.
     Ember,
+    /// A gallop with a wide chorus, for storms.
+    Storm,
+    /// Plucked, over a tick and a tock, for stages that keep time.
+    Clockwork,
+    /// Always climbing, for stages with floors.
+    Tower,
+    /// The main theme in major, for the last stage of an act.
+    Dawnbreak,
+}
+
+impl Music {
+    pub const ALL: [Music; 12] = [
+        Music::Moonrise,
+        Music::Den,
+        Music::Hunt,
+        Music::Mire,
+        Music::Frost,
+        Music::Lantern,
+        Music::Hollow,
+        Music::Ember,
+        Music::Storm,
+        Music::Clockwork,
+        Music::Tower,
+        Music::Dawnbreak,
+    ];
 }
 
 /// The stage's sheep.

@@ -373,9 +373,51 @@ Status (13 Dec 2026): every task is built. The systems came in #55, the six tote
 
 ---
 
-## M18 (deferred): Shop
+## M18: Coins and a shop
 
-**Not started, and not to be started without the owner's approval.** The owner said on 13 Dec 2026 that buying coats or other things may come later, once the game is serious, and that everything stays free with no payment until then. A shop needs a payment service and very likely accounts (M16), and the budget rule in `CLAUDE.md` (no paid services, nothing that needs a credit card) has to be revisited with the owner first. Coats won by play stay free whatever happens.
+**Goal:** something to collect in every stage and something to spend it on, with no real money anywhere. Approved by the owner on 22 Dec 2026 (before that the shop was deferred). Design: [ROADMAP](./ROADMAP.md) section 13.
+
+Tasks:
+- [ ] Coins in every stage as level data, each paying once per save; a coin already taken shows faded. The HUD counts them
+- [ ] More coins from daily quests and first clears, so the purse never dries up
+- [ ] Save v11: the coins taken in each stage, the purse, what was bought and what is worn
+- [ ] A SHOP screen on the title menu (keyboard, mouse and touch) with its own song
+- [ ] Goods that only change looks and sound: things the wolf wears, trails behind it, and songs for the title screen. Nothing sold makes a stage easier, so the leaderboard stays fair and the coats are still won by play
+- [ ] Tests: every coin can be reached, the purse can never go below zero, and every good can be paid for with the coins in the game
+
+**Done when:** a new player can earn coins on stage 1, buy something, and see or hear it in play and after a reload.
+
+Real money stays out: it would need a payment service and very likely accounts (M16), and the budget rule in `CLAUDE.md` has to be revisited with the owner first.
+
+---
+
+## M19: More music
+
+**Goal:** songs that are long enough not to tire, and different ones from stage to stage. Asked for by the owner on 22 Dec 2026; the loops until then were 15 to 21 seconds long. Design: [ROADMAP](./ROADMAP.md) section 14.
+
+Tasks:
+- [x] A song engine: sections (verse, chorus, bridge) with chords, a lead, a second voice, arpeggio, bass and drums, written as text (`src/audio/music/`)
+- [x] Twelve original songs of about one to one and a half minutes: a new main theme, one for the shop, five for Act I, three for Act II, one for the stages with floors and one for the end of an act. `Hunt`, `Hollow` and `Ember` keep their melodies and gain new parts
+- [x] Songs are rendered when first needed, one bar a frame, and only the last three are kept, so more music costs neither start-up time nor much memory
+- [x] Each stage file picks its song; no song plays for more than three stages in a row
+- [x] Tests for what can be checked without ears: every bar parses, long notes fit their chord, loudness is even, the loop point does not click
+- [ ] The owner listens and says which songs to keep, change or drop
+
+**Done when:** the owner has played with sound on and is happy with the songs.
+
+---
+
+## M20: Act III, stages with floors (21 to 30)
+
+**Goal:** ten new stages that are not a walk from left to right: several floors, routes that turn back on themselves, and more traps per screen. Asked for by the owner on 22 Dec 2026. Design: [ROADMAP](./ROADMAP.md) section 15.
+
+Tasks:
+- [ ] Paired tunnels ("burrows") as a new object, and any other piece the floors need
+- [ ] Stages 21 to 25, then 26 to 30, each with a mood, a song, a cutscene, a secret page, an alternate catch, coins, and a headless clear without a death
+- [ ] Stage select page for Act III; the leaderboard takes stages 1 to 30
+- [ ] `docs/LEVELS.md` describes each stage before it ships
+
+**Done when:** a player can go from stage 20 to 30, and every one of the ten stages makes them change direction and floor.
 
 ---
 
