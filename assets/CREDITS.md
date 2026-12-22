@@ -4,7 +4,7 @@ Every third-party asset kept in this repository is listed here with its author, 
 and license. Only CC0 or original assets are allowed (see `CLAUDE.md`).
 
 The audio files in `assets/audio/` (Codex's pack, PR #11) are a source library: the game
-ships none of them. The background theme is rendered in code (`src/audio/music/`); the
+ships none of them. The background songs are rendered in code (`src/audio/music/`); the
 other tracks are candidates for M6. The OpenGameArt licenses below were recorded by Codex
 from each page and have not been re-checked since; check a page again before a track ships.
 
@@ -55,10 +55,10 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Expression and effect art (portraits, icons, wolf chomp, sheep bleat, landing dust,
   checkpoint sparkle, chomp accent): `assets/art/expressions/*.pix`, with PNG and SVG exports
   and `preview.png`, drawn for Lynxwolf by Codex in PR #11 (original).
-- Background theme: an eight-bar loop composed for Lynxwolf by Codex as a generator script
-  in PR #11 (original), ported to `src/audio/music/` and rendered at startup.
-- The `Hollow` (M6) and `Ember` (M15) themes: note data written for Lynxwolf in
-  `src/audio/music/themes.rs` (original), rendered by the same synth.
+- Background songs: note data written for Lynxwolf in `src/audio/music/songs/` (original),
+  rendered in the game by the synth in `src/audio/music/`. The verse of `Hunt` is the
+  eight-bar loop Codex composed for the game in PR #11; the verses of `Hollow` (M6) and
+  `Ember` (M15), and everything added in M19, were written for the game too.
 - Wild Trails pack (six wolf coats, their title scenes and motes): `assets/art/wild_trails/`,
   drawn for Lynxwolf by Codex on the `art/wild-trails-pack` branch (original; the coats are
   recoloured from the wolf's own poses). The coats' die frames were recoloured from

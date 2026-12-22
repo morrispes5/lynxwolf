@@ -16,7 +16,7 @@ LevelData(
     name: "New Stage",
     // Stages 1 to 10 are one night, Dusk to FullMoon; a later stage picks any mood.
     mood: FullMoon,
-    // Stages 6 and later play the Hollow theme (tests/level_parse.rs).
+    // Any song but Den; not the same one for more than three stages (docs/LEVELS.md).
     music: Hollow,
     tiles_ascii: r#"
 #..........................................................#

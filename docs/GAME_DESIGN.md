@@ -346,12 +346,20 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - Timed traps (flames, ghost blocks, wind) have no sound: with several on screen, a sound every cycle would be noise. Their warnings stay visual.
 - The browser only allows sound after the first key press or click. The title screen needs one anyway.
 
-### What M6 plays
+### What M6 played (replaced by M19)
 - Two background themes, rendered at startup by `src/audio/music/` (tunes as note data in `themes.rs`):
   - `Hunt`, the main theme: an eight-bar loop in D minor at 112 BPM (bell melody, plucks, a pulsing bass, a soft pad, an offbeat tick), about 17 seconds. Menus and stages 1 to 5.
   - `Hollow`, deeper in the forest: A minor at 92 BPM, long bell notes with a flat second and a raised seventh, one long bass note a bar, a quiet tick, about 21 seconds. Stages 6 to 10.
 - A level file picks its theme with `music: Hunt`, `music: Hollow` or `music: Ember` (default `Hunt`). `Ember` (M15) is Act II's theme: E minor with a flat second, 128 BPM, a four-on-the-floor bass. All loops run all the time and a switch crossfades over about a second, so a tune never restarts. Music plays at 35% of the MUSIC setting, so at equal settings it sits under the effects.
 - The theme is the one Codex wrote for PR #11, with three fixes from the port: the script played all four melody bars at once in every bar (its phrase index was computed but never used), so each bar now plays its own notes; notes fade out over 8 ms instead of cutting off; the pad is tuned to whole cycles so the loop has no click.
+
+### What M19 plays
+- Twelve songs of about 60 to 100 seconds, in sections (verse, chorus, bridge), with a lead, a second voice, arpeggio, bass, held chords and drums. They share one motif, the opening notes of `Hunt`. The table of songs and where they play is in [ROADMAP](./ROADMAP.md) section 14.
+- The tunes of `Hunt`, `Hollow` and `Ember` are kept as verses; what surrounds them is new. The title no longer plays `Hunt` but the main theme, `Moonrise`.
+- A level file picks its song with `music: <name>` (default `Hunt`). `tests/level_parse.rs` checks that no song plays for more than three stages in a row and that each act has at least five.
+- A song is rendered when it is first needed, one bar a frame (under a second at 60 FPS); the old song fades out meanwhile. The last three are kept (`jukebox.rs`) and keep looping, so going back to one does not restart it.
+- Music plays at 41% of the MUSIC setting. Every song is brought to the same loudness, and that level matches the loops before M19.
+- To hear them outside the game: `cargo run --example songs -- <folder>` writes a WAV file of each.
 
 ---
 

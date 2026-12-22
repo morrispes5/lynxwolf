@@ -101,7 +101,9 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M15 | More art and variety: new props and moods, new trap kinds, a third theme | Done: 4 props, 5 moods, 2 trap kinds (`Pendulum`, `MudTide`), the `Ember` theme, quest toast lines |
 | M16 | Accounts and cloud save | Deferred: only with the owner's approval |
 | M17 | Coats with skills: start as the grey wolf, find each coat's totem in a stage, some only with another coat's skill | Built: six coats in stages 4 to 14, the grey-only board; human playtests open |
-| M18 | Shop | Deferred: everything stays free until the owner decides |
+| M18 | Coins in every stage and a shop for looks and songs, no real money | Next |
+| M19 | More music: twelve songs in sections, a new main theme | Built; waiting for the owner's ears |
+| M20 | Act III: stages 21 to 30, with floors and routes that turn back | Planned |
 
 *Status as of 13 December 2026 (M13 to M15, M17).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
@@ -357,7 +359,7 @@ The rule of the house: **one plugin per feature**, and a plugin never reaches in
 | `CameraPlugin` | Pixel-perfect camera, smooth follow, level clamp, screen shake | [`src/camera/`](src/camera) |
 | `UiPlugin` | HUD and every menu, drawn with the bitmap font | [`src/ui/`](src/ui) |
 | `ArtPlugin` | Dresses the placeholder rectangles with pixel art, animates the wolf and sheep, one-shot effects, scenery props, parallax forest | [`src/art/`](src/art) |
-| `AudioPlugin` | Synthesises 15 sound cues and two music themes at startup, plays them with Web Audio (silent on native) | [`src/audio/`](src/audio) |
+| `AudioPlugin` | Synthesises 15 sound cues at startup and twelve songs when first needed, plays them with Web Audio or `bevy_audio` on Android (silent on a desktop build) | [`src/audio/`](src/audio) |
 
 `ArtPlugin` is added **last** and gameplay never reads art. Gameplay spawns plain coloured rectangles, so headless tests need no textures and no window.
 
@@ -397,7 +399,7 @@ lynxwolf/
 │   ├── flow/                    # states, menus, settings screen, board screen
 │   ├── ui/                      # bitmap font, HUD, menu and screen drawing
 │   ├── art/                     # .pix parser, actors, effects, decor, terrain, traps, forest and sky
-│   ├── audio/                   # synth.rs, cues.rs, music/ (themes as note data), web.rs (Web Audio)
+│   ├── audio/                   # synth.rs, cues.rs, music/ (songs as text), web.rs (Web Audio)
 │   ├── camera/                  # follow, integer scaling, shake
 │   ├── leaderboard/             # config, board state, fetch client
 │   ├── save.rs, save/           # save format, localStorage / file / memory stores, flush
@@ -804,7 +806,9 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M15 More variety | New props, moods, trap kinds and a theme for Act II |
 | M16 Accounts (deferred) | Optional login and cloud save, only once the owner approves |
 | M17 Coats with skills | Start as the grey wolf; win six more coats, each with a skill, from totems hidden in the stages |
-| M18 Shop (deferred) | Nothing is sold until the owner decides; coats won by play stay free |
+| M18 Coins and a shop | Coins to find in every stage, spent on looks and songs; no real money, and coats are still won by play |
+| M19 More music | Twelve songs with verses, choruses and bridges, rendered in Rust |
+| M20 Act III | Stages 21 to 30: several floors, routes that turn back, more traps |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -833,7 +837,7 @@ When the docs and the code disagree, **the code is right**.
 ## Credits and license
 
 - Built with [Rust](https://www.rust-lang.org), [Bevy](https://bevyengine.org), [Trunk](https://trunkrs.dev), [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen), [Cloudflare Pages, Workers and D1](https://www.cloudflare.com), and [workers-rs](https://github.com/cloudflare/workers-rs).
-- **Every shipped asset is original.** The wolf, sheep, tiles, traps, props and logo are pixel art drawn as text in this repo (the expression art was made for the game in PR #11), the sound effects and both music themes are synthesised at startup, and the font is an original bitmap font. The repo also keeps a few CC0 music tracks as a source library; the game does not ship them. See [`assets/CREDITS.md`](assets/CREDITS.md).
+- **Every shipped asset is original.** The wolf, sheep, tiles, traps, props and logo are pixel art drawn as text in this repo (the expression art was made for the game in PR #11), the sound effects and all songs are synthesised in the game, and the font is an original bitmap font. The repo also keeps a few CC0 music tracks as a source library; the game does not ship them. See [`assets/CREDITS.md`](assets/CREDITS.md).
 - Lynxwolf is an original game. It borrows the *genre* ("troll platformer"), not the characters, levels, art or music of any existing game.
 - Code license: **MIT OR Apache-2.0** (as declared in [`Cargo.toml`](Cargo.toml)).
 

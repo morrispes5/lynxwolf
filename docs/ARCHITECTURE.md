@@ -49,7 +49,7 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | `DeathPlugin` | Death counter per stage and total, death events |
 | `SavePlugin` | localStorage read/write for progress and deaths |
 | `CoatsPlugin` | Coats with skills (M17): owned coats, the worn coat's `ActiveSkill`, totems, keeping coat runs off the board |
-| `AudioPlugin` | Generated SFX and two looping themes (`music/`), all rendered at startup: hears game events, plays them through WebAudio |
+| `AudioPlugin` | Generated SFX, rendered at startup, and twelve looping songs (`music/`), each rendered when first needed: hears game events, plays them through WebAudio (`web.rs`) or `bevy_audio` (`android.rs`) |
 | `UiPlugin` | HUD (death counter, stage name) and drawing of every menu screen |
 | `ArtPlugin` | Pixel art over the placeholders, sprite animation, scenery props, sky and parallax forest (visual only, no gameplay) |
 | `FxPlugin` | Not built: the only effect so far, screen shake, lives in `camera/shake.rs` |

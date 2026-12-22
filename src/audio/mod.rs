@@ -1,10 +1,10 @@
-//! `AudioPlugin`: short generated sound effects and a looping background theme.
+//! `AudioPlugin`: short generated sound effects and looping background songs.
 //!
 //! Gameplay never calls audio code. It either writes an [`Sfx`] message (jump, bale bounce,
 //! menus) or the plugin hears what already happened through public messages and components
-//! (deaths, clears, checkpoints, trap and sheep state, see `cues.rs`). Every sound is
-//! rendered at startup (effects by `synth.rs`, the themes by `music/`), so the game ships
-//! no audio files.
+//! (deaths, clears, checkpoints, trap and sheep state, see `cues.rs`). Every sound is made
+//! in code: the effects at startup by `synth.rs`, each song by `music/` when it is first
+//! needed, one bar a frame. The game ships no audio files.
 //!
 //! The browser build plays through WebAudio (`web.rs`), the Android app through `bevy_audio`
 //! (`android.rs`). The desktop build is silent: it is for quick iteration and tests, and
@@ -119,30 +119,50 @@ impl Plugin for AudioPlugin {
     }
 }
 
-/// The theme sits under the effects: this share of the music volume setting.
-pub const MUSIC_LEVEL: f32 = 0.35;
+/// The music sits under the effects: this share of the music volume setting. Songs are
+/// brought to one loudness when they are rendered (`music::render::TARGET_RMS`); at this
+/// level they are as loud as the loops they replaced (measured in LUFS).
+pub const MUSIC_LEVEL: f32 = 0.41;
 
-/// The theme for what is on screen: the stage's own while a stage is played, the main
-/// theme in the menus.
+/// The song for what is on screen: the stage's own while a stage is played, the main theme
+/// in the menus.
 pub fn theme_for(playing: bool, stage_music: Music) -> Music {
-    if playing { stage_music } else { Music::Hunt }
+    if playing {
+        stage_music
+    } else {
+        Music::Moonrise
+    }
 }
 
-/// Follows the music volume setting and the stage's theme.
+/// Follows the music volume setting and what is on screen. While a new song is being
+/// rendered the old one fades out, so the change is heard at once.
 #[cfg(target_arch = "wasm32")]
 fn sync_music(
     settings: Option<Res<crate::settings::Settings>>,
     stage: Option<Res<crate::level::ActiveStage>>,
     state: Option<Res<State<crate::flow::GameState>>>,
-    audio: Option<NonSend<web::WebAudio>>,
+    audio: Option<NonSendMut<web::WebAudio>>,
+    mut jukebox: Local<music::jukebox::Jukebox>,
     mut last: Local<Option<(Music, u8)>>,
 ) {
-    let (Some(settings), Some(audio)) = (settings, audio) else {
+    let (Some(settings), Some(mut audio)) = (settings, audio) else {
         return;
     };
+    // A muted player's browser does not have to render songs.
+    if settings.music == 0 && last.is_none() {
+        return;
+    }
     let playing = state.is_some_and(|s| *s.get() == crate::flow::GameState::Playing);
-    let theme = theme_for(playing, stage.map_or(Music::Hunt, |s| s.music));
-    if *last != Some((theme, settings.music)) {
+    let theme = theme_for(playing, stage.map_or(Music::default(), |s| s.music));
+    let change = jukebox.step(theme);
+    if let Some(old) = change.drop {
+        audio.drop_music(old);
+    }
+    let loaded = change.load.is_some();
+    if let Some((music, samples)) = change.load {
+        audio.load_music(music, &samples);
+    }
+    if loaded || *last != Some((theme, settings.music)) {
         *last = Some((theme, settings.music));
         audio.set_music(theme, settings.music_gain() * MUSIC_LEVEL);
     }
@@ -188,10 +208,9 @@ mod tests {
 
     #[test]
     fn menus_play_the_main_theme_and_stages_their_own() {
-        assert_eq!(theme_for(false, Music::Hollow), Music::Hunt);
-        assert_eq!(theme_for(true, Music::Hollow), Music::Hollow);
-        assert_eq!(theme_for(true, Music::Hunt), Music::Hunt);
-        assert_eq!(theme_for(true, Music::Ember), Music::Ember);
-        assert_eq!(theme_for(false, Music::Ember), Music::Hunt);
+        for music in Music::ALL {
+            assert_eq!(theme_for(false, music), Music::Moonrise);
+            assert_eq!(theme_for(true, music), music);
+        }
     }
 }
