@@ -830,7 +830,9 @@ The design, the reasons for the order, the risks and the decisions still open ar
 | [`docs/MILESTONES.md`](docs/MILESTONES.md) | Every milestone with tasks and "done when" checks |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Design plan for M7 and later: mobile controls, stage moods, tutorial, routes, secrets and cutscenes |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | GitHub Actions, Cloudflare Pages, the API setup, rollback |
-| [`docs/PLAYTEST.md`](docs/PLAYTEST.md) | How to playtest and what to write down |
+| [`docs/PLAYTEST.md`](docs/PLAYTEST.md) | How to playtest and what to write down (stages 1 to 10) |
+| [`docs/PLAYTEST_ACT2.md`](docs/PLAYTEST_ACT2.md) | Brief for stages 11 to 20, quests and coats |
+| [`docs/PLAYTEST_ACT3.md`](docs/PLAYTEST_ACT3.md) | Brief for stages 21 to 30, the shop and the new art |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current state, open items, workflow, engine gotchas |
 | [`docs/FACTS.md`](docs/FACTS.md) | Stages, traps, songs, coats, prices and the save version, written from the game and checked in CI |
 | [`docs/SOURCE_MAP.md`](docs/SOURCE_MAP.md) | Every Rust file and what it is for, written from the code and checked in CI |

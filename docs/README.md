@@ -18,6 +18,7 @@ Index for the planning docs of **Lynxwolf**, an original 2D troll platformer. Yo
 | [CLAUDE.md](../CLAUDE.md) | Rules and commands for Claude Code working in the repo | Draft v0.1 |
 | [GAME_DESIGN.md](./GAME_DESIGN.md) | Core loop, trap feel, sheep behavior, art direction | Kept with each milestone |
 | [LEVELS.md](./LEVELS.md) | The thirty stages, the level format, how to add a stage | Kept with each milestone |
+| [PLAYTEST.md](./PLAYTEST.md), [PLAYTEST_ACT2.md](./PLAYTEST_ACT2.md), [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md) | What a playtester does and sends back: stages 1 to 10, 11 to 20, 21 to 30 | One brief per act |
 
 ## Quick summary
 
