@@ -49,6 +49,7 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | `DeathPlugin` | Death counter per stage and total, death events |
 | `SavePlugin` | localStorage read/write for progress and deaths |
 | `CoatsPlugin` | Coats with skills (M17): owned coats, the worn coat's `ActiveSkill`, totems, keeping coat runs off the board |
+| `ShopPlugin` | Coins and the shop (M18, `src/shop/`): coins in a stage (`coin.rs`), the `Purse` resource (`purse.rs`), what is sold (`goods.rs`), and what pays into the purse. The SHOP screen is `flow/shop.rs` (logic) and `ui/shop_view.rs` (drawing); `art/gear.rs` draws coins, worn gear and trails |
 | `AudioPlugin` | Generated SFX, rendered at startup, and twelve looping songs (`music/`), each rendered when first needed: hears game events, plays them through WebAudio (`web.rs`) or `bevy_audio` (`android.rs`) |
 | `UiPlugin` | HUD (death counter, stage name) and drawing of every menu screen |
 | `ArtPlugin` | Pixel art over the placeholders, sprite animation, scenery props, sky and parallax forest (visual only, no gameplay) |
@@ -429,6 +430,10 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 - `StageRun::coat_worn` is set by any tick in a coat with a skill; `run::finish_run` then keeps the run out of `Records`, so only grey runs can be posted.
 
 **Save v10 (M17).** Adds `coats`, the owned coats (grey is never listed). The v9 to v10 step sets the worn coat back to grey and owns no coat, because before v10 every coat was free.
+
+**Save v11 (M18).** Adds `purse`: `coins`, `taken` (per stage, the (column, row from the top) of each coin taken), `paid_clears` and `paid_pages` (what was already paid for), `owned` goods, and the `gear`, `trail` and title `song` in use. A blank purse is not written. The v10 to v11 step starts with an empty purse; `shop::pay_progress` compares the progress with what was paid on the first frame, so old clears and pages are paid once. A coin is known by its tile: moving one in a level file makes it a new coin. A save that wears something it does not own (edited by hand) loads with it taken off.
+
+**Reach search (`tests/common/explore.rs`, M18).** Moves a wolf through a level's grid with the game's own jump and collision functions, trying many button presses from every spot it finds, and ignores what hurts. `tests/shop.rs` uses it to prove every coin can be reached, and `cargo run --example explore -- 21` prints a stage with every reachable air tile marked, for placing coins and floors.
 
 **Tests.**
 - Touch: headless tests inject `TouchInput` events.

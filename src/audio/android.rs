@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use super::music::jukebox::Jukebox;
 use super::synth::{SAMPLE_RATE, render, voice};
 use super::wav::wav_bytes;
-use super::{Cue, MUSIC_LEVEL, Sfx, theme_for, this_frames_cues};
+use super::{Cue, MUSIC_LEVEL, NowPlaying, Sfx, this_frames_cues};
 use crate::level::data::Music;
 
 /// Every cue as a sound, indexed by `Cue as usize`.
@@ -68,16 +68,14 @@ pub fn sync_music(
     mut commands: Commands,
     mut sources: ResMut<Assets<AudioSource>>,
     settings: Option<Res<crate::settings::Settings>>,
-    stage: Option<Res<crate::level::ActiveStage>>,
-    state: Option<Res<State<crate::flow::GameState>>>,
+    playing: NowPlaying,
     mut songs: Query<(Entity, &LoadedSong, Option<&mut AudioSink>)>,
     mut jukebox: Local<Jukebox>,
 ) {
     let Some(settings) = settings else {
         return;
     };
-    let playing = state.is_some_and(|s| *s.get() == crate::flow::GameState::Playing);
-    let theme = theme_for(playing, stage.map_or(Music::default(), |s| s.music));
+    let theme = playing.song();
     let gain = settings.music_gain() * MUSIC_LEVEL;
     let change = jukebox.step(theme);
     for (entity, LoadedSong(music), sink) in &mut songs {

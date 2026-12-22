@@ -375,6 +375,15 @@ Approved by the owner on 22 Dec 2026, who left open what the shop sells. In-game
 
 - **Where coins come from:** placed in the stages, mostly on the harder or longer way (above a trap, on a second floor, behind a secret wall), each paying once per save and kept even if the wolf dies right after. Daily quests and first clears pay too.
 - **What they buy:** things the wolf wears, trails, and songs for the title screen.
+- **Numbers (tuning knobs, `src/shop/`):** a coin in a stage pays 1, a first clear 5, a page 5, a daily quest 10. The table is the whole shop.
+
+| Shelf | Goods and prices |
+|---|---|
+| Wear (one at a time) | Wool Scarf 15, Bell Collar 20, Straw Hat 30, Flower Crown 40, Nightcap 40, Goggles 50, Witch Hat 75, Sheep King's Crown 150 |
+| Trails (one at a time) | Leaves 25, Bubbles 30, Snow 40, Sparks 50, Stars 80 |
+| Title songs | any song but the main theme, 20 each; the shop plays the one under the cursor, so it is heard before it is paid for |
+
+- **No red on the shelves.** Red means danger in a stage (GAME_DESIGN 11), so nothing in the shop may be danger red, and a test checks it. That is why the scarf is cream wool.
 - **What they never buy:** skills, coats, skips or lives. A shop that sells an easier game would make the leaderboard unfair and the coats of M17 pointless.
 
 ## 14. More music (M19)

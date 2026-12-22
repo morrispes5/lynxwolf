@@ -32,6 +32,8 @@ pub struct AsciiLevel {
     pub checkpoints: Vec<(usize, usize)>,
     /// Secret walls (`%`): drawn as ground, but the wolf walks through them.
     pub secrets: Vec<SolidRun>,
+    /// Coins (`o`), counted from the bottom-left, in reading order.
+    pub coins: Vec<(usize, usize)>,
 }
 
 impl AsciiLevel {
@@ -84,7 +86,7 @@ impl std::error::Error for ParseError {}
 /// Parses a layout. Lines are top to bottom; blank lines and lines starting with `;` are ignored.
 ///
 /// Tiles: `#` solid, `=` one-way platform, `%` secret wall, `.` or space air, `W` wolf spawn,
-/// `C` checkpoint.
+/// `C` checkpoint, `o` coin.
 pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let rows: Vec<&str> = text
         .lines()
@@ -102,6 +104,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
     let mut platforms = Vec::new();
     let mut checkpoints = Vec::new();
     let mut secrets = Vec::new();
+    let mut coins = Vec::new();
 
     for (line_idx, line) in rows.iter().enumerate() {
         let row = height - 1 - line_idx;
@@ -130,7 +133,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
                     }
                     run.get_or_insert((ch, col));
                 }
-                '.' | ' ' | 'W' | 'C' => {
+                '.' | ' ' | 'W' | 'C' | 'o' => {
                     flush(&mut run, col);
                     if ch == 'W' {
                         if spawn.is_some() {
@@ -140,6 +143,9 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
                     }
                     if ch == 'C' {
                         checkpoints.push((col, row));
+                    }
+                    if ch == 'o' {
+                        coins.push((col, row));
                     }
                 }
                 other => {
@@ -163,6 +169,7 @@ pub fn parse(text: &str) -> Result<AsciiLevel, ParseError> {
         platforms,
         checkpoints,
         secrets,
+        coins,
     })
 }
 
@@ -234,6 +241,13 @@ mod tests {
         let level = parse("W.C.C\n#####\n").unwrap();
         assert_eq!(level.checkpoints, vec![(2, 1), (4, 1)]);
         assert_eq!(level.solids.len(), 1);
+    }
+
+    #[test]
+    fn coins_are_air_with_a_place() {
+        let level = parse("W.oo\n####\n").unwrap();
+        assert_eq!(level.coins, vec![(2, 1), (3, 1)]);
+        assert!(!level.is_solid(2, 1));
     }
 
     #[test]

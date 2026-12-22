@@ -14,6 +14,7 @@ use crate::flow::{GameState, PlayPhase};
 use crate::level::ActiveStage;
 use crate::run::{StageRun, format_time};
 use crate::sheep::StageCleared;
+use crate::ui::coin_label::{CoinsLabel, coins_text, update_coins};
 use crate::ui::font::{GLYPH_HEIGHT, SKULL};
 use crate::ui::text::PixelText;
 use crate::ui::touch_view::KeyboardOnly;
@@ -68,6 +69,7 @@ impl Plugin for HudPlugin {
             (
                 spawn_hud.run_if(not(any_with_component::<HudRoot>)),
                 update_counters,
+                update_coins,
                 show_banner,
                 show_clear_panel,
                 hud_visibility,
@@ -113,6 +115,12 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                     PixelText::new(total_deaths_text(0), 1, palette::WOLF_GREY),
                     Anchor::TOP_LEFT,
                     Transform::from_xyz(left, below_big, 0.0),
+                ),
+                (
+                    CoinsLabel,
+                    PixelText::new(coins_text(0, 0, 0), 1, palette::AMBER),
+                    Anchor::TOP_LEFT,
+                    Transform::from_xyz(left, below_big - 9.0, 0.0),
                 ),
                 // GAME_DESIGN 10: the pause control sits top-right. Restart lives in the
                 // pause menu, so it is not hit by accident.
@@ -261,7 +269,7 @@ fn hud_visibility(
 }
 
 /// Only touches the text when it differs, so the texture is not rebuilt every frame.
-fn set_text(label: &mut Mut<PixelText>, text: String) {
+pub(super) fn set_text(label: &mut Mut<PixelText>, text: String) {
     if label.text != text {
         label.text = text;
     }

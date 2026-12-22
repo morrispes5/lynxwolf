@@ -65,5 +65,8 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   `wolf.pix` when the pack was merged (PR #39).
 - Coat totems (M17): `assets/art/totems.pix`, a carved wolf post with a stone in each coat's
   colour, drawn as text for Lynxwolf (original).
+- Shop goods (M18): `assets/art/shop.pix`, the spinning coin, eight things the wolf wears and
+  five trails, drawn as text for Lynxwolf (original). The coin and shop sounds are
+  synthesized in `src/audio/effects.rs`.
 - Night sky and pine forest backdrop: generated at startup from a fixed seed in
   `src/art/forest.rs` (original).

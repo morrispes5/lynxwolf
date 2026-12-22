@@ -140,6 +140,8 @@ M12 frame rate, measured the same way as M4 (headless Chromium, SwiftShader, 960
 
 M15 size check (after M13 to M15: daily quests, stages 11 to 15, five moods, four props, two trap kinds, the `Ember` theme, quest toast lines): **13.55 MB raw (12.92 MiB), 4.10 MB gzip**, measured 11 December 2026 from `trunk build --release`. That is +180 KB raw over M12 across three milestones, inside "about +300 KB per milestone". Music and art are rendered at startup, so the third theme adds code, not a sound file.
 
+M18 size check (after M14's second half, M17, M19 and M18: stages 16 to 20, coats and totems, twelve longer songs, coins and the shop): **13.80 MB raw, 4.17 MB gzip**, measured 22 December 2026 from `trunk build --release`. M19 alone measured 13.68 MB raw and 4.14 MB gzip, so coins and the shop add about +115 KB raw.
+
 M15 frame rate, the same headless Chromium and SwiftShader at 960x540 on the cloud session's machine (a different machine from M12, so compare within the row): title 27.2 FPS, stage 1 22.7, stage 10 22.4, stage 15 22.3. The new Act II stages cost the same as the old ones. The 60 FPS check on a real laptop is still open.
 
 M4 size experiments:

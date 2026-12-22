@@ -14,6 +14,7 @@ mod death_fx;
 mod decor;
 mod effects;
 mod forest;
+pub mod gear;
 pub mod mood;
 pub mod mood_extras;
 mod objects;
@@ -32,7 +33,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 17] = [
+const SHEETS: [(&str, &str); 18] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -62,6 +63,7 @@ const SHEETS: [(&str, &str); 17] = [
     ("medals", include_str!("../../assets/art/medals.pix")),
     ("scrapbook", include_str!("../../assets/art/scrapbook.pix")),
     ("totems", include_str!("../../assets/art/totems.pix")),
+    ("shop", include_str!("../../assets/art/shop.pix")),
 ];
 
 /// The base sheets and the Wild Trails coats.
@@ -80,6 +82,7 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(decor::KEYS)
         .chain(ambient_draw::KEYS)
         .chain(objects::KEYS)
+        .chain(gear::keys())
         .chain([
             secrets::CRACK,
             secrets::PAGE,
@@ -144,6 +147,7 @@ impl Plugin for ArtPlugin {
                 skin_motes::plugin,
                 objects::plugin,
                 secrets::plugin,
+                gear::plugin,
             ));
     }
 }

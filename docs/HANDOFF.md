@@ -21,8 +21,8 @@ Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added 
 | M14 Act II | **Stages 11 to 20 built** (11 to 15 in PR #51, 16 to 20 in the M14 PR): ten harder stages, each with a mood, a cutscene, a secret page and an alternate catch, all cleared headless with no death (`tests/act_two/`); leaderboard to 20 stages (`STAGE_COUNT`; no new migration needed after 0004). Left: a human playtest of Act II, a browser run of every route; the brief for it, for a person or an agent with computer use, is [PLAYTEST_ACT2.md](./PLAYTEST_ACT2.md). |
 | M15 More art and variety | **Done** (PR #51, #52 and the M14 PR): four props (thorns, monolith, cinders, birch), six moods (Dawn with stage 20), scrapbook pages 11 to 20, trap kinds `Pendulum` and `MudTide` (`src/traps/swings.rs`), the Act II theme `Ember`, wolf and sheep lines under the quest toast. Its "Done when" holds: every Act II stage has a mood or trap Act I does not. |
 | M17 Coats with skills | **Built** (13 Dec 2026, #55 and the totems PR after it): a new save has only the grey wolf (save v10 resets old saves to grey); six coats each with a skill (`src/coats/`), won from totems in stages 4, 6, 8, 10, 12 and 14. Cinder (stage 6) needs Tempest's double jump, Tempest (stage 12) needs Glacier's high jump, Dune (stage 14) needs Cinder's fire hide, so the player comes back to earlier stages. Only grey runs become best runs and can be posted. COATS screen on the title menu. Tests: `tests/coats.rs`, `tests/totems.rs`. Left: a human playtest of the totems and how each skill feels. |
-| M18 Coins and shop | **Approved** by the owner on 22 Dec 2026, in-game coins only, no real money. Next. |
 | M19 More music | **Built** (22 Dec 2026): a song engine and twelve songs (`src/audio/music/`). Open: the owner's ears. |
+| M18 Coins and a shop | **Built** (22 Dec 2026): 10 to 16 coins in each of the 20 stages, a purse in the save (v11), and a SHOP on the title that sells gear, trails and title songs for them. No real money. Open: the owner's view on prices. |
 | M20 Act III | **Planned** (22 Dec 2026): stages 21 to 30 with floors. |
 | M16 Accounts | **Deferred.** Not to be started without the owner's approval (CLAUDE.md); the owner said on 11 Dec 2026 that login comes later. |
 | M12 | **In progress (PR #49):** the "Add a stage" guide and templates (`docs/LEVELS.md`, `docs/stage_template.ron`, `docs/cutscene_template.ron`), tried with a scratch stage 11 that needed only `STAGE_COUNT` in the game, plus the D1 stage-range migration template (`docs/stage_range_migration.sql`) for the leaderboard; README media in `docs/media/`; the size and frame-rate check in TECH_STACK. **Needs people:** the two playtests (a first-time player on a laptop, one on an Android phone, PLAYTEST.md), tuning from their notes, and the owner's decision on an assist option. |
@@ -275,3 +275,17 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - Open: people have not played 16 to 20. The windows are about 0.4 to 0.8 s, twice per cycle; the short-log wave in stage 17 (about 0.4 s) is the tightest and the first thing to loosen if playtesters stall there.
 
 - Checked: `cargo test --all` 463 passed, 0 failed; clippy clean on native and wasm32; `api/` fmt, clippy (native and wasm32) and tests green. Release build in headless Chromium: the stage select shows 11 to 20 on page 2, and stages 16 to 20 load in their moods with no console error. WASM 13.58 MB raw, 4.10 MB gzip (+30 KB over the M15 check).
+
+**22 Dec 2026, M19 (more music).**
+
+- The owner asked for more music, more stages that are not one floor from left to right, coins and a shop, documentation for every change, and a new Android build. Order: M19 (PR #57), M18, then M20.
+- M19: `src/audio/music/` renders songs written as text; twelve songs of 63 to 96 s; one bar is rendered a frame and three songs are kept. Checked: 498 tests passed; clippy clean on native, wasm32 and aarch64-linux-android; loudness of the rendered WAVs even (about -16.5 LUFS). In a headless Chromium (release build) the title and three stages each started one looping buffer of the right length, with no console error. Not checked: nobody has listened to them. WASM 13.68 MB raw, 4.14 MB gzip.
+
+**22 Dec 2026, M18 (coins and a shop).**
+
+- Coins are `o` in the level grid. Placed by hand on all 20 stages (248 in total), most of them off the straight line: on planks, in secret rooms, over pits, in the cellar of stage 3 and on the upper way of stages 6, 10 and 12. No ground was changed, because the leaderboard compares runs of the same stage.
+- `tests/common/explore.rs` searches where a grey wolf can get to with the game's own movement functions. It found two coins that could not be reached (stage 6 under the ledge, stage 18 on the bell roof), which were moved.
+- The owner left open what the shop sells. Chosen: looks and title songs only, never help, so the board stays fair and the coats of M17 are still won by play.
+- Checked: 522 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android. Release build in headless Chromium: the title with the new SHOP entry, all three shelves, buying a crown and a trail, both worn in stage 20, and the purse and the goods kept in `localStorage`; no console error from the game. WASM 13.80 MB raw, 4.17 MB gzip.
+- Not checked: no person has played for coins yet, so prices are a guess from the numbers in ROADMAP 13. The shop has not been tapped on a real phone.
+

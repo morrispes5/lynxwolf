@@ -253,6 +253,17 @@ pub struct Level {
 }
 
 impl Level {
+    /// A coin's tile as the save keeps it: (column, row from the top).
+    pub fn coin_tile(&self, (col, row): (usize, usize)) -> (u16, u16) {
+        let (col, row) = self.from_top((col, row));
+        (col as u16, row as u16)
+    }
+
+    /// Every coin of the stage, as the save keeps them.
+    pub fn coins(&self) -> impl Iterator<Item = (u16, u16)> + '_ {
+        self.layout.coins.iter().map(|at| self.coin_tile(*at))
+    }
+
     /// Converts a (column, row-from-top) tile to (column, row-from-bottom).
     pub fn from_top(&self, (col, row): (usize, usize)) -> (usize, usize) {
         (col, self.layout.height.saturating_sub(row + 1))

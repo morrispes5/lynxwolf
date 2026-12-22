@@ -23,6 +23,7 @@ use lynxwolf::quests::QuestPlugin;
 use lynxwolf::run::RunPlugin;
 use lynxwolf::save::SavePlugin;
 use lynxwolf::sheep::SheepPlugin;
+use lynxwolf::shop::ShopPlugin;
 use lynxwolf::touch::TouchPlugin;
 use lynxwolf::traps::TrapPlugin;
 
@@ -42,7 +43,7 @@ pub fn base_app(save: Option<String>) -> App {
             (TrapPlugin, ObjectsPlugin, CutscenePlugin),
             SheepPlugin,
             LevelPlugin,
-            (RunPlugin, QuestPlugin, CoatsPlugin),
+            (RunPlugin, QuestPlugin, CoatsPlugin, ShopPlugin),
             LeaderboardPlugin,
             SavePlugin::in_memory(save),
             FlowPlugin {

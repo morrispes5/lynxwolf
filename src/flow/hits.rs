@@ -38,12 +38,13 @@ const fn button(label: &'static str, x: f32, y: f32, half_width: f32) -> Button 
 
 // Title and pause menus: a vertical list.
 
-/// Distance between two list lines.
-pub const LIST_STEP: f32 = 18.0;
+/// Distance between two list lines. The title's seven lines for touch players (M18) end
+/// just over the hint line.
+pub const LIST_STEP: f32 = 15.0;
 /// The highlight bar behind the selected line; also the width that can be tapped.
 pub const LIST_BAR: Vec2 = Vec2::new(176.0, 14.0);
 /// Center of the title menu's first line.
-pub const TITLE_LIST_TOP: f32 = -24.0;
+pub const TITLE_LIST_TOP: f32 = -17.0;
 /// Center of the pause menu's first line.
 pub const PAUSE_LIST_TOP: f32 = 14.0;
 
@@ -206,20 +207,20 @@ mod tests {
     #[test]
     fn list_lines_are_hit_across_the_bar() {
         assert_eq!(
-            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(0.0, -24.0)),
+            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(0.0, -17.0)),
             Some(0)
         );
         assert_eq!(
-            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(80.0, -42.0)),
+            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(80.0, -32.0)),
             Some(1)
         );
         assert_eq!(
-            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(0.0, -60.0)),
+            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(0.0, -47.0)),
             Some(2)
         );
-        assert_eq!(list_row_at(TITLE_LIST_TOP, 3, Vec2::new(0.0, -90.0)), None);
+        assert_eq!(list_row_at(TITLE_LIST_TOP, 3, Vec2::new(0.0, -70.0)), None);
         assert_eq!(
-            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(120.0, -24.0)),
+            list_row_at(TITLE_LIST_TOP, 3, Vec2::new(120.0, -17.0)),
             None
         );
     }

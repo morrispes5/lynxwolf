@@ -238,6 +238,7 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
   - `stages_cleared`: list of ids
   - `deaths_per_stage`: map of stage id → count
   - `total_deaths`: number
+- Coins (M18): found in the stages, each once per save, and earned with first clears, pages and daily quests. The SHOP on the title sells looks and title songs for them, never help or skills, and there is no way to pay with money (ROADMAP 13).
 - No account needed. Save works offline.
 - Optional leaderboard (M5): post a stage's clear to a Cloudflare Worker that stores it in D1 (see [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). One board per stage, ranked by fewest deaths in the clearing attempt, then the faster time. Section 10 has the screens. Not needed for v1.
 
@@ -248,6 +249,7 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
 | Element | Position | Notes |
 |---|---|---|
 | Death counter | Top-left | Wolf-skull icon + number. Counts stage deaths. |
+| Purse (M18) | Top-left, under the deaths | Coin icon + coins owned, then this stage's coins taken out of all it has |
 | Stage name | Top-center, shown for 2 s at stage start | |
 | Pause button | Top-right | Touch and mouse |
 | End-of-stage panel | Center | Deaths this stage, total deaths, next button |

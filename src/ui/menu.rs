@@ -20,9 +20,10 @@ use crate::leaderboard::BoardConfig;
 use crate::level::LevelLibrary;
 use crate::run::Records;
 use crate::save::Progress;
+use crate::shop::Purse;
 use crate::ui::font::{LOCK, SKULL};
 use crate::ui::hud::total_deaths_text;
-use crate::ui::medals::{extras_line, medals, spawn_medals};
+use crate::ui::medals::{coins_line, extras_line, medals, spawn_medals};
 use crate::ui::screens::button;
 use crate::ui::text::PixelText;
 use crate::ui::touch_view::{KeyboardOnly, TouchOnly};
@@ -96,6 +97,7 @@ struct StageData<'w> {
     counter: Res<'w, DeathCounter>,
     config: Option<Res<'w, BoardConfig>>,
     records: Option<Res<'w, Records>>,
+    purse: Option<Res<'w, Purse>>,
 }
 
 /// Redraws the whole stage select when the cursor moves. Ten cells of text are cheap to
@@ -109,6 +111,7 @@ fn draw_stage_select(
         counter,
         config,
         records,
+        purse,
     }: StageData,
     art: Option<Res<Art>>,
     cameras: Query<Entity, With<MainCamera>>,
@@ -216,7 +219,14 @@ fn draw_stage_select(
                         Vec2::new(0.0, -74.0),
                     ));
                     if let Some(entry) = library.0.get(stage.index) {
-                        let line = extras_line(stage.id, &entry.level.data, &progress);
+                        let coins = purse.as_deref().and_then(|p| coins_line(&entry.level, p));
+                        let extras = extras_line(stage.id, &entry.level.data, &progress);
+                        let line = [Some(extras), coins]
+                            .into_iter()
+                            .flatten()
+                            .filter(|part| !part.is_empty())
+                            .collect::<Vec<_>>()
+                            .join("   ");
                         root.spawn(text(
                             line,
                             1,
