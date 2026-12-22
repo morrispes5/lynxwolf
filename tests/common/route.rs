@@ -1,4 +1,4 @@
-//! Moves for the Act II full-clear tests (`tests/act_two.rs`): run with timed jumps, wait
+//! Moves for the Act II full-clear tests (`tests/act_two/`): run with timed jumps, wait
 //! for a trap's cycle, and read where the wolf is. Positions are in tiles (x / 16), so a
 //! test reads like the level file.
 

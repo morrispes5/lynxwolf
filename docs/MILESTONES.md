@@ -119,7 +119,7 @@ Earlier, the "Done when" line was checked locally. A release build pointed at `w
 Owner's wishes (7 Dec 2026): varied background music, more 2D art and supporting assets, more creative stages. Starting point: the art and music pack Codex made in PR #11 (merged 7 Dec 2026: art in `assets/art/expressions/`, ten audio files in `assets/audio/` as a source library). Rules for this milestone: every asset is original or CC0 and listed in `assets/CREDITS.md`; game code stays Rust (no music player in `index.html` JS, no Python in the build); keep the bundle small (no new large audio files in git, none in the download).
 
 Tasks:
-- [x] Background theme: the original D-minor loop from PR #11, rendered at startup in Rust (`src/audio/music.rs`) instead of the 2.9 MB WAV and the JS player PR #11 shipped (both removed from the build). It follows the volume setting
+- [x] Background theme: the original D-minor loop from PR #11, rendered at startup in Rust (now `src/audio/music/`) instead of the 2.9 MB WAV and the JS player PR #11 shipped (both removed from the build). It follows the volume setting
 - [x] Checkpoint sparkle and win screen portraits (PR #11, `assets/art/expressions/`; the stage 10 win screen is not checked in a browser yet)
 - [x] Separate music and sound volumes in Settings (save v4), as GAME_DESIGN section 12 asks. An old save's music volume starts at its one volume, so a muted game stays muted
 - [x] Music variety: a second original theme, `Hollow` (A minor, 92 BPM, uneasy), for stages 6 to 10, picked by the `music` field of each level file and crossfaded in. The CC0 tracks from PR #11 stay unused: adding one needs a compressed file under 600 KB and the owner's check of its license page
@@ -420,6 +420,20 @@ Tasks:
 - [ ] Human playtest of stages 21 to 30: can a player who finished Act II find the way without help; tune from the notes
 
 **Done when:** a player can go from stage 20 to 30, and every one of the ten stages makes them change direction and floor.
+
+---
+
+## M21: Documents that check themselves
+
+**Goal:** nobody, person or agent, has to trust a document that has fallen behind the code. Asked for by the owner on 22 Dec 2026 ("always document, so that you do not hallucinate").
+
+Tasks:
+- [x] `docs/FACTS.md`: stages, traps, songs, coats, prices, coins and the save version, written from the game's own data; a test fails when the two disagree
+- [x] `docs/SOURCE_MAP.md`: every Rust file with the first sentence of its opening comment; a file without one fails the test
+- [x] Every file that any document names in backticks or links to must exist, and every file a code comment names (this found ten stale names on its first run)
+- [x] The rule in CLAUDE.md: a change and its documents go in the same PR
+
+**Done when:** CI refuses a change to the game's data that leaves the documents behind.
 
 ---
 

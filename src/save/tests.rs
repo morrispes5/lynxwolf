@@ -1,3 +1,5 @@
+//! Saves: reading back, old versions, broken text.
+
 use super::*;
 use crate::death::DeathCounter;
 use crate::run::{BestRun, Records};

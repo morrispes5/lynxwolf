@@ -1,6 +1,6 @@
 # Lynxwolf: Planning Docs
 
-Index for the planning docs of **Lynxwolf**, an original 2D troll platformer. You play a hungry grey wolf that passes 10 trapped stages to eat a trickster sheep.
+Index for the planning docs of **Lynxwolf**, an original 2D troll platformer. You play a hungry grey wolf that passes 30 trapped stages to eat a trickster sheep.
 
 ## Files
 
@@ -9,11 +9,15 @@ Index for the planning docs of **Lynxwolf**, an original 2D troll platformer. Yo
 | [PRD.md](./PRD.md) | Product goals, scope, requirements, risks | Draft v0.1 |
 | [TECH_STACK.md](./TECH_STACK.md) | Rust, Bevy, WASM tooling, free-tier hosting, dependencies | Draft v0.1 |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Plugins, folder layout, level loading, trap system, save format | Draft v0.1 |
-| [MILESTONES.md](./MILESTONES.md) | M1 to M5 with tasks and "done when" checks | Draft v0.1 |
+| [MILESTONES.md](./MILESTONES.md) | Every milestone with tasks and "done when" checks | Draft v0.1 |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | GitHub Actions, Cloudflare Pages, preview deploys, secrets | Draft v0.1 |
+| [FACTS.md](./FACTS.md) | Stages, traps, songs, coats, prices, save version | Written from the game, checked in CI |
+| [SOURCE_MAP.md](./SOURCE_MAP.md) | Every Rust file and what it is for | Written from the code, checked in CI |
+| [ROADMAP.md](./ROADMAP.md) | Design of M7 and later | Kept with each milestone |
+| [HANDOFF.md](./HANDOFF.md) | Current state, open items, what was checked and what was not | Kept with each PR |
 | [CLAUDE.md](../CLAUDE.md) | Rules and commands for Claude Code working in the repo | Draft v0.1 |
-| GAME_DESIGN.md | Core loop, trap feel, sheep behavior, art direction | Written by another thread |
-| LEVELS.md | 10 stage breakdown and trap catalog | Written by another thread |
+| [GAME_DESIGN.md](./GAME_DESIGN.md) | Core loop, trap feel, sheep behavior, art direction | Kept with each milestone |
+| [LEVELS.md](./LEVELS.md) | The thirty stages, the level format, how to add a stage | Kept with each milestone |
 
 ## Quick summary
 

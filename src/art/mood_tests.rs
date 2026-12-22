@@ -1,3 +1,5 @@
+//! Danger red and help amber stay readable on every mood.
+
 use super::*;
 
 const DANGER_RED: [u8; 3] = [214, 38, 61];

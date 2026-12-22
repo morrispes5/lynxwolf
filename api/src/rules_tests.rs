@@ -1,3 +1,5 @@
+//! What the leaderboard takes and refuses.
+
 use super::*;
 
 fn sub(stage: u32, nickname: &str, deaths: u32, time_ms: u32) -> Submission {

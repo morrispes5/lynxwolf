@@ -20,6 +20,8 @@ Sketches are about 40 columns wide (tiles). Real stages can be wider. The camera
 
 ## Stage Overview
 
+Sizes, moods, songs, every trap and object, catches and coins per stage are in [FACTS.md](./FACTS.md), written from the level files. The table here says what each stage is about; its trap column names only the ones that matter most.
+
 | # | Name | Theme | New mechanic | Trap types used | Sheep | Troll moment |
 |---|---|---|---|---|---|---|
 | 1 | Hungry Start | Meadow edge | Run and jump | (none, one spike) | Runner | Sheep runs away in the first 10 seconds |
@@ -43,13 +45,13 @@ Sketches are about 40 columns wide (tiles). Real stages can be wider. The camera
 | 19 | Pendulum Pines | Storm | Everything on one beat | `flame_jet` and `pendulum`, `ghost_blocks` under a log, three logs in a `wind_gust`, `decoy_sheep` under a log | Runner | The decoy stuns you under the log |
 | 20 | First Light | Dawn (Act II finale) | All the clocks, Subtle | Every Act II combo, then `ceiling_fangs`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The night ends on the hardest run |
 | 21 | The Hayloft | Dusk, barn (Act III) | Up a floor, back the other way | `falling_crate`, `fake_ground` (drops you a floor), `ceiling_fangs`, `decoy_sheep`, `flame_jet` | Runner | The loft is over your own head |
-| 22 | Cellar Stairs | Cavern | Down, four floors | `ghost_blocks`, `pendulum`, `flame_jet`, `iron_gate`, `fake_ground`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The short cut lands on a spike |
+| 22 | Cellar Stairs | Cavern | Down, four floors | `ghost_blocks`, `pendulum`, `flame_jet`, `iron_gate`, `fake_ground`, `ceiling_fangs`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The short cut lands on a spike |
 | 23 | The Lever House | Lantern camp | Start in the middle, two levers | `falling_crate`, `fake_ground`, `flame_jet`, `iron_gate`, `pendulum`, `ceiling_fangs`, `decoy_sheep` | Runner | Left opens right, right opens up |
 | 24 | Burrow Town | Bog | Burrows | `mud_tide`, `hidden_spike`, `fake_ground`, `flame_jet`, `pendulum` | Runner | You come out behind the sheep |
 | 25 | The Chimney | Ridge | Straight up, five floors | `troll_platform` (a lift), `ghost_blocks`, `falling_crate`, `wind_gust` (headwind) over a flue | Runner | A fall costs height, not a life |
 | 26 | Mud Cellar | Bog | The same floors twice | `mud_tide` (two in turn), `pendulum`, `ghost_blocks`, `flame_jet`, `fake_ground` as the way in | Runner | The way out is the hole you avoided |
 | 27 | Twin Towers | Northern lights | Over, not through | `wind_gust` (two), `falling_crate`, `flame_jet`, `ceiling_fangs`, `iron_gate`, `decoy_sheep` | Wolf in sheep's clothing | You see the sheep at once and walk away from it |
-| 28 | The Clock Barn | Deep wood | Three floors, one clock | `pendulum` (six), `flame_jet`, `ghost_blocks`, all on 2.6 s | Runner | The clock is in the secret room |
+| 28 | The Clock Barn | Deep wood | Three floors, one clock | `pendulum` (six), `flame_jet`, `ghost_blocks`, all on 2.6 s, `decoy_sheep` | Runner | The clock is in the secret room |
 | 29 | Under the Hill | Ashfall | Levers and burrows together | `fog_inverter`, `pendulum`, `flame_jet`, `mud_tide`, `iron_gate`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The burrow works before the door does |
 | 30 | The Flock's Keep | Dawn (Act III finale) | Everything, five floors | `ghost_blocks`, `pendulum`, `flame_jet`, `ceiling_fangs`, `troll_platform`, `wind_gust`, `fake_checkpoint`, `wolf_in_sheep_skin` | Runner | The front door only opens from the inside |
 

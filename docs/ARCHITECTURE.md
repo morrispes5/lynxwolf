@@ -59,126 +59,18 @@ Rule: a plugin does not reach into another plugin's internal components. It talk
 
 ## 4. Folder structure
 
-```
-lynxwolf/
-├── Cargo.toml
-├── rust-toolchain.toml
-├── index.html                  # Trunk entry point
-├── Trunk.toml                  # Trunk build config
-├── assets/
-│   ├── art/                    # Original pixel art as text (.pix), built into the binary
-│   ├── fonts/
-│   └── levels/
-│       ├── stage_01.ron
-│       ├── ...
-│       └── stage_10.ron
-├── src/
-│   ├── main.rs                 # App setup, adds all plugins
-│   ├── lib.rs                  # Optional: shared module exports for tests
-│   ├── app.rs                  # AppPlugin
-│   ├── states.rs               # GameState enum
-│   ├── components.rs           # Shared components
-│   ├── events.rs               # Shared events
-│   ├── resources.rs            # Shared resources
-│   ├── flow/
-│   │   ├── mod.rs              # FlowPlugin: GameState, PlayPhase, Overlay, stage select
-│   │   ├── menus.rs            # Title and pause menus (lists), pausing game time
-│   │   ├── options.rs          # Settings screen: volume, shake, key remap, touch controls
-│   │   ├── board.rs            # Board screen (M5): fetch, nickname entry, posting
-│   │   └── hits.rs             # Hit boxes of every menu row and button, for taps and clicks (M7)
-│   ├── settings.rs             # Settings (saved): volume, shake, key bindings
-│   ├── settings/touch.rs       # Touch control settings: size, opacity, sides, vibration (M7)
-│   ├── touch/                  # TouchPlugin (M7): phones
-│   │   ├── mod.rs              # Touches into InputState: floating stick, jump, pause; taps for menus
-│   │   ├── layout.rs           # ScreenSpace (window in game px) and where the controls sit
-│   │   ├── stick.rs            # The floating stick: dead zone, drag, axis
-│   │   ├── page.rs             # First device guess, portrait rule, pause when away, fullscreen flag
-│   │   └── haptics.rs          # Buzz on a death and a catch (navigator.vibrate)
-│   ├── camera/
-│   │   ├── mod.rs              # Camera follow, clamped to the level
-│   │   ├── screen.rs           # 480x270 canvas, screen camera, letterbox
-│   │   └── shake.rs            # Screen shake on heavy deaths
-│   ├── level/
-│   │   ├── mod.rs              # LevelPlugin: load, spawn, restart, advance
-│   │   ├── ascii.rs            # tiles_ascii grid parser
-│   │   ├── data.rs             # Serde structs for level files
-│   │   ├── spawn.rs            # Spawns a parsed level: tiles, traps, sheep, wolf
-│   │   ├── validate.rs         # Design rules checked at load
-│   │   ├── library.rs          # All level files, embedded by build.rs
-│   │   └── checkpoint.rs
-│   ├── player/
-│   │   ├── mod.rs
-│   │   ├── input.rs
-│   │   └── movement.rs
-│   ├── physics/
-│   │   ├── mod.rs              # Bodies, solids, one-way platforms, carriers, push
-│   │   ├── aabb.rs             # Collision math
-│   │   └── stomp.rs            # Stomp-or-bite contact rule (traps and sheep)
-│   ├── traps/
-│   │   ├── mod.rs              # TrapPlugin: system order
-│   │   ├── kinds.rs            # TrapKind enum (+ kinds/defaults.rs), telegraph rules
-│   │   ├── classic.rs          # fake_ground and hidden_spike state machines
-│   │   ├── timeline.rs         # Pure timing logic: cycles, drops, platform paths
-│   │   ├── spawn.rs            # Size, position, and placeholder art per kind
-│   │   ├── mech.rs             # Shared runtime state, hazards, reset on death
-│   │   ├── behaviors.rs        # fake_ground, hidden_spike, telegraph upgrades
-│   │   ├── droppers.rs         # falling_crate, ceiling_fangs, iron_gate
-│   │   ├── cycles.rs           # flame_jet, ghost_blocks, wind_gust
-│   │   ├── movers.rs           # troll_platform, bounce_bale
-│   │   ├── lures.rs            # fog_inverter, decoy_sheep, wolf_in_sheep_skin, fake_checkpoint
-│   │   └── swings.rs           # pendulum, mud_tide (M15)
-│   ├── sheep/
-│   │   ├── mod.rs
-│   │   └── ai.rs
-│   ├── art/                    # ArtPlugin (app only, never in headless tests)
-│   │   ├── mod.rs              # Decodes the .pix sheets into images at startup
-│   │   ├── pix.rs              # The .pix text format parser
-│   │   ├── actors.rs           # Wolf and sheep frames picked from motion
-│   │   ├── terrain.rs          # Ground tiles (mossy top where open above), planks, fake ground
-│   │   ├── traps.rs            # Trap images, tiled along each trap's size
-│   │   ├── forest.rs           # Generated sky gradient, pine and fog strips
-│   │   └── backdrop.rs         # Places the sky and scrolls the parallax rows
-│   ├── death.rs                # DeathPlugin
-│   ├── dev.rs                  # DevShortcuts: Tab skip in debug builds or with ?playtest
-│   ├── save.rs                 # SavePlugin, save format (JSON) and progress
-│   ├── quests/                 # QuestPlugin (M13): daily quests and the streak
-│   │   ├── data.rs             # QuestKind, QuestBook (saved), progress and streak rules
-│   │   ├── roll.rs             # The day's three quests from the day number and what is open
-│   │   ├── clock.rs            # Today's day number (browser local time, UTC natively)
-│   │   └── mod.rs              # Clock, roll and progress systems; QuestDone message
-│   ├── save/
-│   │   ├── store.rs            # localStorage (web) / file (native) / memory (tests)
-│   │   └── tests.rs
-│   ├── audio/                  # AudioPlugin (no audio files: sounds are generated)
-│   │   ├── mod.rs              # Cue list, Sfx message, playback
-│   │   ├── synth.rs            # jsfxr-style synth: every cue's sound, as numbers
-│   │   ├── cues.rs             # Cues heard from game events, trap and sheep state
-│   │   └── web.rs              # WebAudio playback (browser only; native is silent)
-│   ├── ui/
-│   │   ├── mod.rs
-│   │   ├── font.rs             # Original 3x5 bitmap font, CPU rasterizer
-│   │   ├── text.rs             # PixelText: a sprite showing one line of text
-│   │   ├── hud.rs
-│   │   ├── menu.rs             # Stage select and win screen
-│   │   ├── screens.rs          # Title and pause
-│   │   ├── settings_view.rs    # Settings screen
-│   │   └── touch_view.rs       # Touch controls on a second camera, portrait notice, prompts by device
-│   └── fx.rs
-└── tests/
-    ├── level_parse.rs          # Every level file parses and passes the design rules
-    ├── gameplay.rs             # Headless: M2 traps, checkpoints, sheep
-    ├── traps.rs                # Headless: each M3 trap on the dev level trap_lab.ron
-    ├── act_two/, act_three/    # Every stage from 11 on, spawn to catch, with no death
-    ├── routes.rs               # Key-press routes: stage 6 gust, bales, gates, ghost pits
-    ├── progress.rs             # Save, unlock rules, stage list, full run to the win screen
-    ├── menus.rs                # Title, pause (time stops), settings and key remap, sounds
-    ├── touch.rs                # Injected touches: stick, jump, pause, multi-touch, portrait
-    ├── tap_menus.rs            # Every menu played with taps, screen keyboard
-    ├── touch_settings.rs       # Touch settings change the controls; haptics
-    ├── art.rs                  # ArtPlugin dresses every level, also after a level switch
-    └── act_two/                # Act II (M14): each stage cleared from the spawn with keys and no
-                                # death, plus its secret and alternate catches (one file per stage)
-```
+What every Rust file is for is in [SOURCE_MAP.md](./SOURCE_MAP.md), which is written from the files' own opening comments and checked in CI. The folders:
+
+| Folder | What is in it |
+|---|---|
+| `src/` | The game: one folder or file per plugin. `src/app.rs` adds them all |
+| `assets/levels/`, `assets/cutscenes/` | Stages and scenes as RON, embedded by `build.rs` |
+| `assets/art/` | Pixel art as text (`.pix`), decoded at startup |
+| `api/` | The leaderboard Worker (Rust), its D1 migrations and tests. Its rules crate is shared with the game |
+| `android/` | The Android app around the same game (DEPLOYMENT section 10) |
+| `tests/` | Headless tests: the real game without a window. `tests/common/` has the helpers |
+| `examples/` | Tools for making stages: `explore` (what can be reached), `pilot` (find a way through) |
+| `docs/` | These documents |
 
 Keep each file small. If a file passes about 300 lines, split it.
 
@@ -375,7 +267,7 @@ Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input, the 
 | Field | Milestone | Shape |
 |---|---|---|
 | `decor` | M8 (built, PR #19) | `[(kind: Fern, at: (col, row))]` |
-| `mood` | M8 | `Dusk`, `Nightfall`, … (presets, colors live in `src/art/moods.rs`) |
+| `mood` | M8 | `Dusk`, `Nightfall`, … (presets, colors live in `src/art/mood.rs`) |
 | `biome` | M8 | `Forest`, `Rocky`, `Logs` (picks the tile sheet) |
 | `signs` | M9 (built) | `[(at: (col, row), text: "...", touch: Some("..."))]`, in `src/level/signs.rs` |
 | `objects` | M10 | `[(kind: Lever(id: 1), at: (col, row))]`, kinds: `Spring`, `Lever`, `Door`, `Cage`, `Bell`, `Rope`, `Burrow` (M20) |
@@ -391,7 +283,7 @@ The validator grows with them:
 - a secret wall must touch ground on one side.
 
 **Gameplay plugins (M9, M10).**
-- `src/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
+- `src/traps/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
 - `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep on the bell's floor (`logic::within_reach`, less than five rows up or down, M20) walks toward it for `BELL_LURE_S` seconds. A `Burrow` moves the wolf to its pair and stays shut until the wolf has stepped off the mouth, so it cannot bounce back and forth. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage or a crate that lands sends `ObjectLanded`; the sheep plugin checks it right after the drop (`DropSet`) and clears the stage as `Caged` or `Crushed`.
 - `StageCleared` has a `how: CatchMethod` field (`src/sheep/catch.rs`): `Cornered` and `Stomped` are the plain ways, `Lured` is a Runner caught while a bell pulls it, `Caged` and `Crushed` come from objects. The clear panel's headline names it.
 - `src/cutscene/`, `CutscenePlugin` (built, M10):
@@ -403,7 +295,7 @@ The validator grows with them:
   - The level side: `%` tiles parse to `AsciiLevel::secrets` and spawn as `Ground` with a `SecretWall` marker and no `Solid`; `level/secret.rs` holds `SecretDef` and the checks.
   - Drawn by `src/ui/cutscene_view.rs` (bars, box, portrait, typed line, pictures at 3x) and `src/art/secrets.rs` (the crack, the fade, the page).
 **Art and UI (M8 to M10).**
-- `src/art/moods.rs`: color tables. The backdrop and terrain read the active stage's mood.
+- `src/art/mood.rs`: color tables. The backdrop and terrain read the active stage's mood.
 - `src/art/ambient.rs` (built, M8): the seeded plan and motion as pure functions, with a hard cap of 40 on screen; `ambient_draw.rs` spawns the sprites on stage load and moves them in `PostUpdate`.
 - `src/art/mood_extras.rs` (built, M8): the extras on top of a mood as pure data: the light tint on tiles and props, the `Ridge` star field, the cave flag for `Cavern` (drawn by `forest.rs`), and the `Dawn` image behind the win screen.
 - `src/ui/sign_view.rs` (built, M9): the bubble over the sign the wolf is near, with the words for the current device. Its `spawn_panel` draws every bubble: the hint line (`hint_view.rs`), the sheep's taunts and the joke lines (`joke_view.rs`), and later the cutscenes.
