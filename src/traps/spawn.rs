@@ -4,10 +4,12 @@ use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
 use super::behaviors::{self, FakeGround, HiddenSpike, SPIKE_HEIGHT, TelegraphMark};
+use super::cycles::Beat;
 use super::droppers::{FallDistance, FloorY};
 use super::kinds::{FakeGroundPhase, SpikePhase, TrapKind};
 use super::lures::FlagNotch;
 use super::mech::{Hazard, Mech};
+use super::timeline::Cycle;
 use super::{Trap, TrapPlacement};
 use crate::config::{TILE_SIZE, palette};
 use crate::level::StageEntity;
@@ -150,6 +152,7 @@ pub fn spawn_trap(commands: &mut Commands, placement: TrapPlacement) {
             commands.spawn((
                 base(placement, home, size, 2.0),
                 mech,
+                Beat(Cycle::Off),
                 Hazard {
                     half: size / 2.0,
                     on: false,
@@ -179,6 +182,7 @@ pub fn spawn_trap(commands: &mut Commands, placement: TrapPlacement) {
             commands.spawn((
                 base(placement, home, size, 3.0),
                 mech,
+                Beat(Cycle::Off),
                 children![
                     mark(palette::SHEEP_WHITE, streak, Vec2::new(0.0, -tall * 0.3)),
                     mark(palette::SHEEP_WHITE, streak, Vec2::new(0.0, 0.0)),
