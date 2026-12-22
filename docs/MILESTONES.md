@@ -378,12 +378,13 @@ Status (13 Dec 2026): every task is built. The systems came in #55, the six tote
 **Goal:** something to collect in every stage and something to spend it on, with no real money anywhere. Approved by the owner on 22 Dec 2026 (before that the shop was deferred). Design: [ROADMAP](./ROADMAP.md) section 13.
 
 Tasks:
-- [ ] Coins in every stage as level data, each paying once per save; a coin already taken shows faded. The HUD counts them
-- [ ] More coins from daily quests and first clears, so the purse never dries up
-- [ ] Save v11: the coins taken in each stage, the purse, what was bought and what is worn
-- [ ] A SHOP screen on the title menu (keyboard, mouse and touch) with its own song
-- [ ] Goods that only change looks and sound: things the wolf wears, trails behind it, and songs for the title screen. Nothing sold makes a stage easier, so the leaderboard stays fair and the coats are still won by play
-- [ ] Tests: every coin can be reached, the purse can never go below zero, and every good can be paid for with the coins in the game
+- [x] Coins in every stage as level data (`o` in the grid), each paying once per save; a coin already taken shows faded. The HUD counts them, and the stage select says how many of a stage's coins are found
+- [x] More coins from daily quests (10 each), first clears (5) and scrapbook pages (5), so the purse never dries up. An old save is paid for what it already did
+- [x] Save v11: the coins taken in each stage, the purse, what was bought and what is worn
+- [x] A SHOP screen on the title menu (keyboard, mouse and touch) with its own song
+- [x] Goods that only change looks and sound: 8 things the wolf wears, 5 trails behind it, and 11 songs for the title screen. Nothing sold makes a stage easier, so the leaderboard stays fair and the coats are still won by play
+- [x] Tests: every coin can be reached, the purse can never go below zero, and the coins in the stages pay for a good part of the shop (daily quests pay the rest)
+- [ ] The owner plays with it and says whether prices and the amount of coins feel right
 
 **Done when:** a new player can earn coins on stage 1, buy something, and see or hear it in play and after a reload.
 

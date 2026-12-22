@@ -7,6 +7,7 @@ pub mod hits;
 pub mod menus;
 pub mod options;
 pub mod quests;
+pub mod shop;
 
 use bevy::prelude::*;
 
@@ -21,6 +22,7 @@ use hits::{
 };
 pub use menus::{FullscreenRequest, MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS, title_items};
 pub use options::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
+pub use shop::{Shelf, ShopMenu};
 
 /// The screen the game is on.
 #[derive(States, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -62,6 +64,8 @@ pub enum Overlay {
     Quests,
     /// Every coat and its skill (M17), from the title.
     Coats,
+    /// Coins for looks and songs (M18), from the title.
+    Shop,
 }
 
 /// Position of the stage select cursor in [`LevelLibrary::stages`].
@@ -100,6 +104,7 @@ impl Plugin for FlowPlugin {
                 options::plugin,
                 board::plugin,
                 quests::plugin,
+                shop::plugin,
             ))
             .add_systems(
                 Update,

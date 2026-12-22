@@ -5,6 +5,7 @@ use crate::death::DeathCounter;
 use crate::quests::QuestBook;
 use crate::run::Records;
 use crate::settings::{Settings, WolfSkin};
+use crate::shop::Purse;
 
 /// Splits a save into the game's resources. Dev level ids (0) are dropped.
 pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings, Records) {
@@ -60,5 +61,6 @@ pub fn to_save(
             .map(|(id, ways)| (*id, ways.iter().copied().collect()))
             .collect(),
         quests: QuestBook::default(),
+        purse: Purse::default(),
     }
 }

@@ -59,6 +59,10 @@ const IDLE_FRAME_S: f32 = 0.5;
 #[derive(Component, Debug, Default)]
 pub(super) struct AnimClock(pub f32);
 
+/// The motion frame on screen, for what sits on the wolf's head (`gear.rs`).
+#[derive(Component, Debug)]
+pub(super) struct ShownFrame(pub &'static str);
+
 /// A short action playing over the motion frames: which strip, and seconds since it
 /// started.
 #[derive(Component, Debug, Default)]
@@ -132,9 +136,11 @@ fn dress_wolf(
     };
     for (entity, mut sprite) in &mut wolves {
         dress(&mut sprite, image.clone());
-        commands
-            .entity(entity)
-            .insert((AnimClock::default(), Action::default()));
+        commands.entity(entity).insert((
+            AnimClock::default(),
+            Action::default(),
+            ShownFrame("wolf/idle_0"),
+        ));
     }
 }
 
@@ -179,14 +185,20 @@ type WolfParts<'a> = (
     &'a mut Sprite,
     &'a mut AnimClock,
     &'a mut Action,
+    &'a mut ShownFrame,
 );
 
-fn animate_wolf(time: Res<Time>, art: Res<Art>, mut wolves: Query<WolfParts<'_>, With<Player>>) {
-    for (velocity, contacts, facing, mut sprite, mut clock, mut action) in &mut wolves {
+pub(super) fn animate_wolf(
+    time: Res<Time>,
+    art: Res<Art>,
+    mut wolves: Query<WolfParts<'_>, With<Player>>,
+) {
+    for (velocity, contacts, facing, mut sprite, mut clock, mut action, mut shown) in &mut wolves {
         clock.0 += time.delta_secs();
         let frame = action_frame(&mut action, time.delta_secs())
             .unwrap_or_else(|| wolf_frame(velocity.0, contacts.floor, clock.0));
         show(&mut sprite, &art, frame);
+        shown.0 = frame;
         let flip = *facing == Facing::Left;
         if sprite.flip_x != flip {
             sprite.flip_x = flip;

@@ -15,6 +15,7 @@ use crate::quests::QuestBook;
 use crate::run::Records;
 use crate::settings::{Settings, WolfSkin};
 use crate::sheep::{CatchMethod, StageCleared};
+use crate::shop::Purse;
 
 mod convert;
 mod flush;
@@ -33,8 +34,8 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// controls' settings; version 6 added the hints switch; version 7 added the wolf's coat;
 /// version 8 added the found secrets and the ways each stage was cleared (medals);
 /// version 9 added the daily quests and the streak ([`QuestBook`]); version 10 added the
-/// owned coats (M17).
-pub const SAVE_VERSION: u32 = 10;
+/// owned coats (M17); version 11 added the coins and what they bought ([`Purse`], M18).
+pub const SAVE_VERSION: u32 = 11;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -62,6 +63,9 @@ pub struct SaveData {
     pub quests: QuestBook,
     /// Coats won from their totems (M17). The grey wolf is always owned and never listed.
     pub coats: Vec<WolfSkin>,
+    /// Coins and what they bought (M18). Left out while no coin was ever earned.
+    #[serde(skip_serializing_if = "Purse::is_blank")]
+    pub purse: Purse,
 }
 
 impl Default for SaveData {
@@ -78,6 +82,7 @@ impl Default for SaveData {
             catches: BTreeMap::new(),
             quests: QuestBook::default(),
             coats: Vec::new(),
+            purse: Purse::default(),
         }
     }
 }
@@ -136,6 +141,12 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
                 data.coats.clear();
                 data
             }
+            // v10 had no coins. The purse starts empty, and `shop::pay_progress` pays for
+            // the clears and pages already in the save on the first frame.
+            10 => SaveData {
+                version: 11,
+                ..data
+            },
             v => return Err(SaveError::Version(v)),
         };
     }
@@ -224,6 +235,7 @@ impl Plugin for SavePlugin {
         };
         let last_written = encode(&loaded).ok();
         let quests = loaded.quests.clone();
+        let purse = loaded.purse.clone().check();
         let (progress, counter, settings, records) = from_save(loaded);
         // Nothing has failed yet, so no wait.
         let mut retry = Timer::from_seconds(RETRY_AFTER_S, TimerMode::Once);
@@ -235,6 +247,7 @@ impl Plugin for SavePlugin {
             .insert_resource(settings)
             .insert_resource(records)
             .insert_resource(quests)
+            .insert_resource(purse)
             .insert_resource(SaveState {
                 last_written,
                 retry,

@@ -32,6 +32,27 @@ pub fn validate(level: &Level) -> Result<(), LevelError> {
     super::secret::check_secret_walls(level).map_err(LevelError::Invalid)?;
     super::secret::check_secret(level).map_err(LevelError::Invalid)?;
     super::totem::check_totem(level).map_err(LevelError::Invalid)?;
+    check_coins(level).map_err(LevelError::Invalid)?;
+    Ok(())
+}
+
+/// A coin has its tile to itself, so it never hides a trap or an object. Over a trap is
+/// fine: that is bait.
+fn check_coins(level: &Level) -> Result<(), String> {
+    let data = &level.data;
+    for coin in level.coins() {
+        let at = (coin.0 as usize, coin.1 as usize);
+        let trap = data
+            .traps
+            .iter()
+            .any(|t| t.at.1 == at.1 && (t.at.0..t.at.0 + t.width as usize).contains(&at.0));
+        let object = data.objects.iter().any(|o| o.at == at);
+        let secret = data.secret.as_ref().is_some_and(|s| s.at == at);
+        let totem = data.coat.as_ref().is_some_and(|c| c.at == at);
+        if trap || object || secret || totem || data.sheep.at == at {
+            return Err(format!("the coin at {at:?} is on top of something else"));
+        }
+    }
     Ok(())
 }
 

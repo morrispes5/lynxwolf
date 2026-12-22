@@ -16,6 +16,7 @@ use crate::physics::{OneWay, Position, Solid};
 use crate::player::{spawn_player, tuning::MovementTuning};
 use crate::sheep::jokes::Taunts;
 use crate::sheep::spawn_sheep;
+use crate::shop::spawn_coin;
 use crate::traps::{TrapPlacement, spawn_trap};
 
 /// Drawn thickness of a one-way platform, in px.
@@ -142,6 +143,9 @@ pub(super) fn spawn_level(
         );
     }
 
+    for &(col, row) in &layout.coins {
+        spawn_coin(commands, tile_center(col, row), level.coin_tile((col, row)));
+    }
     if let Some(secret) = &level.data.secret {
         let (col, row) = level.from_top(secret.at);
         spawn_secret(commands, tile_center(col, row), &secret.scene);

@@ -15,6 +15,9 @@ pub const SKULL: char = '\u{2620}';
 /// A padlock, for locked stages. Drawn 5 px wide.
 pub const LOCK: char = '\u{1F512}';
 
+/// A coin, for the purse (M18). Drawn 5 px wide.
+pub const COIN: char = '\u{25C9}';
+
 /// Arrow keys and the touch controls, for the tutorial signs. Each is drawn 5 px wide.
 pub const ARROW_LEFT: char = '\u{2190}';
 pub const ARROW_RIGHT: char = '\u{2192}';
@@ -134,6 +137,7 @@ fn lookup(c: char) -> Option<Glyph> {
             width: 5,
             rows: [0b01110, 0b10001, 0b11111, 0b11011, 0b11111],
         },
+        COIN => g5([0b01110, 0b11011, 0b11011, 0b11011, 0b01110]),
         ARROW_LEFT => g5([0b00100, 0b01000, 0b11111, 0b01000, 0b00100]),
         ARROW_RIGHT => g5([0b00100, 0b00010, 0b11111, 0b00010, 0b00100]),
         ARROW_UP => g5([0b00100, 0b01110, 0b10101, 0b00100, 0b00100]),

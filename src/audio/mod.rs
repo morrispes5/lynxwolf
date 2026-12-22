@@ -13,6 +13,7 @@
 #[cfg(target_os = "android")]
 mod android;
 pub mod cues;
+mod effects;
 pub mod music;
 pub mod synth;
 pub mod wav;
@@ -21,11 +22,15 @@ mod web;
 #[cfg(target_os = "android")]
 use android::play;
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::death::PlayerDied;
+use crate::flow::{GameState, Overlay, ShopMenu};
+use crate::level::ActiveStage;
 use crate::level::data::Music;
 use crate::sheep::StageCleared;
+use crate::shop::Purse;
 
 /// Every sound effect in the game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -58,10 +63,14 @@ pub enum Cue {
     Ring,
     /// A secret is found.
     Secret,
+    /// A coin is taken.
+    Coin,
+    /// Something is bought in the shop.
+    Buy,
 }
 
 impl Cue {
-    pub const ALL: [Cue; 18] = [
+    pub const ALL: [Cue; 20] = [
         Cue::Jump,
         Cue::Bounce,
         Cue::Death,
@@ -80,6 +89,8 @@ impl Cue {
         Cue::Click,
         Cue::Ring,
         Cue::Secret,
+        Cue::Coin,
+        Cue::Buy,
     ];
 }
 
@@ -124,14 +135,39 @@ impl Plugin for AudioPlugin {
 /// level they are as loud as the loops they replaced (measured in LUFS).
 pub const MUSIC_LEVEL: f32 = 0.41;
 
-/// The song for what is on screen: the stage's own while a stage is played, the main theme
-/// in the menus.
-pub fn theme_for(playing: bool, stage_music: Music) -> Music {
-    if playing {
-        stage_music
-    } else {
-        Music::Moonrise
+/// What decides the song: the screen that is up, the stage, the shop and the purse.
+#[derive(SystemParam)]
+pub struct NowPlaying<'w> {
+    state: Option<Res<'w, State<GameState>>>,
+    overlay: Option<Res<'w, State<Overlay>>>,
+    stage: Option<Res<'w, ActiveStage>>,
+    menu: Option<Res<'w, ShopMenu>>,
+    purse: Option<Res<'w, Purse>>,
+}
+
+impl NowPlaying<'_> {
+    /// The song that belongs to what is on screen now.
+    pub fn song(&self) -> Music {
+        let playing = self
+            .state
+            .as_ref()
+            .is_some_and(|s| *s.get() == GameState::Playing);
+        let shop = self
+            .overlay
+            .as_ref()
+            .is_some_and(|o| *o.get() == Overlay::Shop);
+        song_for(
+            playing.then(|| self.stage.as_ref().map_or(Music::default(), |s| s.music)),
+            shop.then(|| self.menu.as_ref().map_or(Music::Den, |m| m.song())),
+            self.purse.as_ref().and_then(|p| p.song),
+        )
     }
+}
+
+/// The stage's own song while a stage is played, the shop's while it is open, and in the
+/// other menus the one the player chose for the title, or else the main theme.
+pub fn song_for(stage: Option<Music>, shop: Option<Music>, chosen: Option<Music>) -> Music {
+    stage.or(shop).or(chosen).unwrap_or(Music::Moonrise)
 }
 
 /// Follows the music volume setting and what is on screen. While a new song is being
@@ -139,8 +175,7 @@ pub fn theme_for(playing: bool, stage_music: Music) -> Music {
 #[cfg(target_arch = "wasm32")]
 fn sync_music(
     settings: Option<Res<crate::settings::Settings>>,
-    stage: Option<Res<crate::level::ActiveStage>>,
-    state: Option<Res<State<crate::flow::GameState>>>,
+    playing: NowPlaying,
     audio: Option<NonSendMut<web::WebAudio>>,
     mut jukebox: Local<music::jukebox::Jukebox>,
     mut last: Local<Option<(Music, u8)>>,
@@ -152,8 +187,7 @@ fn sync_music(
     if settings.music == 0 && last.is_none() {
         return;
     }
-    let playing = state.is_some_and(|s| *s.get() == crate::flow::GameState::Playing);
-    let theme = theme_for(playing, stage.map_or(Music::default(), |s| s.music));
+    let theme = playing.song();
     let change = jukebox.step(theme);
     if let Some(old) = change.drop {
         audio.drop_music(old);
@@ -209,8 +243,12 @@ mod tests {
     #[test]
     fn menus_play_the_main_theme_and_stages_their_own() {
         for music in Music::ALL {
-            assert_eq!(theme_for(false, music), Music::Moonrise);
-            assert_eq!(theme_for(true, music), music);
+            assert_eq!(song_for(Some(music), None, None), music);
+            assert_eq!(song_for(None, Some(music), None), music);
+            assert_eq!(song_for(None, None, Some(music)), music);
+            // The title's song never replaces a stage's.
+            assert_eq!(song_for(Some(music), None, Some(Music::Frost)), music);
         }
+        assert_eq!(song_for(None, None, None), Music::Moonrise);
     }
 }

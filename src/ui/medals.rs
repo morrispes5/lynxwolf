@@ -5,9 +5,10 @@
 use bevy::prelude::*;
 
 use crate::flow::hits::CELL;
-use crate::level::data::LevelData;
+use crate::level::data::{Level, LevelData};
 use crate::run::Records;
 use crate::save::Progress;
+use crate::shop::Purse;
 
 /// One medal a stage can give.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +96,13 @@ pub fn extras_line(id: u32, data: &LevelData, progress: &Progress) -> String {
         parts.push(format!("SECRET: {found}"));
     }
     parts.join("   ")
+}
+
+/// "COINS 3/12" for a stage with coins, else nothing.
+pub fn coins_line(level: &Level, purse: &Purse) -> Option<String> {
+    let all = level.coins().count();
+    let taken = purse.count_taken(level.data.id, level.coins());
+    (all > 0).then(|| format!("COINS {taken}/{all}"))
 }
 
 /// Spawns the medal row of the cell centered on `center`, as children of `root`.

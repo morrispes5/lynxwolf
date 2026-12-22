@@ -4,6 +4,7 @@
 
 mod board_view;
 mod coats_view;
+mod coin_label;
 pub mod cutscene_view;
 pub mod font;
 mod fps;
@@ -15,6 +16,7 @@ pub mod menu;
 mod quest_view;
 pub mod screens;
 mod settings_view;
+mod shop_view;
 pub mod sign_view;
 pub mod text;
 mod title_scene;
@@ -44,6 +46,7 @@ impl Plugin for UiPlugin {
             cutscene_view::plugin,
             quest_view::plugin,
             coats_view::plugin,
+            shop_view::plugin,
         ));
     }
 }

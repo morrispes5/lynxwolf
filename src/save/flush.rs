@@ -9,6 +9,7 @@ use crate::death::DeathCounter;
 use crate::quests::QuestBook;
 use crate::run::Records;
 use crate::settings::Settings;
+use crate::shop::Purse;
 
 /// Write bookkeeping.
 #[derive(Resource, Debug)]
@@ -29,6 +30,7 @@ pub(super) struct Saved<'w> {
     settings: Res<'w, Settings>,
     records: Res<'w, Records>,
     quests: Res<'w, QuestBook>,
+    purse: Res<'w, Purse>,
 }
 
 impl Saved<'_> {
@@ -38,11 +40,13 @@ impl Saved<'_> {
             || self.settings.is_changed()
             || self.records.is_changed()
             || self.quests.is_changed()
+            || self.purse.is_changed()
     }
 
     fn data(&self) -> SaveData {
         let mut data = to_save(&self.progress, &self.counter, &self.settings, &self.records);
         data.quests = self.quests.clone();
+        data.purse = self.purse.clone();
         data
     }
 }

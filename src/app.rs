@@ -20,6 +20,7 @@ use crate::quests::QuestPlugin;
 use crate::run::RunPlugin;
 use crate::save::SavePlugin;
 use crate::sheep::SheepPlugin;
+use crate::shop::ShopPlugin;
 use crate::touch::TouchPlugin;
 use crate::traps::TrapPlugin;
 use crate::ui::UiPlugin;
@@ -58,7 +59,7 @@ impl Plugin for AppPlugin {
             (TrapPlugin, ObjectsPlugin, CutscenePlugin),
             SheepPlugin,
             LevelPlugin,
-            (RunPlugin, QuestPlugin, CoatsPlugin),
+            (RunPlugin, QuestPlugin, CoatsPlugin, ShopPlugin),
             LeaderboardPlugin,
             CameraPlugin,
             SavePlugin::default(),
