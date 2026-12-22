@@ -38,14 +38,14 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Ground tiles for the rocky and log biomes: `assets/art/rocky.pix` and `assets/art/logs.pix`,
   drawn for Lynxwolf (original, M8). Laid out by small scripts once, then kept as data; the
   log tops reuse the moss rows of `tiles.pix`.
-- Helpful objects (spring, lever, door, cage, bell, rope, crate) and the secrets (wall crack,
+- Helpful objects (spring, lever, door, cage, bell, rope, crate, burrow) and the secrets (wall crack,
   scrapbook page): `assets/art/objects.pix`, drawn
-  as text for Lynxwolf (original, M10).
+  as text for Lynxwolf (original, M10; the burrow in M20).
 - Stage select medals (flag, star, page, paw): `assets/art/medals.pix`, drawn as text for
   Lynxwolf (original, M10).
-- Scrapbook pages (twenty 48x32 scenes shown in the secret cutscenes, plus the dinner picture
+- Scrapbook pages (thirty 48x32 scenes shown in the secret cutscenes, plus the dinner picture
   for the epilogue): `assets/art/scrapbook.pix`,
-  drawn for Lynxwolf (original: pages 1 to 10 in M11, 11 to 20 in M14). Laid out by small
+  drawn for Lynxwolf (original: pages 1 to 10 in M11, 11 to 20 in M14, 21 to 30 in M20). Laid out by small
   scripts once, then kept as data.
 - The Act II sky moods (Storm, Aurora, Deepwood, Ashfall, Eclipse, Dawn): colour values in
   `src/art/mood.rs`, chosen for Lynxwolf (original).

@@ -4,13 +4,14 @@ use bevy::prelude::*;
 
 use super::logic::{BELL_LURE_S, DropState, fall, flip};
 use super::{
-    Bell, BellLure, CAGE_SIZE, CRATE_SIZE, Crate, DROP_SPEED, Door, Dropper, Lever, Object,
-    ObjectKind, ObjectLanded, Rope, SENSOR_HALF, SPRING_BOOST,
+    BURROW_HALF, Bell, BellLure, Burrow, CAGE_SIZE, CRATE_SIZE, Crate, DROP_SPEED, Door, Dropper,
+    Lever, Object, ObjectKind, ObjectLanded, Rope, SENSOR_HALF, SPRING_BOOST,
 };
 use crate::audio::{Cue, Sfx};
+use crate::config::TILE_SIZE;
 use crate::death::PlayerDied;
 use crate::physics::aabb::{Aabb, Contacts};
-use crate::physics::{Body, LastGround, Position, Solid, Velocity};
+use crate::physics::{Body, LastGround, Position, PreviousPosition, Solid, Velocity};
 use crate::player::Player;
 use crate::player::tuning::MovementTuning;
 use crate::sheep::catch::CatchMethod;
@@ -197,6 +198,49 @@ pub(super) fn bite_ropes(
             dropper.state = DropState::Falling(dropper.home.y);
             sfx.write(Sfx(Cue::Creak));
         }
+    }
+}
+
+/// The wolf that digs into a burrow, and what the way out changes about it.
+type Digger<'a> = (
+    &'a Body,
+    &'a mut Position,
+    &'a mut PreviousPosition,
+    &'a mut Velocity,
+);
+
+/// A wolf that walks into a burrow comes out of the other one with its id, standing still.
+pub(super) fn enter_burrows(
+    mut wolves: Query<Digger<'_>, With<Player>>,
+    mut burrows: Query<(Entity, &Object, &Position, &mut Burrow), Without<Player>>,
+    mut sfx: MessageWriter<Sfx>,
+) {
+    let Some((body, mut pos, mut prev, mut vel)) = wolves.iter_mut().next() else {
+        return;
+    };
+    let mut dug = None;
+    for (entity, object, mouth, mut burrow) in &mut burrows {
+        let inside = Aabb::new(pos.0, body.half).overlaps(&Aabb::new(mouth.0, BURROW_HALF));
+        if inside && !burrow.inside {
+            dug = Some((entity, object.kind));
+        }
+        if burrow.inside != inside {
+            burrow.inside = inside;
+        }
+    }
+    let Some((from, kind)) = dug else {
+        return;
+    };
+    let way_out = burrows
+        .iter_mut()
+        .find(|(entity, object, ..)| *entity != from && object.kind == kind);
+    if let Some((_, _, mouth, mut burrow)) = way_out {
+        burrow.inside = true;
+        let feet = mouth.0.y - TILE_SIZE / 2.0;
+        pos.0 = Vec2::new(mouth.0.x, feet + body.half.y);
+        prev.0 = pos.0;
+        vel.0 = Vec2::ZERO;
+        sfx.write(Sfx(Cue::Dig));
     }
 }
 

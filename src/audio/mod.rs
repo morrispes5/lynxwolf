@@ -67,10 +67,12 @@ pub enum Cue {
     Coin,
     /// Something is bought in the shop.
     Buy,
+    /// The wolf goes through a burrow.
+    Dig,
 }
 
 impl Cue {
-    pub const ALL: [Cue; 20] = [
+    pub const ALL: [Cue; 21] = [
         Cue::Jump,
         Cue::Bounce,
         Cue::Death,
@@ -91,6 +93,7 @@ impl Cue {
         Cue::Secret,
         Cue::Coin,
         Cue::Buy,
+        Cue::Dig,
     ];
 }
 

@@ -42,12 +42,24 @@ Sketches are about 40 columns wide (tiles). Real stages can be wider. The camera
 | 18 | Sunken Belfry | Hollow | Two clocks at once | `mud_tide` under `pendulum`, stepping stones, `wind_gust` (headwind) over a bog, `fake_ground` | Runner | The bog and the log never agree |
 | 19 | Pendulum Pines | Storm | Everything on one beat | `flame_jet` and `pendulum`, `ghost_blocks` under a log, three logs in a `wind_gust`, `decoy_sheep` under a log | Runner | The decoy stuns you under the log |
 | 20 | First Light | Dawn (Act II finale) | All the clocks, Subtle | Every Act II combo, then `ceiling_fangs`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The night ends on the hardest run |
+| 21 | The Hayloft | Dusk, barn (Act III) | Up a floor, back the other way | `falling_crate`, `fake_ground` (drops you a floor), `ceiling_fangs`, `decoy_sheep`, `flame_jet` | Runner | The loft is over your own head |
+| 22 | Cellar Stairs | Cavern | Down, four floors | `ghost_blocks`, `pendulum`, `flame_jet`, `iron_gate`, `fake_ground`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The short cut lands on a spike |
+| 23 | The Lever House | Lantern camp | Start in the middle, two levers | `falling_crate`, `fake_ground`, `flame_jet`, `iron_gate`, `pendulum`, `ceiling_fangs`, `decoy_sheep` | Runner | Left opens right, right opens up |
+| 24 | Burrow Town | Bog | Burrows | `mud_tide`, `hidden_spike`, `fake_ground`, `flame_jet`, `pendulum` | Runner | You come out behind the sheep |
+| 25 | The Chimney | Ridge | Straight up, five floors | `troll_platform` (a lift), `ghost_blocks`, `falling_crate`, `wind_gust` (headwind) over a flue | Runner | A fall costs height, not a life |
+| 26 | Mud Cellar | Bog | The same floors twice | `mud_tide` (two in turn), `pendulum`, `ghost_blocks`, `flame_jet`, `fake_ground` as the way in | Runner | The way out is the hole you avoided |
+| 27 | Twin Towers | Northern lights | Over, not through | `wind_gust` (two), `falling_crate`, `flame_jet`, `ceiling_fangs`, `iron_gate`, `decoy_sheep` | Wolf in sheep's clothing | You see the sheep at once and walk away from it |
+| 28 | The Clock Barn | Deep wood | Three floors, one clock | `pendulum` (six), `flame_jet`, `ghost_blocks`, all on 2.6 s | Runner | The clock is in the secret room |
+| 29 | Under the Hill | Ashfall | Levers and burrows together | `fog_inverter`, `pendulum`, `flame_jet`, `mud_tide`, `iron_gate`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The burrow works before the door does |
+| 30 | The Flock's Keep | Dawn (Act III finale) | Everything, five floors | `ghost_blocks`, `pendulum`, `flame_jet`, `ceiling_fangs`, `troll_platform`, `wind_gust`, `fake_checkpoint`, `wolf_in_sheep_skin` | Runner | The front door only opens from the inside |
 
 > Planned rework (M9 to M11, [ROADMAP.md](./ROADMAP.md) sections 5 to 7): stage 1 becomes the tutorial, and every stage gets a second route, an optional secret with a short cutscene, its own color mood, and an alternate way to catch the sheep where it fits. The stage sections below describe the stages as they are now; each M11 PR updates its own section.
 
 Difficulty curve: stages 1–2 teach, 3–4 introduce a single trick, 5–7 combine two mechanics, 8–9 test trust, 10 is the finale. Each stage should be beatable in under 2 minutes by a player who knows the traps.
 
 Act II (stages 11 and later, M14) is the second night and is meant to be clearly harder: Subtle telegraphs as the rule, two or three trap kinds in each section, checkpoints only after the hardest parts, and timing windows of about a second. Every Act II stage has a headless full clear with no death in `tests/act_two/`, which is the proof that it stays fair. The stage select shows ten stages per page (one act per page).
+
+Act III (stages 21 to 30, M20) is about where to go, not only when: two to five floors, routes that turn back, doors and burrows. Every run through it is found and checked by the pilot (see "Act III" below).
 
 ---
 
@@ -386,6 +398,92 @@ Stages 16 to 20 were tuned with small simulations of the log and bog clocks befo
 - **Secret:** drop off the plateau's far end and walk back into its foot.
 - **Alternate catch:** the rope over the disguise (Crushed).
 
+## Act III: stages with floors (M20)
+
+The owner's note on 22 Dec 2026 was that every stage so far is one floor from left to right. In Act III each stage has two to five floors (six rows apart in most) and a route that turns around at least twice. Common parts:
+
+- **Well:** a hole six columns wide at the end of a floor, with three short planks staggered in it. It climbs, and it can be fallen down.
+- **Burrow** (`Burrow(id)`, new): a pair of holes; the wolf goes in one and comes out of the other. It works both ways, and only again once the wolf has stepped off the mouth.
+- **Soft boards over a floor:** they cost a floor, not a life. Stage 26 turns this around: they are the way in.
+- **Checkpoints** stand where a floor begins, so a death costs at most one floor.
+
+**Proof that each stage is fair:** `examples/pilot` plays the stage in the real game from the spawn to the catch and writes the keys to `tests/act_three/keys/`. It keeps a move only if it also works when started 0.1 s and 0.2 s later, so no step needs a perfect press. `tests/act_three/` plays the keys back in CI and checks: no death, the catch, the number of floors climbed, and at least 15 tiles run in each direction. The pilot is no human: it reads the grid and never panics. It shows that a stage can be done, not how hard it feels.
+
+| Stage | Pilot's run | Floors | Catch in that run |
+|---|---|---|---|
+| 21 | 34 s | 3 | Lured |
+| 22 | 28 s | 4 | Stomped |
+| 23 | 58 s | 3 | Cornered |
+| 24 | 21 s | 3 | Cornered |
+| 25 | 52 s | 5 ledges | Lured |
+| 26 | 52 s | 3 | Lured |
+| 27 | 43 s | 4 | Stomped |
+| 28 | 37 s | 3 | Lured |
+| 29 | 49 s | 4 | Stomped |
+| 30 | 52 s | 5 | Lured |
+
+The header comment of each level file walks through the stage with columns and rows. The sections here give the intent.
+
+### Stage 21: The Hayloft
+
+- **Mood:** Dusk. **Biome:** logs. **Song:** Upstairs. **Sheep:** Runner.
+- **Flow:** ground floor to the right (spike, crate, soft boards over a pit, spike), up the right well, second floor to the left (spike, soft boards that drop you back down, fangs), up the left well, the loft to the right (decoy, jet).
+- **Secret:** the hay beside the first planks of the right well. **Alternate catch:** the bell (Lured).
+
+### Stage 22: Cellar Stairs
+
+- **Mood:** Cavern. **Biome:** rocky. **Song:** Hollow Wood. **Sheep:** wolf in disguise.
+- **Flow:** four floors down, each the other way. The hole in the middle of the second floor is a short cut with a spike under it: steer as you fall.
+- **Secret:** the left wall of the third floor. **Alternate catch:** the rope (Crushed).
+
+### Stage 23: The Lever House
+
+- **Mood:** Lantern camp. **Biome:** logs. **Song:** Lantern Waltz. **Sheep:** Runner.
+- **Flow:** the start is in the middle of the hall. Left and up to lever 1, which opens the hall's right door; right and up to lever 2, which opens the loft; then the loft from right to left.
+- **Secret:** past lever 2. **Alternate catch:** lever 3, on a shelf in the loft, drops a cage on the sheep while it grazes (Caged).
+
+### Stage 24: Burrow Town
+
+- **Mood:** Bog. **Biome:** forest. **Song:** Mud Boots. **Sheep:** Runner.
+- **Flow:** six closed rooms on three floors and five pairs of burrows. One pair leads to a room with only coins, two bogs and the secret. The last one comes out behind the sheep.
+- **Secret:** the far wall of the coin room. **Alternate catch:** the bell (Lured).
+
+### Stage 25: The Chimney
+
+- **Mood:** Ridge. **Biome:** rocky. **Song:** Headwind. **Sheep:** Runner.
+- **Flow:** 44 rows straight up: planks, a jet and a spring, a crate and a lift, ghost stones over the flue, then a headwind over an open flue that has to be crossed while it rests, then the roof.
+- **Secret:** a hollow in the right wall by the first ledge. **Alternate catch:** the bell on the roof (Lured).
+
+### Stage 26: Mud Cellar
+
+- **Mood:** Bog. **Biome:** logs. **Song:** Mud Boots. **Sheep:** Runner.
+- **Flow:** jump down the wheel hall, two bogs that take turns, up the right well to the attic, right to left over the hall on ghost boards to the lever, down to the start again, and this time through the soft boards on purpose: the cellar door is open now.
+- **Secret:** across the wheel hall from the middle floor. **Alternate catch:** the bell in the cellar (Lured).
+
+### Stage 27: Twin Towers
+
+- **Mood:** Aurora. **Biome:** rocky. **Song:** Thin Ice. **Sheep:** wolf in disguise (a decoy stands in front of it).
+- **Flow:** up the left tower, over a bridge with two gaps in two gusts, down the right tower, and back along the ground. Falling off the bridge lands on the yard's roof, with planks back up; the first version let you fall straight to the sheep, and the pilot found that.
+- **Secret:** the right tower's cellar corner. **Alternate catch:** the rope (Crushed).
+
+### Stage 28: The Clock Barn
+
+- **Mood:** Deepwood. **Biome:** forest. **Song:** Tick Tock. **Sheep:** Runner.
+- **Flow:** three floors of logs, jets and ghost boards, all on one period of 2.6 s with different offsets. Learn the beat on the ground floor and use it upstairs.
+- **Secret:** the clock case beside the right well. **Alternate catch:** the bell (Lured).
+
+### Stage 29: Under the Hill
+
+- **Mood:** Ashfall. **Biome:** rocky. **Song:** Ember Run. **Sheep:** wolf in disguise.
+- **Flow:** from the top down. Burrow 1 leads to lever 1 and back; its door opens the way to the right half; lever 2 is past the second burrow, and opens the door at the bottom where that burrow comes out.
+- **Secret:** the left end of the second floor, over a bog. **Alternate catch:** the rope (Crushed).
+
+### Stage 30: The Flock's Keep
+
+- **Mood:** Dawn. **Biome:** rocky. **Song:** Dawnbreak. **Sheep:** Runner. The Act III finale.
+- **Flow:** up the outside of the keep to a window, right along the second floor, up the well, left to a shut door, through the burrow beside it to the great hall and its lever, back, left and up, right past two jets to the lift, and the roof from right to left into the wind.
+- **Secret:** the great hall, at the foot of the well. **Alternate catch:** the bell on the roof (Lured).
+
 ## Level file format (implemented in M2)
 
 This is the format the loader reads (`src/level/data.rs`). It replaces the draft schema below where they differ. Real example: [`assets/levels/stage_01.ron`](../assets/levels/stage_01.ron).
@@ -413,20 +511,20 @@ LevelData(
 - **Sheep:** `Runner(...)` or `WolfDisguise(...)`. A decoy stage uses a `DecoySheep` trap plus a real sheep further on.
 - **Signs** (M9): optional `signs: [(at: (4, 14), text: "RED: IT HURTS", touch: Some("..."))]`. The post stands like a `Signpost` prop and follows the same rules. The words show in a bubble while the wolf stands within about two tiles of the post; `touch` replaces them for touch players. Words may use only glyphs the font has (A to Z, 0 to 9, `.,!:'-/?`, and the icons `\u{2190}` `\u{2192}` `\u{2191}` for arrow keys, `\u{25CE}` for the stick, `\u{25CF}` for the jump button) and must be at most 200 font px wide (about 50 characters); the loader rejects anything else.
 - **Sheep taunts** (M9): `sheep: (kind: Runner(), at: (54, 14), taunts: ["BAA. THAT MEANS NO.", ...])`. The sheep says one of them in a bubble the first time it comes into view. Same glyph and width rules as sign words. Every stage gives at least two (`tests/level_parse.rs`).
-- **Objects** (M10): optional `objects: [(kind: Lever(id: 1), at: (16, 9)), (kind: Door(id: 1, height: 3), at: (20, 9))]`. Kinds: `Spring`, `Lever(id, once)`, `Door(id, height)`, `Cage(id)`, `Bell`, `Rope(length)` (a crate hangs under it). Standing kinds need ground below; `Cage` and `Rope` hang from a ceiling and need a floor to fall to. Every lever id needs a door or cage with that id, and the other way around. Objects keep a column away from traps and stay off the spawn, checkpoints and the sheep. Example: [`object_lab.ron`](../assets/levels/object_lab.ron).
+- **Objects** (M10): optional `objects: [(kind: Lever(id: 1), at: (16, 9)), (kind: Door(id: 1, height: 3), at: (20, 9))]`. Kinds: `Spring`, `Lever(id, once)`, `Door(id, height)`, `Cage(id)`, `Bell`, `Rope(length)` (a crate hangs under it), `Burrow(id)` (M20: a hole the wolf goes in, to come out of the other one with the same id; exactly two of each id). Standing kinds need ground below; `Cage` and `Rope` hang from a ceiling and need a floor to fall to. Every lever id needs a door or cage with that id, and the other way around. A bell only calls a sheep on its own floor (less than five rows up or down). Objects keep a column away from traps on the same floor and stay off the spawn, checkpoints and the sheep. Example: [`object_lab.ron`](../assets/levels/object_lab.ron).
 - **Coins** (M18): `o` in the grid, 10 to 30 a stage, each paying once per save. A coin has its tile to itself (over a trap is fine: that is bait), a grey wolf must be able to reach it, and most sit off the straight line. `cargo run --example explore -- 21` prints a stage with `,` on every air tile a coin could be taken in. In the older sketches in this file `o` is a trap, not a coin.
 - **Catches** (M10): optional `catches: [Caged, Lured, Crushed]`, the extra ways to catch this stage's sheep. The plain way (`Cornered` for a Runner, `Stomped` for a disguise) is always included. Each listed way must be possible: `Caged` needs a cage, `Crushed` a rope, `Lured` a bell and a Runner.
 - **Secret walls** (M10): `%` in the grid. Drawn like ground (with a hairline crack on one tile) but the wolf walks through, and it fades to half while the wolf is inside. A block of `%` tiles must touch solid ground, and every `%` tile needs a floor somewhere below it, so a secret never drops the wolf out of the level.
 - **Coat totem** (M17): optional `coat: Some((at: (47, 9), coat: "glacier", needs: Some(HighJump)))`. A carved post stands in that air tile; touching it wins the coat (by its art name: `bracken`, `cinder`, `glacier`, `orchid`, `dune`, `tempest`). `needs` is the skill without which it is out of reach (`HighJump`, `DoubleJump`, `FireHide`, `ClearSight`, `LightStep`, `Steady`); the COATS screen shows it, and the stage's test must show the totem out of reach in grey and in reach with that skill. Each coat has one totem in all the stages (ROADMAP 12.1). Example: [`coat_lab.ron`](../assets/levels/coat_lab.ron).
 - **Secret spot** (M10): optional `secret: Some((at: (16, 6), scene: "stage_03"))`. A scrapbook page floats in that air tile; reaching it plays the scene `assets/cutscenes/stage_03.ron` (format in `src/cutscene/data.rs`: `Pan`, `Say`, `Show`, `Wait` steps, at most 15 s). Example: [`secret_lab.ron`](../assets/levels/secret_lab.ron) with [its scene](../assets/cutscenes/secret_lab.ron).
-- **Scenery:** optional `decor: [(kind: Fern, at: (5, 14)), ...]`. Kinds: `Grass`, `Fern`, `Rock`, `Mushrooms`, `Stump`, `Owl` (an owl on a stump that blinks), `Lantern` (a pale lamp, never amber), `Signpost`, `Vines`, `Moss`, `Tent`, `Pillar`, `Crystals`, `Bones`. Props have no collision. `at` is the air tile the prop stands in; the tile below must be solid ground. `Vines` and `Moss` hang instead: the tile above must be solid. The `Tent` is two tiles wide and also covers the column on each side, which need open air and ground too. The loader rejects a prop on the spawn, a checkpoint or the sheep, or within one column of any trap (whatever its row; the tent counts from its outer columns), so scenery never hides a telegraph. Every stage has at least five props and at most one owl (`tests/level_parse.rs`).
+- **Scenery:** optional `decor: [(kind: Fern, at: (5, 14)), ...]`. Kinds: `Grass`, `Fern`, `Rock`, `Mushrooms`, `Stump`, `Owl` (an owl on a stump that blinks), `Lantern` (a pale lamp, never amber), `Signpost`, `Vines`, `Moss`, `Tent`, `Pillar`, `Crystals`, `Bones`, `Reeds`, `Flowers`, `Cairn`, `Fence`, `Snag`, `Drift`, `Cobweb`, `Thorns`, `Monolith`, `Cinders`, `Birch`. Props have no collision. `at` is the air tile the prop stands in; the tile below must be solid ground. `Vines`, `Moss` and `Cobweb` hang instead: the tile above must be solid. The `Tent` is two tiles wide and also covers the column on each side, which need open air and ground too. The loader rejects a prop on the spawn, a checkpoint or the sheep, or within one column of any trap on the same floor (the tent counts from its outer columns; another floor means solid ground between the two rows, M20), so scenery never hides a telegraph. Every stage has at least five props and at most one owl (`tests/level_parse.rs`).
 - **Music:** optional `music: <name>` (default `Hunt`), one of the songs in [ROADMAP](./ROADMAP.md) section 14. Checked by `tests/level_parse.rs`: no song for more than three stages in a row, at least five different ones in each act of ten, and the last stage of an act plays its finale (`Moonrise` on 10, `Dawnbreak` after that).
 - **Mood:** optional `mood:` picks the backdrop colors (sky, tree rows, fog, a moon on some): `Dusk`, `Nightfall`, `Moonrise`, `Bog`, `Whiteout`, `LanternCamp`, `Hollow`, `Cavern`, `Ridge`, `FullMoon`, in stage order (ROADMAP 4.1), or `Night` (default, the original colors, for dev levels). Only the backdrop changes; tiles and traps keep their colors. `tests/level_parse.rs` checks the order, and `src/art/mood.rs` checks that danger red and help amber stay readable on every mood.
 - **Biome:** optional `biome:` picks the ground tiles: `Forest` (default, mossy floor), `Rocky` (cobbled stone) or `Logs` (a fallen log under the moss). Only the art changes; collision, planks and traps are the same, and fake ground is drawn with the same sheet as its neighbors. Stage 3 uses `Logs` and stages 7 to 9 use `Rocky` (`tests/level_parse.rs`).
 - **Death:** the wolf respawns at the last real checkpoint it touched (or the spawn). Traps with `reset: OnDeath` go back to their start state. `R` reloads the whole stage.
 - **Checks at load (`src/level/validate.rs`) and in `tests/level_parse.rs`:** unknown fields are errors; the sheep and traps must be inside the grid and not inside ground (zones only check their bottom row); the sheep cannot sit inside a `=` platform; `HiddenSpike`, `FlameJet`, and `IronGate` need ground under them; tall traps must fit under the top; a `TrollPlatform`'s whole path must be open air; stage files must be numbered without gaps.
 - **Dev levels:** files not named `stage_XX.ron` (`sandbox.ron`, `trap_lab.ron`, `object_lab.ron`, `secret_lab.ron`) are not part of progression. `Tab` in game jumps to the next file, ignoring locks (a playtest shortcut, to be removed in M4).
-- **Solvability rule of thumb** (jump 230 px/s, gravity 620, run 90 px/s): a full jump rises about 2.6 tiles and clears a 4-tile gap on flat ground. Stages keep gaps to 3 tiles and steps to 2, unless a trap is the way across. A bale launches about 5 tiles up.
+- **Solvability rule of thumb** (jump 230 px/s, gravity 620, run 90 px/s): a full jump rises about 2.6 tiles and clears a 4-tile gap on flat ground. Stages keep gaps to 3 tiles and steps to 2, unless a trap is the way across. A bale launches about 5 tiles up. Floors six rows apart leave room for a full jump under the next one. `FallingCrate` and `CeilingFangs` only react to a wolf above the floor they fall to, so nobody on a lower floor sets them off.
 
 ### Where the stage files differ from the sketches
 
@@ -505,7 +603,7 @@ A new stage is data: one level file and one cutscene file. `build.rs` embeds eve
 3. Draw the layout in `tiles_ascii` and place the traps, objects, decor and sheep (format above). Keep to the jump limits: a full jump rises 2.6 tiles and clears a 4-tile gap; the wolf is 18 px tall, so it needs two open rows to walk under anything.
 4. Raise `STAGE_COUNT` in `api/src/rules.rs` to 11. The game clamps the board menu with it, and the Worker refuses scores for higher stages. `tests/level_parse.rs` fails until the two agree.
 5. The first time only (stage 11): copy [`docs/stage_range_migration.sql`](./stage_range_migration.sql) to `api/migrations/0004_stage_range.sql` (the next free number). The `scores` table from 0001 only takes stages 1 to 10, and SQLite cannot change that rule in place, so the migration rebuilds the table, keeping every row, without the upper bound; the Worker's `STAGE_COUNT` is the range from then on. `api/tests/sql.rs` fails ("stage 11 is refused") until it is there. CI applies migrations to D1 on the deploy from `main`, before the Worker; the game's scores for stage 11 work once both are live.
-6. Write a route test, like those in `tests/act_two/` (one file per stage, helpers in `tests/common/route.rs`). It should play the straight route from the spawn to the catch with key presses and no death, plus the second route, the secret and each alternate catch.
+6. Write a route test. For a stage with floors, let the pilot find the way: add its goals to `examples/pilot/goals.rs`, run `cargo run --example pilot -- 21` (one to two minutes; `resume` goes on from the closest point), and add the stage to `tests/act_three/`. For a straight one, write it by hand like those in `tests/act_two/` (one file per stage, helpers in `tests/common/route.rs`). It should play the straight route from the spawn to the catch with key presses and no death, plus the second route, the secret and each alternate catch.
 7. Run `cargo test --all` (and `cd api && cargo test`), then play the stage in a browser (`trunk serve`, then `?playtest` and Tab to reach it). Add its section to this file and a playtest note to the PR.
 
 **Checklist** (items marked "checked" fail the loader or the tests when missed):
@@ -517,7 +615,7 @@ A new stage is data: one level file and one cutscene file. `build.rs` embeds eve
 - An alternate catch where it fits (bell, lever and cage, or rope and crate). Checked: each listed catch has its object.
 - Checked: at least five props, at most one owl, a column away from every trap; at least two sheep taunts.
 - Checked: 10 to 30 coins, all within a grey wolf's reach (`tests/shop.rs`).
-- Checked: `music` changes at least every fourth stage and `Den` is kept for the shop. Any `mood` (stages 1 to 10 are one night in order; later stages are free: Act II uses Storm, Aurora, Deepwood, Ashfall, Eclipse and Dawn, and reuses Bog, Cavern and Hollow).
+- Checked: `music` changes at least every fourth stage and `Den` is kept for the shop. Any `mood` (stages 1 to 10 are one night in order; later stages are free: Act II uses Storm, Aurora, Deepwood, Ashfall, Eclipse and Dawn, and reuses Bog, Cavern and Hollow; Act III reuses moods of both).
 - Hints: a trap that kills three times shows its hint line (`src/traps/hints.rs`), so a new trap kind needs one.
 
 **What else follows on its own:** the stage unlocks after stage 10 and the win screen moves to after it. The epilogue then needs its page too, since it plays once every stage's page is found. The medals show its secret and its catches.

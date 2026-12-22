@@ -1,0 +1,7 @@
+// Stage 27 secret (Act III): two towers and one scarf.
+Scene(steps: [
+    Say(who: Flock, text: "SHE LIVES THERE. HE LIVES HERE.", secs: 2.3),
+    Show(art: "scrapbook/page_27", secs: 2.5),
+    Say(who: Owl, text: "HOO. ONE SCARF, TWO TOWERS.", secs: 2.2),
+    Say(who: Wolf, text: "THAT IS NOT A BRIDGE. PITY.", secs: 2.0),
+])

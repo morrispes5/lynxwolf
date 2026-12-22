@@ -1,0 +1,7 @@
+// Stage 25 secret (Act III): what the owl dropped down the chimney.
+Scene(steps: [
+    Say(who: Owl, text: "HOO! MY COIN. MY LOCK. MY FORK.", secs: 2.4),
+    Show(art: "scrapbook/page_25", secs: 2.5),
+    Say(who: Wolf, text: "YOU EAT WITH A FORK?", secs: 1.7),
+    Say(who: Owl, text: "I DID. THEN I DROPPED IT.", secs: 2.0),
+])

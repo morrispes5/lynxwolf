@@ -168,6 +168,7 @@ lynxwolf/
     ├── level_parse.rs          # Every level file parses and passes the design rules
     ├── gameplay.rs             # Headless: M2 traps, checkpoints, sheep
     ├── traps.rs                # Headless: each M3 trap on the dev level trap_lab.ron
+    ├── act_two/, act_three/    # Every stage from 11 on, spawn to catch, with no death
     ├── routes.rs               # Key-press routes: stage 6 gust, bales, gates, ghost pits
     ├── progress.rs             # Save, unlock rules, stage list, full run to the win screen
     ├── menus.rs                # Title, pause (time stops), settings and key remap, sounds
@@ -377,21 +378,21 @@ Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input, the 
 | `mood` | M8 | `Dusk`, `Nightfall`, … (presets, colors live in `src/art/moods.rs`) |
 | `biome` | M8 | `Forest`, `Rocky`, `Logs` (picks the tile sheet) |
 | `signs` | M9 (built) | `[(at: (col, row), text: "...", touch: Some("..."))]`, in `src/level/signs.rs` |
-| `objects` | M10 | `[(kind: Lever(id: 1), at: (col, row))]`, kinds: `Spring`, `Lever`, `Door`, `Cage`, `Bell`, `Rope` |
+| `objects` | M10 | `[(kind: Lever(id: 1), at: (col, row))]`, kinds: `Spring`, `Lever`, `Door`, `Cage`, `Bell`, `Rope`, `Burrow` (M20) |
 | `catches` | M10 | Extra catch methods the stage supports (`[Caged, Lured]`), checked against its sheep and objects; the plain way is always included (`LevelData::catch_methods`) |
 | `secret` | M10 | `(at: (col, row), scene: "stage_03")` |
 | `%` in `tiles_ascii` | M10 | Secret wall: drawn as ground, no collider |
 
 The validator grows with them:
 - sign glyphs must exist in the font;
-- lever and door ids must pair up;
+- lever and door ids must pair up, and each burrow id is on exactly two burrows (M20);
 - objects must stand on ground or hang from a ceiling;
 - the secret's scene must exist;
 - a secret wall must touch ground on one side.
 
 **Gameplay plugins (M9, M10).**
 - `src/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
-- `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep walks toward it for `BELL_LURE_S` seconds. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage or a crate that lands sends `ObjectLanded`; the sheep plugin checks it right after the drop (`DropSet`) and clears the stage as `Caged` or `Crushed`.
+- `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep on the bell's floor (`logic::within_reach`, less than five rows up or down, M20) walks toward it for `BELL_LURE_S` seconds. A `Burrow` moves the wolf to its pair and stays shut until the wolf has stepped off the mouth, so it cannot bounce back and forth. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage or a crate that lands sends `ObjectLanded`; the sheep plugin checks it right after the drop (`DropSet`) and clears the stage as `Caged` or `Crushed`.
 - `StageCleared` has a `how: CatchMethod` field (`src/sheep/catch.rs`): `Cornered` and `Stomped` are the plain ways, `Lured` is a Runner caught while a bell pulls it, `Caged` and `Crushed` come from objects. The clear panel's headline names it.
 - `src/cutscene/`, `CutscenePlugin` (built, M10):
   - Scripts are RON in `assets/cutscenes/` (`data.rs`: `Pan`, `Say`, `Show`, `Wait`), embedded by `build.rs` like levels and parsed once into `CutsceneLibrary`. `parse_scene` rejects lines the font cannot draw, steps under 0.3 s and scenes over 15 s.
@@ -433,11 +434,15 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 
 **Save v11 (M18).** Adds `purse`: `coins`, `taken` (per stage, the (column, row from the top) of each coin taken), `paid_clears` and `paid_pages` (what was already paid for), `owned` goods, and the `gear`, `trail` and title `song` in use. A blank purse is not written. The v10 to v11 step starts with an empty purse; `shop::pay_progress` compares the progress with what was paid on the first frame, so old clears and pages are paid once. A coin is known by its tile: moving one in a level file makes it a new coin. A save that wears something it does not own (edited by hand) loads with it taken off.
 
-**Reach search (`tests/common/explore.rs`, M18).** Moves a wolf through a level's grid with the game's own jump and collision functions, trying many button presses from every spot it finds, and ignores what hurts. `tests/shop.rs` uses it to prove every coin can be reached, and `cargo run --example explore -- 21` prints a stage with every reachable air tile marked, for placing coins and floors.
+**Reach search (`tests/common/explore/`, M18).** Moves a wolf through a level's grid with the game's own jump and collision functions, trying many button presses from every spot it finds, and ignores what hurts. `tests/shop.rs` uses it to prove every coin can be reached, and `cargo run --example explore -- 21` prints a stage with every reachable air tile marked, for placing coins and floors.
+
+**The pilot (`examples/pilot/`, M20).** Finds a way through a stage with floors by playing it. The reach search plans the next hop toward a list of goals (`goals.rs`: tiles, levers, burrows, the sheep) with danger marked; `search.rs` then tries that hop in the real, headless game, waits for a gap in the traps, and keeps it only if it also works 0.1 s and 0.2 s later. The result is a file of keys per stage in `tests/act_three/keys/`, one line per change of keys (`tests/common/keylog.rs`). CI only plays the keys back (`tests/act_three/`, about two seconds); the search itself (20 s to 2 min a stage) is run by hand after a stage or the physics changes: `cargo run --example pilot -- 21`.
+
+**One floor does not see another (M20).** Stages with floors made three rules look at height as well as columns: crates and fangs only react to a wolf above the floor they fall to (`traps/droppers.rs`), a bell only calls a sheep on its floor, and the "one column away from a trap" rule for props and objects only counts on the same floor (`validate::same_floor`).
 
 **Tests.**
 - Touch: headless tests inject `TouchInput` events.
-- Routes: each alternate route is played with scripted keys in `tests/routes.rs`. Act II stages are played whole from the spawn in `tests/act_two/`, waiting on trap clocks (`tests/common/route.rs`) the way a player watches the telegraphs.
+- Routes: each alternate route is played with scripted keys in `tests/routes.rs`. Act II stages are played whole from the spawn in `tests/act_two/`, waiting on trap clocks (`tests/common/route.rs`) the way a player watches the telegraphs. Act III stages are played back from recorded keys in `tests/act_three/`, with each secret and each alternate catch checked on its own.
 - Cutscenes: scripts are parsed and checked like levels.
 - Moods: a unit test checks the contrast of danger red and help amber on every mood.
 

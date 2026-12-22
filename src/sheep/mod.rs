@@ -45,7 +45,7 @@ pub struct StageCleared {
 }
 
 /// Sheep collision box: smaller than a tile so it fits through one-tile gaps.
-const SHEEP_SIZE: Vec2 = Vec2::new(12.0, 10.0);
+pub const SHEEP_SIZE: Vec2 = Vec2::new(12.0, 10.0);
 
 /// Registers sheep AI and the catch check.
 pub struct SheepPlugin;
@@ -134,7 +134,7 @@ fn think(
         };
         // A ringing bell in reach wins over fleeing: the Runner walks to it.
         if let (SheepKind::Runner { return_speed, .. }, Some(bell)) =
-            (sheep.kind, lure.as_ref().and_then(|l| l.pull(pos.0.x)))
+            (sheep.kind, lure.as_ref().and_then(|l| l.pull(pos.0)))
         {
             brain.0 = RunnerState::Grazing;
             let vx = lured_vx(pos.0.x, bell.x, return_speed);
@@ -172,7 +172,7 @@ fn catch_sheep(
             let me = Aabb::new(pos.0, body.half);
             let caught = match goal.kind {
                 SheepKind::Runner { .. } => wolf.overlaps(&me).then(|| {
-                    if lure.pull(me.center.x).is_some() {
+                    if lure.pull(me.center).is_some() {
                         CatchMethod::Lured
                     } else {
                         CatchMethod::Cornered

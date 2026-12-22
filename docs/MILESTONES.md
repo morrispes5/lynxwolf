@@ -413,10 +413,11 @@ Tasks:
 **Goal:** ten new stages that are not a walk from left to right: several floors, routes that turn back on themselves, and more traps per screen. Asked for by the owner on 22 Dec 2026. Design: [ROADMAP](./ROADMAP.md) section 15.
 
 Tasks:
-- [ ] Paired tunnels ("burrows") as a new object, and any other piece the floors need
-- [ ] Stages 21 to 25, then 26 to 30, each with a mood, a song, a cutscene, a secret page, an alternate catch, coins, and a headless clear without a death
-- [ ] Stage select page for Act III; the leaderboard takes stages 1 to 30
-- [ ] `docs/LEVELS.md` describes each stage before it ships
+- [x] Paired tunnels ("burrows") as a new object, and any other piece the floors need (bells, crates, fangs and the prop rule now look at the floor, not only the column)
+- [x] Stages 21 to 25, then 26 to 30, each with a mood, a song, a cutscene, a secret page, an alternate catch, coins, and a headless clear without a death
+- [x] Stage select page for Act III; the leaderboard takes stages 1 to 30 (no migration: 0004 took the upper bound out)
+- [x] `docs/LEVELS.md` describes each stage before it ships
+- [ ] Human playtest of stages 21 to 30: can a player who finished Act II find the way without help; tune from the notes
 
 **Done when:** a player can go from stage 20 to 30, and every one of the ten stages makes them change direction and floor.
 

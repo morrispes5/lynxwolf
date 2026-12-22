@@ -24,6 +24,8 @@ pub const SPRING_SIZE: Vec2 = Vec2::new(14.0, 8.0);
 pub const SPRING_BOOST: f32 = 1.4;
 /// The part of a lever, a bell or a rope the wolf has to touch.
 pub const SENSOR_HALF: Vec2 = Vec2::new(6.0, 8.0);
+/// The dark middle of a burrow: the wolf has to walk well into it.
+pub const BURROW_HALF: Vec2 = Vec2::new(3.0, 6.0);
 pub const CAGE_SIZE: Vec2 = Vec2::new(24.0, 18.0);
 pub const CRATE_SIZE: Vec2 = Vec2::new(16.0, 16.0);
 /// How fast a cage or a crate falls, px per second.
@@ -94,6 +96,13 @@ pub struct Bell {
     pub touching: bool,
 }
 
+/// A burrow's mouth. Whether the wolf was in it last tick: it digs in only on the way in,
+/// not when it has just come out.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Burrow {
+    pub inside: bool,
+}
+
 /// Sent when a cage or a crate hits the floor, so the sheep can check whether it was under.
 #[derive(Message, Clone, Copy, Debug)]
 pub struct ObjectLanded {
@@ -112,10 +121,10 @@ pub struct BellLure {
 }
 
 impl BellLure {
-    /// The bell a sheep at `x` (world px) walks to, if one is ringing within reach.
-    pub fn pull(&self, x: f32) -> Option<Vec2> {
+    /// The bell a sheep at `sheep` (world px) walks to, if one is ringing within reach.
+    pub fn pull(&self, sheep: Vec2) -> Option<Vec2> {
         self.at
-            .filter(|at| self.left_s > 0.0 && logic::within_reach(x, at.x))
+            .filter(|at| self.left_s > 0.0 && logic::within_reach(sheep, *at))
     }
 }
 
@@ -152,6 +161,7 @@ impl Plugin for ObjectsPlugin {
                     systems::flip_levers,
                     systems::ring_bells.in_set(RingSet),
                     systems::bite_ropes,
+                    systems::enter_burrows,
                 )
                     .in_set(PhysicsSet::Interact),
             )
@@ -221,6 +231,15 @@ pub fn spawn_object(commands: &mut Commands, placement: ObjectPlacement) {
                 Bell::default(),
                 Position(tile),
                 Sprite::from_color(palette::AMBER_DIM, SENSOR_HALF * 2.0),
+                Transform::from_translation(tile.extend(OBJECT_Z)),
+            ));
+        }
+        ObjectKind::Burrow { .. } => {
+            commands.spawn((
+                base,
+                Burrow::default(),
+                Position(tile),
+                Sprite::from_color(palette::WOOD, Vec2::splat(TILE_SIZE)),
                 Transform::from_translation(tile.extend(OBJECT_Z)),
             ));
         }

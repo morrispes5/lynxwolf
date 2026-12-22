@@ -1,0 +1,7 @@
+// Stage 26 secret (Act III): the mill that grinds mud.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. THE MILL STILL TURNS.", secs: 2.1),
+    Show(art: "scrapbook/page_26", secs: 2.5),
+    Say(who: Wolf, text: "WHAT DOES IT GRIND?", secs: 1.7),
+    Say(who: Flock, text: "MUD. NOBODY ASKED WHY.", secs: 2.1),
+])

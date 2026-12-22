@@ -1,0 +1,7 @@
+// Stage 24 secret (Act III): the map of the burrows.
+Scene(steps: [
+    Say(who: Flock, text: "THE TOWN MAP. DO NOT HOLD IT.", secs: 2.3),
+    Show(art: "scrapbook/page_24", secs: 2.5),
+    Say(who: Wolf, text: "WHICH WAY IS UP?", secs: 1.6),
+    Say(who: Flock, text: "YES.", secs: 1.2),
+])

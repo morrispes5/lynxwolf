@@ -233,7 +233,7 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
 
 ## 9. Progression and Saves
 
-- 20 stages in two acts of ten (Act II since M14), unlocked in order. Stage 1 is open from the start.
+- 30 stages in three acts of ten (Act II since M14, Act III since M20), unlocked in order. Stage 1 is open from the start.
 - Save data is stored in browser `localStorage`:
   - `stages_cleared`: list of ids
   - `deaths_per_stage`: map of stage id → count
@@ -382,7 +382,7 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - Multiplayer or online ghost runs
 - Accounts or login
 - Level editor
-- More than 10 stages (v1 only: Act II, stages 11 to 20, came in M14)
+- More than 10 stages (v1 only: Act II, stages 11 to 20, came in M14; Act III, 21 to 30, in M20)
 - Native desktop or mobile apps (WASM in the browser only)
 
 ---

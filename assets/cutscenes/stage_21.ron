@@ -1,0 +1,7 @@
+// Stage 21 secret (Act III): the flock's barn.
+Scene(steps: [
+    Say(who: Owl, text: "HOO. WHO BUILDS A BARN THIS TALL?", secs: 2.4),
+    Show(art: "scrapbook/page_21", secs: 2.5),
+    Say(who: Flock, text: "SOMEONE WHO KNOWS A WOLF.", secs: 2.2),
+    Say(who: Wolf, text: "I CAN CLIMB.", secs: 1.4),
+])

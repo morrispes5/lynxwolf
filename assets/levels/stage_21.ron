@@ -1,0 +1,86 @@
+// Stage 21: The Hayloft (docs/LEVELS.md, Act III). The third night starts in a barn with three
+// floors. Up is not at the end of the road: it is back over your own head.
+//
+// - Ground floor, left to right: a spike (col 9), a crate (col 17), soft boards over a pit (cols
+//   25-27) and a spike before the ladder (col 36).
+// - The well at the right end (cols 41-46): plank to plank, up to the second floor.
+// - Second floor, right to left: a spike (col 34), soft boards (cols 24-26) that drop you back
+//   to the ground floor, and fangs (col 15).
+// - The well at the left end (cols 1-6), up to the loft.
+// - Loft, left to right: a decoy (col 17), a jet (col 26), and the sheep at the far end.
+// - Secret: from the ladder's first plank, walk right into the hay (col 47).
+// - Alternate catch: the bell at col 37 calls the sheep back from the wall.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 21,
+    name: "The Hayloft",
+    mood: Dusk,
+    biome: Logs,
+    music: Tower,
+    tiles_ascii: r#"
+#..............................................#####
+#..............................................#####
+#..............................................#####
+#..............................................#####
+#..............................................#####
+#..............................................#####
+#..............................................#####
+#..............................................#####
+#..............................................#####
+#............o........o........o...............#####
+#..............................................#####
+#.......C......................................#####
+#===.o.#############################################
+#..............................................#####
+#.o.===........................................#####
+#.........o.........o................o.........#####
+#===.........................................o.#####
+#......................................C.......#####
+########################...##############...===#####
+#.........................................o....#####
+#........................................===...%o..#
+#............o.......o....o....o.............o.%...#
+#...........................................===#####
+#.W............................................#####
+#########################...########################
+#########################...########################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (44, 11),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "UPSTAIRS? WHO TOLD YOU ABOUT UPSTAIRS?",
+            "THREE FLOORS OF NO, WOLF.",
+        ],
+    ),
+    traps: [
+        (kind: HiddenSpike(), at: (9, 23), telegraph: Clear),
+        (kind: FallingCrate(), at: (17, 19), telegraph: Subtle),
+        (kind: FakeGround(), at: (25, 24), width: 3, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (36, 23), width: 2, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (34, 17), telegraph: Subtle),
+        (kind: FakeGround(), at: (24, 18), width: 3, telegraph: Subtle),
+        (kind: CeilingFangs(), at: (15, 13), telegraph: Subtle),
+        (kind: DecoySheep(), at: (17, 11), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.6, on_s: 0.8), at: (26, 11), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Stump, at: (5, 23)),
+        (kind: Lantern, at: (13, 23)),
+        (kind: Grass, at: (22, 23)),
+        (kind: Fern, at: (31, 23)),
+        (kind: Lantern, at: (11, 17)),
+        (kind: Mushrooms, at: (20, 17)),
+        (kind: Lantern, at: (12, 11)),
+        (kind: Fence, at: (33, 11)),
+    ],
+    objects: [
+        (kind: Bell, at: (37, 11)),
+    ],
+    catches: [Lured],
+    // The twenty-first scrapbook page: who builds a barn with three floors.
+    secret: Some((at: (50, 21), scene: "stage_21")),
+)

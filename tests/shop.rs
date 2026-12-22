@@ -2,7 +2,7 @@
 //! once, clears, pages and quests pay, and the shop sells, wears and never lends.
 
 mod common;
-#[path = "common/explore.rs"]
+#[path = "common/explore/mod.rs"]
 mod explore;
 #[path = "common/keys.rs"]
 mod keys;

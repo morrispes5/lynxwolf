@@ -10,8 +10,8 @@ use crate::objects::{BELL_LURE_S, BellLure, Door, Lever, Object, ObjectKind, Rop
 use crate::physics::Position;
 
 /// Every sprite this module asks for.
-pub const KEYS: [&str; 9] = [
-    SPRING, LEVER_OFF, LEVER_ON, DOOR, CAGE, BELL[0], BELL[1], ROPE, CRATE,
+pub const KEYS: [&str; 10] = [
+    SPRING, LEVER_OFF, LEVER_ON, DOOR, CAGE, BELL[0], BELL[1], ROPE, CRATE, BURROW,
 ];
 
 const SPRING: &str = "objects/spring";
@@ -21,6 +21,7 @@ const DOOR: &str = "objects/door";
 const CAGE: &str = "objects/cage";
 const BELL: [&str; 2] = ["objects/bell_0", "objects/bell_1"];
 const ROPE: &str = "objects/rope";
+const BURROW: &str = "objects/burrow";
 pub(super) const CRATE: &str = "objects/crate";
 
 /// A rung bell swings this long, alternating frames.
@@ -43,6 +44,7 @@ fn key(kind: ObjectKind) -> (&'static str, bool) {
         ObjectKind::Cage { .. } => (CAGE, false),
         ObjectKind::Bell => (BELL[0], false),
         ObjectKind::Rope { .. } => (ROPE, true),
+        ObjectKind::Burrow { .. } => (BURROW, false),
     }
 }
 

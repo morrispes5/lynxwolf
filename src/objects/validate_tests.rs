@@ -119,3 +119,13 @@ fn the_plain_catch_comes_first() {
         [CatchMethod::Cornered, CatchMethod::Lured]
     );
 }
+
+#[test]
+fn burrows_come_in_pairs() {
+    let one = "(kind: Burrow(id: 1), at: (3, 4))";
+    assert!(error(one).contains("1 mouths"));
+    let two = "(kind: Burrow(id: 1), at: (3, 4)), (kind: Burrow(id: 1), at: (8, 4))";
+    assert_eq!(error(two), "");
+    let mixed = "(kind: Burrow(id: 1), at: (3, 4)), (kind: Burrow(id: 2), at: (8, 4))";
+    assert!(error(mixed).contains("needs two"));
+}

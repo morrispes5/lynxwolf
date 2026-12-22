@@ -1,0 +1,15 @@
+# Stage 25, by examples/pilot.rs
+6. 108r 8l 7. 10l 8r 1. 14r 26rj 6r 12l 7. 84r 8l
+7. 10l 8r 1. 14r 24rj 2lj 9l 7. 26j 13. 16rj 10lj 6l
+1r 7. 7l 6r 7. 10r 8l 1. 14l 3lj 5l 11r 7. 108l
+8r 43. 102l 8r 7. 10r 8l 1. 14l 3lj 20l 40r 23. 24l
+23r 6l 7. 7r 6l 7. 10l 8r 1. 14r 24rj 2lj 9l 7.
+66r 8l 7. 7r 6l 7. 7r 6l 43. 3rj 13r 5l 7. 33r
+8l 7. 78r 8l 7. 10l 8r 1. 14r 24rj 2lj 18l 4r 79.
+10j 79. 26j 15. 26j 15. 24lj 2rj 10r 7. 84l 8r 7. 10r
+8l 1. 14l 3lj 21l 9r 7. 36l 8r 7. 10r 8l 1. 14l
+26lj 6l 12r 7. 7l 6r 7. 10r 8l 1. 14l 24lj 2rj 9r
+7. 26j 13. 24rj 2lj 9l 7. 95r 8l 48. 21r 3. 3r 3.
+1r 9l 2r 1. 43r 26rj 6r 12l 7. 132r 8l 7. 10l 8r
+1. 14r 24rj 2lj 9l 7. 26j 13. 10r 8l 1. 14l 24lj 2rj
+9r 7. 48l 8r 7. 10r 8l 1. 14l 26lj 6l 12r 7. 66l

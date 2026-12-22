@@ -1,0 +1,104 @@
+// Stage 29: Under the Hill (docs/LEVELS.md, Act III). The flock's front door is a hill, and the
+// hill is hollow: four floors, two levers, two burrows.
+//
+// - Top (row 5), left to right: fog (cols 10-13), then a spike (col 19) while left is still
+//   right. Door 1 (col 30) is shut. The burrow before it (col 26) goes down.
+// - Third floor, left room (row 11): out at col 4, past a jet (col 11) and a spike (col 17) to
+//   lever 1 (col 25), and back the same way. Door 1 is open now.
+// - Top again: a log (col 38), then the hole at the right end (cols 50-53).
+// - Third floor, right room (row 11), right to left: a spike (col 43), a jet (col 38), and the
+//   hole at the wall (cols 30-32).
+// - Second floor (row 17): the burrow at col 37 goes to the bottom, but door 2 is shut down
+//   there. So first past a quick log (col 44) to lever 2 (col 51), and then dig.
+// - Bottom (row 23), left to right from col 18: door 2 (col 23), a gate (col 30), a sheepskin
+//   (col 38), and the wolf in disguise.
+// - Secret: second floor, left, over the bog (cols 19-22) and a jet (col 12): the wall is soft
+//   (col 5).
+// - Alternate catch: the rope over the disguise.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 29,
+    name: "Under the Hill",
+    mood: Ashfall,
+    biome: Rocky,
+    music: Ember,
+    tiles_ascii: r#"
+########################################################
+#......................................................#
+#......................................................#
+#.......o........o....o............o.......o...........#
+#......................................................#
+#.W...............................C....................#
+##################################################....##
+#...........................#..........................#
+#...........................#......................o...#
+#.............o......o......#............o....o........#
+#...........................#..........................#
+#......C....................#...................C......#
+##############################...#######################
+#....#.................................................#
+#....#.........................o.......................#
+#....#.........o........o...............o......o.......#
+#..o.%.................................................#
+#....%.....................C...........................#
+########################################################
+#......................................................#
+#......................................................#
+#.........................o.......o....................#
+#............o.........................................#
+#.......o...........C..................................#
+########################################################
+########################################################
+"#,
+    sheep: (
+        kind: WolfDisguise(),
+        at: (49, 23),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "WIPE YOUR PAWS.",
+            "WE DUG THIS WITH OUR HOOVES.",
+        ],
+    ),
+    traps: [
+        (kind: FogInverter(), at: (10, 5), width: 4, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (19, 5), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (11, 11), telegraph: Subtle),
+        (kind: HiddenSpike(), at: (17, 11), telegraph: Subtle),
+        (kind: Pendulum(length: 3), at: (38, 1), telegraph: Subtle),
+        (kind: HiddenSpike(), at: (43, 11), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (38, 11), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.2), at: (44, 13), telegraph: Subtle),
+        (kind: IronGate(height: 5), at: (30, 23), telegraph: Subtle),
+        (kind: WolfInSheepSkin(), at: (38, 23), telegraph: Subtle),
+        (kind: MudTide(period_s: 3.4, rise_s: 0.4, high_s: 1.2), at: (19, 17), width: 4, telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (12, 17), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Cinders, at: (7, 5)),
+        (kind: Lantern, at: (23, 5)),
+        (kind: Bones, at: (46, 5)),
+        (kind: Cinders, at: (21, 11)),
+        (kind: Crystals, at: (47, 17)),
+        (kind: Cobweb, at: (8, 13)),
+        (kind: Bones, at: (4, 23)),
+        (kind: Lantern, at: (26, 23)),
+        (kind: Mushrooms, at: (10, 23)),
+        (kind: Cinders, at: (33, 17)),
+    ],
+    objects: [
+        (kind: Door(id: 1, height: 5), at: (30, 5)),
+        (kind: Burrow(id: 1), at: (26, 5)),
+        (kind: Burrow(id: 1), at: (4, 11)),
+        (kind: Lever(id: 1, once: true), at: (25, 11)),
+        (kind: Burrow(id: 2), at: (37, 17)),
+        (kind: Burrow(id: 2), at: (18, 23)),
+        (kind: Lever(id: 2, once: true), at: (51, 17)),
+        (kind: Door(id: 2, height: 5), at: (23, 23)),
+        (kind: Rope(length: 2), at: (49, 19)),
+    ],
+    catches: [Crushed],
+    // The twenty-ninth scrapbook page: a map of the hill. Every room is marked OURS.
+    secret: Some((at: (2, 17), scene: "stage_29")),
+)

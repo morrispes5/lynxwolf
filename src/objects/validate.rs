@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 use super::data::{ObjectDef, ObjectKind};
 use crate::level::data::Level;
+use crate::level::validate::same_floor;
 
 /// Checks every object of `level`.
 pub fn check_objects(level: &Level) -> Result<(), String> {
@@ -12,7 +13,8 @@ pub fn check_objects(level: &Level) -> Result<(), String> {
         let name = format!("object {i} ({})", object.kind.id());
         check_place(level, object, &name)?;
     }
-    check_links(&level.data.objects)
+    check_links(&level.data.objects)?;
+    check_burrows(&level.data.objects)
 }
 
 fn solid(level: &Level, (col, row): (usize, usize)) -> bool {
@@ -95,7 +97,7 @@ fn check_place(level: &Level, object: &ObjectDef, name: &str) -> Result<(), Stri
     for trap in &level.data.traps {
         let first = trap.at.0.saturating_sub(1);
         let last = trap.at.0 + trap.width as usize;
-        if (first..=last).contains(&col) {
+        if (first..=last).contains(&col) && same_floor(level, at, trap.at.1) {
             return Err(format!(
                 "{name} at {at:?} is next to the {} at {:?}; keep objects a column away from traps",
                 trap.kind.id(),
@@ -131,6 +133,20 @@ fn check_links(objects: &[ObjectDef]) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// A burrow leads to exactly one other burrow.
+fn check_burrows(objects: &[ObjectDef]) -> Result<(), String> {
+    let mut mouths: BTreeMap<u8, usize> = BTreeMap::new();
+    for object in objects {
+        if let ObjectKind::Burrow { id } = object.kind {
+            *mouths.entry(id).or_default() += 1;
+        }
+    }
+    match mouths.into_iter().find(|(_, count)| *count != 2) {
+        Some((id, count)) => Err(format!("burrow id {id} has {count} mouths; it needs two")),
+        None => Ok(()),
+    }
 }
 
 #[cfg(test)]

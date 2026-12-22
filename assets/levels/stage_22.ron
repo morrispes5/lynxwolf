@@ -1,0 +1,89 @@
+// Stage 22: Cellar Stairs (docs/LEVELS.md, Act III). Four floors, and the way is down. Every
+// hole in the floor is a way down; not every hole is a good one.
+//
+// - Top floor, left to right: a jet (col 13), ghost stones over a hole (cols 21-23), a spike
+//   (col 33), and the hole at the right end (cols 41-44).
+// - Second floor, right to left: fangs (col 34). The hole in the middle (cols 21-23) is a short
+//   cut, with a spike under it: steer as you fall. The honest hole is at the left end.
+// - Third floor, left to right: a low swinging log (col 15), a jet (col 31), then the hole at
+//   the right end.
+// - Bottom floor, right to left: a gate (col 35), soft ground over a pit (cols 26-28), a wolf in
+//   a sheepskin (col 17), and the sheep, who is a wolf in disguise.
+// - Secret: on the third floor the left wall is soft: fall down the left hole and keep left.
+// - Alternate catch: bite the rope over the disguise and the crate lands on it.
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 22,
+    name: "Cellar Stairs",
+    mood: Cavern,
+    biome: Rocky,
+    music: Hollow,
+    tiles_ascii: r#"
+##############################################
+#............................................#
+#............................................#
+#.......o........o....o.....o.........o......#
+#............................................#
+#.W..........................................#
+#####################...#################....#
+#............................................#
+#............................................#
+#.........o.....o...........o.............o..#
+#............................................#
+#.....................................C......#
+#####...#############...######################
+#####........................................#
+#####.o...............o......................#
+#####.....................o..........o.......#
+##..%........................................#
+##..%....C...................................#
+#########################################....#
+#............................................#
+#............................................#
+#...........o.........o........o..........o..#
+#............................................#
+#......................................C.....#
+##########################...#################
+##########################...#################
+"#,
+    sheep: (
+        kind: WolfDisguise(),
+        at: (7, 23),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "DOWN HERE. NO, FURTHER DOWN.",
+            "THE CELLAR IS WHERE WE KEEP THE WOLVES.",
+        ],
+    ),
+    traps: [
+        (kind: FlameJet(), at: (13, 5), telegraph: Clear),
+        (kind: GhostBlocks(period_s: 3.0, solid_s: 1.8), at: (21, 6), width: 3, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (33, 5), telegraph: Subtle),
+        (kind: CeilingFangs(), at: (34, 7), telegraph: Subtle),
+        (kind: HiddenSpike(), at: (22, 17), telegraph: Subtle),
+        (kind: Pendulum(length: 3, period_s: 2.6), at: (15, 13), telegraph: Subtle),
+        (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (31, 17), telegraph: Subtle),
+        (kind: IronGate(), at: (35, 23), telegraph: Subtle),
+        (kind: FakeGround(), at: (26, 24), width: 3, telegraph: Subtle),
+        (kind: WolfInSheepSkin(), at: (17, 23), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Pillar, at: (7, 5)),
+        (kind: Lantern, at: (17, 5)),
+        (kind: Cobweb, at: (28, 1)),
+        (kind: Bones, at: (28, 11)),
+        (kind: Pillar, at: (13, 11)),
+        (kind: Lantern, at: (26, 17)),
+        (kind: Crystals, at: (37, 17)),
+        (kind: Cobweb, at: (31, 19)),
+        (kind: Bones, at: (12, 23)),
+    ],
+    objects: [
+        (kind: Rope(length: 2), at: (7, 19)),
+    ],
+    catches: [Crushed],
+    // The twenty-second scrapbook page: the wine cellar, for juice.
+    secret: Some((at: (2, 17), scene: "stage_22")),
+)

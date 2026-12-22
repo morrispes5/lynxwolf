@@ -1,0 +1,106 @@
+// Stage 25: The Chimney (docs/LEVELS.md, Act III). Straight up, forty tiles, and the wind knows
+// you are in there. A fall costs height, seldom the wolf.
+//
+// - The hearth: a spike (col 14), then the first planks on the right.
+// - First ledge (row 35, right to left): a jet (col 14), then the spring (col 4) up the left
+//   wall.
+// - Second ledge (row 29, left to right): a crate (col 14), then the lift (col 27). Step off its
+//   slot while it is away and you are back on the first ledge.
+// - Third ledge (row 21, right to left): ghost stones over the flue (cols 14-16), a spike (col
+//   8), and planks up the left wall.
+// - Fourth ledge (row 15): the gust (cols 9-20) blows back over an open flue; cross while it
+//   rests. Then planks on the right.
+// - The top (row 9, right to left): a decoy (col 18) and the sheep by the chimney pot.
+// - Secret: from the plank by the first ledge (row 36), walk right into the wall (col 31).
+// - Alternate catch: the bell on the roof (col 14).
+//
+// `at` is (column, row from the top of tiles_ascii).
+LevelData(
+    id: 25,
+    name: "The Chimney",
+    mood: Ridge,
+    biome: Rocky,
+    music: Storm,
+    tiles_ascii: r#"
+#..............................#####
+#..............................#####
+#..............................#####
+#..............................#####
+#..............................#####
+#..............................#####
+#.............o................#####
+#..............................#####
+#......................C.......#####
+##########################.....#####
+#..............................#####
+#.........................===o.#####
+#.............o.........o......#####
+#.o.........................===#####
+#......C.......................#####
+#====########....###################
+#..............................#####
+#.o.===........................#####
+#..........o.......o...........#####
+#===...........................#####
+#.....................C........#####
+##############...########......#####
+#..........................o...#####
+#..............................#####
+#..............................#####
+#..............................#####
+#..........o........o..........#####
+#o.............................#####
+#......C.......................#####
+#==..######################..#######
+#..............................#####
+#==.o..........................#####
+#........o........o............#####
+#..............................#####
+#.....................C......o.%...#
+#########################==....%...#
+#........................o..===#####
+#..............................#####
+#.......................===.o..#####
+#........o.......o.............#####
+#..........................====#####
+#.W............................#####
+####################################
+####################################
+"#,
+    sheep: (
+        kind: Runner(),
+        at: (8, 8),
+        // Said when the wolf first sees the sheep (ROADMAP 5.3).
+        taunts: [
+            "MIND THE GAP. MIND ALL OF THEM.",
+            "SOOT SUITS YOU, WOLF.",
+        ],
+    ),
+    traps: [
+        (kind: TrollPlatform(path_tiles: 8, speed: 56.0, reverse_on_step: false, vertical: true), at: (27, 29), width: 2, telegraph: Clear),
+        (kind: HiddenSpike(), at: (14, 41), telegraph: Subtle),
+        (kind: FlameJet(), at: (14, 34), telegraph: Subtle),
+        (kind: FallingCrate(), at: (14, 22), telegraph: Subtle),
+        (kind: GhostBlocks(), at: (14, 21), width: 3, telegraph: Subtle),
+        (kind: HiddenSpike(), at: (8, 20), telegraph: Subtle),
+        (kind: WindGust(force: -70.0, period_s: 3.0, on_s: 1.4), at: (9, 14), width: 12, telegraph: Subtle),
+        (kind: DecoySheep(), at: (18, 8), telegraph: Subtle),
+    ],
+    // Scenery only: no collision, kept a column away from traps on the same floor.
+    decor: [
+        (kind: Bones, at: (6, 41)),
+        (kind: Cobweb, at: (8, 36)),
+        (kind: Cairn, at: (18, 28)),
+        (kind: Lantern, at: (10, 28)),
+        (kind: Cairn, at: (24, 14)),
+        (kind: Thorns, at: (19, 20)),
+        (kind: Cairn, at: (12, 8)),
+    ],
+    objects: [
+        (kind: Spring, at: (4, 34)),
+        (kind: Bell, at: (14, 8)),
+    ],
+    catches: [Lured],
+    // The twenty-fifth scrapbook page: everything the owl ever dropped down here.
+    secret: Some((at: (34, 35), scene: "stage_25")),
+)

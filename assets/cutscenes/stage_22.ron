@@ -1,0 +1,7 @@
+// Stage 22 secret (Act III): the flock's juice cellar.
+Scene(steps: [
+    Say(who: Flock, text: "THAT IS THE GOOD JUICE. HANDS OFF.", secs: 2.5),
+    Show(art: "scrapbook/page_22", secs: 2.5),
+    Say(who: Owl, text: "HOO. CLOVER, LAST SPRING. FRUITY.", secs: 2.4),
+    Say(who: Wolf, text: "I DRINK RAIN.", secs: 1.5),
+])

@@ -60,8 +60,9 @@ pub fn drop_rules(kind: &TrapKind, distance: f32) -> Option<DropRules> {
     }
 }
 
-/// True when the wolf is in this dropper's trigger zone.
-fn triggered(kind: &TrapKind, area: Aabb, wolves: &[Aabb]) -> bool {
+/// True when the wolf is in this dropper's trigger zone. `floor_y` is the floor it falls to:
+/// a wolf on a lower floor of the stage does not set it off.
+fn triggered(kind: &TrapKind, area: Aabb, floor_y: f32, wolves: &[Aabb]) -> bool {
     match *kind {
         TrapKind::FallingCrate { trigger_px, .. } | TrapKind::CeilingFangs { trigger_px, .. } => {
             // Anywhere under it, within reach sideways.
@@ -69,6 +70,7 @@ fn triggered(kind: &TrapKind, area: Aabb, wolves: &[Aabb]) -> bool {
                 w.max().x > area.min().x - trigger_px
                     && w.min().x < area.max().x + trigger_px
                     && w.max().y <= area.min().y
+                    && w.max().y > floor_y
             })
         }
         TrapKind::IronGate {
@@ -127,7 +129,7 @@ pub fn update_droppers(
             continue;
         };
         let home_box = Aabb::new(trap.home, trap.size / 2.0);
-        let trigger = triggered(&trap.kind, home_box, &wolves);
+        let trigger = triggered(&trap.kind, home_box, floor.0, &wolves);
         mech.drop = step_drop(mech.drop, trigger, dt, &rules);
         let d = mech.drop;
         let level = trap.shown_telegraph();
