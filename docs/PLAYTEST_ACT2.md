@@ -41,7 +41,7 @@ Please do not change any file in the repository. Return only the report in secti
 
 ## 4. Act II, stage by stage
 
-Exact columns are in the comment at the top of each file in `assets/levels/stage_NN.ron` (one tile is 16 px, about one wolf width). **Secret** = a hidden scrapbook page behind a wall you can walk into. **Alt catch** = a second way to catch the sheep (shown on the clear panel). All ten stages play the Act II theme (Ember).
+Exact columns are in the comment at the top of each file in `assets/levels/stage_XX.ron` (one tile is 16 px, about one wolf width). **Secret** = a hidden scrapbook page behind a wall you can walk into. **Alt catch** = a second way to catch the sheep (shown on the clear panel). All ten stages play the Act II theme (Ember).
 
 | # | Name | Intended way through | Check specifically |
 |---|---|---|---|

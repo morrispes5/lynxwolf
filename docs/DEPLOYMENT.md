@@ -182,7 +182,7 @@ The API in `api/` is a Cloudflare Worker named `lynxwolf-api` with a D1 database
 6. Add a second repository variable, `LYNXWOLF_API_URL`, with the address from step 5 without a path or trailing slash (`https://lynxwolf-api.<subdomain>.workers.dev`). The web build bakes it in; without it the game has no board (no `L` key, nothing calls the API). Run the CI workflow on `main` again so production is rebuilt with it.
 7. Check in a browser: on https://lynxwolf.pages.dev open Stages and press `L`. The empty board shows "NO SCORES YET. BE THE FIRST.". Clear stage 1, press `L`, then Enter, type a name, Enter: "SENT!" and the name on the board.
 
-**Local run** (no Cloudflare account needed; uses a local SQLite file under `api/.wrangler/`):
+**Local run** (no Cloudflare account needed; uses a local SQLite file under `.wrangler/` in `api/`):
 
 ```bash
 cd api

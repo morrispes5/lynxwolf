@@ -823,14 +823,16 @@ The design, the reasons for the order, the risks and the decisions still open ar
 | [`docs/LEVELS.md`](docs/LEVELS.md) | The thirty stages and the level file format |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Plugins, level loading, trap system, save format, leaderboard API |
 | [`docs/TECH_STACK.md`](docs/TECH_STACK.md) | Every tool choice, free-tier limits, measured WASM sizes |
-| [`docs/MILESTONES.md`](docs/MILESTONES.md) | M1 to M12 with tasks and "done when" checks |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Design plan for M7 to M12: mobile controls, stage moods, tutorial, routes, secrets and cutscenes |
+| [`docs/MILESTONES.md`](docs/MILESTONES.md) | Every milestone with tasks and "done when" checks |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Design plan for M7 and later: mobile controls, stage moods, tutorial, routes, secrets and cutscenes |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | GitHub Actions, Cloudflare Pages, the API setup, rollback |
 | [`docs/PLAYTEST.md`](docs/PLAYTEST.md) | How to playtest and what to write down |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Current state, open items, workflow, engine gotchas |
+| [`docs/FACTS.md`](docs/FACTS.md) | Stages, traps, songs, coats, prices and the save version, written from the game and checked in CI |
+| [`docs/SOURCE_MAP.md`](docs/SOURCE_MAP.md) | Every Rust file and what it is for, written from the code and checked in CI |
 | [`CLAUDE.md`](CLAUDE.md) | Rules and commands for the AI agent working in this repo |
 
-When the docs and the code disagree, **the code is right**.
+When the docs and the code disagree, **the code is right**. `docs/FACTS.md` and `docs/SOURCE_MAP.md` cannot disagree with it: `tests/docs/` fails first.
 
 ---
 

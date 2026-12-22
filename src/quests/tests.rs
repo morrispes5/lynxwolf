@@ -1,3 +1,5 @@
+//! Daily quests: the roll, progress and streaks.
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::data::{Family, QUESTS_PER_DAY};

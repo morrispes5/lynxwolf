@@ -174,7 +174,7 @@ The game code is not half-built. On the PR #23 branch, `cargo test --all` was re
 
 **7 Dec 2026, M5 closed and M6 started, same session.** The owner asked to merge what should be merged: #12 and #13 were merged after green CI (#13 needed `main` merged in, because #12 was squashed). The API deploy on `main` applied migration 0003. PR #11 (Codex's art and music) was first left as a draft; Codex then merged it at the owner's request, and the music PR was brought up to date with it (section 1). An agent on the owner's computer then cleared stage 1 in production and posted it, which closes M5. M6 was written into MILESTONES, and its first task was built in its own PR:
 
-- `src/audio/music.rs`: the PR #11 theme as data, rendered at startup (8 bars, about 17 s, 22,050 Hz mono), looped by a WebAudio buffer source on its own gain node (35% of the volume setting). The JS player and the WAV copy from PR #11 were taken out of `index.html` in the same PR, so the build downloads no audio file. The release WASM is 12.39 MB raw (12.37 MB recorded for M5).
+- `music.rs` in `src/audio/` (a folder since #17): the PR #11 theme as data, rendered at startup (8 bars, about 17 s, 22,050 Hz mono), looped by a WebAudio buffer source on its own gain node (35% of the volume setting). The JS player and the WAV copy from PR #11 were taken out of `index.html` in the same PR, so the build downloads no audio file. The release WASM is 12.39 MB raw (12.37 MB recorded for M5).
 - The port fixes three things in the original script: every bar played all four melody bars at once (the phrase index was never used); notes stopped with a click; the pad did not loop cleanly.
 - Checked: 187 tests; clippy native and wasm; in headless Chromium the theme reaches the output (RMS about 0.03 on the title, no input needed with autoplay allowed), and a save with volume 0 gives silence. Nobody has listened to it yet: the owner should, on the PR's preview.
 
@@ -191,7 +191,7 @@ The game code is not half-built. On the PR #23 branch, `cargo test --all` was re
 - The assistant tried to merge #14 after its green CI and was refused by the permission system ("continue until done" is not an explicit merge request).
 - `assets/audio/*.py` (Codex's generators) are still in the repo, outside the Rust-only rule. Owner's call.
 
-**8 Dec 2026, M6 merged, same session.** The owner asked to merge #14 to #17. Each was squash-merged after green CI. Because the PRs were stacked, after each merge the next PR was retargeted to `main`, `main` was merged into its branch (conflicts resolved to the branch's side), and the result was checked to be the same tree as the branch CI had tested before pushing. One catch on #17: the merge brought back `src/audio/music.rs` from `main`, which #17 had moved to `src/audio/music/mod.rs`; it was deleted before the push. CI and both deploys on `main` at `02e1b30` passed.
+**8 Dec 2026, M6 merged, same session.** The owner asked to merge #14 to #17. Each was squash-merged after green CI. Because the PRs were stacked, after each merge the next PR was retargeted to `main`, `main` was merged into its branch (conflicts resolved to the branch's side), and the result was checked to be the same tree as the branch CI had tested before pushing. One catch on #17: the merge brought back `music.rs` from `main`, which #17 had moved to `src/audio/music/mod.rs`; it was deleted before the push. CI and both deploys on `main` at `02e1b30` passed.
 
 - Owner, 8 Dec 2026: they will listen to the music later; "more creative stages" means more supporting art, on top of what Codex made; carry on to the next milestone if everything is done. M6 was the last one written, so M7 was written (section 2, item 1).
 - Still not checked by anyone: how the themes sound, the chomp and bleat in play, the stage 10 win screen.
@@ -297,3 +297,9 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - Checked: 549 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android; `api/` 27 tests, fmt and clippy clean. Release build in headless Chromium: the stage select shows Act III as page 3, and all ten stages load with no error. WASM 13.87 MB raw, 4.18 MB gzip.
 - Not checked: no person has played stages 21 to 30. The stage headers say how long the pilot took; a first-time player will need much longer.
 - Seen on the way: flame jets, fog and wind are still plain coloured boxes in every stage. Next small PR.
+
+**22 Dec 2026, M21 (documents that check themselves).**
+
+- The owner asked that everything is documented, so that an agent does not make things up as the code grows. `tests/docs/` now writes and checks `docs/FACTS.md` and `docs/SOURCE_MAP.md`, and checks that every file the documents name exists.
+- Its first run found eight stale names in the documents and two in code comments. The hand-written folder tree in ARCHITECTURE section 4 listed six files and a folder that do not exist and left out six folders of `src/`; the source map replaces it.
+- It cannot check prose: what a stage feels like, why something was chosen, what is still open.

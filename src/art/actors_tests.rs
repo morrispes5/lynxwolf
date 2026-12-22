@@ -1,3 +1,5 @@
+//! Which frame the wolf and the sheep show for each way of moving.
+
 use super::*;
 
 #[test]

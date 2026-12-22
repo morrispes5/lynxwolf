@@ -1,5 +1,5 @@
 //! SQL the Worker runs on D1. Kept apart from the glue so native tests can run the same
-//! statements on SQLite (`tests/sql.rs`).
+//! statements on SQLite (`api/tests/sql.rs`).
 
 /// The schema, for tests. Production applies it with `wrangler d1 migrations apply`.
 pub const MIGRATION_0001: &str = include_str!("../migrations/0001_scores.sql");

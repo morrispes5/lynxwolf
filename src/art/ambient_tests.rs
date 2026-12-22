@@ -1,3 +1,5 @@
+//! Ambient life stays in the air and out of the way.
+
 use super::*;
 use crate::art::pix;
 

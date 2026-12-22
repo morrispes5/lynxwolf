@@ -1,3 +1,5 @@
+//! Level files: what parses and what is refused.
+
 use super::*;
 
 const MINIMAL: &str = r##"LevelData(

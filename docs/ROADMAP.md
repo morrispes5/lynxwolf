@@ -392,6 +392,8 @@ Approved by the owner on 22 Dec 2026, who left open what the shop sells. In-game
 - **How:** a song is now text in sections, played in an order such as verse, chorus, verse, bridge, chorus. The engine adds the second voice, the echo and the drums, so a new song is about forty lines of notes (`src/audio/music/songs/`).
 - **Cost:** no downloads and no asset licences. A song is 6 to 9 MB of samples once rendered, so the jukebox keeps three and forgets the rest.
 
+Which stage plays what today is in [FACTS.md](./FACTS.md); the keys are only here.
+
 | Song | Key and speed | Plays |
 |---|---|---|
 | Moonrise | D minor, 100 | title, menus, stage 10 |

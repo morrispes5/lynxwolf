@@ -1,3 +1,5 @@
+//! Every coat has its art and its colours.
+
 use super::*;
 use crate::art::sprite;
 
