@@ -231,3 +231,25 @@ Phones get the game as an APK; the browser build stays for PCs. The owner decide
 - **Locally:** `dl.google.com` (SDK and NDK downloads) may be blocked in cloud sessions. `cargo check --target aarch64-linux-android` (or `cargo clippy ... -p lynxwolf`) in `android/` still works with `CARGO_FEATURE_PURE=1 CC_aarch64_linux_android=clang CFLAGS_aarch64_linux_android=--target=aarch64-linux-android26` (blake3's C code is the only part that needs a C compiler). For 32-bit ARM: `CC_armv7_linux_androideabi=clang CFLAGS_armv7_linux_androideabi=--target=armv7a-linux-androideabi26`.
 - **Version:** `version` in `android/Cargo.toml` is what Android shows under the app's details; raise it when a milestone reaches the phone, so a player can tell which build they have (0.2.0: M13 to M22).
 - **Installing:** on the phone, open the site, tap DOWNLOAD THE APP, open `lynxwolf.apk`, allow installs from the browser once, tap Install.
+
+## 11. Playtest after a deploy
+
+A green deploy says that the build is on the site. It does not say that the live game is right: CI does not open the site, and Claude's cloud sessions cannot reach `pages.dev` unless the owner allows it in the environment's network settings. So after a deploy that changes the game, someone plays it.
+
+1. Wait until the CI run on `main` is green ("Deploy to Cloudflare Pages").
+2. Pick the brief: [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md) for stages 21 to 30, the shop and the new art; [PLAYTEST_ACT2.md](./PLAYTEST_ACT2.md) for stages 11 to 20, quests and coats; [PLAYTEST.md](./PLAYTEST.md) for stages 1 to 10.
+3. Give this prompt to an agent with computer use (Codex, for example), on a computer that stays on:
+
+   ```text
+   You are a playtester for Lynxwolf, a 2D platformer that runs in the browser. Read this brief and follow it exactly:
+   https://raw.githubusercontent.com/morrispes5/lynxwolf/main/docs/PLAYTEST_ACT3.md
+
+   Use computer use to play the live game in one private browser window. Do parts A, B and C first, then D, then E if there is time. In part C, play each stage for 5 minutes before you read its route in section 6.
+
+   Work only in that browser window. Do not sign in anywhere, install anything, change a setting of this computer, or change the repository. Write only what you saw. Mark what you did not test as "not tested", and what failed only because your input is late as "could not test: input timing".
+
+   When you are done, or after about 2 hours, fill in the report from section 8, save it as playtest-act3-<date>.md with the screenshots next to it, tell me the folder, and print the whole report as your last message.
+   ```
+
+4. The owner sends the report to Claude, whole. "Broken" and "Got lost" are fixed first.
+5. If a score was posted as `QA-TEST`, delete it: Actions > the leaderboard admin workflow > `remove`, nickname `QA-TEST`, stage `all`.

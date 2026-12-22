@@ -46,7 +46,7 @@ Merged pull requests, newest first:
 
 **For the owner after M22 (22 Dec 2026), newest first.** Nothing here blocks code work.
    - Install the new APK (version 0.2.0) and play Act III on the phone; say where it stutters, where the thumbs are in the way, and which stage is unclear.
-   - Stages 21 to 30 have been played by a program only. Which are too long, too hard or confusing?
+   - Stages 21 to 30 have been played by a program only. Which are too long, too hard or confusing? The brief for a tester (a person, or an agent with computer use) is [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md); the prompt to start one is in DEPLOYMENT section 11. The report comes back to the owner, who hands it to Claude.
    - Shop prices and coins per stage (`docs/FACTS.md`): too cheap or too slow?
    - The twelve songs, by ear.
    - The signing key secrets (DEPLOYMENT section 10). Without them every update means uninstalling first, which deletes the save, so a player now loses coins, coats and stages.
@@ -321,3 +321,9 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - The phone: quests, coats, the shop and page 3 of the stage select are played by tap in `tests/tap_menus.rs`. The app's version is 0.2.0.
 - Checked: 563 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android. Release build in headless Chromium, stages 5, 13, 15, 28 and 29: jets, warning, fog and leaves seen on screen, no error from the page. WASM 13.92 MB raw, 4.20 MB gzip.
 - Not checked: the APK on a real phone, and how the new art reads for a person in a hurry.
+
+**22 Dec 2026, playtest brief for Act III.**
+
+- The owner asked to merge what was left and to hand the playtest to Codex with computer use. Nothing was left: no open pull request, and every branch is in `main`. `art/wild-trails-pack` never had a pull request, but its art came in with M8 and was changed there since, so it must not be merged again.
+- [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md) is new, and DEPLOYMENT section 11 says when to playtest and holds the prompt.
+- Checked: the brief's save line, the 100 coins, page 3 of the stage select and buying the scarf (85 left), in a release build of `main` in headless Chromium. Not checked: the live site itself.
