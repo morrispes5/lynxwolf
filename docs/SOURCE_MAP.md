@@ -282,6 +282,9 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `examples/monkey/flags.rs` | Is every place the wolf comes back to safe? For the spawn and each flag: stand still for 30 s, and hold each way, and say how soon the wolf dies |
 | `examples/monkey/main.rs` | Bug hunt: presses random keys in the real headless game and writes down what must never happen |
 | `examples/monkey/menus.rs` | Random keys and touches on every screen, with rules checked after each: the coat worn is owned, what is worn from the shop was bought, and what is saved can be read again |
+| `examples/picture/canvas.rs` | Draws every visible sprite of the headless game onto pixels, back to front, the way the renderer does: position, turn, size, flips, tiling, tint and transparency |
+| `examples/picture/main.rs` | Pictures of the game without a window: the real stage with its real art, drawn on the CPU into a PNG in seconds, to look at while working on a stage |
+| `examples/picture/png.rs` | A PNG file from RGB pixels, stored without compression: enough for a tool, and no new dependency |
 | `examples/pilot/goals.rs` | Where the pilot has to go in each stage, in order |
 | `examples/pilot/main.rs` | Finds a way through a stage with no death and writes its keys to `tests/act_three/keys/`, where the tests play them back |
 | `examples/pilot/moves.rs` | Carrying out one planned move in the real game, one tick of keys at a time |

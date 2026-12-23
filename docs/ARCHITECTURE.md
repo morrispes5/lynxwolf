@@ -70,7 +70,7 @@ What every Rust file is for is in [SOURCE_MAP.md](./SOURCE_MAP.md), which is wri
 | `api/` | The leaderboard Worker (Rust), its D1 migrations and tests. Its rules crate is shared with the game |
 | `android/` | The Android app around the same game (DEPLOYMENT section 10) |
 | `tests/` | Headless tests: the real game without a window. `tests/common/` has the helpers |
-| `examples/` | Tools for making stages: `explore` (what can be reached), `pilot` (find a way through), `monkey` (random input, to find bugs) |
+| `examples/` | Tools for making stages: `explore` (what can be reached), `pilot` (find a way through), `monkey` (random input, to find bugs), `picture` (a stage, a screen or a whole run as a PNG, without a browser) |
 | `docs/` | These documents |
 
 Keep each file small. If a file passes about 300 lines, split it.
