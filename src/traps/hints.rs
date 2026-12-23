@@ -7,6 +7,9 @@ use super::kinds::TrapKind;
 /// A hint shows on this many deaths by one trap, and again on every multiple of it.
 pub const HINT_EVERY: u32 = 3;
 
+/// The hint for the wolf in sheep's skin, both the trap and the stage's disguised sheep.
+pub const BITE_HINT: &str = "TEETH? LAND ON ITS HEAD";
+
 /// Whether a trap that has now killed the wolf `deaths` times should show its hint.
 pub fn hint_due(deaths: u32) -> bool {
     deaths > 0 && deaths.is_multiple_of(HINT_EVERY)
@@ -28,7 +31,7 @@ pub fn hint_for(kind: &TrapKind) -> &'static str {
         TrapKind::FakeCheckpoint {} => "RED FLAGS DON'T SAVE. ONLY AMBER",
         TrapKind::IronGate { .. } => "WAIT FOR THE SHAKE, THEN RUN",
         TrapKind::DecoySheep { .. } => "THAT SHEEP IS A DOLL. LOOK CLOSER",
-        TrapKind::WolfInSheepSkin { .. } => "TEETH? LAND ON ITS HEAD",
+        TrapKind::WolfInSheepSkin { .. } => BITE_HINT,
         TrapKind::Pendulum { .. } => "GO RIGHT BEHIND THE LOG, NOT UNDER IT",
         TrapKind::MudTide { .. } => "BUBBLES MEAN THE BOG RISES. GET UP",
     }
