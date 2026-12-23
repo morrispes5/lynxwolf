@@ -557,6 +557,9 @@ Sound:
 - [x] The twelve songs are equally loud (within 0.7 dB), a song with the two loudest effects no longer clips, and coins, levers, wind and creaks are heard over the music (`tests/loudness.rs`)
 - [x] A change of volume no longer clicks in the app
 
+Speed:
+- [x] Sprites and places are written only when they change (`examples/cost/` counts them): about 7 sprites a frame instead of 31, 16 transforms instead of 121
+
 Website and app:
 - [x] A link to the game shows a picture and a title where it is shared; an icon and full screen from an iPhone's Home Screen (`web/`)
 - [x] A board that does not answer is given up after 10 seconds

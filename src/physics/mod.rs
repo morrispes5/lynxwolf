@@ -243,12 +243,16 @@ pub fn sync_transforms(
     mut query: Query<(&Position, Option<&PreviousPosition>, &mut Transform)>,
 ) {
     let alpha = fixed.overstep_fraction();
-    for (pos, prev, mut transform) in &mut query {
+    for (pos, prev, transform) in &mut query {
         let visual = match prev {
             Some(prev) => prev.0.lerp(pos.0, alpha),
             None => pos.0,
         };
-        transform.translation.x = visual.x.round();
-        transform.translation.y = visual.y.round();
+        // Written only when it moves: most of a stage stands still, and a transform marked
+        // changed is worked out again with all its children.
+        let z = transform.translation.z;
+        transform
+            .map_unchanged(|t| &mut t.translation)
+            .set_if_neq(visual.round().extend(z));
     }
 }
