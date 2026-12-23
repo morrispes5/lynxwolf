@@ -5,6 +5,7 @@
 
 mod focus;
 mod output;
+mod stream;
 
 use std::sync::Arc;
 use std::sync::mpsc::Sender;

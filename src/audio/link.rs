@@ -119,9 +119,11 @@ impl Pulse {
         now.saturating_sub(self.moved) >= STALLED
     }
 
-    /// Whether losing this output now should pause a running stage.
-    pub fn was_playing(&self, now: Duration) -> bool {
-        self.count > 0 && now.saturating_sub(self.opened) >= PLAYED
+    /// Whether losing this output should pause a running stage: it played for [`PLAYED`].
+    /// The time it then stood still does not count, or an output that dies at once, again
+    /// and again, would pause the game each time.
+    pub fn was_playing(&self) -> bool {
+        self.moved.saturating_sub(self.opened) >= PLAYED
     }
 }
 
@@ -229,11 +231,16 @@ mod tests {
     #[test]
     fn only_an_output_that_played_pauses_the_game_when_it_goes() {
         let mut pulse = Pulse::new(ms(0));
-        pulse.stalled(ms(16), 0);
-        assert!(!pulse.was_playing(ms(5000)), "it never made a sound");
+        assert!(pulse.stalled(ms(5000), 0));
+        assert!(!pulse.was_playing(), "it never made a sound");
+
+        let mut pulse = Pulse::new(ms(0));
         pulse.stalled(ms(32), 700);
-        assert!(!pulse.was_playing(ms(500)), "it died as it opened");
-        assert!(pulse.was_playing(PLAYED));
+        assert!(pulse.stalled(ms(2032), 700));
+        assert!(!pulse.was_playing(), "it died as it opened");
+
+        pulse.stalled(PLAYED + ms(2032), 1400);
+        assert!(pulse.was_playing());
     }
 
     #[test]
