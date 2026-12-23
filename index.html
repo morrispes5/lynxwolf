@@ -325,6 +325,8 @@
         card.classList.add("show");
         document.getElementById("android-browser").addEventListener("click", () => {
           card.classList.remove("show");
+          // The click left focus on the hidden button; keys belong to the game.
+          document.getElementById("lynxwolf-canvas").focus();
         });
       }
       addEventListener("TrunkApplicationStarted", () => {
