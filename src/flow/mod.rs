@@ -3,6 +3,7 @@
 //! this module has no rendering, so headless tests can drive it.
 
 pub mod board;
+pub mod coats;
 pub mod hits;
 pub mod menus;
 pub mod options;
@@ -16,6 +17,7 @@ use crate::level::{CurrentLevel, LevelLibrary, StageInfo};
 use crate::player::input::{InputDevice, InputState};
 use crate::save::Progress;
 pub use board::BoardMenu;
+pub use coats::CoatsMenu;
 pub use hits::SELECT_COLUMNS;
 use hits::{
     STAGES_BACK, STAGES_BOARD, STAGES_NEXT, STAGES_PER_PAGE, STAGES_PREV, cell_at, page_of,
@@ -110,6 +112,7 @@ impl Plugin for FlowPlugin {
                 options::plugin,
                 board::plugin,
                 quests::plugin,
+                coats::plugin,
                 shop::plugin,
             ))
             .add_systems(

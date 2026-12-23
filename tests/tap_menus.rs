@@ -241,15 +241,10 @@ fn the_shop_works_by_tap() {
 }
 
 #[test]
-fn quests_and_coats_open_and_close_by_tap() {
-    for (item, screen) in [
-        (MenuItem::Quests, Overlay::Quests),
-        (MenuItem::Coats, Overlay::Coats),
-    ] {
-        let mut app = title_app();
-        tap(&mut app, title_row(item));
-        assert_eq!(overlay(&app), screen);
-        tap(&mut app, Vec2::ZERO);
-        assert_eq!(overlay(&app), Overlay::None);
-    }
+fn quests_open_and_close_by_tap() {
+    let mut app = title_app();
+    tap(&mut app, title_row(MenuItem::Quests));
+    assert_eq!(overlay(&app), Overlay::Quests);
+    tap(&mut app, Vec2::ZERO);
+    assert_eq!(overlay(&app), Overlay::None);
 }
