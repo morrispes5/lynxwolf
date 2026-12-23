@@ -250,3 +250,29 @@ fn back_leaves_only_from_the_title_with_nothing_open() {
     back(&mut app);
     assert!(left(&app) > 0);
 }
+
+#[test]
+fn a_second_finger_on_the_jump_side_jumps_like_a_second_key() {
+    let mut app = app_with("sandbox.ron");
+    let ground = wolf(&mut app).0.y;
+    let jump = jump_at(&app);
+    let beside = jump + Vec2::new(-30.0, 30.0);
+    touch_down(&mut app, 1, jump);
+    tick(&mut app, 90);
+    assert_eq!(
+        wolf(&mut app).0.y,
+        ground,
+        "down again, the first still held"
+    );
+
+    // Alternating thumbs: the second lands before the first lifts.
+    touch_down(&mut app, 2, beside);
+    tick(&mut app, 2);
+    touch_up(&mut app, 1, jump);
+    tick(&mut app, 2);
+    assert!(app.world().resource::<InputState>().jump_held);
+    tick(&mut app, 16);
+    assert!(wolf(&mut app).0.y > ground + 30.0, "a full jump");
+    touch_up(&mut app, 2, beside);
+    assert!(!app.world().resource::<InputState>().jump_held);
+}

@@ -34,6 +34,8 @@ pub struct TouchPad {
     pub stick: Option<Stick>,
     /// Touch id of the finger holding jump.
     pub jump: Option<u64>,
+    /// A second finger on the jump side, which holds the jump on if the first lifts.
+    pub spare: Option<u64>,
     /// Layout for the current window and options.
     pub layout: TouchLayout,
 }
@@ -138,6 +140,7 @@ fn read_touches(
     if !live {
         next.stick = None;
         next.jump = None;
+        next.spare = None;
     }
     for touch in touches.read() {
         let at = ctx.space.to_screen(touch.position);
@@ -157,10 +160,15 @@ fn read_touches(
                     if next.stick.is_none() {
                         next.stick = Some(Stick::new(touch.id, at));
                     }
-                } else if next.jump.is_none() {
+                } else {
                     // The whole other side jumps, not just the drawn button: a thumb that
-                    // lands a little off the circle still jumps.
-                    next.jump = Some(touch.id);
+                    // lands a little off the circle still jumps. A second finger is a new
+                    // press, like a second jump key.
+                    if next.jump.is_none() {
+                        next.jump = Some(touch.id);
+                    } else {
+                        next.spare = Some(touch.id);
+                    }
                     input.jump_pressed = true;
                 }
             }
@@ -173,8 +181,11 @@ fn read_touches(
                 if next.stick.is_some_and(|s| s.id == touch.id) {
                     next.stick = None;
                 }
+                if next.spare == Some(touch.id) {
+                    next.spare = None;
+                }
                 if next.jump == Some(touch.id) {
-                    next.jump = None;
+                    next.jump = next.spare.take();
                 }
             }
         }

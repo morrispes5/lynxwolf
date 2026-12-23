@@ -27,6 +27,9 @@ include!(concat!(env!("OUT_DIR"), "/cutscenes.rs"));
 
 /// How much faster a scene runs while jump is held.
 pub const FAST_FORWARD: f32 = 4.0;
+/// The most real time one frame moves a scene on, in seconds. A hidden tab draws nothing,
+/// and its next frame would otherwise play the whole scene at once: a page plays only once.
+const MAX_FRAME_S: f32 = 0.25;
 /// The top bar of the scene: a tap there skips it (`crate::ui::cutscene_view`).
 pub const SKIP_BAR_PX: f32 = 20.0;
 
@@ -190,7 +193,7 @@ fn run_scene(
     // Any other tap, or a confirm press, finishes the line on screen.
     let next = std::mem::take(&mut input.confirm_pressed) | tap.is_some();
     let speed = if input.jump_held { FAST_FORWARD } else { 1.0 };
-    let mut dt = time.delta_secs() * speed;
+    let mut dt = time.delta_secs().min(MAX_FRAME_S) * speed;
     if next && let Some(step) = active.current() {
         dt = dt.max(step.secs() - active.elapsed);
     }

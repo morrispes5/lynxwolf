@@ -13,7 +13,7 @@ use crate::death::PlayerDied;
 use crate::physics::aabb::{Aabb, Contacts};
 use crate::physics::{Body, LastGround, Position, PreviousPosition, Solid, Velocity};
 use crate::player::Player;
-use crate::player::tuning::MovementTuning;
+use crate::player::tuning::{JumpState, MovementTuning};
 use crate::sheep::catch::CatchMethod;
 
 type WolfBox<'a> = (&'a Position, &'a Body);
@@ -22,14 +22,22 @@ fn wolf_box(wolves: &Query<WolfBox<'_>, With<Player>>) -> Option<Aabb> {
     wolves.iter().next().map(|(p, b)| Aabb::new(p.0, b.half))
 }
 
+/// The wolf as a spring sees it.
+type Launched<'a> = (
+    &'a Contacts,
+    &'a LastGround,
+    &'a mut Velocity,
+    &'a mut JumpState,
+);
+
 /// Launches a wolf that lands on a spring, like a bale but honest: always the same height.
 pub(super) fn launch_on_springs(
     tuning: Res<MovementTuning>,
-    mut wolves: Query<(&Contacts, &LastGround, &mut Velocity), With<Player>>,
+    mut wolves: Query<Launched<'_>, With<Player>>,
     objects: Query<&Object>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    for (contacts, ground, mut vel) in &mut wolves {
+    for (contacts, ground, mut vel, mut jump) in &mut wolves {
         if !contacts.floor || vel.0.y > 0.0 {
             continue;
         }
@@ -37,6 +45,7 @@ pub(super) fn launch_on_springs(
             && object.kind == ObjectKind::Spring
         {
             vel.0.y = tuning.jump_velocity * SPRING_BOOST;
+            jump.launched = true;
             sfx.write(Sfx(Cue::Bounce));
         }
     }
