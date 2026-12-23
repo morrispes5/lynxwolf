@@ -232,7 +232,7 @@ fn show_toast(
                 Transform::from_xyz(0.0, -9.0, 0.0),
             ));
             toast.spawn((
-                PixelText::new("WEAR IT IN SETTINGS", 1, palette::WOLF_GREY),
+                PixelText::new("WEAR IT IN COATS, ON THE TITLE", 1, palette::WOLF_GREY),
                 Anchor::CENTER,
                 Transform::from_xyz(0.0, -18.0, 0.0),
             ));

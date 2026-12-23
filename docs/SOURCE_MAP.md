@@ -310,6 +310,13 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `examples/pilot/plan.rs` | Finding the way on the grid: how far every spot is from the goal, and which moves lead on |
 | `examples/pilot/search.rs` | Plays a stage in the real game with key presses, to prove it can be done without a death |
 | `examples/songs.rs` | Writes every song to a WAV file, to listen to them outside the game: `cargo run --example songs -- /tmp/songs` |
+| `examples/tight/actions.rs` | What a person does in a run, one decision at a time, and the run with one of those decisions taken early or late |
+| `examples/tight/judge.rs` | Did the changed run still do what the decision was for? The goal is the next place the recorded run stands safely: the next landing, the next stop, or the catch |
+| `examples/tight/main.rs` | How tight is each stage? A recorded run is played again in the real headless game, with one decision at a time taken early or late, to find the window in which it still works |
+| `examples/tight/report.rs` | One stage's numbers as Markdown |
+| `examples/tight/sight.rs` | What the player could have seen: the camera as the game moves it, and, for a death, what killed, where it stands, how long it was on screen and how long after its first sign |
+| `examples/tight/sim.rs` | One trial: the real headless game plays a list of keys and remembers, tick by tick, where the wolf was and what killed it |
+| `examples/tight/window.rs` | How early and how late a decision may be taken, and, when that is very little, whether doing the same hop a little differently gives more room |
 
 ## android/src
 

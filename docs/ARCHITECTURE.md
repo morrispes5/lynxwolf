@@ -372,6 +372,10 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 
 **The pilot (`examples/pilot/`, M20).** Finds a way through a stage with floors by playing it. The reach search plans the next hop toward a list of goals (`goals.rs`: tiles, levers, burrows, the sheep) with danger marked; `search.rs` then tries that hop in the real, headless game, waits for a gap in the traps, and keeps it only if it also works 0.1 s and 0.2 s later. The result is a file of keys per stage in `tests/act_three/keys/`, one line per change of keys (`tests/common/keylog.rs`). CI only plays the keys back (`tests/act_three/`, about two seconds); the search itself (20 s to 2 min a stage) is run by hand after a stage or the physics changes: `cargo run --example pilot -- 21`.
 
+**How tight a stage is (`examples/tight/`, M26).** Plays a recorded run again with one key at a time pressed early or late, and says how wide the window is in which the run still works. `cargo run --example tight -- 27` for one stage; stages 11 to 20 need their keys logged first (the top of the file says how), and stages 1 to 10 have no run to measure. It judges one way through and is a guide to where a person should look, not a proof. HANDOFF has the spots it found.
+
+**Pictures without a browser (`examples/picture/`, M26).** Draws a whole stage, one screen of it, a recorded run as a sheet of frames, a menu screen for a given save, or the share picture, on the CPU from the sprites of the real headless game. It draws no touch controls, and it is not the renderer: a last look in a browser is still needed.
+
 **One floor does not see another (M20).** Stages with floors made three rules look at height as well as columns: crates and fangs only react to a wolf above the floor they fall to (`traps/droppers.rs`), a bell only calls a sheep on its floor, and the "one column away from a trap" rule for props and objects only counts on the same floor (`validate::same_floor`).
 
 **Tests.**

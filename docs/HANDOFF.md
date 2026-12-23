@@ -365,3 +365,18 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - Checked: 633 tests passed, 0 failed, and those of `api/`; clippy clean on native, wasm32 and aarch64-linux-android. Release build in headless Chromium: a damaged save of a finished 10-stage game kept its 192 coins and opened stage 11, a tab that was overtaken loaded again once and only once, sound started from a tap alone, and every menu by touch at 2000x900. WASM 14.03 MB raw, 4.21 MB gzip.
 - Not checked: **nothing of the app has run on a phone**: headphones and Bluetooth in and out, a call, another app's music, closing from Recents, coming back after minutes, the picture and the touches with the bars hidden, Back with the bars hidden (it may need a swipe first). Not checked either: an iPhone, Safari, Firefox and the live site.
 - Known and left: an app stream that falls silent without an error is not noticed; the game goes on through the speaker when headphones are pulled out; the browser's board requests have no time limit; the epilogue plays again at each clear of the last stage once every page is found; the quest and coat notes at the top keep running down in pause; a jump timed on a hay bale's landing cuts its launch short, which stage 4 teaches as a way past; stored quest days were UTC in the app until now, so a streak can restart once after the update.
+
+**23 Dec 2026, M26 (goals, clearer stages, even sound).**
+
+- The owner asked for a bigger round without holding back. Thirteen agents took parts: three looked at every part of the 30 stages as pictures, and one each took the speed on phones, the link preview and iPhone, quests and streaks, trophies, the app's code, how tight each stage is, the first ten minutes, the sound, and two the documents. Every change was read here before it was merged.
+- **Spots with the least time to react, for the owner to decide.** Nothing was made easier. A person is about 0.15 s early or late; no jump or start that kills has a window under 0.10 s, and no trap kills from outside the screen.
+
+  | Where | Window | If it feels unfair |
+  |---|---|---|
+  | Stage 21, jump at (35, 23) over the two-tile spike at (36, 23) | 0.13 s | `at: (37, 23), width: 1` gives at least 0.32 s |
+  | Stage 24, jump at (14, 17) over the two-tile spike at (16, 17) | 0.15 s | `width: 1` gives at least 0.32 s |
+  | The first spikes of stages 11, 13, 15 and 20 | 0.32 s | they show for 0.6 to 0.9 s only; `telegraph: Clear` would make them easier to see (not tried) |
+
+  The rest of stages 11 to 30 is at 0.22 s or more. Stages 1 to 10 were not measured (no recorded run from start to catch). A changed spike in Act III needs its run played again (`tests/act_three/`), and the boards of those stages would hold runs of both versions.
+- The app on a phone, in the order that finds most: headphones or Bluetooth in and out during a song; install, Open, Home, then the icon; Home and back many times, and a call; your own music before and after; whether the jump sound crackles or comes late; Back, and swiping the app away; the buzz, the board with and without a network, and the progress after a restart.
+- Known and left: three of the loudest effects in one moment can still clip; Android 8.0 and 8.1 may not say that headphones were pulled out; the swinging log's end marks are two pixels wide; if a player's clock was far ahead when a streak was paid, streak coins wait until that day has passed; a page opened from an iPhone's Home Screen probably keeps a save of its own, apart from Safari's.
