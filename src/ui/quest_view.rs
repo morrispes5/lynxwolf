@@ -8,7 +8,7 @@ use super::menu::text;
 use super::screens::{SETTINGS_Z, backdrop, hint, new_root};
 use crate::camera::MainCamera;
 use crate::config::palette;
-use crate::flow::Overlay;
+use crate::flow::{Overlay, PlayPhase};
 use crate::quests::quips::{Speaker, quip};
 use crate::quests::{Quest, QuestBook, QuestDone, Today};
 use crate::ui::text::PixelText;
@@ -203,8 +203,13 @@ fn show_toast(
 fn fade_toast(
     mut commands: Commands,
     time: Res<Time<Real>>,
+    phase: Option<Res<State<PlayPhase>>>,
     mut toasts: Query<(Entity, &mut QuestToast)>,
 ) {
+    // The pause menu covers the note: it waits, so it is still there afterwards.
+    if phase.is_some_and(|p| *p.get() == PlayPhase::Paused) {
+        return;
+    }
     for (entity, mut toast) in &mut toasts {
         if toast.0.tick(time.delta()).is_finished() {
             commands.entity(entity).despawn();
@@ -233,5 +238,26 @@ mod tests {
                 "{line} has a letter the font lacks"
             );
         }
+    }
+
+    #[test]
+    fn the_toast_waits_while_the_stage_is_paused() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .insert_resource(State::new(PlayPhase::Paused))
+            .add_systems(Update, fade_toast);
+        let toast = app
+            .world_mut()
+            .spawn(QuestToast(Timer::from_seconds(TOAST_S, TimerMode::Once)))
+            .id();
+        let long = std::time::Duration::from_secs(60);
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .advance_by(long);
+        app.update();
+        assert!(app.world().get_entity(toast).is_ok());
+        app.insert_resource(State::new(PlayPhase::Running));
+        app.update();
+        assert!(app.world().get_entity(toast).is_err());
     }
 }

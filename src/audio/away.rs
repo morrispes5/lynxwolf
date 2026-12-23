@@ -23,8 +23,14 @@ impl Away {
     }
 }
 
+/// The sound output went while it was playing: headphones pulled out or plugged in, a
+/// Bluetooth speaker gone. A running stage pauses on it (`touch/page.rs`).
+#[derive(Message, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct OutputLost;
+
 pub(super) fn plugin(app: &mut App) {
     app.init_resource::<Away>()
+        .add_message::<OutputLost>()
         .add_message::<AppLifecycle>()
         .add_message::<WindowFocused>()
         .add_message::<TouchInput>()

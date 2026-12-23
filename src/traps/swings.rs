@@ -217,7 +217,9 @@ pub fn update_swings(
                         continue;
                     };
                     if i == 0 {
-                        let top = Vec2::new(0.0, depth / 2.0).extend(0.5);
+                        // On the mud's top row. Half over its edge, the line fell between two
+                        // rows of pixels and some bogs had none.
+                        let top = Vec2::new(0.0, depth / 2.0 - 0.5).extend(0.5);
                         tf.map_unchanged(|t| &mut t.translation).set_if_neq(top);
                         vis.set_if_neq(if hazard.on {
                             Visibility::Inherited

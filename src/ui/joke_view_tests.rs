@@ -77,6 +77,32 @@ fn the_sheep_taunts_once_when_it_comes_into_view() {
 }
 
 #[test]
+fn a_taunt_at_the_edge_of_the_screen_can_be_read() {
+    let mut app = app();
+    let sheep = spawn_sheep(&mut app, 430.0);
+    app.world_mut().get_mut::<Taunts>(sheep).unwrap().0 =
+        vec!["IT'S ME. THE REAL ONE. PROMISE.".into()];
+    app.update();
+    app.update();
+    let shift = |app: &mut App| {
+        let world = app.world_mut();
+        let mut taunts = world.query_filtered::<(&JokeLine, &Transform), With<JokeLine>>();
+        let (joke, at) = taunts.single(world).expect("one taunt");
+        (at.translation.x, panel_size(&joke.text).x / 2.0)
+    };
+    let (x, half) = shift(&mut app);
+    assert!(
+        430.0 + x + half <= VIEW_WIDTH,
+        "cut off at {x}, half {half}"
+    );
+    // Off the screen the words go with the sheep instead of sticking to the edge.
+    app.world_mut().get_mut::<Position>(sheep).unwrap().0.x = 900.0;
+    app.update();
+    let (x, half) = shift(&mut app);
+    assert!(900.0 + x - half > VIEW_WIDTH, "left behind at {x}");
+}
+
+#[test]
 fn deaths_show_one_joke_and_a_catch_replaces_it() {
     let mut app = app();
     for _ in 0..3 {
