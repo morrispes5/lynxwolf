@@ -2,10 +2,12 @@
 //! starts fresh and writes over it, and a later build that can read the copy takes it back.
 //!
 //! It happens when an older build meets a newer save (a cached page, an older APK put back)
-//! or when the stored text is damaged.
+//! or when the stored text is damaged. Then the parts that make sense are used right away
+//! (`salvage.rs`).
 
 use bevy::log::warn;
 
+use super::salvage::salvage;
 use super::{SaveData, SaveStore, decode};
 
 /// The save to start from.
@@ -15,9 +17,15 @@ pub(super) fn load(store: &SaveStore) -> SaveData {
         Ok(Some(text)) => match decode(&text) {
             Ok(data) => Some(data),
             Err(err) => {
-                warn!("save not readable, starting fresh: {err}");
                 keep(store);
-                None
+                let part = salvage(&text);
+                let next = if part.is_some() {
+                    "using the rest"
+                } else {
+                    "starting fresh"
+                };
+                warn!("save not readable, {next}: {err}");
+                part
             }
         },
         Err(err) => {
@@ -96,6 +104,15 @@ mod tests {
         let further = cleared(&[1, 2, 3, 4]);
         store.write(&encode(&further).unwrap()).unwrap();
         assert_eq!(load(&store), further);
+    }
+
+    #[test]
+    fn a_damaged_save_keeps_what_can_be_read_and_the_whole_copy() {
+        let mut store = store("damaged");
+        let damaged = r#"{"version":11,"cleared":[1,2],"deaths_total":-1}"#;
+        store.write(damaged).unwrap();
+        assert_eq!(load(&store), cleared(&[1, 2]));
+        assert_eq!(store.read_aside().as_deref(), Some(damaged));
     }
 
     #[test]

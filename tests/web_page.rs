@@ -13,3 +13,14 @@ fn sound_is_resumed_from_key_mouse_and_finger_release() {
         assert!(list.contains(&format!("\"{event}\"")), "{event}: {list}");
     }
 }
+
+/// A tab that another tab has overtaken loads again: it listens for the key the game saves
+/// under.
+#[test]
+fn a_second_tab_is_noticed_by_the_save_key() {
+    let (_, after) = PAGE
+        .split_once("addEventListener(\"storage\"")
+        .expect("the storage event");
+    let key = format!("e.key === \"{}\"", lynxwolf::save::SAVE_KEY);
+    assert!(after.contains(&key), "{key}");
+}

@@ -21,6 +21,7 @@ mod aside;
 mod catch_up;
 mod convert;
 mod flush;
+mod salvage;
 mod store;
 
 pub use convert::{from_save, to_save};
