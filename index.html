@@ -58,6 +58,8 @@
             }
             return;
           }
+          // Browsers report this one when a resize takes them two frames. Nothing is broken.
+          if (/^ResizeObserver loop/.test(e.message)) return;
           if (!started) {
             failed(String(e.message || e.error));
             return;
@@ -88,8 +90,9 @@
         }
 
         // Progress: count a copy of the wasm while the original response goes on to the
-        // streaming compile (one download, and the browser can still cache the compiled code).
-        // The size on the wire is compressed and often not sent, so no percentage.
+        // streaming compile, so it is still one download. The server does not say how big the
+        // unpacked file is, so the percentage is of about what it is; it stops at 99.
+        const WASM_BYTES = 14e6;
         const realFetch = window.fetch;
         window.fetch = (input, init) => {
           if (!/_bg\.wasm$/.test(String((input && input.url) || input))) return realFetch(input, init);
@@ -104,7 +107,7 @@
                   return;
                 }
                 bytes += value.byteLength;
-                say("loading lynxwolf… " + (bytes / 1e6).toFixed(1) + " MB");
+                say("loading lynxwolf… " + Math.min(99, Math.floor((bytes / WASM_BYTES) * 100)) + "%");
                 return read();
               });
               // A dropped connection also fails the original, which reports it.
