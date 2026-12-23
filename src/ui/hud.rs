@@ -201,6 +201,15 @@ fn update_counters(
     }
 }
 
+/// The stage's number and name: the number makes the jump after a catch read as progress.
+fn banner_text(stage: &ActiveStage) -> String {
+    if stage.counted {
+        format!("{}. {}", stage.id, stage.name)
+    } else {
+        stage.name.clone()
+    }
+}
+
 fn show_banner(
     time: Res<Time>,
     stage: Res<ActiveStage>,
@@ -210,7 +219,7 @@ fn show_banner(
     let new_stage = stage.is_changed() || !added.is_empty();
     for (mut banner, mut text, mut visibility) in &mut banners {
         if new_stage && !stage.name.is_empty() {
-            set_text(&mut text, stage.name.clone());
+            set_text(&mut text, banner_text(&stage));
             banner.0.reset();
             *visibility = Visibility::Inherited;
         }
