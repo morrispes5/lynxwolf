@@ -10,6 +10,8 @@ pub mod haptics;
 pub mod layout;
 mod page;
 pub mod stick;
+#[cfg(target_os = "android")]
+mod vibrator;
 
 use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::prelude::*;

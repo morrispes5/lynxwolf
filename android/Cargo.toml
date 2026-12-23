@@ -31,6 +31,10 @@ target_sdk_version = 34
 [[package.metadata.android.uses_permission]]
 name = "android.permission.INTERNET"
 
+# The buzz on a death and on a catch (src/touch/vibrator.rs).
+[[package.metadata.android.uses_permission]]
+name = "android.permission.VIBRATE"
+
 [package.metadata.android.application]
 label = "Lynxwolf"
 debuggable = false

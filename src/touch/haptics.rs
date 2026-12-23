@@ -1,5 +1,9 @@
-//! A short buzz on a death and on a catch for touch players (ROADMAP 3.4). Only Android
-//! browsers vibrate; others ignore the call. The player can turn it off in the settings.
+//! A short buzz on a death and on a catch for touch players (ROADMAP 3.4). It is felt in
+//! the Android app (`vibrator.rs`) and in Android browsers; other browsers ignore the call,
+//! and desktop builds drop it. The player can turn it off in the settings.
+
+#[cfg(target_os = "android")]
+use std::sync::mpsc::Sender;
 
 use bevy::prelude::*;
 
@@ -13,7 +17,7 @@ pub const DEATH_BUZZ_MS: u32 = 40;
 /// Buzz length on a catch, in ms: a little longer, it is a win.
 pub const CLEAR_BUZZ_MS: u32 = 90;
 
-/// One buzz of the phone, in ms. Written by the game, played by the browser.
+/// One buzz of the phone, in ms. Written by the game, played by the browser or the app.
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Buzz(pub u32);
 
@@ -66,7 +70,16 @@ fn play_buzz(mut buzz: MessageReader<Buzz>) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(target_os = "android")]
+fn play_buzz(mut buzz: MessageReader<Buzz>, mut motor: Local<Option<Sender<u32>>>) {
+    let Some(Buzz(ms)) = buzz.read().last().copied() else {
+        return;
+    };
+    // Refused only once the vibrator thread has given up, which it has already logged.
+    let _ = motor.get_or_insert_with(super::vibrator::start).send(ms);
+}
+
+#[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 fn play_buzz(mut buzz: MessageReader<Buzz>) {
     buzz.clear();
 }
