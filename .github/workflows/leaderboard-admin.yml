@@ -53,7 +53,7 @@ jobs:
           # Trim the ends only, like the API: a space inside (RED FOX) must be refused, not
           # squeezed into another player's name (REDFOX).
           nick="$(printf '%s' "$NICKNAME" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '[:lower:]' '[:upper:]')"
-          stage="$(printf '%s' "$STAGE" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
+          stage="$(printf '%s' "$STAGE" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')"
           [ -n "$stage" ] || stage=all
           # Any stage number: the stage count lives in the Worker (`STAGE_COUNT`), and a number
           # with no scores just lists or removes nothing. Digits only, so it is safe in the SQL.
