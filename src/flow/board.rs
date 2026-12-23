@@ -7,7 +7,8 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 use lynxwolf_api::rules::{NICKNAME_MAX, STAGE_COUNT, Submission, normalize_nickname};
 
-use super::hits::{BOARD_BACK, BOARD_NEXT, BOARD_POST, BOARD_PREV, KeyCap, keycap_at};
+use super::hits::{BOARD_BACK, BOARD_NEXT, BOARD_POST, BOARD_PREV, keycap_at};
+use super::typing::Typed;
 use super::{GameState, Overlay, StageCursor, clear_presses};
 use crate::audio::{Cue, Sfx};
 use crate::leaderboard::{BoardConfig, BoardRequest, Submit, SubmitState};
@@ -40,86 +41,6 @@ pub(super) fn plugin(app: &mut App) {
                 board_menu.run_if(in_state(Overlay::Board)),
             ),
         );
-}
-
-/// The character a key types into a nickname, if any.
-pub fn key_char(key: KeyCode) -> Option<char> {
-    const LETTERS: [KeyCode; 26] = [
-        KeyCode::KeyA,
-        KeyCode::KeyB,
-        KeyCode::KeyC,
-        KeyCode::KeyD,
-        KeyCode::KeyE,
-        KeyCode::KeyF,
-        KeyCode::KeyG,
-        KeyCode::KeyH,
-        KeyCode::KeyI,
-        KeyCode::KeyJ,
-        KeyCode::KeyK,
-        KeyCode::KeyL,
-        KeyCode::KeyM,
-        KeyCode::KeyN,
-        KeyCode::KeyO,
-        KeyCode::KeyP,
-        KeyCode::KeyQ,
-        KeyCode::KeyR,
-        KeyCode::KeyS,
-        KeyCode::KeyT,
-        KeyCode::KeyU,
-        KeyCode::KeyV,
-        KeyCode::KeyW,
-        KeyCode::KeyX,
-        KeyCode::KeyY,
-        KeyCode::KeyZ,
-    ];
-    const DIGITS: [(KeyCode, KeyCode); 10] = [
-        (KeyCode::Digit0, KeyCode::Numpad0),
-        (KeyCode::Digit1, KeyCode::Numpad1),
-        (KeyCode::Digit2, KeyCode::Numpad2),
-        (KeyCode::Digit3, KeyCode::Numpad3),
-        (KeyCode::Digit4, KeyCode::Numpad4),
-        (KeyCode::Digit5, KeyCode::Numpad5),
-        (KeyCode::Digit6, KeyCode::Numpad6),
-        (KeyCode::Digit7, KeyCode::Numpad7),
-        (KeyCode::Digit8, KeyCode::Numpad8),
-        (KeyCode::Digit9, KeyCode::Numpad9),
-    ];
-    if let Some(i) = LETTERS.iter().position(|&k| k == key) {
-        return char::from_u32('A' as u32 + i as u32);
-    }
-    if let Some(i) = DIGITS.iter().position(|&(a, b)| a == key || b == key) {
-        return char::from_digit(i as u32, 10);
-    }
-    matches!(key, KeyCode::Minus | KeyCode::NumpadSubtract).then_some('-')
-}
-
-/// One key typed into the nickname, from the keyboard or the screen keyboard.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Typed {
-    Char(char),
-    Delete,
-    Send,
-    Cancel,
-}
-
-impl Typed {
-    fn from_key(key: KeyCode) -> Option<Self> {
-        match key {
-            KeyCode::Escape => Some(Typed::Cancel),
-            KeyCode::Backspace => Some(Typed::Delete),
-            KeyCode::Enter | KeyCode::NumpadEnter => Some(Typed::Send),
-            other => key_char(other).map(Typed::Char),
-        }
-    }
-
-    fn from_cap(cap: KeyCap) -> Self {
-        match cap {
-            KeyCap::Char(c) => Typed::Char(c),
-            KeyCap::Delete => Typed::Delete,
-            KeyCap::Done => Typed::Send,
-            KeyCap::Cancel => Typed::Cancel,
-        }
-    }
 }
 
 /// Stage id after moving `dx` boards left or right, kept within `1..=last`.
@@ -185,7 +106,7 @@ fn board_menu(
         .read()
         .filter(|k| k.state == ButtonState::Pressed)
         .filter(|k| !k.repeat || k.key_code == KeyCode::Backspace)
-        .filter_map(|k| Typed::from_key(k.key_code))
+        .filter_map(|k| Typed::from_key(k.key_code, &k.logical_key))
         .collect();
     // Touch players get the screen keyboard and buttons (drawn in `ui::board_view`).
     let touch = *ctx.device == InputDevice::Touch;
@@ -258,7 +179,11 @@ fn type_key(
         return;
     };
     match key {
-        Typed::Cancel => menu.naming = None,
+        Typed::Cancel => {
+            menu.naming = None;
+            // The reason a name was refused goes with the name line.
+            menu.note = None;
+        }
         Typed::Delete => {
             name.pop();
         }
@@ -294,17 +219,6 @@ fn type_key(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn keys_type_capitals_digits_and_a_dash() {
-        assert_eq!(key_char(KeyCode::KeyA), Some('A'));
-        assert_eq!(key_char(KeyCode::KeyZ), Some('Z'));
-        assert_eq!(key_char(KeyCode::Digit7), Some('7'));
-        assert_eq!(key_char(KeyCode::Numpad0), Some('0'));
-        assert_eq!(key_char(KeyCode::Minus), Some('-'));
-        assert_eq!(key_char(KeyCode::Space), None);
-        assert_eq!(key_char(KeyCode::Enter), None);
-    }
 
     #[test]
     fn stage_steps_stop_at_the_ends() {
