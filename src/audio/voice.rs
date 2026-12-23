@@ -5,6 +5,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 
+use super::synth::SAMPLE_RATE;
+
+/// Samples a change of volume takes, 15 ms. Done in one step it is a click, as when a song
+/// is switched in the middle of a note.
+const RAMP: u32 = SAMPLE_RATE * 15 / 1000;
+
 /// What the game and the audio thread share about a [`Voice`].
 #[derive(Debug, Default)]
 pub struct Control {
@@ -36,18 +42,47 @@ pub struct Voice {
     at: usize,
     looped: bool,
     control: Arc<Control>,
+    /// The volume heard now, on its way to `target` by `step` for `left` more samples.
+    gain: f32,
+    target: f32,
+    step: f32,
+    left: u32,
 }
 
 impl Voice {
     /// Starts where `control` last was, which is the beginning for a new one.
     pub fn new(samples: Arc<[f32]>, looped: bool, control: Arc<Control>) -> Self {
         let at = control.at.load(Ordering::Relaxed);
+        let gain = control.gain();
         Self {
             samples,
             at,
             looped,
             control,
+            gain,
+            target: gain,
+            step: 0.0,
+            left: 0,
         }
+    }
+
+    /// The volume for the next sample.
+    fn ramp(&mut self) -> f32 {
+        let want = self.control.gain();
+        if want != self.target {
+            self.target = want;
+            self.step = (want - self.gain) / RAMP as f32;
+            self.left = RAMP;
+        }
+        if self.left > 0 {
+            self.left -= 1;
+            self.gain = if self.left == 0 {
+                self.target
+            } else {
+                self.gain + self.step
+            };
+        }
+        self.gain
     }
 }
 
@@ -64,7 +99,7 @@ impl Iterator for Voice {
         let sample = *self.samples.get(self.at)?;
         self.at += 1;
         self.control.at.store(self.at, Ordering::Relaxed);
-        Some(sample.clamp(-1.0, 1.0) * self.control.gain())
+        Some(sample.clamp(-1.0, 1.0) * self.ramp())
     }
 }
 
@@ -116,9 +151,24 @@ mod tests {
         let mut voice = Voice::new([1.0].into(), true, control.clone());
         assert_eq!(voice.next(), Some(0.0));
         control.set_gain(1.0);
-        assert_eq!(voice.next(), Some(1.0));
+        let rise: Vec<f32> = voice.by_ref().take(RAMP as usize).collect();
+        assert_eq!(rise.last(), Some(&1.0));
         control.stop();
         assert_eq!(voice.next(), None);
+    }
+
+    #[test]
+    fn a_volume_change_is_a_ramp_not_a_step() {
+        let control = control(1.0);
+        let mut voice = Voice::new([1.0].into(), true, control.clone());
+        assert_eq!(voice.next(), Some(1.0));
+        control.set_gain(0.0);
+        let fall: Vec<f32> = voice.by_ref().take(RAMP as usize + 1).collect();
+        let largest = fall
+            .windows(2)
+            .fold(1.0 - fall[0], |m: f32, w| m.max(w[0] - w[1]));
+        assert!(largest < 0.01, "{largest}");
+        assert_eq!(fall.last(), Some(&0.0));
     }
 
     #[test]
