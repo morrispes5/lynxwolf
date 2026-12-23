@@ -11,12 +11,20 @@ use super::Art;
 use crate::traps::Trap;
 use crate::traps::kinds::TrapKind;
 
+/// What a raised gate hangs from. Like a crate's rope it is short: the rest is in the dark.
+const CHAIN: &str = "traps/chain";
+const CHAIN_HEIGHT: f32 = 12.0;
+/// Below the gate's own layer, so that the chain is behind the ground where a gate hangs
+/// under a ceiling.
+const CHAIN_Z: f32 = -2.4;
+
 /// Every trap image this module draws, for the startup check and the tests.
-pub const KEYS: [&str; 9] = [
+pub const KEYS: [&str; 10] = [
     "traps/spike",
     "traps/fangs",
     "traps/crate",
     "traps/gate",
+    CHAIN,
     "traps/ghost",
     "traps/log",
     "traps/bale",
@@ -25,7 +33,7 @@ pub const KEYS: [&str; 9] = [
 ];
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Update, dress_traps);
+    app.add_systems(Update, (dress_traps, hang_gates));
 }
 
 /// How a trap is drawn.
@@ -88,6 +96,31 @@ fn dress_traps(art: Res<Art>, mut traps: Query<(&Trap, &mut Sprite), Added<Trap>
             }
             Look::Placeholder => {}
         }
+    }
+}
+
+/// Without its chains a gate in the open sky hangs from nothing.
+fn hang_gates(mut commands: Commands, art: Res<Art>, traps: Query<(Entity, &Trap), Added<Trap>>) {
+    let Some(image) = art.get(CHAIN) else {
+        return;
+    };
+    for (gate, trap) in &traps {
+        if !matches!(trap.kind, TrapKind::IronGate { .. }) {
+            continue;
+        }
+        commands.entity(gate).with_child((
+            Sprite {
+                image: image.clone(),
+                custom_size: Some(Vec2::new(trap.size.x, CHAIN_HEIGHT)),
+                image_mode: SpriteImageMode::Tiled {
+                    tile_x: true,
+                    tile_y: false,
+                    stretch_value: 1.0,
+                },
+                ..default()
+            },
+            Transform::from_xyz(0.0, (trap.size.y + CHAIN_HEIGHT) / 2.0, CHAIN_Z),
+        ));
     }
 }
 

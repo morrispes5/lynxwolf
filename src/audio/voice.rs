@@ -103,6 +103,20 @@ impl Iterator for Voice {
     }
 }
 
+/// Silence that counts how often it is asked for. It stays on an output as long as that
+/// lives, so a count that stops means the output does.
+#[derive(Debug)]
+pub struct Heartbeat(pub Arc<AtomicUsize>);
+
+impl Iterator for Heartbeat {
+    type Item = f32;
+
+    fn next(&mut self) -> Option<f32> {
+        self.0.fetch_add(1, Ordering::Relaxed);
+        Some(0.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,6 +169,14 @@ mod tests {
             .fold(1.0 - fall[0], |m: f32, w| m.max(w[0] - w[1]));
         assert!(largest < 0.01, "{largest}");
         assert_eq!(fall.last(), Some(&0.0));
+    }
+
+    #[test]
+    fn a_heartbeat_is_silent_endless_and_counted() {
+        let beats = Arc::new(AtomicUsize::new(0));
+        let heard: Vec<_> = Heartbeat(beats.clone()).take(3).collect();
+        assert_eq!(heard, [0.0, 0.0, 0.0]);
+        assert_eq!(beats.load(Ordering::Relaxed), 3);
     }
 
     #[test]
