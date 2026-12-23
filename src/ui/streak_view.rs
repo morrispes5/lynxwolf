@@ -9,6 +9,7 @@ use super::menu::text;
 use super::quest_view::TOAST_Y;
 use crate::camera::MainCamera;
 use crate::config::palette;
+use crate::flow::PlayPhase;
 use crate::quests::StreakPaid;
 use crate::quests::reward::next_reward;
 use crate::ui::text::PixelText;
@@ -113,8 +114,13 @@ fn show_note(
 fn fade_note(
     mut commands: Commands,
     time: Res<Time<Real>>,
+    phase: Option<Res<State<PlayPhase>>>,
     mut notes: Query<(Entity, &mut StreakNote)>,
 ) {
+    // As the quest toast: the pause menu covers the note, so it waits.
+    if phase.is_some_and(|p| *p.get() == PlayPhase::Paused) {
+        return;
+    }
     for (entity, mut note) in &mut notes {
         if note.0.tick(time.delta()).is_finished() {
             commands.entity(entity).despawn();
@@ -139,5 +145,25 @@ mod tests {
         }
         assert_eq!(days_line(2), "NEXT STREAK REWARD IN 1 DAY");
         assert_eq!(days_line(7), "NEXT STREAK REWARD IN 7 DAYS");
+    }
+
+    #[test]
+    fn the_note_waits_while_the_stage_is_paused() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .insert_resource(State::new(PlayPhase::Paused))
+            .add_systems(Update, fade_note);
+        let note = app
+            .world_mut()
+            .spawn(StreakNote(Timer::from_seconds(NOTE_S, TimerMode::Once)))
+            .id();
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_secs(60));
+        app.update();
+        assert!(app.world().get_entity(note).is_ok());
+        app.insert_resource(State::new(PlayPhase::Running));
+        app.update();
+        assert!(app.world().get_entity(note).is_err());
     }
 }
