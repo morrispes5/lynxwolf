@@ -159,7 +159,7 @@ fn keep_taunt_inside(
     sheep: Query<&Position, With<Sheep>>,
     mut taunts: Query<(&JokeLine, &ChildOf, &mut Transform)>,
 ) {
-    for (joke, parent, transform) in &mut taunts {
+    for (joke, parent, mut transform) in &mut taunts {
         if joke.kind != JokeKind::Taunt {
             continue;
         }
@@ -174,10 +174,7 @@ fn keep_taunt_inside(
         }
         // Never further than over the sheep: once it is out of sight, so are its words.
         let reach = width / 2.0;
-        let x = keep_inside(at.0.x.round(), width, &seen).clamp(-reach, reach);
-        transform
-            .map_unchanged(|t| &mut t.translation.x)
-            .set_if_neq(x);
+        transform.translation.x = keep_inside(at.0.x.round(), width, &seen).clamp(-reach, reach);
     }
 }
 
