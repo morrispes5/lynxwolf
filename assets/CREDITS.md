@@ -72,3 +72,6 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
   synthesized in `src/audio/effects.rs`.
 - Night sky and pine forest backdrop: generated at startup from a fixed seed in
   `src/art/forest.rs` (original).
+- Stages, cutscenes and test labs: `assets/levels/*.ron` and `assets/cutscenes/*.ron`, written
+  for Lynxwolf (original).
+- README pictures: `docs/media/`, screenshots of the game itself, taken in M12.

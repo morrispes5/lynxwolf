@@ -31,9 +31,9 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | **Plugin** | A Bevy `Plugin` that registers systems, resources, and events for one feature | `TrapPlugin`, `LevelPlugin` |
 | **Component** | Data attached to an entity | `Solid`, `Velocity`, `Trap`, `Sheep` |
 | **System** | A function that reads/writes components each frame | `apply_gravity`, `check_trap_triggers` |
-| **Resource** | Global state | `CurrentStage`, `DeathCounter`, `GameSettings` |
-| **Event** | Message between systems | `PlayerDied`, `StageCleared`, `TrapTriggered` |
-| **State** | Bevy `States` for screen flow | `Menu`, `Playing`, `Paused`, `Won` |
+| **Resource** | Global state | `CurrentLevel`, `DeathCounter`, `Settings` |
+| **Event** | Message between systems | `PlayerDied`, `StageCleared`, `CoinTaken` |
+| **State** | Bevy `States` for screen flow | `Title`, `StageSelect`, `Playing`, `Won` |
 
 ## 3. Plugin layout
 
@@ -77,7 +77,7 @@ Keep each file small. If a file passes about 300 lines, split it.
 
 ## 5. Level loading
 
-1. `CurrentStage` resource holds the stage number (1 to 10).
+1. `CurrentLevel` resource holds the level being played (stages 1 to 30).
 2. On entering `GameState::Playing`, `LevelPlugin` reads `assets/levels/stage_XX.ron`.
 3. The file is parsed into `LevelData` (Serde structs in `level/data.rs`).
 4. The loader spawns:
@@ -141,8 +141,8 @@ Title  ->  StageSelect  ->  Playing(stage n)
   |                    |                    |
   |               Playing(stage n)     StageCleared
   |                                         |
-  |                                n < 10 -> Playing(stage n+1)
-  |                                n = 10 -> Won -> StageSelect
+  |                                n < 30 -> Playing(stage n+1)
+  |                                n = 30 -> Won -> StageSelect
   +-- Settings (overlay)
 ```
 
@@ -165,7 +165,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ```json
 {
-  "version": 7,
+  "version": 11,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
@@ -186,7 +186,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 }
 ```
 
-- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted; version 5 added `settings.touch` (M7: control size and opacity as steps 0 to 2, stick side, vibration), which starts at the defaults. Version 6 added `settings.hints` (M9), on by default. Version 7 added `settings.skin`, the wolf's coat (`grey` or a Wild Trails coat); an unknown name reads as `grey`, so the rest of the save still loads. Version 8 added `secrets` and `catches` (M10), and version 9 the daily quest book `quests` (M13). Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is not read whole. It is first copied aside (`src/save/aside.rs`; localStorage key `lynxwolf.save.unread`, natively `lynxwolf.save.json.unread`, M23). When a later start can read the copy and it got further than the current save, it is taken back. Of a damaged save of a known version, every value that still makes sense is used right away (`src/save/salvage.rs`, M25); only a newer version or broken JSON starts fresh.
+- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted; version 5 added `settings.touch` (M7: control size and opacity as steps 0 to 2, stick side, vibration), which starts at the defaults. Version 6 added `settings.hints` (M9), on by default. Version 7 added `settings.skin`, the wolf's coat (`grey` or a Wild Trails coat); an unknown name reads as `grey`, so the rest of the save still loads. Version 8 added `secrets` and `catches` (M10), and version 9 the daily quest book `quests` (M13). Version 10 added `coats` (M17) and version 11 the `purse` (M18). Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is not read whole. It is first copied aside (`src/save/aside.rs`; localStorage key `lynxwolf.save.unread`, natively `lynxwolf.save.json.unread`, M23). When a later start can read the copy and it got further than the current save, it is taken back. Of a damaged save of a known version, every value that still makes sense is used right away (`src/save/salvage.rs`, M25); only a newer version or broken JSON starts fresh.
 - On start, `src/save/catch_up.rs` opens the stage after the furthest clear, so stages added by an update are open to a player who had finished the game (M25).
 - Two tabs share one save, and each writes all of it. A tab whose save was overtaken by another tab reloads when the player returns to it (`index.html`, the `storage` event, M25).
 - Keys are stored by name (Bevy's `KeyCode` names), and only keys from the remap table are accepted. An unknown name falls back to the default key.
@@ -225,7 +225,7 @@ Input is read in one system (`player/input.rs`) and stored in an `InputState` re
 ## 13. Performance budget
 
 - Target 60 FPS on a mid laptop in Chrome.
-- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). M4 is at 12.3 MB raw, 3.8 MB gzip: over target, see TECH_STACK section 8.
+- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). The latest build measured (M25) is 14.03 MB raw, 4.21 MB gzip: over target, see TECH_STACK section 8.
 - Avoid big allocations in per-frame systems.
 
 ## 14. Leaderboard API (M5)
@@ -256,7 +256,7 @@ game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `score
 - `src/flow/board.rs`: the board screen logic (`Overlay::Board` over the stage select, opened with `L`). `src/ui/board_view.rs` draws it. `src/flow/typing.rs` turns keys into nickname characters: the printed letter first, the key's place for digits and for layouts without Latin letters. An answer to an older post never replaces the status of a newer one for another stage, and the refresh after a post also renews the board the browser keeps (M25).
 - The game uses `lynxwolf-api` (`api/`) with `default-features = false`, so the nickname rules and the ranking are the same code on both sides.
 
-## 15. Planned modules (M7 to M12)
+## 15. Modules from M7 on
 
 Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input, the M8 decor and moods, and the M9 signs. Names are proposals; the PR that builds a part may change them and must update this section.
 
@@ -286,7 +286,7 @@ The validator grows with them:
 - a secret wall must touch ground on one side.
 
 **Gameplay plugins (M9, M10).**
-- `src/traps/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
+- `src/traps/hints.rs`: the rules (`hint_due`: every third death by one trap; `hint_for`: the line for each `TrapKind`). `src/ui/hint_view.rs` counts the deaths from `PlayerDied` and shows the line.
 - `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep on the bell's floor (`logic::within_reach`, less than five rows up or down, M20) walks toward it for `BELL_LURE_S` seconds. A `Burrow` moves the wolf to its pair and stays shut until the wolf has stepped off the mouth, so it cannot bounce back and forth. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage or a crate that lands sends `ObjectLanded`; the sheep plugin checks it right after the drop (`DropSet`) and clears the stage as `Caged` or `Crushed`.
 - `StageCleared` has a `how: CatchMethod` field (`src/sheep/catch.rs`): `Cornered` and `Stomped` are the plain ways, `Lured` is a Runner caught while a bell pulls it, `Caged` and `Crushed` come from objects. The clear panel's headline names it.
 - `src/cutscene/`, `CutscenePlugin` (built, M10):

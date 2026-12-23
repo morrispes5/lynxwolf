@@ -42,9 +42,12 @@ theme = "@android:style/Theme.NoTitleBar.Fullscreen"
 
 [package.metadata.android.application.activity]
 orientation = "sensorLandscape"
+# Opened from the installer and then from its icon, some phones start a second copy of the
+# activity in the same process, and winit cannot run twice. This way there is only ever one.
+launch_mode = "singleTask"
 # None of these may restart the activity: winit ignores its end, so a restart would hang or
 # crash the app. Turning the phone, a keyboard, or a new language or font size all would.
-config_changes = "orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|smallestScreenSize|locale|layoutDirection|fontScale|colorMode|touchscreen|mcc|mnc"
+config_changes = "orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|smallestScreenSize|locale|layoutDirection|fontScale|colorMode|touchscreen|mcc|mnc|fontWeightAdjustment|grammaticalGender"
 
 # Speed first: a phone's CPU is the limit, not the download size of the web build.
 [profile.release]

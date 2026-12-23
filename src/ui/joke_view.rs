@@ -151,9 +151,11 @@ fn taunt_when_seen(
     }
 }
 
-/// The sheep runs to the walls, so its bubble moves along to stay inside the level.
+/// The sheep runs to the walls and is often seen first at the edge of the screen, so its
+/// bubble moves along to stay inside both.
 fn keep_taunt_inside(
     bounds: Res<LevelBounds>,
+    cameras: Query<&Transform, (With<MainCamera>, Without<JokeLine>)>,
     sheep: Query<&Position, With<Sheep>>,
     mut taunts: Query<(&JokeLine, &ChildOf, &mut Transform)>,
 ) {
@@ -165,7 +167,14 @@ fn keep_taunt_inside(
             continue;
         };
         let width = panel_size(&joke.text).x + 2.0;
-        transform.translation.x = keep_inside(at.0.x.round(), width, &bounds);
+        let mut seen = *bounds;
+        if let Some(camera) = cameras.iter().next() {
+            seen.min.x = seen.min.x.max(camera.translation.x - VIEW_WIDTH / 2.0);
+            seen.max.x = seen.max.x.min(camera.translation.x + VIEW_WIDTH / 2.0);
+        }
+        // Never further than over the sheep: once it is out of sight, so are its words.
+        let reach = width / 2.0;
+        transform.translation.x = keep_inside(at.0.x.round(), width, &seen).clamp(-reach, reach);
     }
 }
 
