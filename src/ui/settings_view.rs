@@ -10,7 +10,7 @@ use crate::art::{Art, ICON_SOUND};
 use crate::camera::MainCamera;
 use crate::config::palette;
 use crate::flow::hits::{SETTINGS_PANEL_HALF as PANEL_HALF, settings_row_y};
-use crate::flow::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
+use crate::flow::{SettingsMenu, SettingsRow, settings_rows};
 use crate::settings::{MAX_VOLUME, Settings, WolfSkin, key_label};
 
 /// The value column of a settings row.
@@ -97,7 +97,8 @@ pub(super) fn draw_settings(
             Anchor::CENTER,
             Vec2::new(0.0, 98.0),
         ));
-        for (i, row) in SETTINGS_ROWS.iter().enumerate() {
+        let rows = settings_rows(menu.shown);
+        for (i, row) in rows.iter().enumerate() {
             let y = settings_row_y(i);
             let selected = i == menu.cursor;
             if selected {
@@ -167,7 +168,7 @@ pub(super) fn draw_settings(
             )
         };
         // On the coat row, the coat's skill (M17) instead of the keys.
-        if SETTINGS_ROWS.get(menu.cursor) == Some(&SettingsRow::Skin) && menu.waiting.is_none() {
+        if rows.get(menu.cursor) == Some(&SettingsRow::Skin) && menu.waiting.is_none() {
             let line = coat_hint(settings.skin);
             hint(root, &line, &line);
             return;

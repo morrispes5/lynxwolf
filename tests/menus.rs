@@ -13,12 +13,12 @@ use keys::key;
 use lynxwolf::audio::{AudioPlugin, Cue, Sfx};
 use lynxwolf::flow::{
     GameState, MenuCursor, MenuItem, Overlay, PlayPhase, SETTINGS_ROWS, SettingsMenu, SettingsRow,
-    TITLE_ITEMS,
+    StageCursor, TITLE_ITEMS,
 };
 use lynxwolf::level::ActiveStage;
 use lynxwolf::save::{SaveStore, decode};
 use lynxwolf::settings::{Action, Settings};
-use setup::{base_app, load, tick};
+use setup::{base_app, base_app_at, load, tick};
 
 /// Every cue asked for so far.
 #[derive(Resource, Default)]
@@ -238,4 +238,45 @@ fn daily_quests_open_from_the_title_and_close_with_escape() {
     tap(&mut app, KeyCode::Escape);
     assert_eq!(overlay(&app), Overlay::None);
     assert_eq!(state(&app), GameState::Title);
+}
+
+/// The game as it starts, on the title, with every stage up to 30 open.
+fn fresh_start() -> App {
+    let save = r#"{"version":11,"unlocked_stage":30}"#;
+    let mut app = base_app_at(Some(save.to_owned()), GameState::Title);
+    tick(&mut app, 3);
+    app
+}
+
+fn open_stages(app: &mut App) {
+    tap(app, KeyCode::ArrowDown);
+    tap(app, KeyCode::Enter);
+    assert_eq!(state(app), GameState::StageSelect);
+}
+
+#[test]
+fn stages_opens_on_the_highest_open_stage_before_anything_is_played() {
+    let mut app = fresh_start();
+    open_stages(&mut app);
+    assert_eq!(app.world().resource::<StageCursor>().0, 29);
+    tap(&mut app, KeyCode::Enter);
+    tick(&mut app, 5);
+    assert_eq!(app.world().resource::<ActiveStage>().id, 30);
+}
+
+#[test]
+fn stages_opens_on_the_stage_just_played() {
+    let mut app = fresh_start();
+    // PLAY still starts the first stage not yet cleared.
+    tap(&mut app, KeyCode::Enter);
+    tick(&mut app, 5);
+    assert_eq!(app.world().resource::<ActiveStage>().id, 1);
+    tap(&mut app, KeyCode::Escape);
+    for _ in 0..3 {
+        tap(&mut app, KeyCode::ArrowDown);
+    }
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(state(&app), GameState::Title);
+    open_stages(&mut app);
+    assert_eq!(app.world().resource::<StageCursor>().0, 0);
 }

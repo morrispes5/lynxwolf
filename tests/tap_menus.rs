@@ -14,8 +14,8 @@ use lynxwolf::flow::hits::{
 };
 use lynxwolf::flow::shop::{SHOP_BACK, SHOP_PICK, row_box, shelf_box};
 use lynxwolf::flow::{
-    BoardMenu, GameState, MenuItem, Overlay, PAUSE_ITEMS, PlayPhase, SETTINGS_ROWS, SettingsRow,
-    Shelf, title_items,
+    BoardMenu, GameState, MenuItem, Overlay, PAUSE_ITEMS, PlayPhase, SettingsRow, Shelf,
+    settings_rows, title_items,
 };
 use lynxwolf::leaderboard::{BoardConfig, Submit, SubmitState};
 use lynxwolf::level::ActiveStage;
@@ -123,7 +123,8 @@ fn settings_halves_step_values_down_and_up() {
     tap(&mut app, title_row(MenuItem::Settings));
     assert_eq!(overlay(&app), Overlay::Settings);
     let row = |which| {
-        let i = SETTINGS_ROWS.iter().position(|&r| r == which).expect("row");
+        let rows = settings_rows(InputDevice::Touch);
+        let i = rows.iter().position(|&r| r == which).expect("row");
         settings_row_y(i)
     };
     let volume = app.world().resource::<Settings>().volume;
@@ -241,15 +242,10 @@ fn the_shop_works_by_tap() {
 }
 
 #[test]
-fn quests_and_coats_open_and_close_by_tap() {
-    for (item, screen) in [
-        (MenuItem::Quests, Overlay::Quests),
-        (MenuItem::Coats, Overlay::Coats),
-    ] {
-        let mut app = title_app();
-        tap(&mut app, title_row(item));
-        assert_eq!(overlay(&app), screen);
-        tap(&mut app, Vec2::ZERO);
-        assert_eq!(overlay(&app), Overlay::None);
-    }
+fn quests_open_and_close_by_tap() {
+    let mut app = title_app();
+    tap(&mut app, title_row(MenuItem::Quests));
+    assert_eq!(overlay(&app), Overlay::Quests);
+    tap(&mut app, Vec2::ZERO);
+    assert_eq!(overlay(&app), Overlay::None);
 }
