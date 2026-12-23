@@ -1,6 +1,6 @@
 //! Headless tests for the trophies: an empty save has none, a save with everything done has
 //! them all, the screen is reached and left by keys and by tap, and only a trophy won while
-//! the game runs is announced.
+//! the game runs is announced, one toast after the other.
 
 #[path = "common/keys.rs"]
 mod keys;
@@ -11,12 +11,14 @@ mod touches;
 
 use std::collections::BTreeSet;
 
+use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
 
 use keys::key;
+use lynxwolf::camera::CameraPlugin;
 use lynxwolf::death::DeathCounter;
 use lynxwolf::flow::trophies::{NEXT, OPEN_TROPHIES, PREV, TROPHIES_BACK};
-use lynxwolf::flow::{GameState, Overlay, TrophyMenu};
+use lynxwolf::flow::{GameState, Overlay, PlayPhase, TrophyMenu};
 use lynxwolf::level::LevelLibrary;
 use lynxwolf::quests::{QuestBook, Today};
 use lynxwolf::run::{BestRun, Records};
@@ -25,6 +27,8 @@ use lynxwolf::settings::WolfSkin;
 use lynxwolf::shop::{Good, Purse};
 use lynxwolf::touch::InputDevice;
 use lynxwolf::trophies::{Book, TROPHIES, TrophyWon};
+use lynxwolf::ui::UiPlugin;
+use lynxwolf::ui::text::PixelText;
 use setup::{base_app, load, tick};
 use touches::tap_at;
 
@@ -205,4 +209,50 @@ fn taps_open_turn_and_close_the_screen() {
     // Anywhere else on the quests screen still goes back to the title.
     tap(&mut app, Vec2::ZERO);
     assert_eq!(overlay(&app), Overlay::None);
+}
+
+/// The names on the trophy toasts up now, and whether they can be seen.
+fn toasts(app: &mut App) -> Vec<(String, bool)> {
+    let world = app.world_mut();
+    let mut all = world.query::<(&Name, &Visibility, &Children)>();
+    let mut up = Vec::new();
+    for (name, visibility, parts) in all.iter(world) {
+        if name.as_str() != "Trophy toast" {
+            continue;
+        }
+        let words = parts.iter().filter_map(|c| world.get::<PixelText>(c));
+        let trophy = words.last().map(|t| t.text.clone()).unwrap_or_default();
+        up.push((trophy, *visibility != Visibility::Hidden));
+    }
+    up
+}
+
+#[test]
+fn toasts_queue_and_wait_while_the_game_is_paused() {
+    let mut app = base_app(None);
+    app.add_message::<bevy::window::WindowResized>()
+        .add_plugins(AssetPlugin::default())
+        .init_asset::<Image>()
+        .add_plugins((CameraPlugin, UiPlugin));
+    load(&mut app, "stage_01.ron");
+    app.world_mut().resource_mut::<Progress>().cleared.insert(1);
+    app.world_mut().resource_mut::<DeathCounter>().total = 100;
+    tick(&mut app, 3);
+    assert_eq!(toasts(&mut app), [("FIRST BITE".to_owned(), true)]);
+    let pause = |app: &mut App, to| {
+        app.world_mut()
+            .resource_mut::<NextState<PlayPhase>>()
+            .set(to);
+        tick(app, 3);
+    };
+    pause(&mut app, PlayPhase::Paused);
+    tick(&mut app, 600);
+    assert_eq!(toasts(&mut app), [("FIRST BITE".to_owned(), false)]);
+    pause(&mut app, PlayPhase::Running);
+    assert_eq!(toasts(&mut app), [("FIRST BITE".to_owned(), true)]);
+    // Three seconds each, one after the other.
+    tick(&mut app, 200);
+    assert_eq!(toasts(&mut app), [("HUNDRED TUMBLES".to_owned(), true)]);
+    tick(&mut app, 200);
+    assert_eq!(toasts(&mut app), []);
 }
