@@ -74,7 +74,9 @@ mod web {
         init.set_method(method);
         init.set_mode(RequestMode::Cors);
         if fresh {
-            init.set_cache(RequestCache::NoStore);
+            // Past the cache, and into it: with `NoStore` the answer from before a post would
+            // stay cached and come back on the next look.
+            init.set_cache(RequestCache::Reload);
         }
         if let Some(body) = body {
             init.set_body(&JsValue::from_str(body));
