@@ -7,7 +7,10 @@ mod common;
 #[path = "common/keys.rs"]
 mod keys;
 
+use std::time::Duration;
+
 use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
 
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
 use keys::key;
@@ -145,6 +148,20 @@ fn a_scene_ends_by_itself() {
     // The lab scene is 10.5 s; give it 11 at 60 frames a second.
     tick(&mut app, 11 * 60);
     assert_eq!(phase(&app), PlayPhase::Running);
+}
+
+#[test]
+fn a_minute_away_does_not_play_the_scene_to_its_end() {
+    let mut app = app_with(LAB);
+    put(&mut app, (16, 6));
+    tick(&mut app, 3);
+    // A hidden browser tab draws nothing, so the next frame is as long as the absence.
+    let frame = |s| TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(s));
+    app.insert_resource(frame(60.0));
+    tick(&mut app, 1);
+    app.insert_resource(frame(1.0 / 60.0));
+    tick(&mut app, 2);
+    assert_eq!(phase(&app), PlayPhase::Cutscene, "the page plays only once");
 }
 
 #[test]
