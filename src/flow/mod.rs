@@ -10,6 +10,7 @@ pub mod options;
 pub mod quests;
 pub mod settings_rows;
 pub mod shop;
+pub mod trophies;
 mod typing;
 
 use bevy::prelude::*;
@@ -28,6 +29,7 @@ pub use menus::{FullscreenRequest, MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEM
 pub use options::SettingsMenu;
 pub use settings_rows::{SETTINGS_ROWS, SettingsRow, settings_rows};
 pub use shop::{Shelf, ShopMenu};
+pub use trophies::TrophyMenu;
 
 /// The screen the game is on.
 #[derive(States, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -71,6 +73,8 @@ pub enum Overlay {
     Coats,
     /// Coins for looks and songs (M18), from the title.
     Shop,
+    /// Goals won and still open, from the quests screen.
+    Trophies,
 }
 
 /// Position of the stage select cursor in [`LevelLibrary::stages`].
@@ -117,6 +121,8 @@ impl Plugin for FlowPlugin {
                 quests::plugin,
                 coats::plugin,
                 shop::plugin,
+                trophies::plugin,
+                crate::trophies::plugin,
             ))
             .add_systems(
                 Update,

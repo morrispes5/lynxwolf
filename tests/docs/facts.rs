@@ -1,5 +1,5 @@
 //! `docs/FACTS.md` is written from the game's own data and checked here, so what the docs
-//! say about stages, songs, coats, prices and the save cannot fall behind the code.
+//! say about stages, songs, coats, trophies, prices and the save cannot fall behind the code.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{Debug, Write};
@@ -15,6 +15,7 @@ use lynxwolf::quests::data::QUESTS_PER_DAY;
 use lynxwolf::save::SAVE_VERSION;
 use lynxwolf::sheep::CatchMethod;
 use lynxwolf::shop::{Good, PAY_CLEAR, PAY_PAGE, PAY_QUEST};
+use lynxwolf::trophies::TROPHIES;
 
 /// The name of an enum's variant, without its fields.
 fn variant(value: impl Debug) -> String {
@@ -257,6 +258,16 @@ fn coats_and_shop(out: &mut String, stages: &[Level]) {
     }
 }
 
+fn trophies(out: &mut String) {
+    let _ = writeln!(
+        out,
+        "\n## Trophies\n\nOn their own screen, opened from the daily quests. They are read from the save and give nothing.\n\n| Trophy | What to do |\n|---|---|"
+    );
+    for trophy in TROPHIES {
+        let _ = writeln!(out, "| {} | {} |", trophy.name, trophy.line);
+    }
+}
+
 fn facts() -> String {
     let stages = stages();
     let mut out = String::from(
@@ -266,6 +277,7 @@ fn facts() -> String {
     stage_tables(&mut out, &stages);
     users(&mut out, &stages);
     coats_and_shop(&mut out, &stages);
+    trophies(&mut out);
     out
 }
 
