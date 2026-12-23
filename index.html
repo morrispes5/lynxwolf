@@ -113,6 +113,34 @@
             return res;
           });
         };
+
+        // WebAudio keeps playing in a hidden tab, so suspend it there. src/audio/web.rs sets
+        // window.lynxwolfAudio; watching its state also catches a resume while hidden (a
+        // sound cue). Only a context that was running is resumed, so this never starts sound.
+        let audio;
+        let hushed = false;
+        const hush = () => {
+          if (!audio) return;
+          if (document.hidden) {
+            if (audio.state === "running") {
+              hushed = true;
+              audio.suspend().catch(() => {});
+            }
+          } else if (hushed) {
+            hushed = false;
+            audio.resume().catch(() => {});
+          }
+        };
+        Object.defineProperty(window, "lynxwolfAudio", {
+          configurable: true,
+          get: () => audio,
+          set: (context) => {
+            audio = context;
+            audio.addEventListener("statechange", hush);
+            hush();
+          },
+        });
+        document.addEventListener("visibilitychange", hush);
       })();
     </script>
     <link data-trunk rel="rust" data-bin="lynxwolf" data-wasm-opt="z"
