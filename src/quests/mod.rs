@@ -10,6 +10,7 @@ pub mod quips;
 pub mod roll;
 
 use bevy::prelude::*;
+use bevy::window::WindowFocused;
 
 use crate::audio::{Cue, Sfx};
 use crate::cutscene::SecretFound;
@@ -41,6 +42,8 @@ impl Today {
 pub struct QuestDone(pub QuestKind);
 
 /// How often the clock is read again, so a game left open past midnight gets new quests.
+/// It is read at once when the game gets the focus back: the timer does not run on while a
+/// phone sleeps.
 const CLOCK_EVERY_S: f32 = 30.0;
 
 pub struct QuestPlugin;
@@ -57,6 +60,7 @@ impl Plugin for QuestPlugin {
             .add_message::<StageCleared>()
             .add_message::<PlayerDied>()
             .add_message::<SecretFound>()
+            .add_message::<WindowFocused>()
             // PreUpdate: the menus drawn in Update already see today's quests on the first frame.
             .add_systems(PreUpdate, (read_clock, roll_if_stale).chain())
             // After the run tracker stopped the attempt, so its deaths and time are final.
@@ -64,12 +68,18 @@ impl Plugin for QuestPlugin {
     }
 }
 
-fn read_clock(time: Res<Time<Real>>, mut today: ResMut<Today>, mut wait: Local<f32>) {
+fn read_clock(
+    time: Res<Time<Real>>,
+    mut focus: MessageReader<WindowFocused>,
+    mut today: ResMut<Today>,
+    mut wait: Local<f32>,
+) {
+    let returned = focus.read().any(|f| f.focused);
     if today.frozen {
         return;
     }
     *wait -= time.delta_secs();
-    if *wait > 0.0 {
+    if *wait > 0.0 && !returned {
         return;
     }
     *wait = CLOCK_EVERY_S;
