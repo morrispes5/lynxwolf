@@ -8,6 +8,7 @@ pub mod hits;
 pub mod menus;
 pub mod options;
 pub mod quests;
+pub mod settings_rows;
 pub mod shop;
 
 use bevy::prelude::*;
@@ -23,7 +24,8 @@ use hits::{
     STAGES_BACK, STAGES_BOARD, STAGES_NEXT, STAGES_PER_PAGE, STAGES_PREV, cell_at, page_of,
 };
 pub use menus::{FullscreenRequest, MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS, title_items};
-pub use options::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
+pub use options::SettingsMenu;
+pub use settings_rows::{SETTINGS_ROWS, SettingsRow, settings_rows};
 pub use shop::{Shelf, ShopMenu};
 
 /// The screen the game is on.
