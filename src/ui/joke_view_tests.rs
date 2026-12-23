@@ -150,3 +150,38 @@ fn each_pool_remembers_its_own_last_line() {
         }
     }
 }
+
+#[test]
+fn a_taunt_near_a_sign_goes_over_the_signs_bubble() {
+    let taunt_y = |sign_x: f32| {
+        let mut app = app();
+        app.world_mut().spawn((
+            Sign {
+                text: "IT RUNS. IT STOPS AT THE WALL.".into(),
+                touch: None,
+            },
+            Transform::from_xyz(sign_x, 34.0, 1.0),
+        ));
+        spawn_sheep(&mut app, 300.0);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut taunts = world.query::<(&JokeLine, &Transform)>();
+        taunts.single(world).unwrap().1.translation.y
+    };
+    // The bubble's center is 30 px over the post's feet, both panels are 16 px tall.
+    let (near, far) = (taunt_y(260.0), taunt_y(900.0));
+    assert!(
+        40.0 + near - 8.0 >= 34.0 + 30.0 + 8.0,
+        "over the bubble: {near}"
+    );
+    assert!(far < near, "right over the sheep without a sign: {far}");
+}
+
+/// A death can finish a quest and a coat can be found in the same moment.
+#[test]
+fn the_joke_and_the_two_toasts_do_not_share_lines() {
+    let joke_bottom = DEATH_JOKE_Y - (panel_size("X").y + 2.0) / 2.0;
+    // Two lines, 9 px apart, each 8 px tall around its center.
+    assert!(crate::ui::quest_view::TOAST_Y + 4.0 < joke_bottom);
+}

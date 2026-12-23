@@ -58,6 +58,8 @@ struct ClearHeadline;
 
 /// How long the clear panel stays up: as long as the level waits before moving on.
 const CLEAR_PANEL_S: f32 = 1.5;
+/// The dark plate behind its three lines. The sheep's last joke (`joke_view`) is under it.
+const CLEAR_PLATE: Vec2 = Vec2::new(212.0, 56.0);
 
 /// Spawns and updates the HUD.
 pub struct HudPlugin;
@@ -143,6 +145,11 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                     Transform::from_xyz(0.0, 24.0, 0.0),
                     Visibility::Hidden,
                     children![
+                        // A dark plate: the page or a bright sky may be right behind.
+                        (
+                            Sprite::from_color(palette::SHADOW.with_alpha(0.85), CLEAR_PLATE),
+                            Transform::from_xyz(0.0, -13.0, -0.5),
+                        ),
                         (
                             ClearHeadline,
                             PixelText::new("CAUGHT!", 3, palette::SHEEP_WHITE),

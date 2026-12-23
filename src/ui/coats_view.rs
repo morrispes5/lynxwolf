@@ -10,7 +10,7 @@ use crate::art::Art;
 use crate::art::skins::preview_key;
 use crate::camera::MainCamera;
 use crate::coats::CoatFound;
-use crate::config::{VIEW_HEIGHT, palette};
+use crate::config::palette;
 use crate::flow::coats::{COAT_STEP, COATS_BACK, coat_row_box, coat_row_y};
 use crate::flow::{CoatsMenu, Overlay};
 use crate::level::LevelLibrary;
@@ -23,7 +23,7 @@ const HINT_TOUCH: &str = "AMBER: WORN NOW. TAP A COAT TO WEAR IT.";
 /// How long the toast stays up.
 const TOAST_S: f32 = 4.5;
 /// Under the quest toast (`quest_view`), so both can show at once.
-const TOAST_Y: f32 = VIEW_HEIGHT / 2.0 - 78.0;
+const TOAST_Y: f32 = super::quest_view::TOAST_Y - 24.0;
 
 #[derive(Component, Debug)]
 struct CoatsRoot;

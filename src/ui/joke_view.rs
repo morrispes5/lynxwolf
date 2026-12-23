@@ -10,6 +10,7 @@ use crate::camera::{CameraFollow, MainCamera};
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::PlayerDied;
 use crate::level::LevelBounds;
+use crate::level::signs::Sign;
 use crate::physics::Position;
 use crate::sheep::jokes::{CLEAR_JOKES, DEATH_JOKES, JokeDeck, Taunts};
 use crate::sheep::{Sheep, StageCleared};
@@ -19,13 +20,18 @@ use crate::ui::sign_view::{keep_inside, panel_size, spawn_panel};
 const TAUNT_S: f32 = 3.0;
 /// The taunt's center above the sheep's center.
 const TAUNT_RISE: f32 = 22.0;
+/// How much higher the taunt goes with a sign near the sheep, to clear the sign's bubble
+/// (`sign_view`): the wolf may be reading it at that moment.
+const OVER_SIGN: f32 = 20.0;
+/// How near a sign counts: half the widest taunt and half the widest bubble, about.
+const SIGN_NEAR: f32 = 180.0;
 /// How far inside the screen edge the sheep must be before it taunts, in px.
 const IN_VIEW_MARGIN: Vec2 = Vec2::new(48.0, 24.0);
 /// How long a death joke stays up.
 const DEATH_JOKE_S: f32 = 2.0;
 /// The death joke's center: in the sky under the hint line (`hint_view`), never over
-/// the ground where the wolf and the traps are.
-const DEATH_JOKE_Y: f32 = VIEW_HEIGHT / 2.0 - 52.0;
+/// the ground where the wolf and the traps are. The quest toast goes under it.
+pub(super) const DEATH_JOKE_Y: f32 = VIEW_HEIGHT / 2.0 - 52.0;
 /// As long as the CAUGHT panel; its center is under the panel's two lines.
 const CLEAR_JOKE_S: f32 = 1.5;
 const CLEAR_JOKE_Y: f32 = -26.0;
@@ -112,6 +118,7 @@ fn taunt_when_seen(
     mut deck: ResMut<Deck>,
     cameras: Query<&Transform, With<MainCamera>>,
     sheep: Query<(Entity, &Taunts, &Position), QuietSheep>,
+    signs: Query<&Transform, (With<Sign>, Without<MainCamera>)>,
 ) {
     let Some(camera) = cameras.iter().next() else {
         return;
@@ -124,6 +131,10 @@ fn taunt_when_seen(
             continue;
         }
         let words = &taunts.0[deck.pick(JokeKind::Taunt, taunts.0.len(), &time)];
+        let by_a_sign = signs
+            .iter()
+            .any(|post| (post.translation.x - at.0.x).abs() < SIGN_NEAR);
+        let rise = TAUNT_RISE + if by_a_sign { OVER_SIGN } else { 0.0 };
         commands
             .entity(entity)
             .insert(Taunted)
@@ -132,7 +143,7 @@ fn taunt_when_seen(
                     .spawn((
                         Name::new("Taunt"),
                         line(words, JokeKind::Taunt, TAUNT_S),
-                        Transform::from_xyz(0.0, TAUNT_RISE, TAUNT_Z),
+                        Transform::from_xyz(0.0, rise, TAUNT_Z),
                         Visibility::default(),
                     ))
                     .with_children(|parts| spawn_panel(parts, words, palette::SHEEP_WHITE));

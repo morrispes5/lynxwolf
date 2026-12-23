@@ -7,7 +7,7 @@ use bevy::sprite::Anchor;
 use super::menu::text;
 use super::screens::{SETTINGS_Z, backdrop, hint, new_root};
 use crate::camera::MainCamera;
-use crate::config::{VIEW_HEIGHT, palette};
+use crate::config::palette;
 use crate::flow::Overlay;
 use crate::quests::quips::{Speaker, quip};
 use crate::quests::{Quest, QuestBook, QuestDone, Today};
@@ -17,8 +17,8 @@ use crate::ui::text::PixelText;
 const ROW_STEP: f32 = 26.0;
 /// How long the toast stays up.
 const TOAST_S: f32 = 3.0;
-/// Under the hint line (`hint_view`), over the stage.
-const TOAST_Y: f32 = VIEW_HEIGHT / 2.0 - 48.0;
+/// Under the death joke: a death can finish a quest, and then both are up.
+pub(super) const TOAST_Y: f32 = super::joke_view::DEATH_JOKE_Y - 18.0;
 
 #[derive(Component, Debug)]
 struct QuestRoot;
