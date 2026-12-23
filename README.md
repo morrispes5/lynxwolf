@@ -393,7 +393,8 @@ lynxwolf/
 ├── index.html, Trunk.toml       # Web entry point and Trunk config
 ├── assets/
 │   ├── art/                     # wolf, sheep, tiles, traps, logo, decor (.pix); expressions/ (PR #11 art)
-│   ├── levels/                  # stage_01..stage_30.ron + dev levels (sandbox, trap_lab)
+│   ├── levels/                  # stage_01..stage_30.ron + dev levels (sandbox and the labs)
+│   ├── cutscenes/               # one scene per secret page, and the epilogue
 │   └── CREDITS.md
 ├── src/
 │   ├── main.rs, lib.rs          # Entry point; library root (so tests can reuse the app)
@@ -403,6 +404,10 @@ lynxwolf/
 │   ├── physics/                 # aabb.rs (collision math), stomp.rs, mod.rs (Body, Solid, Velocity and other components)
 │   ├── traps/                   # kinds, timeline (pure timing logic), behaviours per trap family
 │   ├── sheep/                   # ai.rs (runner state machine), catch logic
+│   ├── objects/                 # springs, levers, doors, cages, bells, ropes, burrows, secret walls
+│   ├── coats/, quests/, shop/   # coat skills and totems; daily quests and streak; coins and goods
+│   ├── cutscene/                # short scenes read from assets/cutscenes/
+│   ├── touch/, phone/           # on-screen stick and jump; what only the Android app needs
 │   ├── flow/                    # states, menus, settings screen, board screen
 │   ├── ui/                      # bitmap font, HUD, menu and screen drawing
 │   ├── art/                     # .pix parser, actors, effects, decor, terrain, traps, forest and sky
@@ -410,7 +415,9 @@ lynxwolf/
 │   ├── camera/                  # follow, integer scaling, shake
 │   ├── leaderboard/             # mod.rs (config, board state), net.rs (fetch client), android.rs
 │   ├── save.rs, save/           # save format, localStorage / file / memory stores, flush
-│   └── death.rs, run.rs, settings.rs, dev.rs
+│   ├── settings.rs, settings/   # what the player can change
+│   └── death.rs, run.rs, dev.rs
+├── android/                     # Separate crate: the Android app around the same game
 ├── api/                         # Separate crate: the leaderboard Worker (Rust, Cloudflare D1)
 ├── tests/                       # Headless integration tests
 ├── docs/                        # PRD, game design, levels, architecture, milestones, deployment

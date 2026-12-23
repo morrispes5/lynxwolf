@@ -259,7 +259,7 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
 | End-of-stage panel | Center | Deaths this stage, total deaths, next button |
 | Hint line (M9) | Top-center, under the stage name, for 4 s | After the same trap kills the wolf 3 times (and on every 3rd death after), one line on what to watch for. HINTS in Settings turns it off. |
 
-Menu screens: Title (Play, Stages, Settings, DAILY QUESTS, COATS, SHOP), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Settings, Quit to title), Settings (volume, touch-controls size).
+Menu screens: Title (Play, Stages, Daily quests, Coats, Shop, Settings), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Settings, Quit to title), Settings (volume, touch-controls size).
 
 What M4 builds:
 - Title: the wolf-head logo, Play (starts the first open stage not yet cleared), Stages, Settings.
