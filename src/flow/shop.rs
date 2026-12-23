@@ -58,6 +58,9 @@ impl Shelf {
 pub struct ShopMenu {
     pub shelf: Shelf,
     pub row: usize,
+    /// The row under the cursor was tapped, so another tap picks it. A shelf opens on its
+    /// first row, which must not be bought by one tap.
+    pub tapped: bool,
     /// What the last pick did, for the line at the bottom. Cleared when the cursor moves.
     pub said: Option<Deal>,
 }
@@ -142,8 +145,9 @@ fn browse(
         } else if let Some(row) = (0..rows).find(|r| row_box(*r).contains(at)) {
             // A tap selects; a tap on the selected row picks it. Nothing is bought by
             // touching the list once.
-            pick |= row == next.row;
+            pick |= next.tapped && row == next.row;
             next.row = row;
+            next.tapped = true;
         }
     }
     if std::mem::take(&mut input.back_pressed) {
@@ -158,7 +162,11 @@ fn browse(
             ..default()
         };
     }
-    next.row = step_list(next.row, nav.y, next.shelf.goods().len());
+    let row = step_list(next.row, nav.y, next.shelf.goods().len());
+    if row != next.row {
+        next.row = row;
+        next.tapped = false;
+    }
     if (next.shelf, next.row) != (menu.shelf, menu.row) {
         next.said = None;
         sfx.write(Sfx(Cue::MenuMove));
