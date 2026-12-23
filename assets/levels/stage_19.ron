@@ -43,8 +43,8 @@ LevelData(
         at: (114, 14),
         // Said when the wolf first sees the sheep (ROADMAP 5.3).
         taunts: [
-            "EVERYTHING HERE KEEPS TIME. EXCEPT YOU.",
-            "TICK, TOCK, WOLF. TICK, TOCK.",
+            "THE LOGS KEEP TIME. YOU KEEP DUCKING.",
+            "BACK AND FORTH, WOLF. BACK AND FORTH.",
         ],
     ),
     traps: [

@@ -19,7 +19,7 @@ pub fn hint_for(kind: &TrapKind) -> &'static str {
         TrapKind::HiddenSpike { .. } => "SHADOW UNDER THE GRASS? JUMP IT",
         TrapKind::FallingCrate { .. } => "LISTEN FOR THE ROPE, THEN DASH",
         TrapKind::TrollPlatform { .. } => "THE LOG TURNS EARLY. JUMP OFF FIRST",
-        TrapKind::FlameJet { .. } => "SHIMMER MEANS FIRE. GO AFTER IT",
+        TrapKind::FlameJet { .. } => "SHIMMER MEANS FIRE. WAIT, THEN GO",
         TrapKind::FogInverter { .. } => "RED FOG: LEFT IS RIGHT FOR A BIT",
         TrapKind::CeilingFangs { .. } => "WATCH FOR THE DRIP",
         TrapKind::BounceBale { .. } => "THE BALE THROWS HIGH. LOOK UP FIRST",
