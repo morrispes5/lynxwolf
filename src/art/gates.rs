@@ -24,17 +24,20 @@ const IN_SLOT: f32 = TILE_SIZE / 2.0;
 #[derive(Component, Debug)]
 pub(super) struct Bars(f32);
 
-/// The ceiling a raised gate is in, if some of the gate still shows under it.
-fn slot(gate: &Trap, ground: impl Iterator<Item = (Vec2, Vec2)>) -> Option<f32> {
-    let (bottom, top) = (
-        gate.home.y - gate.size.y / 2.0,
-        gate.home.y + gate.size.y / 2.0,
-    );
-    ground
+/// Where the bars of a raised gate end when it is up in a ceiling, and on which layer.
+fn slot(gate: &Trap, ground: impl Iterator<Item = (Vec2, Vec2)>) -> Option<(f32, f32)> {
+    let bottom = gate.home.y - gate.size.y / 2.0;
+    let under = ground
         .filter(|(at, half)| (at.x - gate.home.x).abs() < half.x)
         .map(|(at, half)| at.y - half.y)
-        .filter(|under| (bottom + TILE_SIZE..top).contains(under))
-        .min_by(f32::total_cmp)
+        .filter(|under| (bottom..bottom + gate.size.y).contains(under))
+        .min_by(f32::total_cmp)?;
+    Some(if under < bottom + TILE_SIZE {
+        // All of it is in the ceiling: its lower end shows in front, a grate in the stones.
+        (bottom + TILE_SIZE, 0.0)
+    } else {
+        (under + IN_SLOT, BEHIND)
+    })
 }
 
 /// The height of the bars and their middle, seen from the middle of the gate at `at`.
@@ -58,8 +61,7 @@ pub(super) fn hang_gates(
             continue;
         }
         let ceiling = slot(trap, ground.iter().map(|(at, solid)| (at.0, solid.half)));
-        if let Some(ceiling) = ceiling {
-            let end = ceiling + IN_SLOT;
+        if let Some((end, layer)) = ceiling {
             let (height, middle) = bars(trap.home.y, trap.size.y, end);
             let mut drawn = sprite.clone();
             drawn.custom_size = Some(Vec2::new(trap.size.x, height));
@@ -68,7 +70,7 @@ pub(super) fn hang_gates(
             commands.entity(gate).with_child((
                 Bars(end),
                 drawn,
-                Transform::from_xyz(0.0, middle, BEHIND),
+                Transform::from_xyz(0.0, middle, layer),
             ));
         } else {
             commands.entity(gate).with_child((
@@ -126,14 +128,13 @@ mod tests {
     #[test]
     fn a_gate_under_a_ceiling_ends_in_it() {
         let run = |y: f32| (Vec2::new(90.0, y), Vec2::new(40.0, 8.0));
+        let slot_in = |runs: &[(Vec2, Vec2)]| slot(&gate(), runs.iter().copied());
         // The gate is raised from 48 to 96.
-        assert_eq!(slot(&gate(), [run(200.0)].into_iter()), None);
-        assert_eq!(
-            slot(&gate(), [run(88.0), run(72.0)].into_iter()),
-            Some(64.0)
-        );
+        assert_eq!(slot_in(&[run(200.0)]), None);
+        assert_eq!(slot_in(&[run(88.0), run(72.0)]), Some((72.0, BEHIND)));
+        assert_eq!(slot_in(&[run(56.0), run(72.0)]), Some((64.0, 0.0)));
         let beside = (Vec2::new(300.0, 80.0), Vec2::new(40.0, 8.0));
-        assert_eq!(slot(&gate(), [beside].into_iter()), None);
+        assert_eq!(slot_in(&[beside]), None);
     }
 
     #[test]
