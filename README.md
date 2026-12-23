@@ -177,7 +177,7 @@ The arrow keys always work. Left, right and jump each have **one extra key you c
 | 19 | Pendulum Pines | Everything keeps one beat | Jet and log, ghost bridge, logs in a tailwind, decoy under a log | Runner |
 | 20 | First Light | The Act II finale at dawn, all Subtle | Every Act II combination, fangs, sheepskin | Wolf in sheep's clothing |
 
-The table stops at stage 20 (Act II). Act III, stages 21 to 30, has floors and routes that turn back; its design is in the "Act III" section of [`docs/LEVELS.md`](docs/LEVELS.md). The full design (the "troll moment" of each stage, sketches and tuning notes) lives in [`docs/LEVELS.md`](docs/LEVELS.md).
+The table stops at stage 20. Stages 21 to 30 (Act III) have several floors and routes that turn back. The full design (the "troll moment" of each stage, sketches and tuning notes) lives in [`docs/LEVELS.md`](docs/LEVELS.md).
 
 ### Trap catalogue
 

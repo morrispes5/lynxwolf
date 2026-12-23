@@ -32,8 +32,8 @@ Enter stage -> move, jump, read the level -> hit a trap -> die (counter +1) -> r
                                   reach the sheep -> chomp -> stage clear -> next stage
 ```
 
-- A stage starts at the left spawn point. The sheep is at the right end.
-- Checkpoints: one per stage, placed about 60% of the way in (a "fake" checkpoint can exist as a trap, see section 7).
+- In stages 1 to 20 the wolf starts at the left and the sheep is at the right end. In stages 21 to 30 the way goes up or down through several floors.
+- Checkpoints: 1 to 7 per stage, more in the longer ones and about one per floor in stages 21 to 30 (a "fake" checkpoint can exist as a trap, see section 7).
 - The death counter is per stage and total. Total deaths are shown on the end screen.
 
 ---
