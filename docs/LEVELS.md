@@ -3,7 +3,7 @@
 Status: Draft v0.1
 Companion to: [GAME_DESIGN.md](./GAME_DESIGN.md)
 
-Each stage is a short, self-contained platform level. The stages get harder in a way that teaches first and then tricks. Stage 1 teaches the controls. Stage 10 is the final trick.
+Each stage is a short, self-contained platform level. The stages get harder in a way that teaches first and then tricks. Stage 1 teaches the controls. Stage 10 ends the first ten with its final trick.
 
 Layout key used in the sketches:
 
@@ -55,11 +55,11 @@ Sizes, moods, songs, every trap and object, catches and coins per stage are in [
 | 29 | Under the Hill | Ashfall | Levers and burrows together | `fog_inverter`, `pendulum`, `flame_jet`, `mud_tide`, `iron_gate`, `wolf_in_sheep_skin` | Wolf in sheep's clothing | The burrow works before the door does |
 | 30 | The Flock's Keep | Dawn (Act III finale) | Everything, five floors | `ghost_blocks`, `pendulum`, `flame_jet`, `ceiling_fangs`, `troll_platform`, `wind_gust`, `fake_checkpoint`, `wolf_in_sheep_skin` | Runner | The front door only opens from the inside |
 
-> Planned rework (M9 to M11, [ROADMAP.md](./ROADMAP.md) sections 5 to 7): stage 1 becomes the tutorial, and every stage gets a second route, an optional secret with a short cutscene, its own color mood, and an alternate way to catch the sheep where it fits. The stage sections below describe the stages as they are now; each M11 PR updates its own section.
+> Rework (done in M9 to M11, [ROADMAP.md](./ROADMAP.md) sections 5 to 7): stage 1 becomes the tutorial, and every stage gets a second route, an optional secret with a short cutscene, its own color mood, and an alternate way to catch the sheep where it fits. The stage sections below describe the stages as they are now; each M11 PR updates its own section.
 
 Difficulty curve: stages 1–2 teach, 3–4 introduce a single trick, 5–7 combine two mechanics, 8–9 test trust, 10 is the finale. Each stage should be beatable in under 2 minutes by a player who knows the traps.
 
-Act II (stages 11 and later, M14) is the second night and is meant to be clearly harder: Subtle telegraphs as the rule, two or three trap kinds in each section, checkpoints only after the hardest parts, and timing windows of about a second. Every Act II stage has a headless full clear with no death in `tests/act_two/`, which is the proof that it stays fair. The stage select shows ten stages per page (one act per page).
+Act II (stages 11 to 20, M14) is the second night and is meant to be clearly harder: Subtle telegraphs as the rule, two or three trap kinds in each section, checkpoints only after the hardest parts, and timing windows of about a second. Every Act II stage has a headless full clear with no death in `tests/act_two/`, which is the proof that it stays fair. The stage select shows ten stages per page (one act per page).
 
 Act III (stages 21 to 30, M20) is about where to go, not only when: two to five floors, routes that turn back, doors and burrows. Every run through it is found and checked by the pilot (see "Act III" below).
 

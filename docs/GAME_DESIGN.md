@@ -52,7 +52,7 @@ Enter stage -> move, jump, read the level -> hit a trap -> die (counter +1) -> r
 A / D and Space can be changed in Settings (one extra key per action); the arrow keys always work. M4 dropped Z and W as jump keys: one remappable key per action is simpler to explain, and W also moves up in menus.
 
 ### Touch (phones and tablets)
-Planned for M7 (not built yet). The owner asked on 8 Dec 2026 for an analog stick instead of the touch zones first designed here. The new design is in [ROADMAP.md](./ROADMAP.md) section 3:
+Built in M7 (`src/touch/`). The owner asked on 8 Dec 2026 for an analog stick instead of the touch zones first designed here. The design is in [ROADMAP.md](./ROADMAP.md) section 3:
 - a floating analog stick on the left;
 - a large jump button on the right (hold for the higher jump);
 - a pause icon top right. Restart stays in the pause menu, so it is not pressed by accident.
@@ -136,8 +136,8 @@ Telegraph levels: **none** (fully hidden), **subtle** (only visible if you look)
 | 8 | `bounce_bale` | Hay Bale Bouncer | Wolf lands on it | Launches the wolf up at 1.4× jump velocity, possibly into spikes | Clear: bale looks springy | `boost`, `direction` |
 | 9 | `ghost_blocks` | Ghost Blocks | Timer | Blocks appear and disappear on a cycle | Clear: blocks flicker before they vanish | `period_s`, `flicker_s` |
 | 10 | `wind_gust` | Gust Fan | Periodic, timer | Pushes the wolf sideways | Clear: leaves blow across the screen | `period_s`, `force`, `telegraph_s` |
-| 11 | `fake_checkpoint` | Fake Flag | Wolf touches it | Looks like a checkpoint (amber), but it is red and does not save | Subtle: wrong colour (red instead of amber) | `is_real: false` |
-| 12 | `iron_gate` | Iron Tooth Gate | Wolf passes a trigger | Gate slams down from the ceiling and crushes if the wolf is under it | Clear: a long "creak" and a shadow on the floor | `trigger_x`, `slam_delay_s` |
+| 11 | `fake_checkpoint` | Fake Flag | Wolf touches it | Looks like a checkpoint (amber), but it is red and does not save | Subtle: wrong colour (red instead of amber) | none |
+| 12 | `iron_gate` | Iron Tooth Gate | Wolf passes a trigger | Gate slams down from the ceiling and crushes if the wolf is under it | Clear: a long "creak" and a shadow on the floor | `trigger_px`, `slam_delay_s` |
 | 13 | `pendulum` | Swing Log (M15) | Timer | A log on a rope hangs from the ceiling and swings left and right; touching the log kills | Clear: red bands on the log ends | `length`, `period_s`, `angle_deg`, `offset_s` |
 | 14 | `mud_tide` | Rising Bog (M15) | Timer | A bog that is ankle-deep most of the time, then rises and swallows anything standing in it | Clear: bubbles before it rises, a red surface line | `height`, `period_s`, `rise_s`, `high_s`, `telegraph_s`, `offset_s` |
 
@@ -259,7 +259,7 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
 | End-of-stage panel | Center | Deaths this stage, total deaths, next button |
 | Hint line (M9) | Top-center, under the stage name, for 4 s | After the same trap kills the wolf 3 times (and on every 3rd death after), one line on what to watch for. HINTS in Settings turns it off. |
 
-Menu screens: Title (Play, Stages, Settings), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Quit to title), Settings (volume, touch-controls size).
+Menu screens: Title (Play, Stages, Settings, DAILY QUESTS, COATS, SHOP), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Settings, Quit to title), Settings (volume, touch-controls size).
 
 What M4 builds:
 - Title: the wolf-head logo, Play (starts the first open stage not yet cleared), Stages, Settings.
