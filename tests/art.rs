@@ -7,6 +7,7 @@ use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
 
 use lynxwolf::art::{Art, ArtPlugin};
+use lynxwolf::camera::CameraPlugin;
 use lynxwolf::level::decor::Decor;
 use lynxwolf::level::{Ground, LEVEL_FILES};
 use lynxwolf::player::Player;
@@ -196,4 +197,32 @@ fn every_prop_is_drawn_standing_on_its_tile() {
             assert_eq!(transform.translation.y % 16.0, 0.0, "{file}: {decor:?}");
         }
     }
+}
+
+/// How often a sprite was marked shown or hidden.
+#[derive(Resource, Default)]
+struct Toggled(usize);
+
+fn count_toggles(changed: Query<(), Changed<Visibility>>, mut toggled: ResMut<Toggled>) {
+    toggled.0 += changed.iter().count();
+}
+
+/// The ambient motes are placed every frame. Saying each time whether they are shown marks
+/// every one of them changed, which the renderer pays for.
+#[test]
+fn motes_are_only_shown_or_hidden_when_that_changes() {
+    let mut app = setup::base_app(None);
+    app.add_message::<bevy::window::WindowResized>()
+        .add_plugins(AssetPlugin::default())
+        .init_asset::<Image>()
+        .add_plugins((CameraPlugin, ArtPlugin))
+        .init_resource::<Toggled>()
+        .add_systems(Last, count_toggles);
+    setup::load(&mut app, "stage_01.ron");
+    setup::tick(&mut app, 60);
+    app.world_mut().resource_mut::<Toggled>().0 = 0;
+    setup::tick(&mut app, 30);
+    // A leaf or two may cross the edge of the view; no more.
+    let toggled = app.world().resource::<Toggled>().0;
+    assert!(toggled < 10, "{toggled} in half a second");
 }

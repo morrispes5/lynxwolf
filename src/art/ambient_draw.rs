@@ -199,35 +199,42 @@ fn move_motes(
         .map(|(at, ..)| at.map(|a| a - center))
         .collect();
     let drawn = within_budget(&offsets);
-    for (((ambient, mut transform, mut sprite, mut visibility), (at, alpha, key)), draw) in
+    for (((ambient, transform, mut sprite, mut visibility), (at, alpha, key)), draw) in
         motes.iter_mut().zip(placed).zip(drawn)
     {
-        *visibility = if draw {
+        visibility.set_if_neq(if draw {
             Visibility::Inherited
         } else {
             Visibility::Hidden
-        };
+        });
         let Some(at) = at.filter(|_| draw) else {
             continue;
         };
         // Whole pixels only, like everything else on screen.
-        transform.translation.x = at.x.round();
-        transform.translation.y = at.y.round();
-        transform.translation.z = match (ambient.mote, ambient.took_off) {
+        let z = match (ambient.mote, ambient.took_off) {
             (Mote::Bird { .. }, None) => PERCH_Z,
             _ => AMBIENT_Z,
         };
-        sprite.color = Color::srgba(1.0, 1.0, 1.0, alpha);
+        // Written only when it differs: most motes keep their color, and a perched bird
+        // keeps its place too.
+        let place = Vec3::new(at.x.round(), at.y.round(), z);
+        transform
+            .map_unchanged(|t| &mut t.translation)
+            .set_if_neq(place);
+        sprite
+            .reborrow()
+            .map_unchanged(|s| &mut s.color)
+            .set_if_neq(Color::srgba(1.0, 1.0, 1.0, alpha));
         if let Some(image) = art.get(key).filter(|i| *i != sprite.image) {
             sprite.image = image;
         }
-        if let Mote::Bird { .. } = ambient.mote
-            && let Some((_, away)) = ambient.took_off
-        {
-            sprite.flip_x = away < 0.0;
-        }
-        if let Mote::Bat { speed, .. } = ambient.mote {
-            sprite.flip_x = speed < 0.0;
+        let flip = match (ambient.mote, ambient.took_off) {
+            (Mote::Bird { .. }, Some((_, away))) => Some(away < 0.0),
+            (Mote::Bat { speed, .. }, _) => Some(speed < 0.0),
+            _ => None,
+        };
+        if let Some(flip) = flip.filter(|f| *f != sprite.flip_x) {
+            sprite.flip_x = flip;
         }
     }
 }

@@ -70,12 +70,13 @@ pub fn update_platforms(
         // No hint at first (the only kind allowed that); a crack after it has killed.
         let level = trap.shown_telegraph();
         for child in kids.into_iter().flatten() {
-            if let Ok((mut vis, mut crack)) = marks.get_mut(*child) {
-                crack.color = if level == Telegraph::Clear {
+            if let Ok((mut vis, crack)) = marks.get_mut(*child) {
+                let color = if level == Telegraph::Clear {
                     palette::DANGER_RED
                 } else {
                     palette::SHADOW
                 };
+                crack.map_unchanged(|s| &mut s.color).set_if_neq(color);
                 vis.set_if_neq(if level == Telegraph::None {
                     Visibility::Hidden
                 } else {

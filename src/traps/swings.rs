@@ -151,7 +151,7 @@ pub fn update_swings(
     mut marks: Query<MarkParts<'_>, MarkOnly>,
 ) {
     let dt = time.delta_secs();
-    for (trap, mut mech, mut pos, mut hazard, mut sprite, kids) in &mut traps {
+    for (trap, mut mech, mut pos, mut hazard, sprite, kids) in &mut traps {
         let level = trap.shown_telegraph();
         match trap.kind {
             TrapKind::Pendulum {
@@ -176,10 +176,15 @@ pub fn update_swings(
                     if i == 0 {
                         // The rope runs from the log back up to the anchor.
                         let back = -swing_point(angle, length_px) / 2.0;
-                        tf.translation = back.extend(-0.1);
-                        tf.rotation = Quat::from_rotation_z(angle);
+                        let turn = Quat::from_rotation_z(angle);
+                        tf.set_if_neq(Transform {
+                            translation: back.extend(-0.1),
+                            rotation: turn,
+                            ..*tf
+                        });
                     } else {
-                        tf.translation = ends[(i - 1) % 2].extend(0.5);
+                        let end = ends[(i - 1) % 2].extend(0.5);
+                        tf.map_unchanged(|t| &mut t.translation).set_if_neq(end);
                         vis.set_if_neq(if level == Telegraph::Clear {
                             Visibility::Inherited
                         } else {
@@ -202,17 +207,20 @@ pub fn update_swings(
                 let bottom = trap.home.y - trap.size.y / 2.0;
                 let depth = (rise * trap.size.y).max(MUD_FLOOR_PX);
                 pos.0 = Vec2::new(trap.home.x, bottom + depth / 2.0);
-                sprite.custom_size = Some(Vec2::new(trap.size.x, depth));
+                sprite
+                    .map_unchanged(|s| &mut s.custom_size)
+                    .set_if_neq(Some(Vec2::new(trap.size.x, depth)));
                 hazard.on = depth > MUD_SAFE_PX;
                 hazard.half = Vec2::new(trap.size.x / 2.0, (depth - MUD_SAFE_PX).max(0.0) / 2.0);
                 for (i, child) in kids.iter().enumerate() {
-                    let Ok((mut tf, mut vis, mut look)) = marks.get_mut(child) else {
+                    let Ok((tf, mut vis, look)) = marks.get_mut(child) else {
                         continue;
                     };
                     if i == 0 {
                         // On the mud's top row. Half over its edge, the line fell between two
                         // rows of pixels and some bogs had none.
-                        tf.translation = Vec2::new(0.0, depth / 2.0 - 0.5).extend(0.5);
+                        let top = Vec2::new(0.0, depth / 2.0 - 0.5).extend(0.5);
+                        tf.map_unchanged(|t| &mut t.translation).set_if_neq(top);
                         vis.set_if_neq(if hazard.on {
                             Visibility::Inherited
                         } else {
@@ -223,13 +231,15 @@ pub fn update_swings(
                     // Bubbles pop up along the surface while it is about to rise.
                     let lane = (i as f32 + 0.5) / BUBBLES as f32 - 0.5;
                     let hop = (mech.clock * 3.0 + i as f32 * 0.37).fract() * 6.0;
-                    tf.translation = Vec2::new(lane * trap.size.x, depth / 2.0 + hop).extend(0.6);
+                    let at = Vec2::new(lane * trap.size.x, depth / 2.0 + hop).extend(0.6);
+                    tf.map_unchanged(|t| &mut t.translation).set_if_neq(at);
                     let alpha = match (bubbling, level) {
                         (false, _) => 0.0,
                         (true, Telegraph::Clear) => 0.9,
                         (true, _) => 0.45,
                     };
-                    look.color = palette::SHEEP_WHITE.with_alpha(alpha);
+                    look.map_unchanged(|s| &mut s.color)
+                        .set_if_neq(palette::SHEEP_WHITE.with_alpha(alpha));
                     vis.set_if_neq(if alpha > 0.0 {
                         Visibility::Inherited
                     } else {

@@ -68,8 +68,11 @@ pub fn update_cycles(
                 for child in kids.into_iter().flatten() {
                     if let Ok((_, _, mut flame)) = marks.get_mut(*child) {
                         let (height, color) = flame_look(phase, level, trap.size.y);
-                        flame.custom_size = Some(Vec2::new(trap.size.x, height));
-                        flame.color = color;
+                        flame
+                            .reborrow()
+                            .map_unchanged(|s| &mut s.custom_size)
+                            .set_if_neq(Some(Vec2::new(trap.size.x, height)));
+                        flame.map_unchanged(|s| &mut s.color).set_if_neq(color);
                     }
                 }
             }
@@ -100,8 +103,10 @@ pub fn update_cycles(
                 } else {
                     Visibility::Hidden
                 });
-                if let Some(mut sprite) = sprite {
-                    sprite.color = palette::GHOST.with_alpha(alpha);
+                if let Some(sprite) = sprite {
+                    sprite
+                        .map_unchanged(|s| &mut s.color)
+                        .set_if_neq(palette::GHOST.with_alpha(alpha));
                 }
             }
             TrapKind::WindGust {
@@ -132,12 +137,15 @@ pub fn update_cycles(
                 };
                 let dir = force.signum();
                 for (i, child) in kids.into_iter().flatten().enumerate() {
-                    if let Ok((mut tf, mut mark_vis, mut streak)) = marks.get_mut(*child) {
+                    if let Ok((tf, mut mark_vis, streak)) = marks.get_mut(*child) {
                         // Streaks drift across the zone in the wind's direction.
                         let lane = (mech.clock * STREAK_SPEED + i as f32 * 0.37).fract();
                         let x = (lane - 0.5) * trap.size.x * dir;
-                        tf.translation.x = x.round();
-                        streak.color = palette::SHEEP_WHITE.with_alpha(alpha);
+                        tf.map_unchanged(|t| &mut t.translation.x)
+                            .set_if_neq(x.round());
+                        streak
+                            .map_unchanged(|s| &mut s.color)
+                            .set_if_neq(palette::SHEEP_WHITE.with_alpha(alpha));
                         mark_vis.set_if_neq(if alpha > 0.0 {
                             Visibility::Inherited
                         } else {
