@@ -5,6 +5,7 @@
 //! cargo run --example tight                     # every stage with keys
 //! cargo run --example tight -- 27 22            # these stages
 //! cargo run --example tight -- out=table.md     # also write the Markdown there
+//! cargo run --example tight -- 21 at=10.3       # one decision, tried at every tick
 //! ```
 //!
 //! Stages 21 to 30 use the pilot's runs (`tests/act_three/keys/`). Stages 11 to 20 use the
@@ -31,13 +32,12 @@
 //! sees the wolf drift corrects more than this does.
 
 #[allow(dead_code)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
-#[allow(dead_code)]
 #[path = "../../tests/common/keylog.rs"]
 mod keylog;
 #[path = "../../tests/common/keys.rs"]
 mod keys;
+#[path = "../../tests/common/setup.rs"]
+mod setup;
 
 mod actions;
 mod judge;
@@ -50,7 +50,6 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use actions::{Action, Kind};
-use common::setup;
 use keylog::Held;
 use lynxwolf::level::LevelBounds;
 use report::StageReport;
@@ -130,14 +129,18 @@ fn longest_stretch(base: &[Tick], bounds: &LevelBounds) -> (f32, String) {
         .unwrap_or_default()
 }
 
-fn measure(stage: u32, keys: &[Held]) -> Option<StageReport> {
+/// Plays the recorded keys to the catch: the run everything is compared with.
+fn baseline(stage: u32, keys: &[Held]) -> Option<(Vec<Tick>, LevelBounds)> {
     // The recorded run, as far as the catch.
     let mut sim = Sim::new(stage);
     let mut base = Vec::new();
     for &held in keys {
         base.push(sim.step(held));
         if sim.died().is_some() {
-            eprintln!("stage {stage}: the recorded run dies at tick {}", base.len());
+            eprintln!(
+                "stage {stage}: the recorded run dies at tick {}",
+                base.len()
+            );
             return None;
         }
         if sim.caught() {
@@ -149,7 +152,48 @@ fn measure(stage: u32, keys: &[Held]) -> Option<StageReport> {
         return None;
     }
     let bounds = *sim.run.app.world().resource::<LevelBounds>();
-    drop(sim);
+    Some((base, bounds))
+}
+
+/// Every offset of the decisions taken at `at_s`, one line each: to check a row of the table.
+fn detail(stage: u32, keys: &[Held], at_s: f32) {
+    let Some((base, bounds)) = baseline(stage, keys) else {
+        return;
+    };
+    let keys = &keys[..base.len()];
+    for a in actions::actions(keys, &base) {
+        if (a.from as f32 / 60.0 - at_s).abs() > 0.05 {
+            continue;
+        }
+        let goal = judge::goal_of(&base, a);
+        println!(
+            "{:?} at tick {} to {}, tile {:?}, goal tick {} tile {:?}",
+            a.kind,
+            a.from,
+            a.to,
+            sight::tile(base[a.from].at, &bounds),
+            goal.tick,
+            sight::tile(goal.at, &bounds),
+        );
+        for d in -window::REACH..=window::REACH {
+            let result = match actions::shifted(keys, a, d, 0) {
+                None => "cannot move that far".to_string(),
+                Some((changed, late)) => match judge::play(stage, &changed, goal, late) {
+                    Ok(()) => "works".to_string(),
+                    Err(f) => {
+                        let how = if f.cause.is_some() { "dies" } else { "misses" };
+                        let tile = sight::tile(f.at, &bounds);
+                        format!("{how} at tick {}, last at {tile:?}", f.tick)
+                    }
+                },
+            };
+            println!("{d:+3}: {result}");
+        }
+    }
+}
+
+fn measure(stage: u32, keys: &[Held]) -> Option<StageReport> {
+    let (base, bounds) = baseline(stage, keys)?;
     let keys = &keys[..base.len()];
     let positions: Vec<_> = base.iter().map(|t| t.at).collect();
     let camera = sight::camera(&positions, &bounds);
@@ -213,7 +257,9 @@ fn keys_of(stage: u32, logged: &str) -> Option<Vec<Held>> {
     } else {
         format!("{logged}/stage_{stage}_full_clear.txt")
     };
-    std::fs::read_to_string(path).ok().map(|t| keylog::read_keys(&t))
+    std::fs::read_to_string(path)
+        .ok()
+        .map(|t| keylog::read_keys(&t))
 }
 
 fn main() {
@@ -221,12 +267,20 @@ fn main() {
     let value = |name: &str| args.iter().find_map(|a| a.strip_prefix(name));
     let logged = value("keys=").unwrap_or("target/keylog");
     let asked: Vec<u32> = args.iter().filter_map(|a| a.parse().ok()).collect();
-    let stages = if asked.is_empty() { (1..=30).collect() } else { asked };
+    let stages = if asked.is_empty() {
+        (1..=30).collect()
+    } else {
+        asked
+    };
     let mut table = String::new();
     for stage in stages {
         let Some(keys) = keys_of(stage, logged) else {
             continue;
         };
+        if let Some(at) = value("at=").and_then(|a| a.parse().ok()) {
+            detail(stage, &keys, at);
+            continue;
+        }
         let began = std::time::Instant::now();
         let Some(report) = measure(stage, &keys) else {
             continue;

@@ -75,7 +75,12 @@ pub fn window(stage: u32, keys: &[Held], a: Action, goal: Goal) -> Option<Window
     };
     let (early, before) = side(-1, &run);
     let (late, after) = side(1, &run);
-    Some(Window { early, late, before, after })
+    Some(Window {
+        early,
+        late,
+        before,
+        after,
+    })
 }
 
 /// The longest run of working offsets in -16..=16 (step 4), as a width in ticks and its
@@ -106,7 +111,13 @@ pub struct Other {
 
 /// Tries other hold lengths, moving the whole hop with its air steering, and going at
 /// another moment. Only for tight spots.
-pub fn alternatives(stage: u32, keys: &[Held], a: Action, goal: Goal, have: isize) -> Option<Other> {
+pub fn alternatives(
+    stage: u32,
+    keys: &[Held],
+    a: Action,
+    goal: Goal,
+    have: isize,
+) -> Option<Other> {
     if have >= TIGHT {
         return None;
     }
@@ -123,12 +134,15 @@ pub fn alternatives(stage: u32, keys: &[Held], a: Action, goal: Goal, have: isiz
     };
     let holds: &[(isize, &'static str)] = match a.kind {
         Kind::Move => &[(0, "another moment")],
-        _ => &[(0, "another moment"), (-8, "held shorter"), (8, "held longer")],
+        _ => &[
+            (0, "another moment"),
+            (-8, "held shorter"),
+            (8, "held longer"),
+        ],
     };
     for &(hold, how) in holds {
         consider(how, &|d| {
-            shifted(keys, a, d, hold)
-                .is_some_and(|(k, late)| play(stage, &k, goal, late).is_ok())
+            shifted(keys, a, d, hold).is_some_and(|(k, late)| play(stage, &k, goal, late).is_ok())
         });
     }
     if a.kind != Kind::Move {

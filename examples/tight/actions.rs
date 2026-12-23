@@ -51,10 +51,23 @@ pub fn actions(keys: &[Held], base: &[Tick]) -> Vec<Action> {
     let mut was = Held::default();
     for (i, k) in keys.iter().enumerate() {
         if k.jump && !was.jump {
-            let up = keys[i..].iter().position(|k| !k.jump).map_or(keys.len(), |n| i + n);
-            out.push(Action { kind: Kind::Jump, from: i, to: up, rest: rested(i) });
+            let up = keys[i..]
+                .iter()
+                .position(|k| !k.jump)
+                .map_or(keys.len(), |n| i + n);
+            out.push(Action {
+                kind: Kind::Jump,
+                from: i,
+                to: up,
+                rest: rested(i),
+            });
             if up - i < APEX {
-                out.push(Action { kind: Kind::Hold, from: i, to: up, rest: false });
+                out.push(Action {
+                    kind: Kind::Hold,
+                    from: i,
+                    to: up,
+                    rest: false,
+                });
             }
         }
         if dirs(*k) != dirs(was) {
@@ -69,7 +82,12 @@ pub fn actions(keys: &[Held], base: &[Tick]) -> Vec<Action> {
             last += 1;
         }
         let (from, to) = (moves[group], moves[last]);
-        out.push(Action { kind: Kind::Move, from, to, rest: rested(from) });
+        out.push(Action {
+            kind: Kind::Move,
+            from,
+            to,
+            rest: rested(from),
+        });
         group = last + 1;
     }
     out.sort_by_key(|a| (a.from, a.kind == Kind::Hold));

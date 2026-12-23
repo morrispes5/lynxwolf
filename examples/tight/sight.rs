@@ -71,15 +71,31 @@ fn stirring(world: &World, e: Entity) -> bool {
         return false;
     };
     match trap.kind {
-        TrapKind::FlameJet { period_s, on_s, telegraph_s, offset_s, .. } => {
-            cycle(mech.clock, period_s, on_s, telegraph_s, offset_s) != Cycle::Off
-        }
-        TrapKind::MudTide { period_s, rise_s, high_s, telegraph_s, offset_s, .. } => {
+        TrapKind::FlameJet {
+            period_s,
+            on_s,
+            telegraph_s,
+            offset_s,
+            ..
+        } => cycle(mech.clock, period_s, on_s, telegraph_s, offset_s) != Cycle::Off,
+        TrapKind::MudTide {
+            period_s,
+            rise_s,
+            high_s,
+            telegraph_s,
+            offset_s,
+            ..
+        } => {
             let (level, bubbling) =
                 tide(mech.clock, period_s, rise_s, high_s, telegraph_s, offset_s);
             bubbling || level > 0.0
         }
-        TrapKind::GhostBlocks { period_s, solid_s, flicker_s, offset_s } => {
+        TrapKind::GhostBlocks {
+            period_s,
+            solid_s,
+            flicker_s,
+            offset_s,
+        } => {
             let (on, flicker) = ghost(mech.clock, period_s, solid_s, flicker_s, offset_s);
             flicker || !on
         }
@@ -112,9 +128,12 @@ pub fn inspect(stage: u32, keys: &[Held], died_at: usize, cause: DeathCause) -> 
     let entity = match cause {
         DeathCause::Trap(e) => Some(e),
         DeathCause::Fell { last_ground } => last_ground.filter(|&e| {
-            world
-                .get::<Trap>(e)
-                .is_some_and(|t| matches!(t.kind, TrapKind::FakeGround { .. } | TrapKind::GhostBlocks { .. }))
+            world.get::<Trap>(e).is_some_and(|t| {
+                matches!(
+                    t.kind,
+                    TrapKind::FakeGround { .. } | TrapKind::GhostBlocks { .. }
+                )
+            })
         }),
         DeathCause::Bitten => None,
     };
@@ -136,15 +155,28 @@ pub fn inspect(stage: u32, keys: &[Held], died_at: usize, cause: DeathCause) -> 
             };
             let x = at.get(before).map_or(0.0, |p| p.x);
             // Where it went in: the column of the fall, at the last floor it left.
-            let y = (0..before).rev().find(|&i| (at[i].y - at[i.saturating_sub(1)].y).abs() < 0.01);
+            let y = (0..before)
+                .rev()
+                .find(|&i| (at[i].y - at[i.saturating_sub(1)].y).abs() < 0.01);
             let spot = Vec2::new(x, y.map_or(0.0, |i| at[i].y - 17.0));
             (what.to_string(), spot, Vec2::splat(TILE_SIZE / 2.0), spot)
         }
     };
-    let seen = cam.iter().rev().take_while(|&&c| on_screen(c, spot, half)).count();
+    // The death tick itself is left out: the wolf is already back at its flag.
+    let seen = cam
+        .iter()
+        .take(died_at)
+        .rev()
+        .take_while(|&&c| on_screen(c, spot, half))
+        .count();
     let cue_s = entity.and_then(|e| {
         let i = traps.iter().position(|&t| t == e)?;
         since[i].map(|from| (died_at - from) as f32 / 60.0)
     });
-    Some(Kill { what, at: tile(place, &bounds), seen_s: seen as f32 / 60.0, cue_s })
+    Some(Kill {
+        what,
+        at: tile(place, &bounds),
+        seen_s: seen as f32 / 60.0,
+        cue_s,
+    })
 }

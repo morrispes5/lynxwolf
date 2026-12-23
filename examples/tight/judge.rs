@@ -37,12 +37,20 @@ pub fn goal(base: &[Tick], from: usize, after: usize, landing_only: bool) -> Goa
         still = if t.vel.x.abs() < 1.0 { still + 1 } else { 0 };
         let moved = t.at.distance(base[from].at) > 1.0;
         if air >= AIRBORNE || (!landing_only && still >= STOPPED && moved) {
-            return Goal { tick: i, at: t.at, catch: false };
+            return Goal {
+                tick: i,
+                at: t.at,
+                catch: false,
+            };
         }
         air = 0;
     }
     let end = base.len() - 1;
-    Goal { tick: end, at: base[end].at, catch: true }
+    Goal {
+        tick: end,
+        at: base[end].at,
+        catch: true,
+    }
 }
 
 /// How a changed run failed.
@@ -67,19 +75,28 @@ pub fn play(stage: u32, keys: &[Held], goal: Goal, late: isize) -> Result<(), Fa
     for i in 0..give_up.max(keys.len()) {
         let t = sim.step(keys.get(i).copied().unwrap_or(idle));
         if let Some(cause) = sim.died() {
-            return Err(Fail { cause: Some(cause), tick: i, at });
+            return Err(Fail {
+                cause: Some(cause),
+                tick: i,
+                at,
+            });
         }
         if sim.caught() {
             return Ok(());
         }
         at = t.at;
-        let there = t.floor && (t.at.y - goal.at.y).abs() <= 2.0 && (t.at.x - goal.at.x).abs() <= DRIFT;
+        let there =
+            t.floor && (t.at.y - goal.at.y).abs() <= 2.0 && (t.at.x - goal.at.x).abs() <= DRIFT;
         arrived |= !goal.catch && there && i >= early && i <= due + 30;
         if arrived && i >= soon {
             return Ok(());
         }
         if !arrived && i >= give_up {
-            return Err(Fail { cause: None, tick: i, at });
+            return Err(Fail {
+                cause: None,
+                tick: i,
+                at,
+            });
         }
     }
     Ok(())
@@ -92,5 +109,10 @@ pub fn goal_of(base: &[Tick], a: Action) -> Goal {
         Kind::Move => a.to,
         _ => a.from + 1,
     };
-    goal(base, a.from.min(last), after.min(last), a.kind != Kind::Move)
+    goal(
+        base,
+        a.from.min(last),
+        after.min(last),
+        a.kind != Kind::Move,
+    )
 }

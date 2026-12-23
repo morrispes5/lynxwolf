@@ -6,9 +6,9 @@ use bevy::prelude::*;
 
 use crate::keylog::{Held, Run};
 use lynxwolf::death::{DeathCause, PlayerDied};
+use lynxwolf::physics::Position;
 use lynxwolf::physics::Velocity;
 use lynxwolf::physics::aabb::Contacts;
-use lynxwolf::physics::Position;
 use lynxwolf::player::{Player, SpawnPoint};
 
 /// The wolf after one tick.
