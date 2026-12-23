@@ -47,10 +47,12 @@ fn bars(at: f32, tall: f32, end: f32) -> (f32, f32) {
     (height, bottom + height / 2.0 - at)
 }
 
+type GroundOnly = (With<Ground>, Without<Trap>);
+
 pub(super) fn hang_gates(
     mut commands: Commands,
     art: Res<Art>,
-    ground: Query<(&Position, &Solid), (With<Ground>, Without<Trap>)>,
+    ground: Query<(&Position, &Solid), GroundOnly>,
     mut gates: Query<(Entity, &Trap, &mut Sprite), Added<Trap>>,
 ) {
     let Some(chain) = art.get(CHAIN) else {
