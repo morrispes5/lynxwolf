@@ -1,4 +1,4 @@
-//! Act II (stages 11 to 15, M14): each stage is played from the spawn to the catch with key
+//! Act II (stages 11 to 20, M14): each stage is played from the spawn to the catch with key
 //! presses and real physics, with no death and no teleport. These stages are meant to be
 //! hard, so this is the proof that they are fair: every jump is within reach and every
 //! timed trap leaves a window. Second routes and secrets are checked from a nearby spot.

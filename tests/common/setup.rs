@@ -29,6 +29,11 @@ use lynxwolf::traps::TrapPlugin;
 
 /// The game plugins with nothing loaded yet, so a test can add more plugins first.
 pub fn base_app(save: Option<String>) -> App {
+    base_app_at(save, GameState::Playing)
+}
+
+/// [`base_app`] starting on `initial`, for what only happens before any stage is played.
+pub fn base_app_at(save: Option<String>, initial: GameState) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, TransformPlugin, InputPlugin, StatesPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
@@ -46,9 +51,7 @@ pub fn base_app(save: Option<String>) -> App {
             (RunPlugin, QuestPlugin, CoatsPlugin, ShopPlugin),
             LeaderboardPlugin,
             SavePlugin::in_memory(save),
-            FlowPlugin {
-                initial: GameState::Playing,
-            },
+            FlowPlugin { initial },
         ));
     app
 }

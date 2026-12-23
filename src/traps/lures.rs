@@ -124,8 +124,10 @@ pub fn update_lures(
         }
         look(&trap.kind, level, mech.drop.phase, &mut sprite, &mut vis);
         for child in kids.into_iter().flatten() {
-            if let Ok(mut mark) = marks.get_mut(*child) {
-                mark.color = mark_color(&trap.kind, level, mech.drop.phase);
+            if let Ok(mut mark) = marks.get_mut(*child)
+                && let Some(color) = mark_color(&trap.kind, level, mech.drop.phase)
+            {
+                mark.color = color;
             }
         }
     }
@@ -173,9 +175,10 @@ fn look(
     }
 }
 
-/// Color of the detail that gives a lure away.
-fn mark_color(kind: &TrapKind, level: Telegraph, phase: Phase) -> Color {
-    match kind {
+/// Color of the detail that gives a lure away. `None` for every other kind: their marks
+/// (ropes, floor shadows, bubbles) belong to their own systems, and this one runs last.
+fn mark_color(kind: &TrapKind, level: Telegraph, phase: Phase) -> Option<Color> {
+    Some(match kind {
         // The decoy's flat shadow: there on Subtle, plus a visible seam on Clear.
         TrapKind::DecoySheep { .. } if phase == Phase::Spent => Color::NONE,
         TrapKind::DecoySheep { .. } if level == Telegraph::Clear => palette::DANGER_RED,
@@ -189,6 +192,6 @@ fn mark_color(kind: &TrapKind, level: Telegraph, phase: Phase) -> Color {
         TrapKind::FakeCheckpoint {} if phase == Phase::Active => palette::AMBER,
         TrapKind::FakeCheckpoint {} if level == Telegraph::Clear => palette::DANGER_RED,
         TrapKind::FakeCheckpoint {} => Color::srgb(0.55, 0.22, 0.1),
-        _ => Color::NONE,
-    }
+        _ => return None,
+    })
 }

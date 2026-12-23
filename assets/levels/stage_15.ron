@@ -44,7 +44,7 @@ LevelData(
         at: (114, 14),
         // Said when the wolf first sees the sheep (ROADMAP 5.3).
         taunts: [
-            "LIGHTS OUT, WOLF. THIS IS THE LAST ONE.",
+            "LIGHTS OUT, WOLF. EVEN THE MOON LEFT.",
             "WHO SAID I WAS A SHEEP?",
         ],
     ),

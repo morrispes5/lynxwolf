@@ -1,5 +1,4 @@
-//! The win screen: shown once after the last stage, over the dawn after the night of ten
-//! stages.
+//! The win screen: shown once after the last stage, over the dawn that follows it.
 
 use bevy::prelude::*;
 use bevy::sprite::Anchor;
@@ -15,7 +14,7 @@ use crate::save::Progress;
 use crate::ui::font::SKULL;
 use crate::ui::touch_view::{KeyboardOnly, TouchOnly};
 
-/// Shown once after the last stage, over the dawn after the night of ten stages. Enter
+/// Shown once after the last stage, over the dawn after it. Enter
 /// goes back to the stage select.
 pub(super) fn draw_win_screen(
     mut commands: Commands,

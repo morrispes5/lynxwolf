@@ -81,7 +81,7 @@ Catching: a **runner** sheep flees; corner it at a wall. A **wolf in disguise** 
 A fresh save starts with the grey wolf only. Six coats are won from totems (carved posts) in stages 4, 6, 8, 10, 12 and 14. Use `Tab` with `?playtest` to reach a stage.
 
 - [ ] Title > COATS shows `COATS 1/7`; every locked coat says its skill and the stage of its totem. Settings > WOLF COAT cannot pick a locked coat.
-- [ ] Stage 4: walk left into the right face of the second plateau, from the ground past it. A `NEW COAT: GLACIER!` toast shows. Wear it in Settings and check the hint line under the coat names its skill.
+- [ ] Stage 4: walk left into the right face of the second plateau, from the ground past it. A `NEW COAT: GLACIER!` toast shows. Wear it on the COATS screen (or in Settings) and check that its row names its skill.
 - [ ] Stage 12, in Glacier: from just right of the spawn, jump up-left onto the ledge over it. Tempest. In grey the same jump must fall short.
 - [ ] Stage 6, in Tempest: the rock over the ground at cols 24-26 is reached with a double jump (press jump again in the air). Cinder. In Glacier it must stay out of reach.
 - [ ] Stage 14, in Cinder: jump from the step plank by the start into the kiln and walk through its flame. Dune. In grey the flame kills.

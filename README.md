@@ -76,7 +76,7 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 - Custom AABB physics on a fixed 60 Hz timestep, so the game feels the same on a 60 Hz and a 240 Hz monitor.
 - Pixel-perfect rendering: a fixed 480×270 play area, scaled by whole numbers only.
 - Optional online leaderboard on Cloudflare Workers + D1, also written in Rust, sharing its validation code with the game.
-- 190+ unit and headless integration tests, run in CI together with `rustfmt` and `clippy -D warnings`.
+- 570+ unit and headless integration tests, run in CI together with `rustfmt` and `clippy -D warnings`.
 
 ---
 
@@ -106,8 +106,10 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M20 | Act III: stages 21 to 30, with floors and routes that turn back | All ten built and cleared in the headless tests; human playtests open |
 | M21 | Documents that check themselves against the game | Done |
 | M22 | Fire, fog and wind drawn; the phone build brought up to date | Built; the owner's phone check is open |
+| M23 | Bug hunt: a program that presses random keys, a search for dead ends, four fixes | Built; the owner's phone check is open |
+| M24 | Phone and web polish: trap warnings that can be seen, buzz, Back and silence in the app, a page that says why it did not load | Built; the owner's phone check is open |
 
-*Status as of 22 December 2026 (M13 to M15, M17 to M22).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 23 December 2026 (M13 to M15, M17 to M24).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -137,7 +139,9 @@ The arrow keys always work. Left, right and jump each have **one extra key you c
 |---|---|
 | Move | Put a thumb anywhere on the left part of the screen and slide it: a stick appears under it |
 | Jump (hold for a higher jump) | Tap the right side; the round button marks it |
-| Pause (resume, restart, settings, quit) | The small button at the top right |
+| Pause (resume, restart, settings, quit) | The small button at the top right; in the app also the phone's Back |
+| Go back | The BACK button or line; in the app also the phone's Back |
+| Wear a coat you own | Tap it on the COATS screen |
 | Menus | Tap a line. On settings, the left half of a value means less and the right half more |
 | Leaderboard | The LEADERBOARD button on the stage select; type the nickname on the keyboard drawn by the game |
 
@@ -177,7 +181,7 @@ The arrow keys always work. Left, right and jump each have **one extra key you c
 | 19 | Pendulum Pines | Everything keeps one beat | Jet and log, ghost bridge, logs in a tailwind, decoy under a log | Runner |
 | 20 | First Light | The Act II finale at dawn, all Subtle | Every Act II combination, fangs, sheepskin | Wolf in sheep's clothing |
 
-The full design (the "troll moment" of each stage, sketches and tuning notes) lives in [`docs/LEVELS.md`](docs/LEVELS.md).
+The table stops at stage 20. Stages 21 to 30 (Act III) have several floors and routes that turn back. The full design (the "troll moment" of each stage, sketches and tuning notes) lives in [`docs/LEVELS.md`](docs/LEVELS.md).
 
 ### Trap catalogue
 
@@ -237,8 +241,8 @@ flowchart TD
     PA -->|"Settings"| O2["Settings overlay"]
     O2 --> PA
     PA -->|"Quit to title"| T
-    P -->|"sheep caught, stages 1 to 9"| P2["Playing: stage n+1"]
-    P -->|"sheep caught, stage 10"| W["Win screen"]
+    P -->|"sheep caught, stages 1 to 29"| P2["Playing: stage n+1"]
+    P -->|"sheep caught, stage 30"| W["Win screen"]
     W --> S
 ```
 
@@ -361,7 +365,7 @@ The rule of the house: **one plugin per feature**, and a plugin never reaches in
 | `CameraPlugin` | Pixel-perfect camera, smooth follow, level clamp, screen shake | [`src/camera/`](src/camera) |
 | `UiPlugin` | HUD and every menu, drawn with the bitmap font | [`src/ui/`](src/ui) |
 | `ArtPlugin` | Dresses the placeholder rectangles with pixel art, animates the wolf and sheep, one-shot effects, scenery props, parallax forest | [`src/art/`](src/art) |
-| `AudioPlugin` | Synthesises 15 sound cues at startup and twelve songs when first needed, plays them with Web Audio or `bevy_audio` on Android (silent on a desktop build) | [`src/audio/`](src/audio) |
+| `AudioPlugin` | Synthesises 21 sound cues at startup and twelve songs when first needed, plays them with Web Audio or `bevy_audio` on Android (silent on a desktop build) | [`src/audio/`](src/audio) |
 
 `ArtPlugin` is added **last** and gameplay never reads art. Gameplay spawns plain coloured rectangles, so headless tests need no textures and no window.
 
@@ -388,14 +392,14 @@ lynxwolf/
 ├── index.html, Trunk.toml       # Web entry point and Trunk config
 ├── assets/
 │   ├── art/                     # wolf, sheep, tiles, traps, logo, decor (.pix); expressions/ (PR #11 art)
-│   ├── levels/                  # stage_01..stage_10.ron + dev levels (sandbox, trap_lab)
+│   ├── levels/                  # stage_01..stage_30.ron + dev levels (sandbox, trap_lab)
 │   └── CREDITS.md
 ├── src/
 │   ├── main.rs, lib.rs          # Entry point; library root (so tests can reuse the app)
 │   ├── app.rs, config.rs        # AppPlugin; constants (480x270 view, 16 px tile, 60 Hz, palette)
 │   ├── level/                   # ascii grid parser, RON data model, validation, spawning, checkpoints
 │   ├── player/                  # input.rs, tuning.rs (the movement-feel numbers)
-│   ├── physics/                 # aabb.rs (collision math), stomp.rs, body/solid components
+│   ├── physics/                 # aabb.rs (collision math), stomp.rs, mod.rs (Body, Solid, Velocity and other components)
 │   ├── traps/                   # kinds, timeline (pure timing logic), behaviours per trap family
 │   ├── sheep/                   # ai.rs (runner state machine), catch logic
 │   ├── flow/                    # states, menus, settings screen, board screen
@@ -403,7 +407,7 @@ lynxwolf/
 │   ├── art/                     # .pix parser, actors, effects, decor, terrain, traps, forest and sky
 │   ├── audio/                   # synth.rs, cues.rs, music/ (songs as text), web.rs (Web Audio)
 │   ├── camera/                  # follow, integer scaling, shake
-│   ├── leaderboard/             # config, board state, fetch client
+│   ├── leaderboard/             # mod.rs (config, board state), net.rs (fetch client), android.rs
 │   ├── save.rs, save/           # save format, localStorage / file / memory stores, flush
 │   └── death.rs, run.rs, settings.rs, dev.rs
 ├── api/                         # Separate crate: the leaderboard Worker (Rust, Cloudflare D1)
@@ -622,7 +626,7 @@ flowchart LR
 | `GET /scores?stage=n` | Top 10 runs of stage `n` |
 | `POST /score` | Body `{stage, nickname, deaths, time_ms}`. `201` stored, `400` refused with a reason, `411` no `Content-Length`, `413` body over 512 bytes, `429` rate limited |
 
-- **One shared rules crate.** [`api/src/rules.rs`](api/src/rules.rs) is plain Rust (stage 1 to `STAGE_COUNT`, now 20, nickname 3 to 10 characters of `A-Z 0-9 -`, sane deaths and time, ranking by fewest deaths then fastest time, allowed origins). The game depends on the `api` crate with `default-features = false`, so the client and the server validate and rank with **the same code**.
+- **One shared rules crate.** [`api/src/rules.rs`](api/src/rules.rs) is plain Rust (stage 1 to `STAGE_COUNT`, now 30, nickname 3 to 10 characters of `A-Z 0-9 -`, sane deaths and time, ranking by fewest deaths then fastest time, allowed origins). The game depends on the `api` crate with `default-features = false`, so the client and the server validate and rank with **the same code**.
 - **One best run per nickname and stage**, so one player cannot fill a board.
 - Rate limit: 5 posts per client address per minute (the address is not stored).
 - **It is not anti-cheat.** The game runs in the player's browser, so anyone can post a made-up score that passes the checks. Bad rows are removed by hand.
@@ -813,6 +817,8 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M20 Act III | Stages 21 to 30: several floors, routes that turn back, more traps |
 | M21 Documents that check themselves | Facts and a source map written from the game; CI fails when a document names something that is not there |
 | M22 Fire, fog and wind | Drawn flames, fog and leaves in every stage; the phone build brought up to date |
+| M23 Bug hunt | Random keys and a search for dead ends on every stage; what they found is fixed |
+| M24 Phone and web polish | Trap warnings that can be seen, the Android app's buzz, Back button and silence, clearer loading errors |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

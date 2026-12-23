@@ -1,6 +1,8 @@
 //! Headless tests for the M7 touch controls: real `TouchInput` messages, as the browser
 //! sends them, aimed at the stick zone, the jump button and the pause button.
 
+#[path = "common/keys.rs"]
+mod keys;
 #[path = "common/setup.rs"]
 mod setup;
 #[path = "common/touches.rs"]
@@ -8,13 +10,14 @@ mod touches;
 
 use bevy::input::touch::TouchPhase;
 use bevy::prelude::*;
-use bevy::window::WindowOccluded;
+use bevy::window::{AppLifecycle, WindowOccluded};
 
-use lynxwolf::flow::PlayPhase;
+use lynxwolf::flow::{GameState, Overlay, PlayPhase};
 use lynxwolf::level::CurrentLevel;
 use lynxwolf::physics::Position;
 use lynxwolf::player::input::InputState;
 use lynxwolf::player::{Player, SpawnPoint};
+use lynxwolf::touch::back::{LeaveApp, PHONE_BACK_KEY};
 use lynxwolf::touch::{InputDevice, LandscapeRequest, ScreenSpace, TouchPad};
 use setup::{base_app, load, tick};
 use touches::{send, tap_at, touch_down, touch_up};
@@ -196,4 +199,54 @@ fn hiding_the_page_pauses_a_running_stage() {
     });
     tick(&mut app, 2);
     assert_eq!(phase(&app), PlayPhase::Paused);
+}
+
+#[test]
+fn the_app_being_suspended_pauses_a_running_stage() {
+    let mut app = app_with("sandbox.ron");
+    app.world_mut().write_message(AppLifecycle::Suspended);
+    tick(&mut app, 2);
+    assert_eq!(phase(&app), PlayPhase::Paused);
+}
+
+/// One press of the phone's Back, down and up in the same frame as a gesture sends it.
+fn back(app: &mut App) {
+    keys::key(app, PHONE_BACK_KEY, true);
+    keys::key(app, PHONE_BACK_KEY, false);
+    tick(app, 2);
+}
+
+/// How often the game asked to leave the app.
+fn left(app: &App) -> usize {
+    app.world().resource::<Messages<LeaveApp>>().len()
+}
+
+#[test]
+fn the_phone_back_pauses_and_resumes_and_stays_a_touch_device() {
+    let mut app = app_with("sandbox.ron");
+    *app.world_mut().resource_mut::<InputDevice>() = InputDevice::Touch;
+    back(&mut app);
+    assert_eq!(phase(&app), PlayPhase::Paused);
+    assert_eq!(*app.world().resource::<InputDevice>(), InputDevice::Touch);
+    back(&mut app);
+    assert_eq!(phase(&app), PlayPhase::Running);
+    assert_eq!(left(&app), 0);
+}
+
+#[test]
+fn back_leaves_only_from_the_title_with_nothing_open() {
+    let mut app = app_with("sandbox.ron");
+    app.world_mut()
+        .resource_mut::<NextState<GameState>>()
+        .set(GameState::Title);
+    app.world_mut()
+        .resource_mut::<NextState<Overlay>>()
+        .set(Overlay::Settings);
+    tick(&mut app, 3);
+    back(&mut app);
+    let overlay = *app.world().resource::<State<Overlay>>().get();
+    assert_eq!(overlay, Overlay::None, "Back closed the screen");
+    assert_eq!(left(&app), 0);
+    back(&mut app);
+    assert!(left(&app) > 0);
 }

@@ -27,6 +27,7 @@ Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added 
 | M21 Documents that check themselves | **Done** (22 Dec 2026): `docs/FACTS.md`, `docs/SOURCE_MAP.md`, `tests/docs/`. |
 | M22 Fire, fog and wind; phone build | **Built** (22 Dec 2026). Open: the owner plays the new APK. |
 | M23 Bug hunt | **Built** (22 Dec 2026): random-input monkey, dead-end test, four fixes. Open: the owner sees them on the phone. |
+| M24 Phone and web polish | **Built** (23 Dec 2026): trap marks that can be seen, buzz, silence and Back in the app, clearer loading errors, menu fixes. Open: the owner tries the app's part on the phone. |
 | M16 Accounts | **Deferred.** Not to be started without the owner's approval (CLAUDE.md); the owner said on 11 Dec 2026 that login comes later. |
 | M12 | **In progress (PR #49):** the "Add a stage" guide and templates (`docs/LEVELS.md`, `docs/stage_template.ron`, `docs/cutscene_template.ron`), tried with a scratch stage 11 that needed only `STAGE_COUNT` in the game, plus the D1 stage-range migration template (`docs/stage_range_migration.sql`) for the leaderboard; README media in `docs/media/`; the size and frame-rate check in TECH_STACK. **Needs people:** the two playtests (a first-time player on a laptop, one on an Android phone, PLAYTEST.md), tuning from their notes, and the owner's decision on an assist option. |
 
@@ -45,8 +46,9 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-**For the owner after M22 (22 Dec 2026), newest first.** Nothing here blocks code work.
-   - Install the new APK (version 0.2.0) and play Act III on the phone; say where it stutters, where the thumbs are in the way, and which stage is unclear.
+**For the owner after M24 (23 Dec 2026), newest first.** Nothing here blocks code work.
+   - First the signing key (last line of this list), then the new APK (version 0.3.0): installing it before that means uninstalling the old one, which deletes the coins and coats on the phone. In it, try the buzz on a death, pressing Home while a song plays, and the phone's Back in a stage and on the title.
+   - Play Act III on the phone; say where it stutters, where the thumbs are in the way, and which stage is unclear.
    - Stages 21 to 30 have been played by a program only. Which are too long, too hard or confusing? The brief for a tester (a person, or an agent with computer use) is [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md); the prompt to start one is in DEPLOYMENT section 11. The report comes back to the owner, who hands it to Claude.
    - Shop prices and coins per stage (`docs/FACTS.md`): too cheap or too slow?
    - The twelve songs, by ear.
@@ -337,3 +339,14 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - Phone-size checks in Playwright: `deviceScaleFactor` does not reach the canvas. The browser's emulation reports device pixels as CSS pixels, so the game draws small and taps land beside the buttons. Start Chromium with `--force-device-scale-factor=2 --window-size=1000,450` and `viewport: null` instead. It is not a game bug.
 - Checked: 574 tests passed, 0 failed; clippy clean on native and wasm32. The monkey: 30 stages for 700 s of game time each as the grey wolf, 150 s each in four coats, 43,200 random steps on the menus, no panic. Release build in headless Chromium at 2000x900: title, quests, shop, coats, settings, stage select, a stage and the pause menu, all by touch.
 - Not checked: a real phone. The monkey rarely gets far into the long stages, so it says little about their ends.
+
+**23 Dec 2026, M24 (phone and web polish).**
+
+- The owner asked for bugs in the app and on the website to be found and fixed, with the work split over smaller models and reviewed here. Six agents each took a part: the app, the menus, the web page, a look at all 30 stages, stale wording, and a proofread. Every change was read before it was merged into one branch.
+- The largest find: the marks that warn of a trap had been transparent since M3 (GAME_DESIGN 7.5). Logs swung on nothing, and gates and mud gave less warning than intended. No zone or timing changed, so the recorded runs still hold; the stages are a little easier to read than they were.
+- The app: the buzz never worked, because only the web build had one; music may have gone on after leaving; Back did nothing. All three are written against Android's own interfaces and have headless tests for the logic, but **have never run on a phone**.
+- Known and not fixed in the app: the sound may stay off after headphones or a Bluetooth speaker are connected or removed, until the app is restarted (`bevy_audio` opens its output once); the app does not ask for audio focus, so it plays over other music; the system bars are not hidden; if Android itself destroys the activity, the app has to be started again.
+- Looked at and left: a raised iron gate hangs in the open sky on stages 7, 9, 10, 13 and 14. The red mark on the floor now says where it falls.
+- Pictures of a stage part without playing there: patch the spawn letter in a copy of the built WASM (the level text is embedded as it is) and serve that copy.
+- Checked: 595 tests passed, 0 failed; clippy clean on native, wasm32 and aarch64-linux-android. Release build in headless Chromium: the loading page and its three failures, the menus by touch at 2000x900, the first screen of all 30 stages and a second place in ten of them (looked at as pictures, not played), and a catch on stage 1. WASM 13.95 MB raw, 4.18 MB gzip.
+- Not checked: a real phone, Safari, Firefox, and the live site. The page's messages were tried in Chromium by blocking the files and switching WebGL off.

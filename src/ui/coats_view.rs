@@ -1,30 +1,29 @@
-//! The COATS screen (M17, logic in `crate::coats`): every coat, its skill, and for a locked
+//! The COATS screen (M17, logic in `flow::coats`): every coat, its skill, and for a locked
 //! one where its totem is and what it needs. Plus the "NEW COAT" toast in play.
 
 use bevy::prelude::*;
 use bevy::sprite::Anchor;
 
 use super::menu::text;
-use super::screens::{SETTINGS_Z, backdrop, hint, new_root};
+use super::screens::{SETTINGS_Z, backdrop, button, hint, new_root};
 use crate::art::Art;
 use crate::art::skins::preview_key;
 use crate::camera::MainCamera;
 use crate::coats::CoatFound;
-use crate::config::{VIEW_HEIGHT, palette};
-use crate::flow::Overlay;
+use crate::config::palette;
+use crate::flow::coats::{COAT_STEP, COATS_BACK, coat_row_box, coat_row_y};
+use crate::flow::{CoatsMenu, Overlay};
 use crate::level::LevelLibrary;
 use crate::save::Progress;
 use crate::settings::{Settings, WolfSkin};
 use crate::ui::text::PixelText;
 
-/// Space between two coat rows.
-const ROW_STEP: f32 = 24.0;
-/// Top row's center.
-const FIRST_ROW_Y: f32 = 70.0;
+const HINT_KEYS: &str = "AMBER: WORN NOW.   ARROWS: PICK   ENTER: WEAR   ESC: BACK";
+const HINT_TOUCH: &str = "AMBER: WORN NOW. TAP A COAT TO WEAR IT.";
 /// How long the toast stays up.
 const TOAST_S: f32 = 4.5;
 /// Under the quest toast (`quest_view`), so both can show at once.
-const TOAST_Y: f32 = VIEW_HEIGHT / 2.0 - 78.0;
+const TOAST_Y: f32 = super::quest_view::TOAST_Y - 24.0;
 
 #[derive(Component, Debug)]
 struct CoatsRoot;
@@ -73,15 +72,24 @@ pub fn coat_line(coat: WolfSkin, owned: bool, library: &LevelLibrary) -> String 
     }
 }
 
+/// The line under the title: how coats are won, or why the last pick did nothing.
+fn subtitle(locked: bool) -> &'static str {
+    if locked {
+        "LOCKED. FIND ITS TOTEM FIRST."
+    } else {
+        "FIND A TOTEM IN A STAGE TO WIN ITS COAT"
+    }
+}
+
 fn draw_coats(
     mut commands: Commands,
     (progress, settings): (Res<Progress>, Res<Settings>),
-    library: Res<LevelLibrary>,
+    (library, menu): (Res<LevelLibrary>, Res<CoatsMenu>),
     art: Option<Res<Art>>,
     cameras: Query<Entity, With<MainCamera>>,
     roots: Query<Entity, With<CoatsRoot>>,
 ) {
-    if !progress.is_changed() && !settings.is_changed() && !roots.is_empty() {
+    if !progress.is_changed() && !settings.is_changed() && !menu.is_changed() && !roots.is_empty() {
         return;
     }
     let Some(camera) = cameras.iter().next() else {
@@ -105,14 +113,28 @@ fn draw_coats(
             Vec2::new(0.0, 118.0),
         ));
         root.spawn(text(
-            "FIND A TOTEM IN A STAGE TO WIN ITS COAT",
+            subtitle(menu.locked),
             1,
-            palette::WOLF_GREY,
+            if menu.locked {
+                palette::AMBER
+            } else {
+                palette::WOLF_GREY
+            },
             Anchor::TOP_CENTER,
             Vec2::new(0.0, 96.0),
         ));
         for (i, coat) in WolfSkin::ALL.into_iter().enumerate() {
-            let y = FIRST_ROW_Y - i as f32 * ROW_STEP;
+            let y = coat_row_y(i);
+            if i == menu.row {
+                let bar = coat_row_box(i);
+                root.spawn((
+                    Sprite::from_color(
+                        palette::STONE,
+                        Vec2::new(bar.half.x * 2.0, COAT_STEP - 2.0),
+                    ),
+                    Transform::from_translation(bar.center.extend(0.5)),
+                ));
+            }
             let owned = progress.owns(coat);
             let worn = settings.skin == coat;
             if let Some(image) = art.as_deref().and_then(|a| a.get(&preview_key(coat))) {
@@ -147,11 +169,8 @@ fn draw_coats(
                 Vec2::new(-120.0, y),
             ));
         }
-        hint(
-            root,
-            "AMBER: WORN NOW. WEAR A COAT IN SETTINGS.   ESC: BACK",
-            "AMBER: WORN NOW. WEAR ONE IN SETTINGS. TAP: BACK",
-        );
+        button(root, &COATS_BACK);
+        hint(root, HINT_KEYS, HINT_TOUCH);
     });
 }
 
@@ -219,6 +238,14 @@ fn fade_toast(
 mod tests {
     use super::*;
     use crate::ui::font::has_glyph;
+
+    #[test]
+    fn the_hints_and_subtitles_fit_the_screen_and_the_font() {
+        for line in [HINT_KEYS, HINT_TOUCH, subtitle(false), subtitle(true)] {
+            assert!(line.len() * 6 <= 470, "{line}");
+            assert!(line.chars().all(has_glyph), "{line}");
+        }
+    }
 
     #[test]
     fn every_coat_line_fits_the_screen_and_the_font() {

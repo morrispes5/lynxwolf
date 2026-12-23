@@ -1,76 +1,18 @@
 //! The settings screen: sound and music volume, screen shake, hints, the wolf's coat, one
 //! remappable key per action, and the touch controls (size, opacity, sides, vibration).
+//! Which of those rows a player sees is in `flow::settings_rows`.
 //! Changes apply at once; the save plugin stores them because [`Settings`] changed.
 
 use bevy::prelude::*;
 
 use super::hits::settings_row_at;
+use super::settings_rows::{SettingsRow, carry_cursor, settings_rows};
 use super::{Overlay, clear_presses};
 use crate::audio::{Cue, Sfx};
 use crate::coats::step_owned;
-use crate::player::input::InputState;
+use crate::player::input::{InputDevice, InputState};
 use crate::save::Progress;
 use crate::settings::{Action, MAX_TOUCH_STEP, MAX_VOLUME, Settings, WolfSkin};
-
-/// One line of the settings screen.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SettingsRow {
-    /// Left and right step the sound effect volume; 0 is mute.
-    Volume,
-    /// Left and right step the music volume; 0 is off.
-    Music,
-    /// Left, right, or Enter toggles.
-    Shake,
-    /// Left, right, or Enter toggles the hints after repeated deaths.
-    Hints,
-    /// Left and right step through the wolf's coats.
-    Skin,
-    /// Enter, then the new key.
-    Key(Action),
-    /// Left and right step the touch controls' size: small, medium, large.
-    TouchSize,
-    /// Left and right step how solid the touch controls are over the play area.
-    TouchOpacity,
-    /// Left, right, or Enter puts the stick on the other side.
-    TouchSwap,
-    /// Left, right, or Enter toggles the buzz on a death and a catch.
-    Vibrate,
-    Back,
-}
-
-impl SettingsRow {
-    /// Rows changed by left and right, where a tap on the left half means less.
-    fn steps(self) -> bool {
-        matches!(
-            self,
-            SettingsRow::Volume
-                | SettingsRow::Music
-                | SettingsRow::Shake
-                | SettingsRow::Hints
-                | SettingsRow::Skin
-                | SettingsRow::TouchSize
-                | SettingsRow::TouchOpacity
-                | SettingsRow::TouchSwap
-                | SettingsRow::Vibrate
-        )
-    }
-}
-
-pub const SETTINGS_ROWS: [SettingsRow; 13] = [
-    SettingsRow::Volume,
-    SettingsRow::Music,
-    SettingsRow::Shake,
-    SettingsRow::Hints,
-    SettingsRow::Skin,
-    SettingsRow::Key(Action::Left),
-    SettingsRow::Key(Action::Right),
-    SettingsRow::Key(Action::Jump),
-    SettingsRow::TouchSize,
-    SettingsRow::TouchOpacity,
-    SettingsRow::TouchSwap,
-    SettingsRow::Vibrate,
-    SettingsRow::Back,
-];
 
 /// State of the settings screen.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -80,12 +22,21 @@ pub struct SettingsMenu {
     pub waiting: Option<Action>,
     /// The last key offered can not be bound (menu keys, `R`, arrows).
     pub refused: bool,
+    /// The device whose rows are on screen, which `cursor` counts in. It trails
+    /// [`InputDevice`] until the end of the frame, so a first touch on a laptop hits the row
+    /// the player saw, not the one that moves there.
+    pub shown: InputDevice,
 }
 
 pub(super) fn plugin(app: &mut App) {
     app.add_systems(OnEnter(Overlay::Settings), (clear_presses, open))
         .add_systems(OnExit(Overlay::Settings), clear_presses)
-        .add_systems(Update, settings_menu.run_if(in_state(Overlay::Settings)));
+        .add_systems(
+            Update,
+            (settings_menu, follow_device)
+                .chain()
+                .run_if(in_state(Overlay::Settings)),
+        );
 }
 
 /// Volume after one step left (-1) or right (1).
@@ -98,8 +49,25 @@ fn step_within(value: u8, dx: i32, max: u8) -> u8 {
     (i32::from(value) + dx.signum()).clamp(0, i32::from(max)) as u8
 }
 
-fn open(mut menu: ResMut<SettingsMenu>) {
-    *menu = SettingsMenu::default();
+fn open(mut menu: ResMut<SettingsMenu>, device: Res<InputDevice>) {
+    *menu = SettingsMenu {
+        shown: *device,
+        ..default()
+    };
+}
+
+/// Swaps the rows when the player changes device while the screen is open.
+fn follow_device(mut menu: ResMut<SettingsMenu>, device: Res<InputDevice>) {
+    if menu.shown == *device {
+        return;
+    }
+    menu.cursor = carry_cursor(menu.cursor, menu.shown, *device);
+    menu.shown = *device;
+    // A key can only be awaited on a row that is still there.
+    if *device == InputDevice::Touch {
+        menu.waiting = None;
+        menu.refused = false;
+    }
 }
 
 fn settings_menu(
@@ -111,6 +79,7 @@ fn settings_menu(
     mut sfx: MessageWriter<Sfx>,
 ) {
     let key = input.key_pressed.take();
+    let rows = settings_rows(menu.shown);
     // A tap on a row selects it and acts at once: the left half of a value is less, the
     // right half more. While a key is awaited, any tap keeps the old key.
     let mut tapped_side = 0;
@@ -120,11 +89,11 @@ fn settings_menu(
             menu.refused = false;
             return;
         }
-        if let Some((i, side)) = settings_row_at(SETTINGS_ROWS.len(), at) {
+        if let Some((i, side)) = settings_row_at(rows.len(), at) {
             if menu.cursor != i {
                 menu.cursor = i;
             }
-            match SETTINGS_ROWS.get(i) {
+            match rows.get(i) {
                 Some(row) if row.steps() => tapped_side = side,
                 _ => input.confirm_pressed = true,
             }
@@ -157,12 +126,12 @@ fn settings_menu(
     if tapped_side != 0 {
         nav = IVec2::new(tapped_side, 0);
     }
-    let moved = super::menus::step_list(menu.cursor, nav.y, SETTINGS_ROWS.len());
+    let moved = super::menus::step_list(menu.cursor, nav.y, rows.len());
     if moved != menu.cursor {
         menu.cursor = moved;
         sfx.write(Sfx(Cue::MenuMove));
     }
-    let row = SETTINGS_ROWS.get(menu.cursor).copied();
+    let row = rows.get(menu.cursor).copied();
     let confirm = std::mem::take(&mut input.confirm_pressed);
     match row {
         Some(SettingsRow::Volume) if nav.x != 0 => {

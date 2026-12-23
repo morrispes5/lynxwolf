@@ -1,5 +1,5 @@
 //! Stage moods (M8, ROADMAP 4.1): each stage's sky, tree rows and fog in its own colors, so
-//! the ten stages read as one night from dusk to the full moon. Only the backdrop changes:
+//! the first ten stages read as one night from dusk to the full moon. Only the backdrop changes:
 //! tiles, traps, the wolf and the sheep keep their colors, so danger looks the same
 //! everywhere.
 //!

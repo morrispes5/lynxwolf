@@ -3,10 +3,12 @@
 //! this module has no rendering, so headless tests can drive it.
 
 pub mod board;
+pub mod coats;
 pub mod hits;
 pub mod menus;
 pub mod options;
 pub mod quests;
+pub mod settings_rows;
 pub mod shop;
 
 use bevy::prelude::*;
@@ -16,12 +18,14 @@ use crate::level::{CurrentLevel, LevelLibrary, StageInfo};
 use crate::player::input::{InputDevice, InputState};
 use crate::save::Progress;
 pub use board::BoardMenu;
+pub use coats::CoatsMenu;
 pub use hits::SELECT_COLUMNS;
 use hits::{
     STAGES_BACK, STAGES_BOARD, STAGES_NEXT, STAGES_PER_PAGE, STAGES_PREV, cell_at, page_of,
 };
 pub use menus::{FullscreenRequest, MenuCursor, MenuItem, PAUSE_ITEMS, TITLE_ITEMS, title_items};
-pub use options::{SETTINGS_ROWS, SettingsMenu, SettingsRow};
+pub use options::SettingsMenu;
+pub use settings_rows::{SETTINGS_ROWS, SettingsRow, settings_rows};
 pub use shop::{Shelf, ShopMenu};
 
 /// The screen the game is on.
@@ -72,6 +76,11 @@ pub enum Overlay {
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct StageCursor(pub usize);
 
+/// Set once a stage has been entered. Until then `CurrentLevel` only holds the first stage,
+/// which says nothing about where the player is.
+#[derive(Resource, Default)]
+struct StagePlayed(bool);
+
 /// Registers the game states and the menu logic.
 pub struct FlowPlugin {
     /// Screen at startup. The game starts on the title; tests start in `Playing`.
@@ -93,17 +102,19 @@ impl Plugin for FlowPlugin {
             .init_state::<Overlay>()
             .add_message::<Sfx>()
             .init_resource::<StageCursor>()
+            .init_resource::<StagePlayed>()
             .init_resource::<MenuCursor>()
             .init_resource::<InputDevice>()
             .init_resource::<SettingsMenu>()
             .add_systems(OnEnter(GameState::StageSelect), (clear_presses, aim_cursor))
-            .add_systems(OnEnter(GameState::Playing), clear_presses)
+            .add_systems(OnEnter(GameState::Playing), (clear_presses, note_played))
             .add_systems(OnEnter(GameState::Won), clear_presses)
             .add_plugins((
                 menus::plugin,
                 options::plugin,
                 board::plugin,
                 quests::plugin,
+                coats::plugin,
                 shop::plugin,
             ))
             .add_systems(
@@ -123,7 +134,7 @@ pub fn is_unlocked(stage: &StageInfo, progress: &Progress) -> bool {
 }
 
 /// Moves the cursor over a grid of `count` cells, `SELECT_COLUMNS` wide. Stops at the edges
-/// instead of wrapping, which is easier to read with only ten cells.
+/// instead of wrapping, which is easier to read with ten cells on a page.
 pub fn move_cursor(cursor: usize, nav: IVec2, count: usize) -> usize {
     if count == 0 {
         return 0;
@@ -148,17 +159,21 @@ pub fn clear_presses(mut input: ResMut<InputState>) {
     input.clear_presses();
 }
 
+fn note_played(mut played: ResMut<StagePlayed>) {
+    played.0 = true;
+}
+
 /// Points the cursor at the stage just played, or else the highest unlocked one.
 fn aim_cursor(
     library: Res<LevelLibrary>,
-    current: Res<CurrentLevel>,
+    (current, played): (Res<CurrentLevel>, Res<StagePlayed>),
     progress: Res<Progress>,
     mut cursor: ResMut<StageCursor>,
 ) {
     let stages = library.stages();
     cursor.0 = stages
         .iter()
-        .position(|s| s.index == current.0)
+        .position(|s| played.0 && s.index == current.0)
         .or_else(|| stages.iter().rposition(|s| is_unlocked(s, &progress)))
         .unwrap_or(0);
 }

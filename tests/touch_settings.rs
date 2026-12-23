@@ -10,8 +10,8 @@ use bevy::prelude::*;
 
 use lynxwolf::death::{DeathCause, PlayerDied};
 use lynxwolf::flow::hits::settings_row_y;
-use lynxwolf::flow::{GameState, Overlay, SETTINGS_ROWS, SettingsRow};
-use lynxwolf::settings::{Settings, TouchSettings};
+use lynxwolf::flow::{GameState, Overlay, SETTINGS_ROWS, SettingsMenu, SettingsRow, settings_rows};
+use lynxwolf::settings::{Action, Settings, TouchSettings};
 use lynxwolf::sheep::{CatchMethod, StageCleared};
 use lynxwolf::touch::haptics::{Buzz, CLEAR_BUZZ_MS, DEATH_BUZZ_MS};
 use lynxwolf::touch::{InputDevice, TouchOptions, TouchPad};
@@ -44,9 +44,24 @@ fn settings_app() -> App {
     app
 }
 
+/// Which line `which` is on for a player on `device`.
+fn line(device: InputDevice, which: SettingsRow) -> usize {
+    let rows = settings_rows(device);
+    rows.iter().position(|&r| r == which).expect("row")
+}
+
+/// Where a touch player sees `which`.
 fn row(which: SettingsRow) -> f32 {
-    let i = SETTINGS_ROWS.iter().position(|&r| r == which).expect("row");
-    settings_row_y(i)
+    settings_row_y(line(InputDevice::Touch, which))
+}
+
+fn menu(app: &App) -> SettingsMenu {
+    *app.world().resource::<SettingsMenu>()
+}
+
+fn switch_to(app: &mut App, device: InputDevice) {
+    *app.world_mut().resource_mut::<InputDevice>() = device;
+    tick(app, 2);
 }
 
 fn touch(app: &App) -> TouchSettings {
@@ -116,4 +131,71 @@ fn no_buzz_when_vibration_is_off_or_on_a_keyboard() {
     });
     tick(&mut app, 1);
     assert!(app.world().resource::<Buzzes>().0.is_empty());
+}
+
+#[test]
+fn a_touch_player_has_no_key_rows() {
+    let rows = settings_rows(InputDevice::Touch);
+    assert!(!rows.iter().any(|r| matches!(r, SettingsRow::Key(_))));
+    assert_eq!(rows.len(), SETTINGS_ROWS.len() - 3);
+    assert_eq!(settings_rows(InputDevice::Keyboard), &SETTINGS_ROWS);
+
+    // The line that was LEFT is now the control size, on screen and under the finger.
+    let mut app = settings_app();
+    let left = line(InputDevice::Keyboard, SettingsRow::Key(Action::Left));
+    tap_at(&mut app, Vec2::new(60.0, settings_row_y(left)));
+    assert_eq!(touch(&app).size, 2);
+    assert_eq!(menu(&app).waiting, None);
+}
+
+#[test]
+fn a_first_touch_on_a_laptop_hits_the_row_that_was_shown() {
+    let mut app = settings_app();
+    app.world_mut()
+        .resource_mut::<NextState<Overlay>>()
+        .set(Overlay::None);
+    tick(&mut app, 2);
+    *app.world_mut().resource_mut::<InputDevice>() = InputDevice::Keyboard;
+    app.world_mut()
+        .resource_mut::<NextState<Overlay>>()
+        .set(Overlay::Settings);
+    tick(&mut app, 3);
+
+    let opacity = line(InputDevice::Keyboard, SettingsRow::TouchOpacity);
+    tap_at(&mut app, Vec2::new(-60.0, settings_row_y(opacity)));
+    assert_eq!(touch(&app).opacity, 0);
+    assert_eq!(
+        menu(&app).cursor,
+        line(InputDevice::Touch, SettingsRow::TouchOpacity),
+        "and the cursor stays on that row in the shorter list"
+    );
+}
+
+#[test]
+fn the_cursor_stays_valid_when_the_device_changes() {
+    let mut app = settings_app();
+    switch_to(&mut app, InputDevice::Keyboard);
+    let cursor =
+        |app: &mut App, to: usize| app.world_mut().resource_mut::<SettingsMenu>().cursor = to;
+
+    // The last row of the long list is the last of the short one.
+    cursor(&mut app, SETTINGS_ROWS.len() - 1);
+    switch_to(&mut app, InputDevice::Touch);
+    assert_eq!(
+        menu(&app).cursor,
+        line(InputDevice::Touch, SettingsRow::Back)
+    );
+    switch_to(&mut app, InputDevice::Keyboard);
+    assert_eq!(menu(&app).cursor, SETTINGS_ROWS.len() - 1);
+
+    // A key row that disappears hands over to the next row down, and stops waiting.
+    let jump = line(InputDevice::Keyboard, SettingsRow::Key(Action::Jump));
+    cursor(&mut app, jump);
+    app.world_mut().resource_mut::<SettingsMenu>().waiting = Some(Action::Jump);
+    switch_to(&mut app, InputDevice::Touch);
+    assert_eq!(
+        menu(&app).cursor,
+        line(InputDevice::Touch, SettingsRow::TouchSize)
+    );
+    assert_eq!(menu(&app).waiting, None);
 }
