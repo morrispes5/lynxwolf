@@ -1,4 +1,4 @@
-//! Android's audio focus, through JNI. With it the player's own music stops while the game
+//! Android's audio focus, through JNI. With it the player's own music pauses while the game
 //! plays its own; without it theirs may go on. One thread of its own talks to Java, so a
 //! frame never waits for it. No listener can be made without Java code, so the game does
 //! not hear of focus taken from it; Android lowers its volume itself where it should.
@@ -11,8 +11,9 @@ use jni::{JNIEnv, JavaVM};
 
 /// `AudioManager.STREAM_MUSIC`.
 const STREAM_MUSIC: i32 = 3;
-/// `AudioManager.AUDIOFOCUS_GAIN`: for as long as the game is on screen.
-const GAIN: i32 = 1;
+/// `AudioManager.AUDIOFOCUS_GAIN_TRANSIENT`: the player's own music pauses and goes on by
+/// itself when they leave the game. With the lasting `AUDIOFOCUS_GAIN` it would stop for good.
+const GAIN_FOR_NOW: i32 = 2;
 /// `AudioManager.AUDIOFOCUS_REQUEST_GRANTED`.
 const GRANTED: i32 = 1;
 
@@ -93,7 +94,7 @@ fn request(env: &mut JNIEnv, manager: &JObject) -> jni::errors::Result<i32> {
         &[
             JValue::Object(&JObject::null()),
             JValue::Int(STREAM_MUSIC),
-            JValue::Int(GAIN),
+            JValue::Int(GAIN_FOR_NOW),
         ],
     )?
     .i()
