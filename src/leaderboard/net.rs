@@ -11,6 +11,9 @@ use super::{BoardRequest, Inbox};
 
 /// Shown when the API cannot be reached at all (offline, blocked, DNS, CORS).
 pub const UNREACHABLE: &str = "COULD NOT REACH THE BOARD";
+/// How long a call may take before it counts as unreachable, in ms. A phone on a weak
+/// signal should give up and say so rather than leave the board waiting for ever.
+pub const TIMEOUT_MS: i32 = 10_000;
 
 #[derive(Deserialize)]
 struct ApiError {
@@ -55,11 +58,11 @@ pub fn board_url(api: &str, stage: u32) -> String {
 
 #[cfg(target_arch = "wasm32")]
 mod web {
-    use wasm_bindgen::{JsCast, JsValue};
+    use wasm_bindgen::{JsCast, JsValue, closure::Closure};
     use wasm_bindgen_futures::JsFuture;
-    use web_sys::{Request, RequestCache, RequestInit, RequestMode, Response};
+    use web_sys::{AbortController, Request, RequestCache, RequestInit, RequestMode, Response};
 
-    use super::UNREACHABLE;
+    use super::{TIMEOUT_MS, UNREACHABLE};
 
     /// One HTTP call. `Err` only when no answer came back; an HTTP error is an `Ok` status.
     pub async fn call(
@@ -81,6 +84,17 @@ mod web {
         if let Some(body) = body {
             init.set_body(&JsValue::from_str(body));
         }
+        // `fetch` has no time limit of its own. The abort covers reading the answer too.
+        // (Not `AbortSignal.timeout`, which older Safari lacks.)
+        let controller = AbortController::new().map_err(unreachable)?;
+        init.set_signal(Some(&controller.signal()));
+        let give_up = Closure::once_into_js(move || controller.abort());
+        window
+            .set_timeout_with_callback_and_timeout_and_arguments_0(
+                give_up.unchecked_ref(),
+                TIMEOUT_MS,
+            )
+            .map_err(unreachable)?;
         let request = Request::new_with_str_and_init(url, &init).map_err(unreachable)?;
         if body.is_some() {
             request

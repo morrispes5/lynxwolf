@@ -9,6 +9,7 @@ use crate::audio::{Cue, Sfx};
 use crate::level::{CurrentLevel, LevelLibrary, StageInfo};
 use crate::player::input::{InputDevice, InputState};
 use crate::save::Progress;
+use crate::touch::can_go_fullscreen;
 
 /// One line of a list menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,8 +75,14 @@ const TITLE_ITEMS_TOUCH: [MenuItem; 7] = [
 /// The title menu for the device in use. The Android app is always fullscreen, so it never
 /// shows FULLSCREEN.
 pub fn title_items(device: InputDevice) -> &'static [MenuItem] {
+    title_items_where(device, can_go_fullscreen())
+}
+
+/// [`title_items`] on a page that can or cannot go fullscreen. Where it cannot (Safari on
+/// iPhone), there is no FULLSCREEN line that would do nothing.
+fn title_items_where(device: InputDevice, can_fill: bool) -> &'static [MenuItem] {
     match device {
-        InputDevice::Touch if !cfg!(target_os = "android") => &TITLE_ITEMS_TOUCH,
+        InputDevice::Touch if can_fill && !cfg!(target_os = "android") => &TITLE_ITEMS_TOUCH,
         _ => &TITLE_ITEMS,
     }
 }
@@ -286,6 +293,17 @@ mod tests {
         assert_eq!(step_list(2, -1, 3), 2);
         assert_eq!(step_list(2, 1, 3), 1);
         assert_eq!(step_list(1, 0, 3), 1);
+    }
+
+    #[test]
+    fn no_fullscreen_line_where_the_page_cannot_go_fullscreen() {
+        for device in [InputDevice::Touch, InputDevice::Keyboard] {
+            assert!(!title_items_where(device, false).contains(&MenuItem::Fullscreen));
+        }
+        assert_eq!(
+            title_items_where(InputDevice::Touch, true).contains(&MenuItem::Fullscreen),
+            !cfg!(target_os = "android")
+        );
     }
 
     #[test]

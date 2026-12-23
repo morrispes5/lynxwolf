@@ -14,7 +14,9 @@ use bevy::sprite::Anchor;
 use crate::camera::screen::WINDOW_LAYER;
 use crate::config::palette;
 use crate::flow::{Overlay, PlayPhase};
-use crate::touch::{InputDevice, Portrait, ScreenSpace, TouchPad, controls_live};
+use crate::touch::{
+    InputDevice, Portrait, ScreenSpace, TouchPad, can_go_fullscreen, controls_live,
+};
 use crate::ui::text::PixelText;
 
 /// Drawn over the whole window by the screen camera (`camera::screen`).
@@ -100,10 +102,13 @@ fn spawn_overlay(mut commands: Commands) {
                 Transform::default(),
                 layer(),
             ));
-            for (line, scale, color, y) in [
+            // The second line is only true where a tap can turn the game (not on iPhone).
+            let lines = [
                 ("TURN YOUR PHONE", 2, palette::SHEEP_WHITE, 8.0),
                 ("OR TAP TO PLAY IT SIDEWAYS", 1, palette::AMBER, -10.0),
-            ] {
+            ];
+            let shown = if can_go_fullscreen() { 2 } else { 1 };
+            for (line, scale, color, y) in lines.into_iter().take(shown) {
                 notice.spawn((
                     PixelText::new(line, scale, color),
                     Anchor::CENTER,
