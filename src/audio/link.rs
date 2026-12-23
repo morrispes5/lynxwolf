@@ -11,6 +11,11 @@ pub const LONGEST: Duration = Duration::from_secs(30);
 /// An output that lived this long was a good one: its loss starts the waits afresh. One that
 /// dies sooner counts as one more trouble, so that opening can never become a tight loop.
 pub const SETTLED: Duration = Duration::from_secs(10);
+/// An open output that has asked for no sample for this long is dead, error or not.
+pub const STALLED: Duration = Duration::from_secs(2);
+/// An output must have played this long for its loss to mean the player's headphones went.
+/// One that dies as it opens took nothing away from them.
+pub const PLAYED: Duration = Duration::from_secs(1);
 
 /// What to do with the output now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,6 +89,39 @@ impl Link {
         let doubled = SOON.saturating_mul(1u32 << self.troubles.min(16));
         self.not_before = now + doubled.min(LONGEST);
         self.troubles = self.troubles.saturating_add(1);
+    }
+}
+
+/// Watches the count of samples an open output has asked for.
+#[derive(Clone, Copy, Debug)]
+pub struct Pulse {
+    opened: Duration,
+    count: usize,
+    moved: Duration,
+}
+
+impl Pulse {
+    /// For an output that opened at `now`.
+    pub fn new(now: Duration) -> Self {
+        Self {
+            opened: now,
+            count: 0,
+            moved: now,
+        }
+    }
+
+    /// Call once a frame with the count. True once it has stood still for [`STALLED`].
+    pub fn stalled(&mut self, now: Duration, count: usize) -> bool {
+        if count != self.count {
+            self.count = count;
+            self.moved = now;
+        }
+        now.saturating_sub(self.moved) >= STALLED
+    }
+
+    /// Whether losing this output now should pause a running stage.
+    pub fn was_playing(&self, now: Duration) -> bool {
+        self.count > 0 && now.saturating_sub(self.opened) >= PLAYED
     }
 }
 
@@ -170,6 +208,32 @@ mod tests {
         }
         link.step(ms(10), false);
         assert_eq!(link.step(ms(20), true), Step::Open);
+    }
+
+    #[test]
+    fn a_count_that_stands_still_is_a_dead_output() {
+        let mut pulse = Pulse::new(ms(1000));
+        assert!(!pulse.stalled(ms(1016), 0), "it may take a moment to start");
+        assert!(!pulse.stalled(ms(2999), 0));
+        assert!(pulse.stalled(ms(3000), 0), "it never started");
+
+        let mut pulse = Pulse::new(ms(0));
+        for frame in 1..600 {
+            assert!(!pulse.stalled(ms(frame * 16), frame as usize * 700));
+        }
+        let last = 599 * 16;
+        assert!(!pulse.stalled(ms(last + 1999), 599 * 700));
+        assert!(pulse.stalled(ms(last + 2000), 599 * 700));
+    }
+
+    #[test]
+    fn only_an_output_that_played_pauses_the_game_when_it_goes() {
+        let mut pulse = Pulse::new(ms(0));
+        pulse.stalled(ms(16), 0);
+        assert!(!pulse.was_playing(ms(5000)), "it never made a sound");
+        pulse.stalled(ms(32), 700);
+        assert!(!pulse.was_playing(ms(500)), "it died as it opened");
+        assert!(pulse.was_playing(PLAYED));
     }
 
     #[test]
