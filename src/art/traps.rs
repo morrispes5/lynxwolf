@@ -7,16 +7,17 @@
 use bevy::prelude::*;
 use bevy::sprite::SpriteImageMode;
 
-use super::Art;
+use super::{Art, gates};
 use crate::traps::Trap;
 use crate::traps::kinds::TrapKind;
 
 /// Every trap image this module draws, for the startup check and the tests.
-pub const KEYS: [&str; 9] = [
+pub const KEYS: [&str; 10] = [
     "traps/spike",
     "traps/fangs",
     "traps/crate",
     "traps/gate",
+    gates::CHAIN,
     "traps/ghost",
     "traps/log",
     "traps/bale",
@@ -25,7 +26,10 @@ pub const KEYS: [&str; 9] = [
 ];
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Update, dress_traps);
+    app.add_systems(
+        Update,
+        (dress_traps, gates::hang_gates, gates::slide_bars).chain(),
+    );
 }
 
 /// How a trap is drawn.

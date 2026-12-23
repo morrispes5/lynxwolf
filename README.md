@@ -109,14 +109,15 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M23 | Bug hunt: a program that presses random keys, a search for dead ends, four fixes | Built; the owner's phone check is open |
 | M24 | Phone and web polish: trap warnings that can be seen, buzz, Back and silence in the app, a page that says why it did not load | Built; the owner's phone check is open |
 | M25 | Every fault we know of: new acts open for players who had finished, sound after headphones, quests at the phone's midnight, damaged saves, the board | Built; the owner's phone check is open |
+| M26 | Goals and clarity: more quest kinds, streak rewards, 24 trophies, dice that pair levers with doors, more signs, even loudness, a picture when the link is shared | Built; the owner's ears and phone check are open |
 
-*Status as of 23 December 2026 (M13 to M15, M17 to M25).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 23 December 2026 (M13 to M15, M17 to M26).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
 ## How to play
 
-**Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen).
+**Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen), and 24 trophies are there to be won (from the same screen).
 
 ### Controls
 
@@ -253,7 +254,7 @@ In code this is three independent pieces of Bevy state (see [`src/flow/mod.rs`](
 |---|---|---|
 | `GameState` | `Title`, `StageSelect`, `Playing`, `Won` | Which screen is up. Leaving `Playing` unloads the stage |
 | `PlayPhase` (sub-state of `Playing`) | `Running`, `Paused` | Pausing must **keep** the stage loaded, so it cannot be a `GameState` |
-| `Overlay` | `None`, `Settings`, `Board` | A screen on top of another one. The screen underneath waits until the overlay closes |
+| `Overlay` | `None`, `Settings`, `Board`, `Quests`, `Coats`, `Shop` | A screen on top of another one. The screen underneath waits until the overlay closes |
 
 Pausing stops `Time<Virtual>`. That freezes `FixedUpdate` (all physics and traps) and every timer, with no per-system pause logic.
 
@@ -299,7 +300,7 @@ flowchart LR
 1. **A normal Rust crate.** [`src/main.rs`](src/main.rs) is five lines: it calls `lynxwolf::run()`. Everything else lives in the library crate ([`src/lib.rs`](src/lib.rs)) so integration tests can build the same app without opening a window.
 2. **Bevy is the engine.** Bevy is an ECS (Entity Component System) game engine written in Rust. `run()` builds an `App`, adds [`AppPlugin`](src/app.rs), and calls `.run()`. Bevy owns the main loop.
 3. **Compile to the `wasm32-unknown-unknown` target.** The same code compiles for the desktop (`cargo run`) and for the browser. Code that only makes sense in a browser is guarded with `#[cfg(target_arch = "wasm32")]`.
-4. **Talk to the browser through `web-sys`.** Rust cannot touch the DOM directly. `wasm-bindgen` and `web-sys` generate the bridge. Lynxwolf uses it for exactly three things:
+4. **Talk to the browser through `web-sys`.** Rust cannot touch the DOM directly. `wasm-bindgen` and `web-sys` generate the bridge. Lynxwolf uses it for several things, among them:
    - `localStorage` for the save file ([`src/save/store.rs`](src/save/store.rs)),
    - the **Web Audio API** to play synthesised sound effects ([`src/audio/web.rs`](src/audio/web.rs)),
    - `fetch` to call the leaderboard API ([`src/leaderboard/net.rs`](src/leaderboard/net.rs)).
@@ -393,7 +394,8 @@ lynxwolf/
 ├── index.html, Trunk.toml       # Web entry point and Trunk config
 ├── assets/
 │   ├── art/                     # wolf, sheep, tiles, traps, logo, decor (.pix); expressions/ (PR #11 art)
-│   ├── levels/                  # stage_01..stage_30.ron + dev levels (sandbox, trap_lab)
+│   ├── levels/                  # stage_01..stage_30.ron + dev levels (sandbox and the labs)
+│   ├── cutscenes/               # one scene per secret page, and the epilogue
 │   └── CREDITS.md
 ├── src/
 │   ├── main.rs, lib.rs          # Entry point; library root (so tests can reuse the app)
@@ -403,6 +405,11 @@ lynxwolf/
 │   ├── physics/                 # aabb.rs (collision math), stomp.rs, mod.rs (Body, Solid, Velocity and other components)
 │   ├── traps/                   # kinds, timeline (pure timing logic), behaviours per trap family
 │   ├── sheep/                   # ai.rs (runner state machine), catch logic
+│   ├── objects/                 # springs, levers, doors, cages, bells, ropes, burrows, secret walls
+│   ├── coats/, quests/, shop/   # coat skills and totems; daily quests and streak; coins and goods
+│   ├── trophies/                # goals read from the save, and when one is won
+│   ├── cutscene/                # short scenes read from assets/cutscenes/
+│   ├── touch/, phone/           # on-screen stick and jump; what only the Android app needs
 │   ├── flow/                    # states, menus, settings screen, board screen
 │   ├── ui/                      # bitmap font, HUD, menu and screen drawing
 │   ├── art/                     # .pix parser, actors, effects, decor, terrain, traps, forest and sky
@@ -410,7 +417,9 @@ lynxwolf/
 │   ├── camera/                  # follow, integer scaling, shake
 │   ├── leaderboard/             # mod.rs (config, board state), net.rs (fetch client), android.rs
 │   ├── save.rs, save/           # save format, localStorage / file / memory stores, flush
-│   └── death.rs, run.rs, settings.rs, dev.rs
+│   ├── settings.rs, settings/   # what the player can change
+│   └── death.rs, run.rs, dev.rs
+├── android/                     # Separate crate: the Android app around the same game
 ├── api/                         # Separate crate: the leaderboard Worker (Rust, Cloudflare D1)
 ├── tests/                       # Headless integration tests
 ├── docs/                        # PRD, game design, levels, architecture, milestones, deployment
@@ -605,7 +614,7 @@ The save is one JSON document ([`src/save.rs`](src/save.rs)) with its own `versi
 ```
 
 - Where it lives: browser `localStorage` on the web, the file `lynxwolf.save.json` on native (git-ignored), memory in tests. One enum, three stores.
-- **Migrations:** `migrate()` upgrades old saves one version at a time (v2 added settings, v3 added records), so a v1 save keeps its progress. A save from a *newer* build, or broken JSON, is ignored and logged, and the game starts fresh.
+- **Migrations:** `migrate()` upgrades old saves one version at a time (v2 added settings, v3 added records), so a v1 save keeps its progress. A save from a *newer* build, or broken JSON, is copied aside and the game starts fresh. A damaged save of a known version keeps every value that still makes sense. The current version is 11.
 - **Written at once:** every death and every cleared stage is saved in the same frame, because a browser tab can be closed or reloaded without warning. A failed write is retried after 2 s.
 - Dev levels count deaths for the HUD but are left out of the save.
 
@@ -755,9 +764,9 @@ Measured by the project (see [`docs/TECH_STACK.md`](docs/TECH_STACK.md) §8):
 | M5 build (leaderboard client included) | 12.37 MB | 3.80 MB |
 | M6 build (music and art) | 12.45 MB | 3.82 MB |
 | M7 build (phone controls) | 12.60 MB | 3.86 MB |
-| **Current build (M12, after the art, objects, cutscenes and ten reworked stages of M8 to M11; 9 Dec 2026)** | **13.37 MB** | **4.03 MB** |
+| **Current build (M26; 23 Dec 2026)** | **14.16 MB** | **4.25 MB** |
 
-Almost all of it is Bevy's renderer and ECS. Trimming Bevy's features was the biggest single win. The project's own target was 10 MB raw and 3 MB compressed, so it is over by a small margin; ideas not tried yet are dropping `bevy_log` in release builds and `wasm-opt --converge`.
+Almost all of it is Bevy's renderer and ECS. Trimming Bevy's features was the biggest single win. The project's own target was 10 MB raw and 3 MB compressed, so it is over by about 40%; ideas not tried yet are dropping `bevy_log` in release builds and `wasm-opt --converge`.
 
 Frame rate has only been measured in headless Chromium with a software renderer, which says little about a real GPU. At M12: title 22 FPS (its animated scenes, new in M8, cost more than the old static title at 59.5), stage 1 17.3 FPS and stage 10 16.1 FPS, about the same as M4 (16.8 and 16.7). Confirming 60 FPS on a real laptop is still on the to-do list.
 
@@ -792,10 +801,9 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 **Known limitations**
 
 - Phone play (M7) has been checked in a phone-sized headless browser only. Nobody has played it on a real phone yet, so its frame rate on a phone is unknown. iPhone is not a goal.
-- The WASM bundle is above the original size target (12.60 MB raw, 3.86 MB gzip).
+- The WASM bundle is above the original size target (14.16 MB raw, 4.25 MB gzip at M26).
 - 60 FPS on a real GPU was seen once (about 179 FPS in Chrome on the owner's computer); the sound balance and the music still need a human listen.
 - Leaderboard scores are self-reported by the browser and can be faked. A word filter and a moderation workflow limit the damage, but there is no replay check.
-- Only one tile biome is drawn (forest floor and planks). The rocky and log biomes are planned in M8.
 - No first-time human playtest yet.
 
 **Roadmap (planned 8 December 2026)**
@@ -821,6 +829,7 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M23 Bug hunt | Random keys and a search for dead ends on every stage; what they found is fixed |
 | M24 Phone and web polish | Trap warnings that can be seen, the Android app's buzz, Back button and silence, clearer loading errors |
 | M25 Every fault we know of | Fixes to the save, the app's sound and closing, the board, and odd moments in play |
+| M26 Goals, clearer stages, even sound | Trophies, streak rewards, more quests, signs and dice where a player would be lost, songs of one loudness |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

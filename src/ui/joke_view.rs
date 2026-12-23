@@ -9,8 +9,8 @@ use bevy::transform::TransformSystems;
 use crate::camera::{CameraFollow, MainCamera};
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::PlayerDied;
-use crate::level::LevelBounds;
 use crate::level::signs::Sign;
+use crate::level::{CLEAR_DELAY_S, LevelBounds};
 use crate::physics::Position;
 use crate::sheep::jokes::{CLEAR_JOKES, DEATH_JOKES, JokeDeck, Taunts};
 use crate::sheep::{Sheep, StageCleared};
@@ -28,17 +28,21 @@ const SIGN_NEAR: f32 = 180.0;
 /// How far inside the screen edge the sheep must be before it taunts, in px.
 const IN_VIEW_MARGIN: Vec2 = Vec2::new(48.0, 24.0);
 /// How long a death joke stays up.
-const DEATH_JOKE_S: f32 = 2.0;
+const DEATH_JOKE_S: f32 = 3.0;
 /// The death joke's center: in the sky under the hint line (`hint_view`), never over
 /// the ground where the wolf and the traps are. The quest toast goes under it.
 pub(super) const DEATH_JOKE_Y: f32 = VIEW_HEIGHT / 2.0 - 52.0;
 /// As long as the CAUGHT panel; its center is under the panel's two lines.
-const CLEAR_JOKE_S: f32 = 1.5;
+const CLEAR_JOKE_S: f32 = CLEAR_DELAY_S;
 const CLEAR_JOKE_Y: f32 = -26.0;
 /// With the HUD, in front of the stage. Relative to the camera.
 const JOKE_Z: f32 = 100.0;
 /// In front of the wolf and the sheep. Relative to the sheep.
 const TAUNT_Z: f32 = 20.0;
+/// From the top of the screen to the middle of a bubble that clears the stage's title.
+const TITLE_ROOM: f32 = 27.0;
+/// Lower than this the bubble would cover the sheep.
+const TAUNT_LOWEST: f32 = 13.0;
 
 /// A line on screen that goes away after its timer.
 #[derive(Component, Debug)]
@@ -109,6 +113,10 @@ fn line(text: &str, kind: JokeKind, seconds: f32) -> JokeLine {
     }
 }
 
+/// How high a taunt hangs over its sheep when there is room.
+#[derive(Component, Clone, Copy, Debug)]
+struct Rise(f32);
+
 /// A sheep that has not taunted yet in this load.
 type QuietSheep = (With<Sheep>, Without<Taunted>);
 
@@ -143,6 +151,7 @@ fn taunt_when_seen(
                     .spawn((
                         Name::new("Taunt"),
                         line(words, JokeKind::Taunt, TAUNT_S),
+                        Rise(rise),
                         Transform::from_xyz(0.0, rise, TAUNT_Z),
                         Visibility::default(),
                     ))
@@ -151,21 +160,30 @@ fn taunt_when_seen(
     }
 }
 
-/// The sheep runs to the walls, so its bubble moves along to stay inside the level.
+/// The sheep runs to the walls and is often seen first at the edge of the screen, so its
+/// bubble moves along to stay inside both.
 fn keep_taunt_inside(
     bounds: Res<LevelBounds>,
+    cameras: Query<&Transform, (With<MainCamera>, Without<JokeLine>)>,
     sheep: Query<&Position, With<Sheep>>,
-    mut taunts: Query<(&JokeLine, &ChildOf, &mut Transform)>,
+    mut taunts: Query<(&JokeLine, &Rise, &ChildOf, &mut Transform)>,
 ) {
-    for (joke, parent, mut transform) in &mut taunts {
-        if joke.kind != JokeKind::Taunt {
-            continue;
-        }
+    for (joke, rise, parent, mut transform) in &mut taunts {
         let Ok(at) = sheep.get(parent.parent()) else {
             continue;
         };
         let width = panel_size(&joke.text).x + 2.0;
-        transform.translation.x = keep_inside(at.0.x.round(), width, &bounds);
+        let mut seen = *bounds;
+        if let Some(camera) = cameras.iter().next() {
+            seen.min.x = seen.min.x.max(camera.translation.x - VIEW_WIDTH / 2.0);
+            seen.max.x = seen.max.x.min(camera.translation.x + VIEW_WIDTH / 2.0);
+            // A sheep on the top floor of the screen speaks under the stage's title.
+            let room = camera.translation.y + VIEW_HEIGHT / 2.0 - TITLE_ROOM - at.0.y;
+            transform.translation.y = rise.0.min(room.round()).max(TAUNT_LOWEST);
+        }
+        // Never further than over the sheep: once it is out of sight, so are its words.
+        let reach = width / 2.0;
+        transform.translation.x = keep_inside(at.0.x.round(), width, &seen).clamp(-reach, reach);
     }
 }
 

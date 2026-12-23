@@ -62,7 +62,7 @@ Catching: a **runner** sheep flees; corner it at a wall. A **wolf in disguise** 
 
 - [ ] The title screen shows `QUESTS 0/3  STREAK 0`.
 - [ ] DAILY QUESTS on the title menu lists three quests. Write them down.
-- [ ] Finish one quest (for example clear stage 1, or die a few times for GET TROLLED). A toast `QUEST DONE: ...` appears with a short line from the wolf or the sheep under it. The title line becomes `QUESTS 1/3  STREAK 1`, and DAILY QUESTS says `STREAK: 1 DAY. COME BACK TOMORROW!`.
+- [ ] Finish one quest (for example clear stage 1, or die a few times for GET TROLLED). A toast `QUEST DONE, 10 COINS: ...` appears with a short line from the wolf or the sheep under it. The title line becomes `QUESTS 1/3  STREAK 1`, and DAILY QUESTS says `STREAK: 1 DAY. COME BACK TOMORROW!`.
 - [ ] Reload the page: the quests, their progress and the streak are the same.
 - [ ] Optional, only if you come back on a later day: the quests changed and the streak went on (or started again after a missed day). Do not change the system clock to test this; just say it was not tested.
 

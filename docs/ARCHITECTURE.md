@@ -31,9 +31,9 @@ Lynxwolf is one Bevy app compiled to WASM. The app is split into **plugins**, on
 | **Plugin** | A Bevy `Plugin` that registers systems, resources, and events for one feature | `TrapPlugin`, `LevelPlugin` |
 | **Component** | Data attached to an entity | `Solid`, `Velocity`, `Trap`, `Sheep` |
 | **System** | A function that reads/writes components each frame | `apply_gravity`, `check_trap_triggers` |
-| **Resource** | Global state | `CurrentStage`, `DeathCounter`, `GameSettings` |
-| **Event** | Message between systems | `PlayerDied`, `StageCleared`, `TrapTriggered` |
-| **State** | Bevy `States` for screen flow | `Menu`, `Playing`, `Paused`, `Won` |
+| **Resource** | Global state | `CurrentLevel`, `DeathCounter`, `Settings` |
+| **Event** | Message between systems | `PlayerDied`, `StageCleared`, `CoinTaken` |
+| **State** | Bevy `States` for screen flow | `Title`, `StageSelect`, `Playing`, `Won` |
 
 ## 3. Plugin layout
 
@@ -70,14 +70,14 @@ What every Rust file is for is in [SOURCE_MAP.md](./SOURCE_MAP.md), which is wri
 | `api/` | The leaderboard Worker (Rust), its D1 migrations and tests. Its rules crate is shared with the game |
 | `android/` | The Android app around the same game (DEPLOYMENT section 10) |
 | `tests/` | Headless tests: the real game without a window. `tests/common/` has the helpers |
-| `examples/` | Tools for making stages: `explore` (what can be reached), `pilot` (find a way through), `monkey` (random input, to find bugs) |
+| `examples/` | Tools for making stages: `explore` (what can be reached), `pilot` (find a way through), `monkey` (random input, to find bugs), `picture` (a stage, a screen or a whole run as a PNG, without a browser) |
 | `docs/` | These documents |
 
 Keep each file small. If a file passes about 300 lines, split it.
 
 ## 5. Level loading
 
-1. `CurrentStage` resource holds the stage number (1 to 10).
+1. `CurrentLevel` resource holds the level being played (stages 1 to 30).
 2. On entering `GameState::Playing`, `LevelPlugin` reads `assets/levels/stage_XX.ron`.
 3. The file is parsed into `LevelData` (Serde structs in `level/data.rs`).
 4. The loader spawns:
@@ -141,8 +141,8 @@ Title  ->  StageSelect  ->  Playing(stage n)
   |                    |                    |
   |               Playing(stage n)     StageCleared
   |                                         |
-  |                                n < 10 -> Playing(stage n+1)
-  |                                n = 10 -> Won -> StageSelect
+  |                                n < 30 -> Playing(stage n+1)
+  |                                n = 30 -> Won -> StageSelect
   +-- Settings (overlay)
 ```
 
@@ -165,7 +165,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 
 ```json
 {
-  "version": 7,
+  "version": 11,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
@@ -186,7 +186,7 @@ Title  ->  StageSelect  ->  Playing(stage n)
 }
 ```
 
-- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted; version 5 added `settings.touch` (M7: control size and opacity as steps 0 to 2, stick side, vibration), which starts at the defaults. Version 6 added `settings.hints` (M9), on by default. Version 7 added `settings.skin`, the wolf's coat (`grey` or a Wild Trails coat); an unknown name reads as `grey`, so the rest of the save still loads. Version 8 added `secrets` and `catches` (M10), and version 9 the daily quest book `quests` (M13). Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is not read whole. It is first copied aside (`src/save/aside.rs`; localStorage key `lynxwolf.save.unread`, natively `lynxwolf.save.json.unread`, M23). When a later start can read the copy and it got further than the current save, it is taken back. Of a damaged save of a known version, every value that still makes sense is used right away (`src/save/salvage.rs`, M25); only a newer version or broken JSON starts fresh.
+- Version 2 added `settings`; version 3 added `records` (best clear per stage and the leaderboard nickname, M5); version 4 added `settings.music`, the music volume (M6), which starts at the old `volume` so a muted game stays muted; version 5 added `settings.touch` (M7: control size and opacity as steps 0 to 2, stick side, vibration), which starts at the defaults. Version 6 added `settings.hints` (M9), on by default. Version 7 added `settings.skin`, the wolf's coat (`grey` or a Wild Trails coat); an unknown name reads as `grey`, so the rest of the save still loads. Version 8 added `secrets` and `catches` (M10), and version 9 the daily quest book `quests` (M13). Version 10 added `coats` (M17) and version 11 the `purse` (M18). Older saves are upgraded one version at a time (`migrate` in `save.rs`), so a v1 save keeps its progress and gets default settings. A save with a newer version than the game knows, or broken JSON, is not read whole. It is first copied aside (`src/save/aside.rs`; localStorage key `lynxwolf.save.unread`, natively `lynxwolf.save.json.unread`, M23). When a later start can read the copy and it got further than the current save, it is taken back. Of a damaged save of a known version, every value that still makes sense is used right away (`src/save/salvage.rs`, M25); only a newer version or broken JSON starts fresh.
 - On start, `src/save/catch_up.rs` opens the stage after the furthest clear, so stages added by an update are open to a player who had finished the game (M25).
 - Two tabs share one save, and each writes all of it. A tab whose save was overtaken by another tab reloads when the player returns to it (`index.html`, the `storage` event, M25).
 - Keys are stored by name (Bevy's `KeyCode` names), and only keys from the remap table are accepted. An unknown name falls back to the default key.
@@ -225,7 +225,7 @@ Input is read in one system (`player/input.rs`) and stored in an `InputState` re
 ## 13. Performance budget
 
 - Target 60 FPS on a mid laptop in Chrome.
-- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). M4 is at 12.3 MB raw, 3.8 MB gzip: over target, see TECH_STACK section 8.
+- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). The latest build measured (M26) is 14.16 MB raw, 4.25 MB gzip: over target, see TECH_STACK section 8.
 - Avoid big allocations in per-frame systems.
 
 ## 14. Leaderboard API (M5)
@@ -256,7 +256,7 @@ game (browser) --HTTPS JSON--> lynxwolf-api (Worker, Rust -> WASM) --> D1 `score
 - `src/flow/board.rs`: the board screen logic (`Overlay::Board` over the stage select, opened with `L`). `src/ui/board_view.rs` draws it. `src/flow/typing.rs` turns keys into nickname characters: the printed letter first, the key's place for digits and for layouts without Latin letters. An answer to an older post never replaces the status of a newer one for another stage, and the refresh after a post also renews the board the browser keeps (M25).
 - The game uses `lynxwolf-api` (`api/`) with `default-features = false`, so the nickname rules and the ranking are the same code on both sides.
 
-## 15. Planned modules (M7 to M12)
+## 15. Modules from M7 on
 
 Design and reasons: [ROADMAP.md](./ROADMAP.md). Built so far: the M7 input, the M8 decor and moods, and the M9 signs. Names are proposals; the PR that builds a part may change them and must update this section.
 
@@ -286,7 +286,7 @@ The validator grows with them:
 - a secret wall must touch ground on one side.
 
 **Gameplay plugins (M9, M10).**
-- `src/traps/hints.rs`: counts deaths per trap from `PlayerDied`; after three on one trap, writes a `ShowHint` message with text from a table keyed by `TrapKind`.
+- `src/traps/hints.rs`: the rules (`hint_due`: every third death by one trap; `hint_for`: the line for each `TrapKind`). `src/ui/hint_view.rs` counts the deaths from `PlayerDied` and shows the line.
 - `src/objects/`, `ObjectsPlugin`: one behavior system per object kind, in the same `PhysicsSet` phases as traps (`systems.rs`), with the pure rules in `logic.rs` and the level checks in `validate.rs`. A rung bell sets the `BellLure` resource; a Runner sheep on the bell's floor (`logic::within_reach`, less than five rows up or down, M20) walks toward it for `BELL_LURE_S` seconds. A `Burrow` moves the wolf to its pair and stays shut until the wolf has stepped off the mouth, so it cannot bounce back and forth. Doors and landed crates carry `Solid`; a death resets every object. Art in `src/art/objects.rs` and `assets/art/objects.pix`. A cage or a crate that lands sends `ObjectLanded`; the sheep plugin checks it right after the drop (`DropSet`) and clears the stage as `Caged` or `Crushed`.
 - `StageCleared` has a `how: CatchMethod` field (`src/sheep/catch.rs`): `Cornered` and `Stomped` are the plain ways, `Lured` is a Runner caught while a bell pulls it, `Caged` and `Crushed` come from objects. The clear panel's headline names it.
 - `src/cutscene/`, `CutscenePlugin` (built, M10):
@@ -312,9 +312,10 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 
 **Daily quests and the streak (M13, built).** `src/quests/`, `QuestPlugin`:
 - `QuestBook` (a resource, saved) holds the day number the quests were rolled for, the three quests and their progress, the streak, the best streak, the last day that counted, perfect days and quests done in total.
-- `Today` is the day number (days since 1970). On the web it follows the browser's local time (`js_sys::Date`), natively UTC; it is read every 30 s in `PreUpdate`, and when it changes the book rolls a new day with `bypass_change_detection`, so a roll alone does not write the save.
-- `roll(day, context)` picks three quests from different families with a seeded hash of the day, only from what the player can do (`quests::context` reads the library, `Progress` and `Records`).
-- Progress comes from `StageCleared` (with `StageRun` for deaths and time), `PlayerDied` and `SecretFound`, counted levels only, in `FixedPostUpdate`. A finished quest sends `QuestDone` (the toast in `src/ui/quest_view.rs`) and a sound. The first quest done in a day moves the streak; a missed day starts it again.
+- `Today` is the day number (days since 1970). On the web it follows the browser's local time (`js_sys::Date`), in the app the phone's zone (`src/phone/zone.rs`), on other native builds UTC; it is read every 30 s in `PreUpdate` and when the game gets the focus back, and when it changes the book rolls a new day with `bypass_change_detection`, so a roll alone does not write the save.
+- `roll(day, context)` picks three quests from different families with a seeded hash of the day, only from what the player can do (`quests::context` reads the library, `Progress`, `Records` and `Purse`). The kinds are in `src/quests/kind.rs`; `docs/FACTS.md` lists them with when each is offered.
+- Progress comes from `StageCleared` (with `StageRun` for deaths and time), `PlayerDied`, `SecretFound` and `CoinTaken`, counted levels only, in `FixedPostUpdate`. A finished quest sends `QuestDone` (the toast in `src/ui/quest_view.rs`) and a sound. The first quest done in a day moves the streak; a missed day starts it again.
+- **Streak rewards (M26, `src/quests/reward.rs`).** Reaching a length in `STREAK_REWARDS` sends `StreakPaid`; the purse takes the coins and `ui::streak_view` says so. `QuestBook::rewarded_day` is the last day that paid, and no day up to it pays again, so a clock set back earns nothing twice.
 - The overlay `Overlay::Quests` opens from DAILY QUESTS on the title menu; the title screen shows the day's count and the streak.
 
 **Save v9 (M13).** Adds `quests`, the `QuestBook`. A v8 save migrates with an empty book, and an empty book is left out of the JSON, so the game still writes nothing before the player does something. No account: the streak lives on the device (accounts are M16, deferred).
@@ -329,6 +330,10 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 
 **Save v11 (M18).** Adds `purse`: `coins`, `taken` (per stage, the (column, row from the top) of each coin taken), `paid_clears` and `paid_pages` (what was already paid for), `owned` goods, and the `gear`, `trail` and title `song` in use. A blank purse is not written. The v10 to v11 step starts with an empty purse; `shop::pay_progress` compares the progress with what was paid on the first frame, so old clears and pages are paid once. A coin is known by its tile: moving one in a level file makes it a new coin. A save that wears something it does not own (edited by hand) loads with it taken off.
 
+**Save v12 (M26).** Adds `quests.rewarded_day`. A streak already past a paying length is not paid after the fact; the next length pays as for anyone. The step also keeps an older build from reading quest kinds it does not know.
+
+**Trophies (M26, `src/trophies/`).** 24 goals as data (`TROPHIES`), each with a pure score read from what the save already holds, so there is no new save data, no reward, and nothing to lose. `watch.rs` sends `TrophyWon` when one is newly won; what is already won at the start is not announced. The screen is `Overlay::Trophies`, opened from the daily quests screen and closed back to it (`src/flow/trophies.rs`, `src/ui/trophy_view.rs`). Only real stages count (`stage_XX.ron`), so the goals that say EVERY grow with new stages by themselves; a new act needs its own two entries in `TROPHIES`.
+
 **Reach search (`tests/common/explore/`, M18).** Moves a wolf through a level's grid with the game's own jump and collision functions, trying many button presses from every spot it finds, and ignores what hurts. `tests/shop.rs` uses it to prove every coin can be reached, and `cargo run --example explore -- 21` prints a stage with every reachable air tile marked, for placing coins and floors.
 
 **Dead ends (`tests/common/explore/dead_ends.rs`, M23).** From every place the reach search gets to, it asks whether a wolf can still get to the sheep or back to the start, with the doors open and with the doors shut (then a lever counts as a way on). `tests/dead_ends.rs` runs it on every stage, about 30 s on four cores.
@@ -337,13 +342,21 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 
 **Marks (M24).** A trap's warning that is not its own sprite is a child with `TelegraphMark`: a rope, a floor mark, bubbles. The system that runs the trap switches its marks on and off, and no other system may touch them; `update_lures` colors only the marks of fog, decoy, disguise and fake flag. `tests/trap_marks.rs` runs every stage with the real art and fails if a mark that is switched on is transparent.
 
-**Leaving the app (M24).** `audio::away::Away` is set while Android has taken the window or its focus; `audio/android.rs` closes its output then, gives audio focus back and drops new cues, and the first touch clears it in case Android leaves out the event. A running stage pauses on `AppLifecycle::Suspended` too. The web page does the same by itself: `index.html` suspends the WebAudio context while the tab is hidden, and never starts one that the game has not started.
+**Leaving the app (M24).** `audio::away::Away` is set while Android has taken the window or its focus; `audio/android.rs` closes its output then, gives audio focus back and drops new cues, and the first touch clears it in case Android leaves out the event. A running stage pauses on `AppLifecycle::Suspended` too. Notes on the screen (a quest, a coat, a trophy, the streak) stand still while the stage is paused, so none is missed. The web page does the same by itself: `index.html` suspends the WebAudio context while the tab is hidden, and never starts one that the game has not started.
 
 **The app's sound output (M25, `src/audio/android.rs`).** Android ends a sound stream when the route changes (headphones, a Bluetooth speaker), and `bevy_audio` opens its output once and never again, so the app does not use it. It opens a rodio output itself: `audio/link.rs` decides when to open, close and try again (0.25 s, doubling to 30 s), `src/audio/android/output.rs` does it on threads of its own, and each song goes on where it was (`audio/voice.rs`). `src/audio/android/focus.rs` asks for audio focus "for now" while the game is on screen with MUSIC above 0, so the player's own music pauses and can go on afterwards. Without Java code there is no listener: if they start music by a headset button in the middle of a stage, both play.
+
+**Loudness (M26).** Nothing catches the sum when a song and cues play together, so both are turned down by `audio::synth::HEADROOM`: a song and the two loudest cues at full volume stay under full scale. `cargo run --example loudness` measures loudness, clicks, clipping and low end of every song and cue; `tests/loudness.rs` keeps the songs within 2 dB of each other and the cues that matter over the music. In the app a change of volume, and a song that goes on after the output was opened again, takes 15 ms instead of one sample (`audio/voice.rs`). Measured, not heard: nobody has listened to it yet.
+
+**When the output goes quiet by itself (M26).** Some phones do not report a lost route: the stream just stops asking for sound. `link::Pulse` counts the samples taken, silence included, and after `STALLED` seconds without any the output counts as lost and is opened again. If it had really been playing, `OutputLost` also pauses a running stage: headphones that come out pause a game, as they pause a song. `src/audio/android/stream.rs` owns the stream and quiets it before closing it, because closing one that is playing can end the app on phones before Android 11.
 
 **Ending with the activity (M25, `src/phone/exit.rs`).** winit ignores Android's destroy, and android-activity then blocks Java's main thread until the game's thread ends, which it never does. A thread asks `Activity.isDestroyed()` twice a second and ends the process when it is true. The save is on disk by then: every change is written in the frame it happens.
 
 **Scenes that have to wait (M25).** `PlayCutscene` is kept in a `Pending` resource until the scene is really on: a pause in the same frame only puts it off. Leaving the stage drops it. One frame moves a scene on by 0.25 s at most, so time in another tab does not play it to its end.
+
+**Which lever, which hole (M26, `src/art/marks.rs`).** Where a stage has more than one lever or more than one pair of burrows, a die with the same pips is drawn on the things that belong together: a pale one on a lever and on its door or cage, a wooden one on both mouths of a burrow. It follows from the `id` in the level file (1 to 5), so a level file has nothing to add.
+
+**Gates and ceilings (M26, `src/art/gates.rs`).** A raised iron gate hangs from chains in the open and out of a slot under a ceiling. The bars are a child sprite that ends in the slot, so a tall gate does not stand in the room above like a second trap.
 
 **The phone's Back (M24, `src/touch/back.rs`).** winit reports it as a key without a name. It is rewritten to Escape in the `KeyboardInput` messages before anything reads them, so no screen needs to know about it. On the title with nothing open it sends `LeaveApp`, which puts the app in the background.
 
@@ -351,9 +364,19 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 
 **The page around the game (M24, `index.html`).** A script in the head runs before Trunk's loader: it checks for WebGL2 (without it the WASM never starts), counts the bytes of the WASM for the percentage, and turns a file that does not arrive into a message with RETRY. `WASM_BYTES` there is the size of the unpacked WASM, only used for the percentage; raise it when the build grows well past it.
 
+**Around the page (M26, `web/`).** Trunk copies the folder's files next to the page: the picture a shared link shows, the manifest and icons for a phone's home screen (all drawn from the game's art by `cargo run --example picture -- web web`), and two files for Cloudflare Pages. `_headers` lets browsers keep the WASM and its loader for a year, which is safe only because their names carry a hash of their content; `404.html` keeps Pages from answering for a missing file with the game's page. `tests/web_page.rs` checks that every file the page names is copied. Where the page cannot go fullscreen (Safari on iPhone), nothing in the game offers it (`touch::can_go_fullscreen`).
+
+**A board call has ten seconds (M26).** `TIMEOUT_MS` in `src/leaderboard/net.rs`, for the browser and the app: then the board says it could not be reached instead of waiting for ever.
+
 **Which stage STAGES opens on (M24).** `StagePlayed` (`src/flow/mod.rs`) is set when a stage starts. Until then the stage select opens on the highest unlocked stage, afterwards on the last one played.
 
 **The pilot (`examples/pilot/`, M20).** Finds a way through a stage with floors by playing it. The reach search plans the next hop toward a list of goals (`goals.rs`: tiles, levers, burrows, the sheep) with danger marked; `search.rs` then tries that hop in the real, headless game, waits for a gap in the traps, and keeps it only if it also works 0.1 s and 0.2 s later. The result is a file of keys per stage in `tests/act_three/keys/`, one line per change of keys (`tests/common/keylog.rs`). CI only plays the keys back (`tests/act_three/`, about two seconds); the search itself (20 s to 2 min a stage) is run by hand after a stage or the physics changes: `cargo run --example pilot -- 21`.
+
+**How tight a stage is (`examples/tight/`, M26).** Plays a recorded run again with one key at a time pressed early or late, and says how wide the window is in which the run still works. `cargo run --example tight -- 27` for one stage; stages 11 to 20 need their keys logged first (the top of the file says how), and stages 1 to 10 have no run to measure. It judges one way through and is a guide to where a person should look, not a proof. HANDOFF has the spots it found.
+
+**What a frame costs (`examples/cost/`, M26).** Counts, stage by stage, what each frame marks as changed, how much of the screen is drawn over, and the CPU time of the start. The rule it led to: write a `Sprite`, `Transform` or `Visibility` only when the value differs (`map_unchanged(..).set_if_neq(..)`), because the renderer looks up the material of every sprite marked changed, and a changed transform is worked out again with its children. Before M26 a stage standing still marked about 31 sprites and 121 transforms a frame; now about 7 and 16. `tests/trap_marks.rs` and `tests/art.rs` keep waiting traps and motes from being written each frame.
+
+**Pictures without a browser (`examples/picture/`, M26).** Draws a whole stage, one screen of it, a recorded run as a sheet of frames, a menu screen for a given save, or the share picture, on the CPU from the sprites of the real headless game. It draws no touch controls, and it is not the renderer: a last look in a browser is still needed.
 
 **One floor does not see another (M20).** Stages with floors made three rules look at height as well as columns: crates and fangs only react to a wolf above the floor they fall to (`traps/droppers.rs`), a bell only calls a sheep on its floor, and the "one column away from a trap" rule for props and objects only counts on the same floor (`validate::same_floor`).
 

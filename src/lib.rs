@@ -29,6 +29,7 @@ pub mod sheep;
 pub mod shop;
 pub mod touch;
 pub mod traps;
+pub mod trophies;
 pub mod ui;
 
 use bevy::prelude::*;

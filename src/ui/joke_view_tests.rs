@@ -77,6 +77,39 @@ fn the_sheep_taunts_once_when_it_comes_into_view() {
 }
 
 #[test]
+fn a_taunt_at_the_edge_of_the_screen_can_be_read() {
+    let mut app = app();
+    let sheep = spawn_sheep(&mut app, 430.0);
+    app.world_mut().get_mut::<Taunts>(sheep).unwrap().0 =
+        vec!["IT'S ME. THE REAL ONE. PROMISE.".into()];
+    app.update();
+    app.update();
+    let shift = |app: &mut App| {
+        let world = app.world_mut();
+        let mut taunts = world.query_filtered::<(&JokeLine, &Transform), With<JokeLine>>();
+        let (joke, at) = taunts.single(world).expect("one taunt");
+        (at.translation.x, panel_size(&joke.text).x / 2.0)
+    };
+    let (x, half) = shift(&mut app);
+    assert!(
+        430.0 + x + half <= VIEW_WIDTH,
+        "cut off at {x}, half {half}"
+    );
+    // Under the top of the screen the bubble comes down instead of being cut off.
+    app.world_mut().get_mut::<Position>(sheep).unwrap().0.y = VIEW_HEIGHT - 40.0;
+    app.update();
+    let world = app.world_mut();
+    let mut taunts = world.query_filtered::<&Transform, With<Rise>>();
+    let y = taunts.single(world).expect("one taunt").translation.y;
+    assert_eq!(y, TAUNT_LOWEST);
+    // Off the screen the words go with the sheep instead of sticking to the edge.
+    app.world_mut().get_mut::<Position>(sheep).unwrap().0.x = 900.0;
+    app.update();
+    let (x, half) = shift(&mut app);
+    assert!(900.0 + x - half > VIEW_WIDTH, "left behind at {x}");
+}
+
+#[test]
 fn deaths_show_one_joke_and_a_catch_replaces_it() {
     let mut app = app();
     for _ in 0..3 {
@@ -184,4 +217,6 @@ fn the_joke_and_the_two_toasts_do_not_share_lines() {
     let joke_bottom = DEATH_JOKE_Y - (panel_size("X").y + 2.0) / 2.0;
     // Two lines, 9 px apart, each 8 px tall around its center.
     assert!(crate::ui::quest_view::TOAST_Y + 4.0 < joke_bottom);
+    // The streak note is under the quest toast's second line.
+    const { assert!(crate::ui::streak_view::NOTE_Y + 4.0 < crate::ui::quest_view::TOAST_Y - 9.0 - 4.0) };
 }

@@ -9,7 +9,7 @@ use bevy::prelude::*;
 
 use crate::audio::Sfx;
 use crate::physics::PhysicsSet;
-use crate::quests::QuestDone;
+use crate::quests::{QuestDone, StreakPaid};
 use crate::save::Progress;
 
 pub mod coin;
@@ -28,6 +28,7 @@ impl Plugin for ShopPlugin {
         app.init_resource::<Purse>()
             .add_message::<CoinTaken>()
             .add_message::<QuestDone>()
+            .add_message::<StreakPaid>()
             .add_message::<Sfx>()
             .add_systems(FixedUpdate, coin::take_coins.in_set(PhysicsSet::Interact))
             .add_systems(Update, (coin::bank_coins, pay_progress, pay_quests));
@@ -46,9 +47,14 @@ fn pay_progress(progress: Option<Res<Progress>>, mut purse: ResMut<Purse>) {
     }
 }
 
-fn pay_quests(mut done: MessageReader<QuestDone>, mut purse: ResMut<Purse>) {
+fn pay_quests(
+    mut done: MessageReader<QuestDone>,
+    mut streaks: MessageReader<StreakPaid>,
+    mut purse: ResMut<Purse>,
+) {
     let quests = done.read().count() as u32;
-    if quests > 0 {
-        purse.earn(quests * PAY_QUEST);
+    let coins = quests * PAY_QUEST + streaks.read().map(|s| s.coins).sum::<u32>();
+    if coins > 0 {
+        purse.earn(coins);
     }
 }

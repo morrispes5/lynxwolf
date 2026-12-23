@@ -81,6 +81,10 @@ LevelData(
         (kind: Moss, at: (24, 12)),
         (kind: Vines, at: (68, 7)),
     ],
+    // The first lever of the game: its cage hangs over the sheep, off to the right.
+    signs: [
+        (at: (65, 10), text: "PULL IT AND LOOK UP."),
+    ],
     objects: [
         (kind: Lever(id: 1), at: (64, 10)),
         (kind: Cage(id: 1), at: (72, 7)),

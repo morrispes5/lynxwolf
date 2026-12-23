@@ -6,11 +6,8 @@ use jni::JNIEnv;
 use jni::JavaVM;
 use jni::objects::{JObject, JValue};
 
-use super::net::UNREACHABLE;
-
-/// Connect and read timeouts, in ms. A phone on a weak signal should give up and say so
-/// rather than leave the board on "loading" for minutes.
-const TIMEOUT_MS: i32 = 10_000;
+// The connect and the read timeout are both the browser build's limit for a whole call.
+use super::net::{TIMEOUT_MS, UNREACHABLE};
 /// Answers are a few KB; anything bigger is not the board.
 const MAX_ANSWER: usize = 64 * 1024;
 

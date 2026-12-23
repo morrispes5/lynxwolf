@@ -68,6 +68,10 @@ LevelData(
         (kind: DecoySheep(), at: (33, 11), telegraph: Subtle),
         (kind: CeilingFangs(), at: (38, 7), telegraph: Subtle),
     ],
+    // The first door is shut and the lever is not on the way to it.
+    signs: [
+        (at: (24, 23), text: "SHUT DOOR? TRY A LEVER. \u{2190}"),
+    ],
     // Scenery only: no collision, kept a column away from traps on the same floor.
     decor: [
         (kind: Lantern, at: (22, 23)),

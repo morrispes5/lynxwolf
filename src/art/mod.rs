@@ -15,7 +15,9 @@ mod decor;
 mod effects;
 mod elements;
 mod forest;
+mod gates;
 pub mod gear;
+mod marks;
 pub mod mood;
 pub mod mood_extras;
 mod objects;
@@ -34,7 +36,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// The art files, built into the binary so the web build needs no extra requests.
-const SHEETS: [(&str, &str); 19] = [
+const SHEETS: [(&str, &str); 20] = [
     (
         "actions",
         include_str!("../../assets/art/expressions/actions.pix"),
@@ -66,6 +68,7 @@ const SHEETS: [(&str, &str); 19] = [
     ("scrapbook", include_str!("../../assets/art/scrapbook.pix")),
     ("totems", include_str!("../../assets/art/totems.pix")),
     ("shop", include_str!("../../assets/art/shop.pix")),
+    ("trophies", include_str!("../../assets/art/trophies.pix")),
 ];
 
 /// The base sheets and the Wild Trails coats.
@@ -84,6 +87,7 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(decor::KEYS)
         .chain(ambient_draw::KEYS)
         .chain(objects::KEYS)
+        .chain(marks::keys())
         .chain(gear::keys())
         .chain(elements::keys())
         .chain([
@@ -102,9 +106,14 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
             ICON_TROPHY,
             ICON_RETRY,
             ICON_CHECKPOINT,
+            CUP,
+            CUP_DIM,
         ])
 }
 
+/// A trophy won, and one still open.
+pub const CUP: &str = "trophies/cup";
+pub const CUP_DIM: &str = "trophies/cup_dim";
 /// The wolf-head emblem (title screen; `favicon.svg` is drawn from it).
 pub const LOGO: &str = "logo/logo";
 /// Next to the sound and music volumes on the settings screen.
@@ -150,6 +159,7 @@ impl Plugin for ArtPlugin {
                 skins::plugin,
                 skin_motes::plugin,
                 objects::plugin,
+                marks::plugin,
                 secrets::plugin,
                 gear::plugin,
             ));

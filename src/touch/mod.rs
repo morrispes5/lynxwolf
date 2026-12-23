@@ -24,7 +24,7 @@ pub use crate::player::input::InputDevice;
 use crate::player::input::{InputState, read_keyboard};
 use crate::settings::Settings;
 pub use layout::{Circle, ScreenSpace, TouchLayout, TouchOptions};
-pub use page::{LandscapeRequest, Portrait};
+pub use page::{LandscapeRequest, Portrait, can_go_fullscreen};
 pub use stick::Stick;
 
 /// The controls' state: which finger does what, and where the controls are.

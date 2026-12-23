@@ -29,6 +29,7 @@ Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added 
 | M23 Bug hunt | **Built** (22 Dec 2026): random-input monkey, dead-end test, four fixes. Open: the owner sees them on the phone. |
 | M24 Phone and web polish | **Built** (23 Dec 2026): trap marks that can be seen, buzz, silence and Back in the app, clearer loading errors, menu fixes. Open: the owner tries the app's part on the phone. |
 | M25 Every fault we know of | **Built** (23 Dec 2026): new acts open for players who had finished, damaged saves, two tabs, the app's sound, closing and midnight, the board, odd moments in play. Open: the owner tries the app's part on the phone. |
+| M26 Goals, clearer stages, even sound | **Built** (23 Dec 2026): more quest kinds, streak rewards, 24 trophies, dice on levers and burrows, signs, gates that hang from something, even loudness, a link preview. Open: the owner listens, and tries the app's part on the phone. |
 | M16 Accounts | **Deferred.** Not to be started without the owner's approval (CLAUDE.md); the owner said on 11 Dec 2026 that login comes later. |
 | M12 | **In progress (PR #49):** the "Add a stage" guide and templates (`docs/LEVELS.md`, `docs/stage_template.ron`, `docs/cutscene_template.ron`), tried with a scratch stage 11 that needed only `STAGE_COUNT` in the game, plus the D1 stage-range migration template (`docs/stage_range_migration.sql`) for the leaderboard; README media in `docs/media/`; the size and frame-rate check in TECH_STACK. **Needs people:** the two playtests (a first-time player on a laptop, one on an Android phone, PLAYTEST.md), tuning from their notes, and the owner's decision on an assist option. |
 
@@ -47,8 +48,11 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-**For the owner after M25 (23 Dec 2026), newest first.** Nothing here blocks code work.
-   - First the signing key (last line of this list), then the new APK (version 0.4.0): installing it before that means uninstalling the old one, which deletes the coins and coats on the phone. In it, try the buzz on a death, pressing Home while a song plays, the phone's Back in a stage and on the title, headphones in and out during a song, your own music before and after the game, and closing the app from Recents and opening it again.
+**For the owner after M26 (23 Dec 2026), newest first.** Nothing here blocks code work.
+   - Listen to the game again, first MUD BOOTS (stage 4) and THIN ICE (stage 5): every song and many effects changed in volume (M26), by measuring only.
+   - Your call: coins for a streak (15, 30, 60 and 100), the 2.4 s the CAUGHT panel now stays, and the dice on levers and burrows.
+   - The spots with the least time to react are listed below in the M26 notes (section 6). Nothing was made easier; say which of them feel unfair.
+   - First the signing key (last line of this list), then the new APK (version 0.5.0): installing it before that means uninstalling the old one, which deletes the coins and coats on the phone. In it, try the buzz on a death, pressing Home while a song plays, the phone's Back in a stage and on the title, headphones in and out during a song, your own music before and after the game, and closing the app from Recents and opening it again.
    - Play Act III on the phone; say where it stutters, where the thumbs are in the way, and which stage is unclear.
    - Stages 21 to 30 have been played by a program only. Which are too long, too hard or confusing? The brief for a tester (a person, or an agent with computer use) is [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md); the prompt to start one is in DEPLOYMENT section 11. The report comes back to the owner, who hands it to Claude.
    - Shop prices and coins per stage (`docs/FACTS.md`): too cheap or too slow?
@@ -103,8 +107,8 @@ The game code is not half-built. On the PR #23 branch, `cargo test --all` was re
   - Gameplay writes `Sfx(Cue)` for jump, bale, and menus. Other cues are heard from public state (`audio/cues.rs`).
   - Every plugin that writes `Sfx` calls `add_message::<Sfx>()`, which is safe to repeat.
 - **Save** (`src/save.rs`):
-  - JSON with `"version": 6`. v3 added `records` (best clear per stage and the board nickname); v4 (#15) added `settings.music`, which starts at the old `volume` on migration; v5 (#23) added `settings.touch` (`src/settings/touch.rs`), which starts at the defaults; v6 (#37) added `settings.hints`, on by default. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
-  - `migrate()` upgrades v1 to v4 saves, one step at a time. Writing lives in `save/flush.rs`. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
+  - JSON with a version number: `docs/FACTS.md` has the current one, and ARCHITECTURE says what each step from v7 on added. v3 added `records` (best clear per stage and the board nickname); v4 (#15) added `settings.music`, which starts at the old `volume` on migration; v5 (#23) added `settings.touch` (`src/settings/touch.rs`), which starts at the defaults; v6 (#37) added `settings.hints`, on by default. Web: localStorage key `lynxwolf.save.v1` (the `v1` names the storage slot, not the format; see the comment on `SAVE_KEY`). Native: the file `lynxwolf.save.json`.
+  - `migrate()` upgrades an old save one step at a time. Writing lives in `save/flush.rs`. Settings live in `src/settings.rs`; keys are stored by `KeyCode` name.
   - Always go through `save.rs`.
 - **Rendering** (`src/camera/screen.rs`): the game camera (`MainCamera`, order -1) draws into a 480x270 texture; the screen camera shows it at a whole-number scale and is the only camera at the window's size. Drawing every layer at the window's size made phones run at a few frames a second (8 Dec 2026). Menus, HUD and text are children of `MainCamera`, so they go into the canvas too. Headless tests have no `Assets<Image>` and get a plain `MainCamera`.
 - **Crashes** show on the page (`src/crash.rs` for panics, a listener in `index.html` for JS exceptions), so a phone player can send a screenshot.
@@ -361,3 +365,21 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - Checked: 633 tests passed, 0 failed, and those of `api/`; clippy clean on native, wasm32 and aarch64-linux-android. Release build in headless Chromium: a damaged save of a finished 10-stage game kept its 192 coins and opened stage 11, a tab that was overtaken loaded again once and only once, sound started from a tap alone, and every menu by touch at 2000x900. WASM 14.03 MB raw, 4.21 MB gzip.
 - Not checked: **nothing of the app has run on a phone**: headphones and Bluetooth in and out, a call, another app's music, closing from Recents, coming back after minutes, the picture and the touches with the bars hidden, Back with the bars hidden (it may need a swipe first). Not checked either: an iPhone, Safari, Firefox and the live site.
 - Known and left: an app stream that falls silent without an error is not noticed; the game goes on through the speaker when headphones are pulled out; the browser's board requests have no time limit; the epilogue plays again at each clear of the last stage once every page is found; the quest and coat notes at the top keep running down in pause; a jump timed on a hay bale's landing cuts its launch short, which stage 4 teaches as a way past; stored quest days were UTC in the app until now, so a streak can restart once after the update.
+
+**23 Dec 2026, M26 (goals, clearer stages, even sound).**
+
+- The owner asked for a bigger round without holding back. Thirteen agents took parts: three looked at every part of the 30 stages as pictures, and one each took the speed on phones, the link preview and iPhone, quests and streaks, trophies, the app's code, how tight each stage is, the first ten minutes, the sound, and two the documents. Every change was read here before it was merged.
+- **Spots with the least time to react, for the owner to decide.** Nothing was made easier. A person is about 0.15 s early or late; no jump or start that kills has a window under 0.10 s, and no trap kills from outside the screen.
+
+  | Where | Window | If it feels unfair |
+  |---|---|---|
+  | Stage 21, jump at (35, 23) over the two-tile spike at (36, 23) | 0.13 s | `at: (37, 23), width: 1` gives at least 0.32 s |
+  | Stage 24, jump at (14, 17) over the two-tile spike at (16, 17) | 0.15 s | `width: 1` gives at least 0.32 s |
+  | The first spikes of stages 11, 13, 15 and 20 | 0.32 s | they show for 0.6 to 0.9 s only; `telegraph: Clear` would make them easier to see (not tried) |
+
+  The rest of stages 11 to 30 is at 0.22 s or more. Stages 1 to 10 were not measured (no recorded run from start to catch). A changed spike in Act III needs its run played again (`tests/act_three/`), and the boards of those stages would hold runs of both versions.
+- The app on a phone, in the order that finds most: headphones or Bluetooth in and out during a song; install, Open, Home, then the icon; Home and back many times, and a call; your own music before and after; whether the jump sound crackles or comes late; Back, and swiping the app away; the buzz, the board with and without a network, and the progress after a restart.
+- Speed: far fewer sprites and transforms are marked changed each frame (ARCHITECTURE, "What a frame costs"), and the game's own work on the CPU fell by about a fifth, counted in instructions on stage 24. The pictures are the same to the byte. The gain on a phone's screen was not measured. A new song costs about 4 ms more a frame for under a second in headless Chromium here, so it was left as it is. If a phone still stutters, look next at overdraw: about 2.9 screens are blended each frame, most of it the sky and the four rows of trees and fog.
+- Checked: 684 tests passed, 0 failed, and those of `api/`; clippy clean on native, wasm32 and aarch64-linux-android. The random player: all 30 stages for 120 s of game time each, and 8,000 random steps on the menus with the trophies among them, no panic. Release build in headless Chromium at 2000x900 by touch: every menu with the trophies' two pages, a stage and the pause; a damaged save, two tabs and sound from a tap as in M25.
+- Not checked: **nothing of the app has run on a phone**, nobody has listened to the new volumes, and an iPhone, Safari, Firefox and the live site were not opened. Whether the site sends the cache times of `web/_headers` was not seen either.
+- Known and left: three of the loudest effects in one moment can still clip; Android 8.0 and 8.1 may not say that headphones were pulled out; the swinging log's end marks are two pixels wide; if a player's clock was far ahead when a streak was paid, streak coins wait until that day has passed; a page opened from an iPhone's Home Screen probably keeps a save of its own, apart from Safari's.

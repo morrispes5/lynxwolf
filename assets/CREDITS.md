@@ -70,5 +70,16 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Shop goods (M18): `assets/art/shop.pix`, the spinning coin, eight things the wolf wears and
   five trails, drawn as text for Lynxwolf (original). The coin and shop sounds are
   synthesized in `src/audio/effects.rs`.
+- Trophy cups (M26): `assets/art/trophies.pix`; chains of the iron gates in
+  `assets/art/traps.pix`, dice for levers and burrows in `assets/art/objects.pix`. Drawn as
+  text for Lynxwolf (original).
+- Share picture and home screen icons (M26): `web/share.png`, `web/apple-touch-icon.png`,
+  `web/icon-192.png`, `web/icon-512.png`, `web/icon-maskable-512.png`, and the app's icon
+  `android/res/drawable-xxxhdpi/icon_fore.png`, drawn from the game's
+  own art (logo, portraits, stage 1, bitmap font) by `examples/picture/site.rs` (original).
+  Redraw them with `cargo run --example picture -- web web`.
 - Night sky and pine forest backdrop: generated at startup from a fixed seed in
   `src/art/forest.rs` (original).
+- Stages, cutscenes and test labs: `assets/levels/*.ron` and `assets/cutscenes/*.ron`, written
+  for Lynxwolf (original).
+- README pictures: `docs/media/`, screenshots of the game itself, taken in M12.

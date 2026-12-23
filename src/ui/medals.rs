@@ -1,14 +1,19 @@
 //! Medals on the stage select (ROADMAP 6.5): a row of small icons along the bottom of each
 //! stage's cell, bright once earned. A stage only shows the medals it can give: the secret
 //! one if it has a secret, the "every way" one if the sheep can be caught more than one way.
+//! A legend under the selected stage's numbers says what its icons mean.
 
 use bevy::prelude::*;
+use bevy::sprite::Anchor;
 
+use crate::config::palette;
 use crate::flow::hits::CELL;
 use crate::level::data::{Level, LevelData};
 use crate::run::Records;
 use crate::save::Progress;
 use crate::shop::Purse;
+use crate::ui::font::text_width;
+use crate::ui::text::PixelText;
 
 /// One medal a stage can give.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,6 +27,16 @@ pub enum Medal {
 }
 
 impl Medal {
+    /// What the legend calls it.
+    pub fn word(self) -> &'static str {
+        match self {
+            Medal::Cleared => "CAUGHT",
+            Medal::Flawless => "NO DEATHS",
+            Medal::Secret => "PAGE",
+            Medal::EveryWay => "EVERY WAY",
+        }
+    }
+
     pub fn art(self) -> &'static str {
         match self {
             Medal::Cleared => "medals/cleared",
@@ -36,6 +51,8 @@ impl Medal {
 const UNEARNED: Color = Color::srgba(1.0, 1.0, 1.0, 0.2);
 /// Space between medal centers.
 const MEDAL_STEP: f32 = 11.0;
+/// An unearned medal in the legend: plain enough to tell which icon it is.
+const UNEARNED_LEGEND: Color = Color::srgba(1.0, 1.0, 1.0, 0.5);
 
 /// The medals stage `id` can give, each with whether it is earned.
 pub fn medals(
@@ -64,6 +81,56 @@ pub fn medals(
         out.push((Medal::EveryWay, all));
     }
     out
+}
+
+/// Room for an icon before its word, and after the word before the next icon.
+const LEGEND_ICON: f32 = 11.0;
+const LEGEND_GAP: f32 = 12.0;
+
+/// Where each legend item of `row` starts, left to right, centered on x = 0.
+fn legend_lefts(row: &[(Medal, bool)]) -> Vec<f32> {
+    let wide = |m: Medal| LEGEND_ICON + text_width(m.word()) as f32;
+    let total = row.iter().map(|(m, _)| wide(*m)).sum::<f32>()
+        + LEGEND_GAP * row.len().saturating_sub(1) as f32;
+    let mut x = (-total / 2.0).floor();
+    row.iter()
+        .map(|(medal, _)| {
+            let left = x;
+            x += wide(*medal) + LEGEND_GAP;
+            left
+        })
+        .collect()
+}
+
+/// Spawns `row` with its words at height `y`, bright where earned, as children of `root`.
+pub fn spawn_legend(
+    root: &mut ChildSpawnerCommands,
+    y: f32,
+    row: &[(Medal, bool)],
+    art: &crate::art::Art,
+) {
+    for ((medal, earned), left) in row.iter().zip(legend_lefts(row)) {
+        let (tint, ink) = if *earned {
+            (Color::WHITE, palette::AMBER)
+        } else {
+            (UNEARNED_LEGEND, palette::WOLF_GREY)
+        };
+        if let Some(image) = art.get(medal.art()) {
+            root.spawn((
+                Sprite {
+                    image,
+                    color: tint,
+                    ..default()
+                },
+                Transform::from_xyz(left + 4.0, y, 1.0),
+            ));
+        }
+        root.spawn((
+            PixelText::new(medal.word(), 1, ink),
+            Anchor::CENTER_LEFT,
+            Transform::from_xyz(left + LEGEND_ICON, y, 1.0),
+        ));
+    }
 }
 
 /// "WAYS 1/3" for the selected stage, or nothing when there is only one way.
@@ -164,6 +231,23 @@ mod tests {
             "WAYS 0/4"
         );
         assert_eq!(extras_line(0, &data, &Progress::default()), "WAYS 0/4");
+    }
+
+    #[test]
+    fn the_legend_of_all_four_medals_fits_and_does_not_overlap() {
+        let row = [
+            (Medal::Cleared, true),
+            (Medal::Flawless, false),
+            (Medal::Secret, false),
+            (Medal::EveryWay, false),
+        ];
+        let lefts = legend_lefts(&row);
+        for (i, (medal, _)) in row.iter().enumerate() {
+            let right = lefts[i] + LEGEND_ICON + text_width(medal.word()) as f32;
+            assert!(lefts[i] >= -232.0 && right <= 232.0, "{lefts:?}");
+            assert!(lefts.get(i + 1).is_none_or(|next| *next > right));
+            assert!(medal.word().chars().all(crate::ui::font::has_glyph));
+        }
     }
 
     #[test]

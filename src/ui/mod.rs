@@ -18,9 +18,11 @@ pub mod screens;
 mod settings_view;
 mod shop_view;
 pub mod sign_view;
+mod streak_view;
 pub mod text;
 mod title_scene;
 pub mod touch_view;
+mod trophy_view;
 mod win_view;
 
 use bevy::prelude::*;
@@ -44,7 +46,8 @@ impl Plugin for UiPlugin {
             joke_view::JokeViewPlugin,
             title_scene::plugin,
             cutscene_view::plugin,
-            quest_view::plugin,
+            // Nested: one tuple holds no more plugins.
+            (quest_view::plugin, trophy_view::plugin),
             coats_view::plugin,
             shop_view::plugin,
         ));

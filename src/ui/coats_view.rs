@@ -12,7 +12,7 @@ use crate::camera::MainCamera;
 use crate::coats::CoatFound;
 use crate::config::palette;
 use crate::flow::coats::{COAT_STEP, COATS_BACK, coat_row_box, coat_row_y};
-use crate::flow::{CoatsMenu, Overlay};
+use crate::flow::{CoatsMenu, Overlay, PlayPhase};
 use crate::level::LevelLibrary;
 use crate::save::Progress;
 use crate::settings::{Settings, WolfSkin};
@@ -20,10 +20,10 @@ use crate::ui::text::PixelText;
 
 const HINT_KEYS: &str = "AMBER: WORN NOW.   ARROWS: PICK   ENTER: WEAR   ESC: BACK";
 const HINT_TOUCH: &str = "AMBER: WORN NOW. TAP A COAT TO WEAR IT.";
-/// How long the toast stays up.
-const TOAST_S: f32 = 4.5;
+/// How long the toast stays up: it is the longest note in the game.
+const TOAST_S: f32 = 7.0;
 /// Under the quest toast (`quest_view`), so both can show at once.
-const TOAST_Y: f32 = super::quest_view::TOAST_Y - 24.0;
+const TOAST_Y: f32 = super::streak_view::NOTE_Y - 15.0;
 
 #[derive(Component, Debug)]
 struct CoatsRoot;
@@ -70,6 +70,23 @@ pub fn coat_line(coat: WolfSkin, owned: bool, library: &LevelLibrary) -> String 
             None => format!("{}. NOT IN THE STAGES YET", skill.name()),
         },
     }
+}
+
+/// The stage whose totem needs `coat`'s skill: how a player learns that a skill opens places.
+pub fn opens_line(coat: WolfSkin, library: &LevelLibrary) -> Option<String> {
+    let skill = coat.skill()?;
+    library
+        .0
+        .iter()
+        .filter(|e| e.file.starts_with("stage_"))
+        .find(|e| {
+            e.level
+                .data
+                .coat
+                .as_ref()
+                .is_some_and(|t| t.needs == Some(skill))
+        })
+        .map(|e| format!("IT REACHES A TOTEM IN STAGE {}", e.level.data.id))
 }
 
 /// The line under the title: how coats are won, or why the last pick did nothing.
@@ -179,6 +196,7 @@ fn show_toast(
     mut found: MessageReader<CoatFound>,
     cameras: Query<Entity, With<MainCamera>>,
     toasts: Query<Entity, With<CoatToast>>,
+    library: Option<Res<LevelLibrary>>,
 ) {
     let Some(last) = found.read().last() else {
         return;
@@ -194,6 +212,7 @@ fn show_toast(
         .skill()
         .map(|s| format!("{}: {}", s.name(), s.effect()))
         .unwrap_or_default();
+    let opens = library.and_then(|l| opens_line(last.coat, &l));
     let toast = commands
         .spawn((
             Name::new("Coat toast"),
@@ -213,10 +232,17 @@ fn show_toast(
                 Transform::from_xyz(0.0, -9.0, 0.0),
             ));
             toast.spawn((
-                PixelText::new("WEAR IT IN SETTINGS", 1, palette::WOLF_GREY),
+                PixelText::new("WEAR IT IN COATS, ON THE TITLE", 1, palette::WOLF_GREY),
                 Anchor::CENTER,
                 Transform::from_xyz(0.0, -18.0, 0.0),
             ));
+            if let Some(line) = opens {
+                toast.spawn((
+                    PixelText::new(line, 1, palette::AMBER),
+                    Anchor::CENTER,
+                    Transform::from_xyz(0.0, -27.0, 0.0),
+                ));
+            }
         })
         .id();
     commands.entity(camera).add_child(toast);
@@ -225,8 +251,13 @@ fn show_toast(
 fn fade_toast(
     mut commands: Commands,
     time: Res<Time<Real>>,
+    phase: Option<Res<State<PlayPhase>>>,
     mut toasts: Query<(Entity, &mut CoatToast)>,
 ) {
+    // The pause menu covers the note: it waits, so it is still there afterwards.
+    if phase.is_some_and(|p| *p.get() == PlayPhase::Paused) {
+        return;
+    }
     for (entity, mut toast) in &mut toasts {
         if toast.0.tick(time.delta()).is_finished() {
             commands.entity(entity).despawn();
@@ -248,6 +279,17 @@ mod tests {
     }
 
     #[test]
+    fn a_coat_that_opens_a_totem_says_where() {
+        let library = LevelLibrary::load();
+        assert_eq!(
+            opens_line(WolfSkin::Glacier, &library).as_deref(),
+            Some("IT REACHES A TOTEM IN STAGE 12")
+        );
+        assert_eq!(opens_line(WolfSkin::Bracken, &library), None);
+        assert_eq!(opens_line(WolfSkin::Grey, &library), None);
+    }
+
+    #[test]
     fn every_coat_line_fits_the_screen_and_the_font() {
         let library = LevelLibrary::load();
         for coat in WolfSkin::ALL {
@@ -258,5 +300,26 @@ mod tests {
                 assert!(line.chars().all(has_glyph), "{line}");
             }
         }
+    }
+
+    #[test]
+    fn the_toast_waits_while_the_stage_is_paused() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .insert_resource(State::new(PlayPhase::Paused))
+            .add_systems(Update, fade_toast);
+        let toast = app
+            .world_mut()
+            .spawn(CoatToast(Timer::from_seconds(TOAST_S, TimerMode::Once)))
+            .id();
+        let long = std::time::Duration::from_secs(60);
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .advance_by(long);
+        app.update();
+        assert!(app.world().get_entity(toast).is_ok());
+        app.insert_resource(State::new(PlayPhase::Running));
+        app.update();
+        assert!(app.world().get_entity(toast).is_err());
     }
 }

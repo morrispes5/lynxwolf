@@ -8,7 +8,7 @@ Related: [README](./README.md) · [Tech Stack](./TECH_STACK.md) · [Architecture
 
 ## 1. Summary
 
-Lynxwolf is an original 2D troll platformer in the browser. You play a hungry grey wolf that must get through 10 short stages full of traps that look fair and then aren't. At the end of each stage there is a sheep to eat, but the sheep is a trickster: it runs, it uses decoys, and sometimes it is a wolf in sheep's clothing.
+Lynxwolf is an original 2D troll platformer in the browser. You play a hungry grey wolf that must get through 30 short stages in three acts, full of traps that look fair and then aren't. At the end of each stage there is a sheep to eat, but the sheep is a trickster: it runs, it uses decoys, and sometimes it is a wolf in sheep's clothing.
 
 The game runs as WebAssembly (WASM) built from Rust and Bevy, hosted on Cloudflare Pages. Progress and death counts are saved in the browser.
 
@@ -16,7 +16,7 @@ The game runs as WebAssembly (WASM) built from Rust and Bevy, hosted on Cloudfla
 
 | # | Goal | How we know it worked |
 |---|------|-----------------------|
-| G1 | Fully playable in a modern desktop browser | Stages 1 to 10 can be cleared start to finish in Chrome/Firefox |
+| G1 | Fully playable in a modern desktop browser | Stages 1 to 30 can be cleared start to finish in Chrome/Firefox |
 | G2 | Fun "troll" feel: traps are surprising but fair in hindsight | Playtesters say "oh, I should have seen that" rather than "that's unfair" at least most of the time |
 | G3 | Built and deployed entirely from the cloud, Rp0 budget | Repo, CI, and hosting all run on free tiers, and there is no local toolchain requirement |
 | G4 | Clean base to extend (levels as data, traps as components) | Adding a new stage or trap needs no engine code changes |
@@ -45,11 +45,11 @@ Casual-to-mid platformer players who like mean, clever puzzle-like levels (think
   - Ground that looks solid but is a bridge that breaks
   - Spikes hidden in the fog until you are close
 - **Deaths:** each death restarts the stage and increments a **death counter** shown on screen and saved per stage.
-- **Win condition per stage:** touch the real sheep. Win the game by completing stage 10.
+- **Win condition per stage:** touch the real sheep. Win the game by completing stage 30.
 
 ## 6. Stages
 
-- 10 stages, short (about 30 to 90 seconds each for a first-time player).
+- 30 stages, short (about 30 to 90 seconds each for a first-time player).
 - Difficulty rises gradually. Stage 1 teaches the basic rule: "things are not always what they look like."
 - Full per-stage breakdown lives in [LEVELS.md](./LEVELS.md).
 
@@ -61,7 +61,7 @@ Casual-to-mid platformer players who like mean, clever puzzle-like levels (think
 | F2 | Collision with solid tiles, one-way platforms, and hazards | Must |
 | F3 | Trap system driven by data: each trap has a trigger, a behavior, and a reset rule | Must |
 | F4 | Levels load from data files (RON or JSON), not hardcoded | Must |
-| F5 | Stage select / progression from 1 to 10, locked until previous is cleared | Must |
+| F5 | Stage select / progression from 1 to 30, locked until previous is cleared | Must |
 | F6 | Death counter, per stage and total, shown in HUD | Must |
 | F7 | Save progress and death counts in browser localStorage | Must |
 | F8 | Pause menu, restart stage, return to menu | Must |

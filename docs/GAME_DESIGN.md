@@ -52,7 +52,7 @@ Enter stage -> move, jump, read the level -> hit a trap -> die (counter +1) -> r
 A / D and Space can be changed in Settings (one extra key per action); the arrow keys always work. M4 dropped Z and W as jump keys: one remappable key per action is simpler to explain, and W also moves up in menus.
 
 ### Touch (phones and tablets)
-Planned for M7 (not built yet). The owner asked on 8 Dec 2026 for an analog stick instead of the touch zones first designed here. The new design is in [ROADMAP.md](./ROADMAP.md) section 3:
+Built in M7 (`src/touch/`). The owner asked on 8 Dec 2026 for an analog stick instead of the touch zones first designed here. The design is in [ROADMAP.md](./ROADMAP.md) section 3:
 - a floating analog stick on the left;
 - a large jump button on the right (hold for the higher jump);
 - a pause icon top right. Restart stays in the pause menu, so it is not pressed by accident.
@@ -136,8 +136,8 @@ Telegraph levels: **none** (fully hidden), **subtle** (only visible if you look)
 | 8 | `bounce_bale` | Hay Bale Bouncer | Wolf lands on it | Launches the wolf up at 1.4× jump velocity, possibly into spikes | Clear: bale looks springy | `boost`, `direction` |
 | 9 | `ghost_blocks` | Ghost Blocks | Timer | Blocks appear and disappear on a cycle | Clear: blocks flicker before they vanish | `period_s`, `flicker_s` |
 | 10 | `wind_gust` | Gust Fan | Periodic, timer | Pushes the wolf sideways | Clear: leaves blow across the screen | `period_s`, `force`, `telegraph_s` |
-| 11 | `fake_checkpoint` | Fake Flag | Wolf touches it | Looks like a checkpoint (amber), but it is red and does not save | Subtle: wrong colour (red instead of amber) | `is_real: false` |
-| 12 | `iron_gate` | Iron Tooth Gate | Wolf passes a trigger | Gate slams down from the ceiling and crushes if the wolf is under it | Clear: a long "creak" and a shadow on the floor | `trigger_x`, `slam_delay_s` |
+| 11 | `fake_checkpoint` | Fake Flag | Wolf touches it | Looks like a checkpoint (amber), but it is red and does not save | Subtle: wrong colour (red instead of amber) | none |
+| 12 | `iron_gate` | Iron Tooth Gate | Wolf passes a trigger | Gate slams down from the ceiling and crushes if the wolf is under it | Clear: a long "creak" and a shadow on the floor | `trigger_px`, `slam_delay_s` |
 | 13 | `pendulum` | Swing Log (M15) | Timer | A log on a rope hangs from the ceiling and swings left and right; touching the log kills | Clear: red bands on the log ends | `length`, `period_s`, `angle_deg`, `offset_s` |
 | 14 | `mud_tide` | Rising Bog (M15) | Timer | A bog that is ankle-deep most of the time, then rises and swallows anything standing in it | Clear: bubbles before it rises, a red surface line | `height`, `period_s`, `rise_s`, `high_s`, `telegraph_s`, `offset_s` |
 
@@ -228,7 +228,7 @@ In the level files: `Runner(...)` and `WolfDisguise(reveal_px: 24.0)` are the go
 - The end screen shows: deaths in this stage, total deaths so far, and a joke line.
 
 ### 8.3 Joke lines (examples)
-Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs`; a death joke shows for 2 s in the sky under the hint line, a clear joke under the CAUGHT panel, and each stage's sheep also has its own taunts, said the first time it comes into view):
+Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs`; a death joke shows for 3 s in the sky under the hint line, a clear joke under the CAUGHT panel, and each stage's sheep also has its own taunts, said the first time it comes into view):
 - "Sheep didn't even wait for you."
 - "That was not a sheep. That was a sock with ambitions."
 - "Trust nothing with wool."
@@ -242,6 +242,9 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
   - `stages_cleared`: list of ids
   - `deaths_per_stage`: map of stage id → count
   - `total_deaths`: number
+- Daily quests (M13, more kinds in M26): three a day, never two of one family, only things the player can do today. The kinds, and when each is offered, are in [FACTS.md](./FACTS.md). A day with a quest done keeps the streak.
+- Streak rewards (M26): coins at the lengths listed in FACTS.md, so coming back is worth something without being needed for anything.
+- Trophies (M26): goals across stages, pages, coins, catches, clears without a death, coats, quests, deaths and the shop. They give nothing but the cup. The ones for clears without a death count grey runs only, as the board does.
 - Coins (M18): found in the stages, each once per save, and earned with first clears, pages and daily quests. The SHOP on the title sells looks and title songs for them, never help or skills, and there is no way to pay with money (ROADMAP 13).
 - No account needed. Save works offline.
 - Optional leaderboard (M5): post a stage's clear to a Cloudflare Worker that stores it in D1 (see [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). One board per stage, ranked by fewest deaths in the clearing attempt, then the faster time. Section 10 has the screens. Not needed for v1.
@@ -259,7 +262,7 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
 | End-of-stage panel | Center | Deaths this stage, total deaths, next button |
 | Hint line (M9) | Top-center, under the stage name, for 4 s | After the same trap kills the wolf 3 times (and on every 3rd death after), one line on what to watch for. HINTS in Settings turns it off. |
 
-Menu screens: Title (Play, Stages, Settings), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Quit to title), Settings (volume, touch-controls size).
+Menu screens: Title (Play, Stages, Daily quests, Coats, Shop, Settings), Trophies (from Daily quests), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Settings, Quit to title), Settings (volume, touch-controls size).
 
 What M4 builds:
 - Title: the wolf-head logo, Play (starts the first open stage not yet cleared), Stages, Settings.
@@ -364,7 +367,8 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - The tunes of `Hunt`, `Hollow` and `Ember` are kept as verses; what surrounds them is new. The title no longer plays `Hunt` but the main theme, `Moonrise`.
 - A level file picks its song with `music: <name>` (default `Hunt`). `tests/level_parse.rs` checks that no song plays for more than three stages in a row and that each act has at least five.
 - A song is rendered when it is first needed, one bar a frame (under a second at 60 FPS); the old song fades out meanwhile. The last three are kept (`jukebox.rs`) and keep looping, so going back to one does not restart it.
-- Music plays at 41% of the MUSIC setting. Every song is brought to the same loudness, and that level matches the loops before M19.
+- Every song is brought to the same loudness, measured the way the ear weighs it (within 1 dB since M26). At MUSIC 10 a song plays at `MUSIC_LEVEL` in `src/audio/mod.rs`, about 31%.
+- Since M26 everything is about 2.5 dB quieter than before, so that a song and two loud effects together do not clip, and coins, levers, wind and creaks were brought up over the music.
 - To hear them outside the game: `cargo run --example songs -- <folder>` writes a WAV file of each.
 
 ---

@@ -74,6 +74,11 @@ LevelData(
         (kind: MudTide(period_s: 3.4, rise_s: 0.4, high_s: 1.2), at: (19, 17), width: 4, telegraph: Subtle),
         (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (12, 17), telegraph: Subtle),
     ],
+    // Door two is nowhere near its lever.
+    signs: [
+        (at: (35, 17), text: "SHUT BELOW? THE LEVER IS \u{2192}"),
+        (at: (49, 17), text: "PULL, THEN DIG. \u{2190}"),
+    ],
     // Scenery only: no collision, kept a column away from traps on the same floor.
     decor: [
         (kind: Cinders, at: (7, 5)),

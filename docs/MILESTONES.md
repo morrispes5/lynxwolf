@@ -532,6 +532,44 @@ Play:
 
 **Done when:** the owner has tried the app fixes on the phone.
 
+## M26: Goals, clearer stages, even sound
+
+**Goal:** reasons to come back, and stages that show what they do. Asked for by the owner on 23 Dec 2026 ("go on with the swarm, do not hold back").
+
+Goals:
+- [x] Five more kinds of daily quest: coins, a coat, an act, clears in a row without a death, your own best time (`src/quests/kind.rs`)
+- [x] A streak pays coins at 3, 7, 14 and 30 days, then every 30 (`src/quests/reward.rs`), and DAILY QUESTS shows the days to go
+- [x] 24 trophies, read from the save, on a screen of their own (`src/trophies/`)
+
+Stages (looked at in full, all 30, as pictures):
+- [x] Raised gates hang from chains or end in the ceiling, and no longer float (`src/art/gates.rs`)
+- [x] A lever and its door or cage, and the two mouths of a burrow, carry the same dice where a stage has more than one pair (`src/art/marks.rs`)
+- [x] Signs where a player would be lost: at the first bell and lever (stages 2 and 3), and seven in Act III
+- [x] A sheep's taunt stays on the screen and off the stage's title
+- [x] The stage's number stands before its name
+
+The first ten minutes:
+- [x] The first coin says what coins are for; a finished quest names its pay; a coat's note names the totem its skill reaches
+- [x] The catch panel stays 2.4 s and a death's joke 3 s, long enough to read
+- [x] The stage select explains its medals
+
+Sound:
+- [x] The twelve songs are equally loud (within 0.7 dB), a song with the two loudest effects no longer clips, and coins, levers, wind and creaks are heard over the music (`tests/loudness.rs`)
+- [x] A change of volume no longer clicks in the app
+
+Speed:
+- [x] Sprites and places are written only when they change (`examples/cost/` counts them): about 7 sprites a frame instead of 31, 16 transforms instead of 121
+
+Website and app:
+- [x] A link to the game shows a picture and a title where it is shared; an icon and full screen from an iPhone's Home Screen (`web/`)
+- [x] A board that does not answer is given up after 10 seconds
+- [x] The app notices when its sound output has gone silent, and pauses a stage when headphones are pulled out
+- [x] The app has its own icon, the wolf's head, instead of Android's default (`android/res/`)
+- [x] Opening the app from the installer and then from its icon no longer starts it twice
+- [ ] The owner hears the songs again (first MUD BOOTS and THIN ICE), and tries the app on the phone
+
+**Done when:** the owner has listened, and has tried the app on the phone.
+
 ---
 
 ## Definition of done (every milestone)

@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::data::{Family, QUESTS_PER_DAY};
+use super::data::QUESTS_PER_DAY;
 use super::roll::speed_target;
 use super::*;
 
@@ -12,6 +12,7 @@ fn ctx() -> QuestContext {
         unfound_secrets: vec![4, 5],
         catches: BTreeSet::from([CatchMethod::Lured, CatchMethod::Caged]),
         best_ms: BTreeMap::from([(1, 21_000), (2, 33_400)]),
+        ..QuestContext::default()
     }
 }
 
@@ -21,6 +22,7 @@ fn clear(stage: u32, how: CatchMethod, deaths: u32, ms: u32) -> QuestEvent {
         how,
         deaths,
         ms,
+        coat: WolfSkin::Grey,
     })
 }
 

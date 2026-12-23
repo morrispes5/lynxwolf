@@ -20,7 +20,7 @@ and the game disagree, so when another document disagrees with this one, this on
 | Coins for a daily quest | 10 |
 | Daily quests | 3 a day |
 | Ways to catch a sheep | Caged, Cornered, Crushed, Lured, Stomped |
-| Save version | 11 |
+| Save version | 12 |
 | Gravity | 620 px/s2 |
 | Run | 90 px/s |
 | Jump | 230 px/s, 2.7 tiles up |
@@ -205,3 +205,64 @@ Looks and title songs only, for coins found in the game. There is no real money.
 | TICK TOCK | Song | 20 |
 | UPSTAIRS | Song | 20 |
 | DAWNBREAK | Song | 20 |
+
+## Daily quests
+
+A day never has two quests of one family. The numbers and names in the lines are examples.
+
+| Quest | Family | Offered when |
+|---|---|---|
+| CLEAR 3 STAGES | Clear | always |
+| CLEAR STAGE 7 | Clear | always |
+| CLEAR A STAGE OF ACT II | Clear | stages of two acts are open |
+| CLEAR A STAGE WITH NO DEATHS | Flawless | always |
+| 2 DEATHLESS CLEARS IN A ROW | Flawless | 3 open stages are cleared |
+| CLEAR STAGE 7 UNDER 0:45 | Speed | an open stage has a best time |
+| BEAT YOUR 0:41.25 ON STAGE 7 | Speed | a best run has a death in it |
+| LURE A SHEEP WITH A BELL | Catch | an open stage has that way to catch |
+| FIND A NEW SECRET PAGE | Secret | an open stage has a page not found |
+| GET TROLLED 10 TIMES | Trolled | always |
+| COLLECT 5 NEW COINS | Coins | open stages hold enough coins not taken |
+| CLEAR A STAGE IN DUNE COAT | Coat | that coat is owned |
+
+## Streak rewards
+
+Paid each time a streak reaches the length. After the last one, its coins again every 30 days.
+
+| Days in a row | Coins |
+|---|---|
+| 3 | 15 |
+| 7 | 30 |
+| 14 | 60 |
+| 30 | 100 |
+
+## Trophies
+
+On their own screen, opened from the daily quests. They are read from the save and give nothing.
+
+| Trophy | What to do |
+|---|---|
+| FIRST BITE | CATCH YOUR FIRST SHEEP |
+| ONE LONG NIGHT | CLEAR EVERY STAGE OF ACT I |
+| NIGHT SHIFT | CLEAR EVERY STAGE OF ACT II |
+| UP WITH THE SUN | CLEAR EVERY STAGE OF ACT III |
+| NOSY WOLF | FIND A SECRET PAGE |
+| BEDTIME READING | FIND EVERY PAGE OF ACT I |
+| LATE FEES | FIND EVERY PAGE OF ACT II |
+| THE WHOLE STORY | FIND EVERY PAGE OF ACT III |
+| SWEPT CLEAN | TAKE EVERY COIN OF ONE STAGE |
+| NOT ONE LEFT | TAKE EVERY COIN IN THE GAME |
+| FIVE WAYS HOME | CATCH A SHEEP EACH OF FIVE WAYS |
+| SHEEP SCHOLAR | EVERY WAY OF CATCH ON EVERY STAGE |
+| NOT A SCRATCH | CLEAR A STAGE, NO DEATHS, IN GREY |
+| UNTROLLABLE | CLEAR 10 STAGES LIKE THAT |
+| HILL LEGEND | CLEAR EVERY STAGE LIKE THAT |
+| FRESH FUR | WIN A COAT FROM A TOTEM |
+| FULL WARDROBE | WIN EVERY COAT |
+| TIDY DAY | FINISH ALL QUESTS OF ONE DAY |
+| SEVEN MOONS | KEEP A STREAK OF 7 DAYS |
+| BUSY PAWS | FINISH 50 DAILY QUESTS |
+| HUNDRED TUMBLES | GET TROLLED 100 TIMES |
+| PROUDLY TROLLED | GET TROLLED 1000 TIMES |
+| OWL'S CUSTOMER | BUY SOMETHING IN THE SHOP |
+| THE OWL RETIRES | BUY EVERYTHING IN THE SHOP |

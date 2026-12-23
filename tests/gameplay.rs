@@ -164,7 +164,7 @@ fn runner_flees_then_can_be_caught() {
     );
 
     // After the clear delay the next stage loads (or, on the last stage, the game is won).
-    tick(&mut app, 100);
+    tick(&mut app, 150);
     let won = *app.world().resource::<State<GameState>>().get() == GameState::Won;
     let stage = app.world().resource::<ActiveStage>().id;
     assert!(

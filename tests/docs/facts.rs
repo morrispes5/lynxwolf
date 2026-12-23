@@ -1,5 +1,5 @@
 //! `docs/FACTS.md` is written from the game's own data and checked here, so what the docs
-//! say about stages, songs, coats, prices and the save cannot fall behind the code.
+//! say about stages, songs, coats, trophies, prices and the save cannot fall behind the code.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{Debug, Write};
@@ -11,10 +11,14 @@ use lynxwolf::level::LEVEL_FILES;
 use lynxwolf::level::data::{Biome, Level, Mood, Music, parse_level};
 use lynxwolf::physics::PhysicsConfig;
 use lynxwolf::player::tuning::MovementTuning;
+use lynxwolf::quests::QuestKind;
 use lynxwolf::quests::data::QUESTS_PER_DAY;
+use lynxwolf::quests::reward::{REPEAT_EVERY, STREAK_REWARDS};
 use lynxwolf::save::SAVE_VERSION;
+use lynxwolf::settings::WolfSkin;
 use lynxwolf::sheep::CatchMethod;
 use lynxwolf::shop::{Good, PAY_CLEAR, PAY_PAGE, PAY_QUEST};
+use lynxwolf::trophies::TROPHIES;
 
 /// The name of an enum's variant, without its fields.
 fn variant(value: impl Debug) -> String {
@@ -257,6 +261,79 @@ fn coats_and_shop(out: &mut String, stages: &[Level]) {
     }
 }
 
+fn trophies(out: &mut String) {
+    let _ = writeln!(
+        out,
+        "\n## Trophies\n\nOn their own screen, opened from the daily quests. They are read from the save and give nothing.\n\n| Trophy | What to do |\n|---|---|"
+    );
+    for trophy in TROPHIES {
+        let _ = writeln!(out, "| {} | {} |", trophy.name, trophy.line);
+    }
+}
+
+/// When the roll may offer a kind. A match, so a new kind cannot be left out of the list.
+fn offered(kind: QuestKind) -> &'static str {
+    match kind {
+        QuestKind::ClearAny { .. } | QuestKind::ClearStage { .. } => "always",
+        QuestKind::ClearAct { .. } => "stages of two acts are open",
+        QuestKind::Flawless | QuestKind::Trolled { .. } => "always",
+        QuestKind::Chain { .. } => "3 open stages are cleared",
+        QuestKind::Speed { .. } => "an open stage has a best time",
+        QuestKind::BeatBest { .. } => "a best run has a death in it",
+        QuestKind::Catch { .. } => "an open stage has that way to catch",
+        QuestKind::Secret => "an open stage has a page not found",
+        QuestKind::Coins { .. } => "open stages hold enough coins not taken",
+        QuestKind::Coat { .. } => "that coat is owned",
+    }
+}
+
+fn quests(out: &mut String) {
+    let kinds = [
+        QuestKind::ClearAny { count: 3 },
+        QuestKind::ClearStage { stage: 7 },
+        QuestKind::ClearAct { act: 2 },
+        QuestKind::Flawless,
+        QuestKind::Chain { count: 2 },
+        QuestKind::Speed {
+            stage: 7,
+            ms: 45_000,
+        },
+        QuestKind::BeatBest {
+            stage: 7,
+            ms: 41_250,
+        },
+        QuestKind::Catch {
+            method: CatchMethod::Lured,
+        },
+        QuestKind::Secret,
+        QuestKind::Trolled { count: 10 },
+        QuestKind::Coins { count: 5 },
+        QuestKind::Coat {
+            coat: WolfSkin::Dune,
+        },
+    ];
+    let _ = writeln!(
+        out,
+        "\n## Daily quests\n\nA day never has two quests of one family. The numbers and names in the lines are examples.\n\n| Quest | Family | Offered when |\n|---|---|---|"
+    );
+    for kind in kinds {
+        let _ = writeln!(
+            out,
+            "| {} | {:?} | {} |",
+            kind.text(),
+            kind.family(),
+            offered(kind)
+        );
+    }
+    let _ = writeln!(
+        out,
+        "\n## Streak rewards\n\nPaid each time a streak reaches the length. After the last one, its coins again every {REPEAT_EVERY} days.\n\n| Days in a row | Coins |\n|---|---|"
+    );
+    for (days, coins) in STREAK_REWARDS {
+        let _ = writeln!(out, "| {days} | {coins} |");
+    }
+}
+
 fn facts() -> String {
     let stages = stages();
     let mut out = String::from(
@@ -266,6 +343,8 @@ fn facts() -> String {
     stage_tables(&mut out, &stages);
     users(&mut out, &stages);
     coats_and_shop(&mut out, &stages);
+    quests(&mut out);
+    trophies(&mut out);
     out
 }
 

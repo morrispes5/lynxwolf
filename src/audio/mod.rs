@@ -15,7 +15,7 @@
 mod android;
 pub mod away;
 pub mod cues;
-mod effects;
+pub mod effects;
 #[cfg(any(target_os = "android", test))]
 pub mod link;
 pub mod music;
@@ -148,8 +148,9 @@ impl Plugin for AudioPlugin {
 
 /// The music sits under the effects: this share of the music volume setting. Songs are
 /// brought to one loudness when they are rendered (`music::render::TARGET_RMS`); at this
-/// level they are as loud as the loops they replaced (measured in LUFS).
-pub const MUSIC_LEVEL: f32 = 0.41;
+/// level of 0.41 they were as loud as the loops they replaced (measured in LUFS), before
+/// songs and cues were turned down together by [`synth::HEADROOM`].
+pub const MUSIC_LEVEL: f32 = 0.41 * synth::HEADROOM;
 
 /// What decides the song: the screen that is up, the stage, the shop and the purse.
 #[derive(SystemParam)]

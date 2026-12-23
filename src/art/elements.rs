@@ -245,7 +245,9 @@ fn burn(
                 show(&mut vis, on);
                 if on {
                     play(&mut sprite, &art, strip.keys, strip.per_s, &time);
-                    sprite.color = Color::WHITE.with_alpha(strength);
+                    sprite
+                        .map_unchanged(|s| &mut s.color)
+                        .set_if_neq(Color::WHITE.with_alpha(strength));
                 }
             }
         }
@@ -270,15 +272,20 @@ fn blow(
             (Cycle::Off, _) => 0.0,
         };
         for kid in kids {
-            let Ok((leaf, mut at, mut sprite, mut vis)) = leaves.get_mut(*kid) else {
+            let Ok((leaf, at, sprite, mut vis)) = leaves.get_mut(*kid) else {
                 continue;
             };
             show(&mut vis, alpha > 0.0);
             if alpha > 0.0 {
                 let way = (leaf.start + t * leaf.per_s).fract();
-                at.translation.x = ((way - 0.5) * trap.size.x * force.signum()).round();
-                at.translation.y = (leaf.y + (t * 5.0 + leaf.start * 9.0).sin() * 3.0).round();
-                sprite.color = Color::WHITE.with_alpha(alpha);
+                let x = ((way - 0.5) * trap.size.x * force.signum()).round();
+                let y = (leaf.y + (t * 5.0 + leaf.start * 9.0).sin() * 3.0).round();
+                let z = at.translation.z;
+                at.map_unchanged(|a| &mut a.translation)
+                    .set_if_neq(Vec3::new(x, y, z));
+                sprite
+                    .map_unchanged(|s| &mut s.color)
+                    .set_if_neq(Color::WHITE.with_alpha(alpha));
             }
         }
     }

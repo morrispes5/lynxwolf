@@ -344,6 +344,38 @@ fn quests_and_the_streak_survive_a_round_trip() {
 }
 
 #[test]
+fn a_v11_save_keeps_its_quests_and_streak_and_is_not_paid_after_the_fact() {
+    use crate::quests::{QuestEvent, QuestKind};
+    let text = r#"{"version":11,"quests":{"day":100,"quests":[
+        {"kind":{"ClearAny":{"count":3}},"progress":1},
+        {"kind":{"ClearStage":{"stage":4}},"progress":0},
+        {"kind":"Flawless","progress":0},
+        {"kind":{"Speed":{"stage":2,"ms":30000}},"progress":0},
+        {"kind":{"Catch":{"method":"Lured"}},"progress":0},
+        {"kind":"Secret","progress":0},
+        {"kind":{"Trolled":{"count":10}},"progress":9}],
+        "streak":6,"best_streak":6,"last_streak_day":99,"done_total":12},
+        "purse":{"coins":5}}"#;
+    let data = decode(text).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    assert_eq!(data.quests.quests.len(), 7);
+    assert_eq!(data.quests.quests[6].progress, 9);
+    assert_eq!((data.quests.streak, data.quests.rewarded_day), (6, None));
+    assert_eq!(data.purse.coins, 5);
+    // The seventh day of that streak pays like anyone's.
+    let mut book = data.quests;
+    assert_eq!(book.quests[6].kind, QuestKind::Trolled { count: 10 });
+    let before = book.clone();
+    book.apply(QuestEvent::Died, 100);
+    assert_eq!(book.reward_since(&before), Some((7, 30)));
+    let data = SaveData {
+        quests: book.clone(),
+        ..SaveData::default()
+    };
+    assert_eq!(decode(&encode(&data).unwrap()).unwrap().quests, book);
+}
+
+#[test]
 fn a_failed_write_is_tried_again_at_once_when_the_app_is_put_away() {
     let folder = std::env::temp_dir().join(format!("lynxwolf-away-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);

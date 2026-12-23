@@ -71,6 +71,10 @@ LevelData(
         (kind: Cairn, at: (55, 14)),
         (kind: Lantern, at: (47, 9)),
     ],
+    // The first bell of the game: nothing else says what it is for.
+    signs: [
+        (at: (48, 14), text: "SHEEP COME TO A BELL."),
+    ],
     objects: [
         (kind: Spring, at: (21, 14)),
         (kind: Bell, at: (51, 14)),

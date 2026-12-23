@@ -38,8 +38,9 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// controls' settings; version 6 added the hints switch; version 7 added the wolf's coat;
 /// version 8 added the found secrets and the ways each stage was cleared (medals);
 /// version 9 added the daily quests and the streak ([`QuestBook`]); version 10 added the
-/// owned coats (M17); version 11 added the coins and what they bought ([`Purse`], M18).
-pub const SAVE_VERSION: u32 = 11;
+/// owned coats (M17); version 11 added the coins and what they bought ([`Purse`], M18);
+/// version 12 added the streak rewards' paid day and the quest kinds of coins and coats.
+pub const SAVE_VERSION: u32 = 12;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -149,6 +150,13 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             // the clears and pages already in the save on the first frame.
             10 => SaveData {
                 version: 11,
+                ..data
+            },
+            // v11 had no streak rewards. A streak already past a paying length is not paid
+            // after the fact; the next length pays as for anyone. The step also keeps an
+            // older build from reading the new quest kinds.
+            11 => SaveData {
+                version: 12,
                 ..data
             },
             v => return Err(SaveError::Version(v)),

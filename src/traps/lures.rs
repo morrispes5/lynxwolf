@@ -122,12 +122,13 @@ pub fn update_lures(
                 _ => {}
             }
         }
-        look(&trap.kind, level, mech.drop.phase, &mut sprite, &mut vis);
+        let (sprite, vis) = (sprite.reborrow(), vis.reborrow());
+        look(&trap.kind, level, mech.drop.phase, sprite, vis);
         for child in kids.into_iter().flatten() {
-            if let Ok(mut mark) = marks.get_mut(*child)
+            if let Ok(mark) = marks.get_mut(*child)
                 && let Some(color) = mark_color(&trap.kind, level, mech.drop.phase)
             {
-                mark.color = color;
+                mark.map_unchanged(|s| &mut s.color).set_if_neq(color);
             }
         }
     }
@@ -137,8 +138,8 @@ fn look(
     kind: &TrapKind,
     level: Telegraph,
     phase: Phase,
-    sprite: &mut Sprite,
-    vis: &mut Visibility,
+    sprite: Mut<Sprite>,
+    mut vis: Mut<Visibility>,
 ) {
     let (color, visible) = match kind {
         TrapKind::FogInverter { .. } => {
@@ -164,15 +165,12 @@ fn look(
         TrapKind::FakeCheckpoint {} => (Color::NONE, true),
         _ => return,
     };
-    sprite.color = color;
-    let wanted = if visible {
+    sprite.map_unchanged(|s| &mut s.color).set_if_neq(color);
+    vis.set_if_neq(if visible {
         Visibility::Inherited
     } else {
         Visibility::Hidden
-    };
-    if *vis != wanted {
-        *vis = wanted;
-    }
+    });
 }
 
 /// Color of the detail that gives a lure away. `None` for every other kind: their marks
