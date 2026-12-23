@@ -369,7 +369,9 @@
           goSideways().catch(() => {});
         }, { capture: true });
       }
-      for (const type of ["keydown", "pointerdown", "touchstart"]) {
+      // For a finger, the press does not count as interaction everywhere (Safari on iPhone);
+      // the release does.
+      for (const type of ["keydown", "pointerdown", "touchstart", "pointerup", "touchend"]) {
         addEventListener(type, () => {
           const audio = window.lynxwolfAudio;
           if (audio && audio.state === "suspended") audio.resume();
