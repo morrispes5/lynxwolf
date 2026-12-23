@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::prelude::*;
+use bevy::window::AppLifecycle;
 use serde::{Deserialize, Serialize};
 
 use crate::cutscene::SecretFound;
@@ -244,6 +245,8 @@ impl Plugin for SavePlugin {
                 retry,
                 dirty: false,
             })
+            // The window plugin adds it too; headless tests have none.
+            .add_message::<AppLifecycle>()
             .add_systems(Update, (record_clear, record_secret))
             .add_systems(Last, flush_save);
     }
