@@ -7,8 +7,45 @@
     <meta name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Lynxwolf</title>
-    <link data-trunk rel="copy-file" href="favicon.svg" />
+    <!-- What a shared link shows. Chat apps read these without running the page, and they
+         want whole addresses, so preview deploys show the live site's picture. -->
+    <meta name="description"
+      content="Catch the sheep. Trust nothing. A free 2D troll platformer you play in the browser." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lynxwolf" />
+    <meta property="og:url" content="https://lynxwolf.pages.dev/" />
+    <meta property="og:title" content="Lynxwolf" />
+    <meta property="og:description"
+      content="Catch the sheep. Trust nothing. A free 2D troll platformer you play in the browser." />
+    <meta property="og:image" content="https://lynxwolf.pages.dev/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lynxwolf: a grey wolf and a smirking sheep" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lynxwolf" />
+    <meta name="twitter:description"
+      content="Catch the sheep. Trust nothing. A free 2D troll platformer you play in the browser." />
+    <meta name="twitter:image" content="https://lynxwolf.pages.dev/share.png" />
+    <!-- Home screen. iPhones have no app and no fullscreen for pages: opened from the home
+         screen, the game has the whole screen. web/ is drawn by `examples/picture`. -->
+    <meta name="theme-color" content="#121217" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lynxwolf" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link data-trunk rel="copy-file" href="favicon.svg" />
+    <link data-trunk rel="copy-file" href="web/share.png" />
+    <link data-trunk rel="copy-file" href="web/manifest.webmanifest" />
+    <link data-trunk rel="copy-file" href="web/apple-touch-icon.png" />
+    <link data-trunk rel="copy-file" href="web/icon-192.png" />
+    <link data-trunk rel="copy-file" href="web/icon-512.png" />
+    <link data-trunk rel="copy-file" href="web/icon-maskable-512.png" />
+    <!-- For Cloudflare Pages: how long files are kept, and a real "not found". -->
+    <link data-trunk rel="copy-file" href="web/_headers" />
+    <link data-trunk rel="copy-file" href="web/404.html" />
     <!-- Before Trunk's loader, so it is listening when the first file arrives (or does not). -->
     <script>
       (() => {
@@ -168,6 +205,8 @@
         height: 100%;
         background: #121217;
         overflow: hidden;
+        /* A swipe down beside the game (notch strips) must not reload the page. */
+        overscroll-behavior: none;
         /* No text selection, long-press menu or tap highlight on phones. */
         user-select: none;
         -webkit-user-select: none;
@@ -387,7 +426,11 @@
       for (const type of ["keydown", "pointerdown", "touchstart", "pointerup", "touchend"]) {
         addEventListener(type, () => {
           const audio = window.lynxwolfAudio;
-          if (audio && audio.state === "suspended") audio.resume();
+          // Safari on iPhone says "interrupted", not "suspended", after a call or a locked
+          // screen; both need a resume from a gesture.
+          if (audio && audio.state !== "running" && audio.state !== "closed") {
+            audio.resume();
+          }
         }, { capture: true });
       }
     </script>

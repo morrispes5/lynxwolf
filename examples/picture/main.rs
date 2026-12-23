@@ -6,6 +6,8 @@
 //!   `rows=0-20` cut out a part.
 //! - `... -- view 21 34,12 60 out.png` is the screen a player sees one second (60 ticks)
 //!   after standing in column 34, row 12.
+//! - `... -- web web` draws the page's own pictures into a folder: the share picture and the
+//!   home screen icons (`site.rs`).
 //! - `... -- film 21 120 out.png` plays the recorded keys of an Act III stage and puts the
 //!   screen of every 120th tick on one sheet, left to right, top to bottom.
 //!   `from=600` and `to=1200` (ticks) play it all but keep only a part.
@@ -22,6 +24,7 @@ mod keylog;
 #[path = "../../tests/common/keys.rs"]
 mod keys;
 mod png;
+mod site;
 
 use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
@@ -32,6 +35,7 @@ use keylog::Held;
 use lynxwolf::art::ArtPlugin;
 use lynxwolf::camera::{CameraPlugin, CameraTarget};
 use lynxwolf::config::{TILE_SIZE, VIEW_HEIGHT, VIEW_WIDTH};
+use lynxwolf::flow::GameState;
 use lynxwolf::level::LevelBounds;
 use lynxwolf::settings::{Settings, WolfSkin};
 use lynxwolf::ui::UiPlugin;
@@ -42,12 +46,18 @@ const TILE: u32 = TILE_SIZE as u32;
 /// Room for the ruler, left and top.
 const RULER: u32 = 14;
 
-fn game(stage: u32, coat: Option<WolfSkin>) -> App {
-    let mut app = setup::base_app(None);
+/// The game with its art and screen text, on `state`.
+fn drawn_app(state: GameState) -> App {
+    let mut app = setup::base_app_at(None, state);
     app.add_message::<bevy::window::WindowResized>()
         .add_plugins(AssetPlugin::default())
         .init_asset::<Image>()
         .add_plugins((CameraPlugin, ArtPlugin, UiPlugin));
+    app
+}
+
+fn game(stage: u32, coat: Option<WolfSkin>) -> App {
+    let mut app = drawn_app(GameState::Playing);
     setup::load(&mut app, &format!("stage_{stage:02}.ron"));
     if let Some(coat) = coat {
         app.world_mut().resource_mut::<Settings>().skin = coat;
@@ -224,6 +234,15 @@ fn picture(args: &[String]) -> Option<(Canvas, &str)> {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if let [what, folder] = args.as_slice()
+        && what == "web"
+    {
+        if let Err(err) = site::write(folder) {
+            eprintln!("{folder}: {err}");
+            std::process::exit(1);
+        }
+        return;
+    }
     let Some((picture, path)) = picture(&args) else {
         eprintln!("usage: see the top of examples/picture/main.rs");
         std::process::exit(2);

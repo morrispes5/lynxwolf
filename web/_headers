@@ -1,0 +1,5 @@
+# Cloudflare Pages. By default every file is revalidated on each visit, which is what
+# index.html and lynxwolf.apk need. Trunk puts a hash of the content in the names of the
+# game's two large files, so those can be kept for good.
+/lynxwolf-*
+  Cache-Control: public, max-age=31536000, immutable
