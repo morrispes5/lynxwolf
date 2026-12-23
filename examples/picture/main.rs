@@ -10,8 +10,8 @@
 //!   screen of every 120th tick on one sheet, left to right, top to bottom.
 //!   `from=600` and `to=1200` (ticks) play it all but keep only a part.
 //! - `... -- screen quests out.png` is a menu screen (`title`, `quests`, `coats`, `shop`,
-//!   `settings`). `save=file.json` starts from that save, `day=20810` fixes the day and
-//!   `touch` draws it for a touch player.
+//!   `settings`, `trophies`). `save=file.json` starts from that save, `day=20810` fixes the
+//!   day, `page=2` turns the trophies over and `touch` draws it for a touch player.
 //!
 //! `coat=glacier` wears a coat. Not drawn: the touch controls.
 
@@ -211,7 +211,8 @@ fn picture(args: &[String]) -> Option<(Canvas, &str)> {
         };
         let day = number(args, "day").and_then(|d| i64::try_from(d).ok());
         let touch = args.iter().any(|a| a == "touch");
-        let shot = screen::screen(args.get(1)?, save, day, touch)?;
+        let page = number(args, "page").unwrap_or(1).saturating_sub(1);
+        let shot = screen::screen(args.get(1)?, save, day, touch, page)?;
         return Some((shot, args.get(2)?));
     }
     let id: u32 = args.get(1)?.parse().ok()?;

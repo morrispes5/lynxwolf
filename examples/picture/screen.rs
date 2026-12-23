@@ -5,7 +5,7 @@ use bevy::prelude::*;
 
 use lynxwolf::art::ArtPlugin;
 use lynxwolf::camera::CameraPlugin;
-use lynxwolf::flow::{GameState, Overlay};
+use lynxwolf::flow::{GameState, Overlay, TrophyMenu};
 use lynxwolf::player::input::InputDevice;
 use lynxwolf::quests::Today;
 use lynxwolf::ui::UiPlugin;
@@ -21,12 +21,19 @@ fn overlay(name: &str) -> Option<Overlay> {
         "coats" => Overlay::Coats,
         "shop" => Overlay::Shop,
         "settings" => Overlay::Settings,
+        "trophies" => Overlay::Trophies,
         _ => return None,
     })
 }
 
 /// The screen `name` as a player with `save` sees it on `day`, by keys or by touch.
-pub fn screen(name: &str, save: Option<String>, day: Option<i64>, touch: bool) -> Option<Canvas> {
+pub fn screen(
+    name: &str,
+    save: Option<String>,
+    day: Option<i64>,
+    touch: bool,
+    page: usize,
+) -> Option<Canvas> {
     let overlay = overlay(name)?;
     let mut app = setup::base_app_at(save, GameState::Title);
     app.add_message::<bevy::window::WindowResized>()
@@ -44,5 +51,10 @@ pub fn screen(name: &str, save: Option<String>, day: Option<i64>, touch: bool) -
         .resource_mut::<NextState<Overlay>>()
         .set(overlay);
     tick(&mut app, 5);
+    // Opening the trophies starts on the first page, so turn after it.
+    if page > 0 {
+        app.insert_resource(TrophyMenu { page });
+        tick(&mut app, 2);
+    }
     Some(draw(&mut app, true).canvas)
 }
