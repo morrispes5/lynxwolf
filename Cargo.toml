@@ -78,12 +78,12 @@ web-sys = { version = "0.3", features = [
 # The Android app (M7, owner decision 9 Dec 2026): NativeActivity needs no Java or Kotlin.
 # The app itself is the `android/` crate; see docs/DEPLOYMENT.md.
 [target.'cfg(target_os = "android")'.dependencies]
-# Sound through AAudio: `bevy_audio` plays the generated sounds as WAV (src/audio/android.rs).
 bevy = { version = "=0.20.1", default-features = false, features = [
     "android-native-activity",
-    "bevy_audio",
-    "wav",
 ] }
+# Sound through AAudio on an output the game opens itself (src/audio/android.rs). The same
+# rodio and features `bevy_audio` would use.
+rodio = { version = "0.22", default-features = false, features = ["playback", "tracing"] }
 # The board in the app (src/leaderboard/android.rs): Android's own HttpURLConnection
 # through JNI. Both are pure Rust and already in Bevy's Android dependency tree.
 jni = "0.21"

@@ -1,6 +1,6 @@
 //! Whether the player has left the app: the home button, a call, the screen going off.
-//! `bevy_audio` plays on by itself then, so the Android sound (`android.rs`) pauses every
-//! sink while [`Away`] is set.
+//! Sound plays on by itself then, so the Android app (`android.rs`) lets go of its output and
+//! of audio focus while [`Away`] is set.
 
 use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::prelude::*;
