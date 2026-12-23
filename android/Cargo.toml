@@ -42,8 +42,9 @@ theme = "@android:style/Theme.NoTitleBar.Fullscreen"
 
 [package.metadata.android.application.activity]
 orientation = "sensorLandscape"
-# Turning the phone or a keyboard change must not restart the game.
-config_changes = "orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|smallestScreenSize"
+# None of these may restart the activity: winit ignores its end, so a restart would hang or
+# crash the app. Turning the phone, a keyboard, or a new language or font size all would.
+config_changes = "orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|smallestScreenSize|locale|layoutDirection|fontScale|colorMode|touchscreen|mcc|mnc"
 
 # Speed first: a phone's CPU is the limit, not the download size of the web build.
 [profile.release]
