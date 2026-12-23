@@ -1,5 +1,5 @@
-//! 16-bit mono WAV files in memory, so `bevy_audio` (the Android app) can play the sounds the
-//! game renders at startup. The browser build hands WebAudio the samples directly.
+//! 16-bit mono WAV files in memory, for `examples/songs.rs` to write the game's songs out to
+//! listen to. The game itself hands its players the samples directly.
 
 /// A WAV file holding `samples` (-1.0 to 1.0) at `rate` samples per second.
 pub fn wav_bytes(samples: &[f32], rate: u32) -> Vec<u8> {
