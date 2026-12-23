@@ -85,6 +85,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/flow/quests.rs` | The quests screen (M13): opened from the title, it only shows today's quests and the streak (`ui::quest_view`) |
 | `src/flow/settings_rows.rs` | The rows of the settings screen, and which of them each input device is shown: keys only do something for a keyboard, while a laptop may still have a touch screen |
 | `src/flow/shop.rs` | The SHOP screen's logic (M18), opened from the title: three shelves (things to wear, trails, songs), a cursor, and buying |
+| `src/flow/trophies.rs` | The TROPHIES screen's logic, opened from the daily quests screen (tap, click or Right) and closed back to it: two pages, turned by the arrows or PREV and NEXT |
 | `src/flow/typing.rs` | What a key means while a nickname is typed on the board screen (`board.rs`), from the keyboard or the screen keyboard |
 | `src/leaderboard/android.rs` | HTTP for the Android app (M7): Android's own `java.net.HttpURLConnection` through JNI |
 | `src/leaderboard/mod.rs` | `LeaderboardPlugin`: reads and posts stage boards through the API in `api/` (M5) |
@@ -123,8 +124,11 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/player/tuning.rs` | Movement feel numbers and the pure rules that use them |
 | `src/quests/clock.rs` | Today's day number from the player's clock, in the local time zone on the web and in the Android app, so quests change at the player's own midnight |
 | `src/quests/data.rs` | Daily quests and the streak (M13, ROADMAP section 11): what a quest is, how it moves forward, and how the streak counts days |
+| `src/quests/kind.rs` | What a quest asks for: the kinds, their families and the line each shows |
+| `src/quests/kind_tests.rs` | The quest kinds of coins, coats, acts and runs of clears: what moves each, and when the roll may offer it |
 | `src/quests/mod.rs` | `QuestPlugin` (M13): three daily quests and a streak, kept in the save |
 | `src/quests/quips.rs` | One line under the "QUEST DONE" toast: the wolf brags, or the sheep needles back |
+| `src/quests/reward.rs` | Coins for keeping a streak going: the one table of lengths and pay |
 | `src/quests/roll.rs` | Rolling a day's quests: seeded by the day number, so a day's quests stay the same after a reload, and limited to what the player can do with the stages they have open |
 | `src/quests/tests.rs` | Daily quests: the roll, progress and streaks |
 | `src/run.rs` | `RunPlugin`: the current attempt at a stage (deaths and game time since it was entered or restarted) and the player's best clear of each stage |
@@ -169,6 +173,9 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/traps/spawn.rs` | Spawning every trap kind: its size, start position, components, and placeholder art |
 | `src/traps/swings.rs` | Hazards that move on a clock (M15): the swinging log and the rising bog |
 | `src/traps/timeline.rs` | Pure step logic for the M3 traps: timers on a cycle, things that drop, and platforms that move |
+| `src/trophies/mod.rs` | Trophies: goals across the whole game |
+| `src/trophies/score.rs` | How far along each [`Goal`] is |
+| `src/trophies/watch.rs` | Says when a trophy is won in play |
 | `src/ui/board_view.rs` | The board screen (logic in `crate::flow::board`): the top 10 of a stage, the player's best clear, and the nickname line |
 | `src/ui/coats_view.rs` | The COATS screen (M17, logic in `flow::coats`): every coat, its skill, and for a locked one where its totem is and what it needs |
 | `src/ui/coin_label.rs` | The purse in the corner of the HUD, with how many of the stage's coins are taken (M18), and a note under it, on the first coin ever, that says what coins are for |
@@ -189,9 +196,11 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/ui/settings_view.rs` | The settings screen: one row per setting, the value on the right, a volume bar |
 | `src/ui/shop_view.rs` | The SHOP screen (M18, logic in `crate::flow::shop`): the owl's counter |
 | `src/ui/sign_view.rs` | The bubble over a tutorial sign (`crate::level::signs`): it shows the sign's words while the wolf stands near the post, one sign at a time, with the words for the current device |
+| `src/ui/streak_view.rs` | The streak's reward: the row of days still to go on the quests screen, and the note in play when a reward is paid |
 | `src/ui/text.rs` | `PixelText`: a sprite whose texture is a line of bitmap-font text, redrawn when it changes |
 | `src/ui/title_scene.rs` | Behind the title: the chosen coat's own landscape (Wild Trails), three layers at 3x with the ridge and grove drifting at different speeds, and its motes floating up |
 | `src/ui/touch_view.rs` | Draws the touch controls (stick, jump, pause) and the "turn your phone" notice |
+| `src/ui/trophy_view.rs` | The TROPHIES screen (logic in `flow::trophies`), its button on the daily quests screen, and the "TROPHY" toast in play |
 | `src/ui/win_view.rs` | The win screen: shown once after the last stage, over the dawn that follows it |
 
 ## api/src
@@ -245,16 +254,18 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/common/touches.rs` | Real touches for headless tests, as the browser would send them |
 | `tests/cutscenes.rs` | Secrets and cutscenes (ROADMAP 6.4): every level's secret names a scene that exists, and on the Secret Lab dev level the wolf walks through a secret wall, finds the page, and the scene stops game time until it ends or is skipped |
 | `tests/dead_ends.rs` | No stage has a place the wolf can get to but not get on from, with the doors open and with the doors shut |
-| `tests/docs/facts.rs` | `docs/FACTS.md` is written from the game's own data and checked here, so what the docs say about stages, songs, coats, prices and the save cannot fall behind the code |
+| `tests/docs/facts.rs` | `docs/FACTS.md` is written from the game's own data and checked here, so what the docs say about stages, songs, coats, trophies, prices and the save cannot fall behind the code |
 | `tests/docs/links.rs` | The documents must talk about this repository: every file they name in backticks, and every file they link to, exists |
 | `tests/docs/main.rs` | Keeps the documents true |
 | `tests/docs/map.rs` | `docs/SOURCE_MAP.md`: every Rust file with the first sentence of its opening comment |
 | `tests/gameplay.rs` | Headless gameplay tests: the wolf is teleported next to each trap to check the full trigger -> death -> reset loop |
 | `tests/kept.rs` | Headless tests for what is kept across updates of the game: a save from every version loads with nothing lost and is paid once, the stages added later open for a player who had finished the game as it was, and a failed write is tried again while paused |
 | `tests/level_parse.rs` | Every level file under `assets/levels/` must parse, pass validation, and be shipped |
+| `tests/loudness.rs` | What can be measured about how the game sounds: songs as loud as each other, the cues that matter for play over the music, nothing past full scale, no clicks |
 | `tests/menus.rs` | Headless tests for the M4 screens, played with real key presses: the title menu, the pause menu (game time stops), the settings screen (key remap, saved at once), and the sounds the game asks for |
 | `tests/objects.rs` | Headless tests of the helpful objects (ROADMAP 6.1) on the Object Lab dev level |
 | `tests/progress.rs` | Headless tests for the death counter and the save file: deaths are counted per stage and in total, written to storage at once, restored on the next start, and a caught sheep marks its stage cleared at once |
+| `tests/quests.rs` | Headless tests for the daily quests and the streak rewards: whatever a player has, every quest of the day can be finished, and a reward is paid once whatever the clock does |
 | `tests/routes.rs` | Routes through the spots where a trap is the way forward, played with real key presses: the stage 6 gust, the bales, the gates, and the ghost-block pits |
 | `tests/runs.rs` | Headless tests for the attempt tracker (M5): deaths and game time of the run that catches the sheep, and the best-run records written to the save |
 | `tests/second_routes.rs` | M11 second routes and secrets for stages 1 to 5, played with real key presses: each stage's optional path gets the wolf past the danger it skips, and its secret page can be reached |
@@ -267,6 +278,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/touch_settings.rs` | Headless tests for the touch settings (M7): the settings rows change the controls, and deaths and catches buzz the phone only when the player wants it |
 | `tests/trap_marks.rs` | Every hint a trap draws as a small mark (rope, floor shadow, bubbles) can be seen: a mark that is switched on is never transparent, in every stage, with the real art |
 | `tests/traps.rs` | Headless tests for the M3 traps and the disguised sheep, on the dev level `trap_lab.ron` (one of each, left to right) |
+| `tests/trophies.rs` | Headless tests for the trophies: an empty save has none, a save with everything done has them all, the screen is reached and left by keys and by tap, and only a trophy won while the game runs is announced, one toast after the other |
 | `tests/tutorial.rs` | Stage 1 is the tutorial (ROADMAP 5.1): its steps must ask for what the signs teach |
 | `tests/web_page.rs` | What `index.html` must do for the browser build, read as text: no test has a browser |
 
@@ -282,12 +294,15 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | File | What it is for |
 |---|---|
 | `examples/explore.rs` | Prints a stage's grid with every air tile a coin could be taken in marked: for placing coins and floors |
+| `examples/loudness.rs` | Measures every cue and song, for the things an ear would find unpleasant, since nobody can listen here: `cargo run -q --example loudness` |
+| `examples/measure/mod.rs` | The numbers behind `examples/loudness.rs`, shared with `tests/loudness.rs` so that both measure the same way |
 | `examples/monkey/flags.rs` | Is every place the wolf comes back to safe? For the spawn and each flag: stand still for 30 s, and hold each way, and say how soon the wolf dies |
 | `examples/monkey/main.rs` | Bug hunt: presses random keys in the real headless game and writes down what must never happen |
 | `examples/monkey/menus.rs` | Random keys and touches on every screen, with rules checked after each: the coat worn is owned, what is worn from the shop was bought, and what is saved can be read again |
 | `examples/picture/canvas.rs` | Draws every visible sprite of the headless game onto pixels, back to front, the way the renderer does: position, turn, size, flips, tiling, tint and transparency |
 | `examples/picture/main.rs` | Pictures of the game without a window: the real stage with its real art, drawn on the CPU into a PNG in seconds, to look at while working on a stage |
 | `examples/picture/png.rs` | A PNG file from RGB pixels, packed just enough for pixel art (repeats of the pixel before and of the row above), so the site's pictures stay small without a new dependency |
+| `examples/picture/screen.rs` | A menu screen without a stage: the title, or an overlay opened over it, for a given save |
 | `examples/picture/site.rs` | The pictures the web page needs, drawn from the game's art: the 1200x630 picture a shared link shows, and the home screen icons made of the wolf-head logo |
 | `examples/pilot/goals.rs` | Where the pilot has to go in each stage, in order |
 | `examples/pilot/main.rs` | Finds a way through a stage with no death and writes its keys to `tests/act_three/keys/`, where the tests play them back |

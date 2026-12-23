@@ -6,6 +6,7 @@ use bevy::sprite::Anchor;
 
 use super::menu::text;
 use super::screens::{SETTINGS_Z, backdrop, hint, new_root};
+use super::streak_view::{self, spawn_marks};
 use crate::camera::MainCamera;
 use crate::config::palette;
 use crate::flow::{Overlay, PlayPhase};
@@ -30,6 +31,7 @@ struct QuestToast(Timer);
 
 pub(super) fn plugin(app: &mut App) {
     app.add_message::<QuestDone>()
+        .add_plugins(streak_view::plugin)
         .add_systems(Update, draw_quests.run_if(in_state(Overlay::Quests)))
         .add_systems(OnExit(Overlay::Quests), clear_root)
         .add_systems(Update, (fade_toast, show_toast).chain());
@@ -143,8 +145,9 @@ fn draw_quests(
                 palette::WOLF_GREY
             },
             Anchor::CENTER,
-            Vec2::new(0.0, -32.0),
+            Vec2::new(0.0, -20.0),
         ));
+        spawn_marks(root, streak, -37.0);
         root.spawn(text(
             format!(
                 "BEST STREAK {}   PERFECT DAYS {}   QUESTS DONE {}",
@@ -153,7 +156,7 @@ fn draw_quests(
             1,
             palette::WOLF_GREY,
             Anchor::CENTER,
-            Vec2::new(0.0, -50.0),
+            Vec2::new(0.0, -72.0),
         ));
         hint(root, "ENTER OR ESC: BACK", "TAP TO GO BACK");
     });

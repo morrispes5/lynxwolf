@@ -4,16 +4,11 @@
 use std::collections::BTreeSet;
 
 use super::{Book, Goal, Score};
-use crate::flow::hits::STAGES_PER_PAGE;
 use crate::level::data::Level;
+use crate::quests::act_of;
 use crate::settings::WolfSkin;
 use crate::sheep::CatchMethod;
 use crate::shop::Good;
-
-/// The act a stage is in: a page of the stage select, counted from 1.
-fn act_of(id: u32) -> u32 {
-    id.saturating_sub(1) / STAGES_PER_PAGE as u32 + 1
-}
 
 impl Book<'_> {
     /// How far along `goal` is.

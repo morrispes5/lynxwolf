@@ -3,7 +3,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::data::{Family, QUESTS_PER_DAY, Quest, QuestKind};
+use super::data::{QUESTS_PER_DAY, Quest, act_of};
+use super::kind::{Family, QuestKind};
+use crate::settings::WolfSkin;
 use crate::sheep::CatchMethod;
 
 /// What the player can do today, as the roll sees it.
@@ -17,6 +19,14 @@ pub struct QuestContext {
     pub catches: BTreeSet<CatchMethod>,
     /// Best clear time per stage, in ms.
     pub best_ms: BTreeMap<u32, u32>,
+    /// The best times of runs with a death in them.
+    pub beatable_ms: BTreeMap<u32, u32>,
+    /// How many of the open stages are cleared.
+    pub cleared: u32,
+    /// Coins of the open stages not taken yet.
+    pub coins_left: u32,
+    /// Owned coats with a skill.
+    pub coats: BTreeSet<WolfSkin>,
 }
 
 /// A small, fast, seedable generator (SplitMix64). Quests need no stronger randomness,
@@ -50,6 +60,11 @@ impl Rng {
     }
 }
 
+/// Cleared stages before the quests ask for more than the easy goals.
+const CHAIN_AFTER: u32 = 3;
+/// How many new coins a quest may ask for.
+const COIN_GOALS: [u32; 3] = [3, 5, 8];
+
 /// The seed for `day`. Mixed so neighbouring days do not start alike.
 fn seed(day: i64) -> u64 {
     (day as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ 0x4C59_4E58_574F_4C46
@@ -72,8 +87,14 @@ fn candidates(ctx: &QuestContext, rng: &mut Rng) -> Vec<QuestKind> {
     }
     // Clearing: a named stage (often the newest one open, the one to push) or any few.
     let newest = ctx.open_stages.last().copied().unwrap_or(1);
-    let clear = match rng.below(3) {
+    let acts: BTreeSet<u32> = ctx.open_stages.iter().map(|s| act_of(*s)).collect();
+    let acts: Vec<u32> = acts.into_iter().collect();
+    // With one act open, "a stage of act I" asks nothing.
+    let clear = match rng.below(if acts.len() > 1 { 4 } else { 3 }) {
         0 => QuestKind::ClearStage { stage: newest },
+        3 => QuestKind::ClearAct {
+            act: rng.pick(&acts).copied().unwrap_or(1),
+        },
         1 => QuestKind::ClearStage {
             stage: rng.pick(&ctx.open_stages).copied().unwrap_or(newest),
         },
@@ -82,12 +103,22 @@ fn candidates(ctx: &QuestContext, rng: &mut Rng) -> Vec<QuestKind> {
         },
     };
     out.push(clear);
-    out.push(QuestKind::Flawless);
+    // Two in a row is for a player who knows the traps a little.
+    out.push(if ctx.cleared >= CHAIN_AFTER && rng.below(2) == 0 {
+        QuestKind::Chain { count: 2 }
+    } else {
+        QuestKind::Flawless
+    });
     let timed: Vec<(u32, u32)> = ctx.best_ms.iter().map(|(s, ms)| (*s, *ms)).collect();
+    let beatable: Vec<(u32, u32)> = ctx.beatable_ms.iter().map(|(s, ms)| (*s, *ms)).collect();
     if let Some(&(stage, best)) = rng.pick(&timed) {
-        out.push(QuestKind::Speed {
-            stage,
-            ms: speed_target(best),
+        let beat = rng.pick(&beatable).copied().filter(|_| rng.below(2) == 0);
+        out.push(match beat {
+            Some((stage, ms)) => QuestKind::BeatBest { stage, ms },
+            None => QuestKind::Speed {
+                stage,
+                ms: speed_target(best),
+            },
         });
     }
     let ways: Vec<CatchMethod> = ctx.catches.iter().copied().collect();
@@ -100,6 +131,20 @@ fn candidates(ctx: &QuestContext, rng: &mut Rng) -> Vec<QuestKind> {
     out.push(QuestKind::Trolled {
         count: [10, 15, 20][rng.below(3)],
     });
+    // A new player is asked for the fewest.
+    let most = if ctx.cleared >= CHAIN_AFTER { 3 } else { 1 };
+    let counts: Vec<u32> = COIN_GOALS
+        .into_iter()
+        .take(most)
+        .filter(|n| *n <= ctx.coins_left)
+        .collect();
+    if let Some(&count) = rng.pick(&counts) {
+        out.push(QuestKind::Coins { count });
+    }
+    let coats: Vec<WolfSkin> = ctx.coats.iter().copied().collect();
+    if let Some(&coat) = rng.pick(&coats) {
+        out.push(QuestKind::Coat { coat });
+    }
     out
 }
 

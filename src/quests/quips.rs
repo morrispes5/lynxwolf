@@ -1,7 +1,7 @@
 //! One line under the "QUEST DONE" toast: the wolf brags, or the sheep needles back. Each
 //! quest family has its own lines, so the toast reads as a reply to what the player just did.
 
-use super::data::{Family, QuestKind};
+use super::kind::{Family, QuestKind};
 
 /// Who says the line, so the toast can colour it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,6 +41,17 @@ const TROLLED: &[(Speaker, &str)] = &[
     (Speaker::Sheep, "SHEEP: SAME TIME TOMORROW?"),
 ];
 
+const COINS: &[(Speaker, &str)] = &[
+    (Speaker::Wolf, "WOLF: FINDERS KEEPERS."),
+    (Speaker::Sheep, "SHEEP: THOSE WERE MY SAVINGS!"),
+    (Speaker::Wolf, "WOLF: THE OWL WILL BE PLEASED."),
+];
+const COAT: &[(Speaker, &str)] = &[
+    (Speaker::Wolf, "WOLF: DRESSED FOR THE HUNT."),
+    (Speaker::Sheep, "SHEEP: NICE COAT. IS IT WOOL?"),
+    (Speaker::Wolf, "WOLF: NEW FUR, SAME APPETITE."),
+];
+
 fn lines(family: Family) -> &'static [(Speaker, &'static str)] {
     match family {
         Family::Clear => CLEAR,
@@ -49,6 +60,8 @@ fn lines(family: Family) -> &'static [(Speaker, &'static str)] {
         Family::Catch => CATCH,
         Family::Secret => SECRET,
         Family::Trolled => TROLLED,
+        Family::Coins => COINS,
+        Family::Coat => COAT,
     }
 }
 
@@ -65,7 +78,7 @@ mod tests {
     use super::*;
     use crate::sheep::CatchMethod;
 
-    const KINDS: [QuestKind; 6] = [
+    const KINDS: [QuestKind; 8] = [
         QuestKind::ClearAny { count: 2 },
         QuestKind::Flawless,
         QuestKind::Speed {
@@ -77,6 +90,10 @@ mod tests {
         },
         QuestKind::Secret,
         QuestKind::Trolled { count: 5 },
+        QuestKind::Coins { count: 5 },
+        QuestKind::Coat {
+            coat: crate::settings::WolfSkin::Dune,
+        },
     ];
 
     #[test]
