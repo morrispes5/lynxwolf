@@ -106,8 +106,10 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M20 | Act III: stages 21 to 30, with floors and routes that turn back | All ten built and cleared in the headless tests; human playtests open |
 | M21 | Documents that check themselves against the game | Done |
 | M22 | Fire, fog and wind drawn; the phone build brought up to date | Built; the owner's phone check is open |
+| M23 | Bug hunt: a program that presses random keys, a search for dead ends, four fixes | Built; the owner's phone check is open |
+| M24 | Phone and web polish: trap warnings that can be seen, buzz, Back and silence in the app, a page that says why it did not load | Built; the owner's phone check is open |
 
-*Status as of 22 December 2026 (M13 to M15, M17 to M22).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 23 December 2026 (M13 to M15, M17 to M24).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -137,7 +139,9 @@ The arrow keys always work. Left, right and jump each have **one extra key you c
 |---|---|
 | Move | Put a thumb anywhere on the left part of the screen and slide it: a stick appears under it |
 | Jump (hold for a higher jump) | Tap the right side; the round button marks it |
-| Pause (resume, restart, settings, quit) | The small button at the top right |
+| Pause (resume, restart, settings, quit) | The small button at the top right; in the app also the phone's Back |
+| Go back | The BACK button or line; in the app also the phone's Back |
+| Wear a coat you own | Tap it on the COATS screen |
 | Menus | Tap a line. On settings, the left half of a value means less and the right half more |
 | Leaderboard | The LEADERBOARD button on the stage select; type the nickname on the keyboard drawn by the game |
 
@@ -813,6 +817,8 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M20 Act III | Stages 21 to 30: several floors, routes that turn back, more traps |
 | M21 Documents that check themselves | Facts and a source map written from the game; CI fails when a document names something that is not there |
 | M22 Fire, fog and wind | Drawn flames, fog and leaves in every stage; the phone build brought up to date |
+| M23 Bug hunt | Random keys and a search for dead ends on every stage; what they found is fixed |
+| M24 Phone and web polish | Trap warnings that can be seen, the Android app's buzz, Back button and silence, clearer loading errors |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

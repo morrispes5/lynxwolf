@@ -198,10 +198,12 @@ Every trap kind, checked in the code (`src/traps/`) and the art. "Subtle" is wha
 | `fake_checkpoint` | Flag a little too red | Red flag with a notch cut in it | Sounds like a real flag (the joke) |
 | `decoy_sheep` | Flat shadow under it; it never blinks | Red seam | Bleat when touched |
 | `wolf_in_sheep_skin` | Never blinks; shows its teeth before it can bite | Grey ears poke out | Growl when it shows |
-| `pendulum` (M15) | The swinging log itself | Red bands on the log ends | None (timed) |
-| `mud_tide` (M15) | Faint bubbles before it rises | Bright bubbles | None (timed) |
+| `pendulum` (M15) | The swinging log itself, on its rope | Red marks in the air where the swing ends on each side | None (timed) |
+| `mud_tide` (M15) | Faint bubbles before it rises; a red line on top whenever it is deep enough to hurt | Bright bubbles, and the same red line | None (timed) |
 
 Result: no trap kind was missing a hint, so M4 added no new visual telegraphs; the sounds above are the new layer. The weakest Subtle hints are the look-alike sheep (only "never blinks"); both upgrade after two deaths like every trap.
+
+**Correction (M24, 23 Dec 2026).** This audit read the code of each trap but not the picture. From M3 until M24 the hints that are drawn as a separate mark were transparent on screen: the ropes, the red floor mark under a gate, the drip, the crack, the springs, the mud's line and bubbles. One system (`update_lures`) cleared the color of every trap's marks and not only its own. They can be seen now, and `tests/trap_marks.rs` fails if a mark that is switched on is transparent in any stage.
 
 ---
 

@@ -468,6 +468,35 @@ Tasks:
 
 ---
 
+## M24: Phone and web polish
+
+**Goal:** find and fix what is wrong in the Android app and on the website, and improve what is clumsy there. Asked for by the owner on 23 Dec 2026.
+
+Traps:
+- [x] The marks that warn of a trap can be seen: the rope of a log or crate, the red floor under a gate, the mud's red line and bubbles, the drip of the fangs, the crack in a troll platform, the springs on a bale. They had been transparent since M3 (`src/traps/lures.rs`); `tests/trap_marks.rs` checks every stage
+
+Android app (version 0.3.0):
+- [x] The buzz on a death and on a catch, through Android's own vibrator (`src/touch/vibrator.rs`); it never worked in the app before
+- [x] Leaving the app pauses a running stage and silences all sound (`src/audio/away.rs`)
+- [x] The phone's Back works like Esc, and sends the app to the background from the title (`src/touch/back.rs`)
+- [x] Changing the phone's language or font size does not restart the app's activity
+
+Website:
+- [x] The page says when the game could not load and offers RETRY, says when the browser has no WebGL2, and shows the loading progress in percent
+- [x] No sound while the tab is hidden
+
+Menus and screens:
+- [x] STAGES opens on the highest unlocked stage until a stage has been played in this session, then on the last one played
+- [x] An owned coat can be worn on the COATS screen itself; the screen has a BACK button for touch
+- [x] Touch players do not see the key-remap rows in Settings
+- [x] A taunt no longer covers a sign's text, and the CAUGHT panel has a dark plate behind it
+- [x] Text: page ten is not called the last page, and stages 15 and 19 have lines of their own
+- [ ] The owner tries the buzz, leaving the app, and Back on the phone
+
+**Done when:** the owner has tried the three phone fixes on the phone.
+
+---
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)

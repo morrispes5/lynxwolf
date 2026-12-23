@@ -36,6 +36,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/art/terrain.rs` | Ground and plank tiles |
 | `src/art/traps.rs` | Trap art: swaps each trap's placeholder rectangle for a drawn image |
 | `src/audio/android.rs` | Sound in the Android app, through `bevy_audio` (AAudio): the same generated effects and songs the browser build plays through WebAudio (`web.rs`) |
+| `src/audio/away.rs` | Whether the player has left the app: the home button, a call, the screen going off |
 | `src/audio/cues.rs` | Sounds the audio plugin hears for itself, from public messages and components, so gameplay code does not have to ask for them |
 | `src/audio/effects.rs` | The numbers behind each sound effect, for `synth.rs` to play |
 | `src/audio/mod.rs` | `AudioPlugin`: short generated sound effects and looping background songs |
@@ -69,11 +70,13 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/death.rs` | `DeathPlugin`: the shared death message and the death counter (per stage and total) |
 | `src/dev.rs` | Developer shortcuts (`Tab` skips to the next level file, ignoring locks) and the frame rate readout |
 | `src/flow/board.rs` | The board screen (M5): opened with `L` on the stage select |
+| `src/flow/coats.rs` | The COATS screen's logic (M17), opened from the title: a cursor over the coats, wearing an owned one, and the way out |
 | `src/flow/hits.rs` | Hit boxes of the menus, for taps and clicks (M7) |
 | `src/flow/menus.rs` | The title menu and the pause menu: short vertical lists |
 | `src/flow/mod.rs` | `FlowPlugin`: which screen is up (title, stage select, playing, paused, win screen, settings) and the logic of the menus |
 | `src/flow/options.rs` | The settings screen: sound and music volume, screen shake, hints, the wolf's coat, one remappable key per action, and the touch controls (size, opacity, sides, vibration) |
-| `src/flow/quests.rs` | The quests screen (M13) and the coats screen (M17): opened from the title, they only show today's quests and the streak (`ui::quest_view`) or the coats (`ui::coats_view`) |
+| `src/flow/quests.rs` | The quests screen (M13): opened from the title, it only shows today's quests and the streak (`ui::quest_view`) |
+| `src/flow/settings_rows.rs` | The rows of the settings screen, and which of them each input device is shown: keys only do something for a keyboard, while a laptop may still have a touch screen |
 | `src/flow/shop.rs` | The SHOP screen's logic (M18), opened from the title: three shelves (things to wear, trails, songs), a cursor, and buying |
 | `src/leaderboard/android.rs` | HTTP for the Android app (M7): Android's own `java.net.HttpURLConnection` through JNI |
 | `src/leaderboard/mod.rs` | `LeaderboardPlugin`: reads and posts stage boards through the API in `api/` (M5) |
@@ -130,11 +133,13 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/shop/goods.rs` | What the shop sells |
 | `src/shop/mod.rs` | `ShopPlugin` (M18): coins found in the stages, the purse they go into, and what they buy |
 | `src/shop/purse.rs` | The purse: coins earned and spent, what was bought and what is in use |
+| `src/touch/back.rs` | The Back button and gesture of an Android phone |
 | `src/touch/haptics.rs` | A short buzz on a death and on a catch for touch players (ROADMAP 3.4) |
 | `src/touch/layout.rs` | Where the touch controls sit on the screen |
 | `src/touch/mod.rs` | `TouchPlugin` (M7): playing on a phone |
 | `src/touch/page.rs` | The page around the game on a phone: the first device guess, the "turn your phone" rule, and pausing when the player leaves the tab (ROADMAP 3.4) |
 | `src/touch/stick.rs` | The floating analog stick: pure math, so it is tested without an app |
+| `src/touch/vibrator.rs` | The phone's vibrator in the Android app, through JNI |
 | `src/traps/behaviors.rs` | One behavior system per trap kind, plus shared reset and telegraph systems |
 | `src/traps/classic.rs` | State machines of the first two traps (M2): fake ground and hidden spike |
 | `src/traps/cycles.rs` | Traps on a timer: the flame jet, the ghost blocks, and the wind gust |
@@ -151,7 +156,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/traps/swings.rs` | Hazards that move on a clock (M15): the swinging log and the rising bog |
 | `src/traps/timeline.rs` | Pure step logic for the M3 traps: timers on a cycle, things that drop, and platforms that move |
 | `src/ui/board_view.rs` | The board screen (logic in `crate::flow::board`): the top 10 of a stage, the player's best clear, and the nickname line |
-| `src/ui/coats_view.rs` | The COATS screen (M17, logic in `crate::coats`): every coat, its skill, and for a locked one where its totem is and what it needs |
+| `src/ui/coats_view.rs` | The COATS screen (M17, logic in `flow::coats`): every coat, its skill, and for a locked one where its totem is and what it needs |
 | `src/ui/coin_label.rs` | The purse in the corner of the HUD, with how many of the stage's coins are taken (M18) |
 | `src/ui/cutscene_view.rs` | Draws the scene on screen (`crate::cutscene`): letterbox bars, a speech box with the speaker's portrait and name, the line typed out, and pictures in the middle |
 | `src/ui/font.rs` | Tiny original 3x5 bitmap font, rasterized on the CPU into RGBA pixels |
@@ -209,6 +214,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/board.rs` | Headless tests for the board screen (M5), played with real key presses against an API that the test answers by hand |
 | `tests/catches.rs` | Headless tests of the ways to catch the sheep (ROADMAP 6.2) on the Object Lab dev level |
 | `tests/coats.rs` | Headless tests for M17: coats are owned only once found, each skill does what its coat says on the dev level `coat_lab.ron`, the grey wolf can do none of it, and a run in a coat never becomes a best run |
+| `tests/coats_screen.rs` | Headless tests for the COATS screen: an owned coat is worn from it by keys or by tap, a locked one is refused, and the coat rules hold when a stage is loaded under it |
 | `tests/common/clocks.rs` | Clock helpers for the M15 traps in the Act II tests: where a swinging log or a bog is in its cycle, and waits for a trap's beat |
 | `tests/common/explore/dead_ends.rs` | Places the wolf can get to but not get on from |
 | `tests/common/explore/grid.rs` | A level as the reach search sees it: what holds the wolf up, what throws it, where the wind blows and where burrows lead |
@@ -243,6 +249,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/totems.rs` | Headless tests for the six coat totems in the stages (M17): every coat can be won, in an order the skills allow, and a totem that needs a skill is out of reach without it |
 | `tests/touch.rs` | Headless tests for the M7 touch controls: real `TouchInput` messages, as the browser sends them, aimed at the stick zone, the jump button and the pause button |
 | `tests/touch_settings.rs` | Headless tests for the touch settings (M7): the settings rows change the controls, and deaths and catches buzz the phone only when the player wants it |
+| `tests/trap_marks.rs` | Every hint a trap draws as a small mark (rope, floor shadow, bubbles) can be seen: a mark that is switched on is never transparent, in every stage, with the real art |
 | `tests/traps.rs` | Headless tests for the M3 traps and the disguised sheep, on the dev level `trap_lab.ron` (one of each, left to right) |
 | `tests/tutorial.rs` | Stage 1 is the tutorial (ROADMAP 5.1): its steps must ask for what the signs teach |
 
