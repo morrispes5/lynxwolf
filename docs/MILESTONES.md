@@ -445,7 +445,7 @@ Tasks:
 - [x] Flame jets with an iron nozzle, a shimmer and flowing flames; fog with a drifting texture; leaves that fly before and in the wind (`src/art/elements.rs`, `assets/art/elements.pix`), in every stage
 - [x] The warning is the amber ghost of the flame to come, not fainter over its area than the plain column it replaces (tested), and a test checks that what is drawn is what burns (`tests/art.rs`)
 - [x] The screens since M13 played by tap in the tests: quests, coats, shop, Act III's page
-- [ ] The APK from `main`, version 0.2.0, downloaded and played by the owner
+- [x] The APK from `main`, version 0.2.0, downloaded and played by the owner (22 to 23 Dec 2026, up to about stage 8; their screenshots show the touch controls, quests, coins and a coat)
 
 **Done when:** the owner has played Act III on the phone.
 
@@ -494,6 +494,43 @@ Menus and screens:
 - [ ] The owner tries the buzz, leaving the app, and Back on the phone
 
 **Done when:** the owner has tried the three phone fixes on the phone.
+
+---
+
+## M25: Every fault we know of
+
+**Goal:** fix what M24 left open in the app, then look for faults where nobody had looked: the save, the board, and odd moments in play. Asked for by the owner on 23 Dec 2026 ("keep fixing until it is done").
+
+Progress and shop:
+- [x] A player who had finished the game when it had 10, 15 or 20 stages can go on to the stages added since (`src/save/catch_up.rs`)
+- [x] A damaged save keeps every value that can still be read (`src/save/salvage.rs`), and is copied aside whole as before
+- [x] Two tabs no longer write over each other's progress: the older one loads again when the player returns to it (`index.html`)
+- [x] A failed write is tried again in pause and in cutscenes, and at once when the app is put away
+- [x] One tap on the first row of a shop shelf no longer buys it
+- [x] The clock going back up to two days keeps the day's quests and the streak
+
+Android app (version 0.4.0):
+- [x] Sound comes back after headphones or a Bluetooth speaker come or go, and the phone's sound hardware is let go in the background (`src/audio/android.rs`)
+- [x] The player's own music pauses while the game plays music, unless MUSIC is 0 (`src/audio/android/focus.rs`)
+- [x] Daily quests change at the phone's midnight; it was midnight UTC, 07:00 in Jakarta (`src/phone/zone.rs`)
+- [x] The app ends when Android closes it, so it does not hang when opened again (`src/phone/exit.rs`)
+- [x] The system bars are hidden (`src/phone/bars.rs`)
+
+Website and board:
+- [x] A tap alone is enough to start the sound on an iPhone (`index.html`)
+- [x] A score that was just posted is on the board when it is opened again
+- [x] The answer to an older post no longer replaces the status of a newer one
+- [x] The nickname is typed by the printed letter, also on AZERTY and QWERTZ keyboards (`src/flow/typing.rs`)
+- [x] The moderation workflow refuses `1 2` as a stage instead of reading 12
+
+Play:
+- [x] A jump pressed around the landing on a spring no longer replaces the throw with a normal jump
+- [x] A second finger on the jump side jumps
+- [x] A pause pressed in the frame a page is found, or time in another tab, no longer costs the page's scene
+- [x] The grey wolf cannot keep the air jump of a coat taken off in mid-air
+- [ ] The owner tries the five app fixes on the phone
+
+**Done when:** the owner has tried the app fixes on the phone.
 
 ---
 
