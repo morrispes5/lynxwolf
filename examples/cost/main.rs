@@ -180,10 +180,7 @@ fn main() {
         stages = (1..=30).collect();
     }
     let head = "  avg   max shown over   spr   trn   vis   mat  img";
-    println!(
-        "\n{:8} | {:53} | {}",
-        "stage", "standing still", "running right"
-    );
+    println!("\n{:8} | {:53} | running right", "stage", "standing still");
     println!("id  ents |{head} |{head}");
     let from = Instant::now();
     for stage in stages {
