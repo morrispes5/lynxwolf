@@ -20,6 +20,7 @@
           if (box) fn(box);
           else if (!started) addEventListener("DOMContentLoaded", () => onLoading(fn), { once: true });
         };
+        const say = (text) => onLoading((box) => { if (!box.className) box.textContent = text; });
         // One message in place of the loading text; the first one stays.
         const stop = (text, detail, retry) => onLoading((box) => {
           if (box.className || document.getElementById("crash")) return;
@@ -86,13 +87,31 @@
           stop("Lynxwolf cannot run here: this browser or its graphics settings do not offer WebGL2.");
         }
 
-        // Never start the wasm then: the renderer would panic over the message.
+        // Progress: count a copy of the wasm while the original response goes on to the
+        // streaming compile (one download, and the browser can still cache the compiled code).
+        // The size on the wire is compressed and often not sent, so no percentage.
         const realFetch = window.fetch;
         window.fetch = (input, init) => {
-          if (!webgl2 && /_bg\.wasm$/.test(String((input && input.url) || input))) {
-            return new Promise(() => {});
-          }
-          return realFetch(input, init);
+          if (!/_bg\.wasm$/.test(String((input && input.url) || input))) return realFetch(input, init);
+          if (!webgl2) return new Promise(() => {});
+          return realFetch(input, init).then((res) => {
+            if (res.ok && res.body) {
+              const reader = res.clone().body.getReader();
+              let bytes = 0;
+              const read = () => reader.read().then(({ done, value }) => {
+                if (done) {
+                  say("starting lynxwolf…");
+                  return;
+                }
+                bytes += value.byteLength;
+                say("loading lynxwolf… " + (bytes / 1e6).toFixed(1) + " MB");
+                return read();
+              });
+              // A dropped connection also fails the original, which reports it.
+              read().catch(() => {});
+            }
+            return res;
+          });
         };
       })();
     </script>
