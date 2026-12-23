@@ -84,7 +84,7 @@ pub fn owl_line(good: Option<Good>, said: Option<Deal>, purse: &Purse) -> String
         None if purse.owns(good) => "YOURS ALREADY.".into(),
         None => match good {
             Good::Song(_) => "LISTEN FIRST. IT IS ON NOW.".into(),
-            _ => "COINS ONLY. FOUND ONES.".into(),
+            _ => "FIND COINS IN STAGES. QUESTS PAY TOO.".into(),
         },
     }
 }
