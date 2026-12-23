@@ -242,6 +242,9 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
   - `stages_cleared`: list of ids
   - `deaths_per_stage`: map of stage id → count
   - `total_deaths`: number
+- Daily quests (M13, more kinds in M26): three a day, never two of one family, only things the player can do today. The kinds, and when each is offered, are in [FACTS.md](./FACTS.md). A day with a quest done keeps the streak.
+- Streak rewards (M26): coins at the lengths listed in FACTS.md, so coming back is worth something without being needed for anything.
+- Trophies (M26): goals across stages, pages, coins, catches, clears without a death, coats, quests, deaths and the shop. They give nothing but the cup. The ones for clears without a death count grey runs only, as the board does.
 - Coins (M18): found in the stages, each once per save, and earned with first clears, pages and daily quests. The SHOP on the title sells looks and title songs for them, never help or skills, and there is no way to pay with money (ROADMAP 13).
 - No account needed. Save works offline.
 - Optional leaderboard (M5): post a stage's clear to a Cloudflare Worker that stores it in D1 (see [ARCHITECTURE.md](./ARCHITECTURE.md) section 14). One board per stage, ranked by fewest deaths in the clearing attempt, then the faster time. Section 10 has the screens. Not needed for v1.
@@ -259,7 +262,7 @@ Short and funny, one line max. Pick at random per death (M9: `src/sheep/jokes.rs
 | End-of-stage panel | Center | Deaths this stage, total deaths, next button |
 | Hint line (M9) | Top-center, under the stage name, for 4 s | After the same trap kills the wolf 3 times (and on every 3rd death after), one line on what to watch for. HINTS in Settings turns it off. |
 
-Menu screens: Title (Play, Stages, Daily quests, Coats, Shop, Settings), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Settings, Quit to title), Settings (volume, touch-controls size).
+Menu screens: Title (Play, Stages, Daily quests, Coats, Shop, Settings), Trophies (from Daily quests), Stage select (locked stages show a grey lock), Pause (Resume, Restart stage, Settings, Quit to title), Settings (volume, touch-controls size).
 
 What M4 builds:
 - Title: the wolf-head logo, Play (starts the first open stage not yet cleared), Stages, Settings.
