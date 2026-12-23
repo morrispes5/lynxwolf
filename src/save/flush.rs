@@ -52,7 +52,9 @@ impl Saved<'_> {
 }
 
 pub(super) fn flush_save(
-    time: Res<Time>,
+    // Real time: the game's clock stands still in pause and in a cutscene, and a tab is
+    // often closed from there.
+    time: Res<Time<Real>>,
     exit: MessageReader<AppExit>,
     saved: Saved,
     mut store: ResMut<SaveStore>,

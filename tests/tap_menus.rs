@@ -241,6 +241,22 @@ fn the_shop_works_by_tap() {
     assert_eq!(state(&app), GameState::Title);
 }
 
+/// A shelf opens with its first row highlighted. That must not make the first tap on it a
+/// purchase: there are no refunds.
+#[test]
+fn one_tap_on_the_row_a_shelf_opens_on_buys_nothing() {
+    let mut app = title_with(Some(r#"{"version":11,"purse":{"coins":100}}"#));
+    tap(&mut app, title_row(MenuItem::Shop));
+    let coins = |app: &App| app.world().resource::<Purse>().coins;
+    tap(&mut app, row_box(0).center);
+    assert_eq!(coins(&app), 100, "first shelf");
+    tap(&mut app, shelf_box(Shelf::Trails).center);
+    tap(&mut app, row_box(0).center);
+    assert_eq!(coins(&app), 100, "another shelf");
+    tap(&mut app, row_box(0).center);
+    assert_eq!(coins(&app), 100 - Shelf::Trails.goods()[0].price());
+}
+
 #[test]
 fn quests_open_and_close_by_tap() {
     let mut app = title_app();
