@@ -5,7 +5,10 @@
 use bevy::prelude::Resource;
 use serde::{Deserialize, Serialize};
 
-use crate::run::format_time;
+use super::kind::QuestKind;
+use super::reward::reward_at;
+use crate::flow::hits::STAGES_PER_PAGE;
+use crate::settings::WolfSkin;
 use crate::sheep::CatchMethod;
 
 /// How many quests a day gives.
@@ -19,89 +22,6 @@ const ZONE_STEP_BACK_DAYS: i64 = 2;
 /// (or the app started to use the phone's time zone).
 fn still_on(day: i64, today: i64) -> bool {
     (0..=ZONE_STEP_BACK_DAYS).contains(&day.saturating_sub(today))
-}
-
-/// What a quest asks for. Every kind is read from messages the game already sends
-/// (`StageCleared`, `PlayerDied`, `SecretFound`), so quests add no gameplay code.
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
-pub enum QuestKind {
-    /// Clear any `count` stages (the same stage twice counts twice).
-    ClearAny { count: u32 },
-    /// Clear one named stage.
-    ClearStage { stage: u32 },
-    /// Clear any stage with no deaths in that attempt.
-    Flawless,
-    /// Clear `stage` in under `ms` of game time.
-    Speed { stage: u32, ms: u32 },
-    /// Catch a sheep this way, on any stage.
-    Catch { method: CatchMethod },
-    /// Find a scrapbook page not found before.
-    Secret,
-    /// Die `count` times on real stages. It is a troll game: the traps are the point.
-    Trolled { count: u32 },
-}
-
-/// Quest families: a day never gives two quests of the same family.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Family {
-    Clear,
-    Flawless,
-    Speed,
-    Catch,
-    Secret,
-    Trolled,
-}
-
-impl QuestKind {
-    pub fn family(&self) -> Family {
-        match self {
-            QuestKind::ClearAny { .. } | QuestKind::ClearStage { .. } => Family::Clear,
-            QuestKind::Flawless => Family::Flawless,
-            QuestKind::Speed { .. } => Family::Speed,
-            QuestKind::Catch { .. } => Family::Catch,
-            QuestKind::Secret => Family::Secret,
-            QuestKind::Trolled { .. } => Family::Trolled,
-        }
-    }
-
-    /// How many steps finish the quest.
-    pub fn goal(&self) -> u32 {
-        match self {
-            QuestKind::ClearAny { count } | QuestKind::Trolled { count } => (*count).max(1),
-            _ => 1,
-        }
-    }
-
-    /// The quest as one line of the bitmap font (capitals, digits, `. , ! : ' - /`).
-    pub fn text(&self) -> String {
-        match self {
-            QuestKind::ClearAny { count } => format!("CLEAR {count} STAGES"),
-            QuestKind::ClearStage { stage } => format!("CLEAR STAGE {stage}"),
-            QuestKind::Flawless => "CLEAR A STAGE WITH NO DEATHS".to_owned(),
-            QuestKind::Speed { stage, ms } => {
-                format!("CLEAR STAGE {stage} UNDER {}", short_time(*ms))
-            }
-            QuestKind::Catch { method } => catch_text(*method).to_owned(),
-            QuestKind::Secret => "FIND A NEW SECRET PAGE".to_owned(),
-            QuestKind::Trolled { count } => format!("GET TROLLED {count} TIMES"),
-        }
-    }
-}
-
-/// `M:SS`, the board's time without the hundredths.
-fn short_time(ms: u32) -> String {
-    let full = format_time(ms);
-    full.split('.').next().unwrap_or(&full).to_owned()
-}
-
-fn catch_text(method: CatchMethod) -> &'static str {
-    match method {
-        CatchMethod::Cornered => "CORNER A RUNNING SHEEP",
-        CatchMethod::Stomped => "STOMP A WOLF IN DISGUISE",
-        CatchMethod::Caged => "DROP A CAGE ON A SHEEP",
-        CatchMethod::Lured => "LURE A SHEEP WITH A BELL",
-        CatchMethod::Crushed => "DROP A CRATE ON A SHEEP",
-    }
 }
 
 /// One of today's quests and how far it got.
@@ -118,6 +38,18 @@ impl Quest {
 
     pub fn done(&self) -> bool {
         self.progress >= self.kind.goal()
+    }
+
+    /// Loses the progress when `event` breaks a run of clears in a row.
+    fn check_run(&mut self, event: QuestEvent) {
+        let broken = match event {
+            QuestEvent::Died => true,
+            QuestEvent::Cleared(c) => c.deaths > 0,
+            QuestEvent::SecretFound | QuestEvent::Coin => false,
+        };
+        if broken && !self.done() && matches!(self.kind, QuestKind::Chain { .. }) {
+            self.progress = 0;
+        }
     }
 
     /// Adds `steps`; true when this made the quest done.
@@ -139,6 +71,8 @@ pub struct ClearInfo {
     pub deaths: u32,
     /// Game time of that attempt.
     pub ms: u32,
+    /// The coat worn at the catch.
+    pub coat: WolfSkin,
 }
 
 /// Something that happened in play.
@@ -147,9 +81,11 @@ pub enum QuestEvent {
     Cleared(ClearInfo),
     Died,
     SecretFound,
+    /// A coin not taken before.
+    Coin,
 }
 
-/// Today's quests and the streak. Saved (save version 9).
+/// Today's quests and the streak. Saved (save version 9; `rewarded_day` since 12).
 #[derive(Resource, Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
 #[serde(default)]
 pub struct QuestBook {
@@ -164,6 +100,9 @@ pub struct QuestBook {
     pub perfect_days: u32,
     /// Quests done over all days.
     pub done_total: u32,
+    /// The last day a streak reward was paid. No day up to it pays again, so days replayed
+    /// with a clock set back cannot earn a reward twice.
+    pub rewarded_day: Option<i64>,
 }
 
 impl QuestBook {
@@ -213,6 +152,7 @@ impl QuestBook {
         let was_all_done = self.all_done();
         let mut finished = Vec::new();
         for quest in &mut self.quests {
+            quest.check_run(event);
             if quest.advance(steps(quest.kind, event)) {
                 finished.push(quest.kind);
             }
@@ -237,7 +177,23 @@ impl QuestBook {
         };
         self.last_streak_day = Some(today);
         self.best_streak = self.best_streak.max(self.streak);
+        if reward_at(self.streak).is_some() && self.rewarded_day.is_none_or(|paid| today > paid) {
+            self.rewarded_day = Some(today);
+        }
     }
+
+    /// The streak reward earned since the book was `before`, as (days, coins).
+    pub fn reward_since(&self, before: &QuestBook) -> Option<(u32, u32)> {
+        if self.rewarded_day == before.rewarded_day {
+            return None;
+        }
+        reward_at(self.streak).map(|coins| (self.streak, coins))
+    }
+}
+
+/// The act a stage belongs to, from 1: an act is one page of the stage select.
+pub fn act_of(stage: u32) -> u32 {
+    stage.saturating_sub(1) / STAGES_PER_PAGE as u32 + 1
 }
 
 /// How many steps `event` gives a quest of `kind`.
@@ -245,13 +201,21 @@ fn steps(kind: QuestKind, event: QuestEvent) -> u32 {
     match (kind, event) {
         (QuestKind::ClearAny { .. }, QuestEvent::Cleared(_)) => 1,
         (QuestKind::ClearStage { stage }, QuestEvent::Cleared(c)) => u32::from(c.stage == stage),
-        (QuestKind::Flawless, QuestEvent::Cleared(c)) => u32::from(c.deaths == 0),
+        (QuestKind::ClearAct { act }, QuestEvent::Cleared(c)) => u32::from(act_of(c.stage) == act),
+        (QuestKind::Flawless | QuestKind::Chain { .. }, QuestEvent::Cleared(c)) => {
+            u32::from(c.deaths == 0)
+        }
         (QuestKind::Speed { stage, ms }, QuestEvent::Cleared(c)) => {
+            u32::from(c.stage == stage && c.ms < ms)
+        }
+        (QuestKind::BeatBest { stage, ms }, QuestEvent::Cleared(c)) => {
             u32::from(c.stage == stage && c.ms < ms)
         }
         (QuestKind::Catch { method }, QuestEvent::Cleared(c)) => u32::from(c.how == method),
         (QuestKind::Secret, QuestEvent::SecretFound) => 1,
         (QuestKind::Trolled { .. }, QuestEvent::Died) => 1,
+        (QuestKind::Coins { .. }, QuestEvent::Coin) => 1,
+        (QuestKind::Coat { coat }, QuestEvent::Cleared(c)) => u32::from(c.coat == coat),
         _ => 0,
     }
 }

@@ -71,7 +71,7 @@ fn written(app: &App) -> SaveData {
 
 #[test]
 fn a_mid_game_save_of_every_version_loses_nothing_and_is_paid_once() {
-    for version in 1..=11 {
+    for version in 1..=lynxwolf::save::SAVE_VERSION {
         let app = start(&mid_game(version));
         let world = app.world();
         let progress = world.resource::<Progress>();
