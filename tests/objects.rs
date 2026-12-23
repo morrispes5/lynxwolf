@@ -49,6 +49,33 @@ fn a_spring_launches_the_wolf_onto_the_ledge() {
 }
 
 #[test]
+fn a_jump_pressed_around_the_landing_does_not_cut_a_spring_short() {
+    // The wolf touches down on tick 18: 12 and 17 are inside the jump buffer, 20 and 23
+    // inside coyote time.
+    for press in [12, 17, 20, 23] {
+        let mut app = app_with(LAB);
+        let floor = standing_in(&app, (6, 9)).y;
+        let above = standing_in(&app, (6, 9)) + Vec2::new(0.0, 40.0);
+        teleport_wolf(&mut app, above);
+        let mut top = floor;
+        for frame in 0..50 {
+            if frame == press {
+                key(&mut app, KeyCode::Space, true);
+            }
+            tick(&mut app, 1);
+            if frame > 30 {
+                top = top.max(wolf(&mut app).0.y);
+            }
+        }
+        assert!(
+            top - floor > 4.0 * TILE_SIZE,
+            "pressed on frame {press}, the spring still throws four tiles up, got {}",
+            top - floor
+        );
+    }
+}
+
+#[test]
 fn a_lever_opens_its_door_and_a_death_shuts_it() {
     let mut app = app_with(LAB);
     let door_solid = |app: &mut App| {

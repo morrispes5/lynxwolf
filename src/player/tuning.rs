@@ -84,6 +84,9 @@ pub struct JumpState {
     pub took_off: bool,
     /// Air jumps left before the wolf lands (refilled on the ground).
     pub air_jumps_left: u8,
+    /// A spring threw the wolf on the last tick. It still counts as on the floor then, and
+    /// a jump from there would replace the launch with a weaker one.
+    pub launched: bool,
 }
 
 /// Input for one fixed tick of [`step_jump`].
@@ -106,9 +109,16 @@ pub fn step_jump(
 ) -> f32 {
     let mut vy = vy;
     state.took_off = false;
+    let launched = std::mem::take(&mut state.launched);
+    let standing = grounded && !launched;
 
-    if grounded {
+    if standing {
         state.coyote_left = t.coyote_time;
+        state.rising_from_jump = false;
+        state.air_jumps_left = t.air_jumps;
+    } else if grounded {
+        // Landing on a spring still gives the air jump back, but leaves no ledge to jump off.
+        state.coyote_left = 0.0;
         state.rising_from_jump = false;
         state.air_jumps_left = t.air_jumps;
     } else {
@@ -127,7 +137,7 @@ pub fn step_jump(
         state.coyote_left = 0.0;
         state.rising_from_jump = true;
         state.took_off = true;
-    } else if input.pressed && !grounded && state.air_jumps_left > 0 {
+    } else if input.pressed && !standing && state.air_jumps_left > 0 {
         // A fresh press in the air, past coyote time: the Double Jump coat jumps again.
         vy = t.air_jump_velocity;
         state.air_jumps_left -= 1;
