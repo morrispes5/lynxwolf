@@ -9,6 +9,140 @@
     <title>Lynxwolf</title>
     <link data-trunk rel="copy-file" href="favicon.svg" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <!-- Before Trunk's loader, so it is listening when the first file arrives (or does not). -->
+    <script>
+      (() => {
+        let started = false;
+        addEventListener("TrunkApplicationStarted", () => { started = true; });
+        // The head runs, and a file can fail, before the body and its #loading exist.
+        const onLoading = (fn) => {
+          const box = document.getElementById("loading");
+          if (box) fn(box);
+          else if (!started) addEventListener("DOMContentLoaded", () => onLoading(fn), { once: true });
+        };
+        const say = (text) => onLoading((box) => { if (!box.className) box.textContent = text; });
+        // One message in place of the loading text; the first one stays.
+        const stop = (text, detail, retry) => onLoading((box) => {
+          if (box.className || document.getElementById("crash")) return;
+          box.className = "stopped";
+          const line = (tag, content) => {
+            const el = document.createElement(tag);
+            el.textContent = content;
+            box.appendChild(el);
+            return el;
+          };
+          box.textContent = "";
+          line("div", text);
+          if (retry) {
+            const button = line("button", "RETRY");
+            button.type = "button";
+            // A reload also fetches a fresh index.html, whose files a new deploy still has.
+            button.addEventListener("click", () => location.reload());
+            button.focus();
+          }
+          if (detail) line("small", detail + " · " + navigator.userAgent);
+        });
+        const failed = (detail) =>
+          stop("Lynxwolf could not load. Check your connection, then try again.", detail, true);
+
+        // Before the game starts, an error means a file did not arrive or would not start.
+        // After, a JS exception thrown through the game stops it as hard as a Rust panic
+        // does, but only the console sees it. Show it on the page, like src/crash.rs does for
+        // panics, so a player on a phone can send a screenshot. A panic's own panel comes
+        // first. Capture phase: a script that fails to load does not bubble to the window.
+        addEventListener("error", (e) => {
+          const el = e.target;
+          if (el !== window) {
+            if (!started && (el.tagName === "SCRIPT" || el.rel === "modulepreload")) {
+              failed("a game file did not arrive");
+            }
+            return;
+          }
+          if (!started) {
+            failed(String(e.message || e.error));
+            return;
+          }
+          if (document.getElementById("crash")) return;
+          const panel = document.createElement("pre");
+          panel.id = "crash";
+          panel.style.cssText = "position:fixed;inset:0;margin:0;padding:16px;overflow:auto;" +
+            "z-index:10;background:#121217;color:#ffb326;font:13px monospace;white-space:pre-wrap;";
+          panel.textContent = "Lynxwolf crashed. Please send a screenshot of this to the " +
+            "developer.\n\n" + (e.message || e.error) + "\n" + (e.filename || "") + ":" +
+            (e.lineno || "") + "\n\n" + navigator.userAgent;
+          document.body.appendChild(panel);
+        }, true);
+
+        // Without WebGL2 the renderer can only panic, so say it in words and never start it.
+        let webgl2 = false;
+        try {
+          const gl = document.createElement("canvas").getContext("webgl2");
+          webgl2 = !!gl;
+          const lose = gl && gl.getExtension("WEBGL_lose_context");
+          if (lose) lose.loseContext();
+        } catch (err) {
+          console.warn(err);
+        }
+        if (!webgl2) {
+          stop("Lynxwolf cannot run here: this browser or its graphics settings do not offer WebGL2.");
+        }
+
+        // Progress: count a copy of the wasm while the original response goes on to the
+        // streaming compile (one download, and the browser can still cache the compiled code).
+        // The size on the wire is compressed and often not sent, so no percentage.
+        const realFetch = window.fetch;
+        window.fetch = (input, init) => {
+          if (!/_bg\.wasm$/.test(String((input && input.url) || input))) return realFetch(input, init);
+          if (!webgl2) return new Promise(() => {});
+          return realFetch(input, init).then((res) => {
+            if (res.ok && res.body) {
+              const reader = res.clone().body.getReader();
+              let bytes = 0;
+              const read = () => reader.read().then(({ done, value }) => {
+                if (done) {
+                  say("starting lynxwolf…");
+                  return;
+                }
+                bytes += value.byteLength;
+                say("loading lynxwolf… " + (bytes / 1e6).toFixed(1) + " MB");
+                return read();
+              });
+              // A dropped connection also fails the original, which reports it.
+              read().catch(() => {});
+            }
+            return res;
+          });
+        };
+
+        // WebAudio keeps playing in a hidden tab, so suspend it there. src/audio/web.rs sets
+        // window.lynxwolfAudio; watching its state also catches a resume while hidden (a
+        // sound cue). Only a context that was running is resumed, so this never starts sound.
+        let audio;
+        let hushed = false;
+        const hush = () => {
+          if (!audio) return;
+          if (document.hidden) {
+            if (audio.state === "running") {
+              hushed = true;
+              audio.suspend().catch(() => {});
+            }
+          } else if (hushed) {
+            hushed = false;
+            audio.resume().catch(() => {});
+          }
+        };
+        Object.defineProperty(window, "lynxwolfAudio", {
+          configurable: true,
+          get: () => audio,
+          set: (context) => {
+            audio = context;
+            audio.addEventListener("statechange", hush);
+            hush();
+          },
+        });
+        document.addEventListener("visibilitychange", hush);
+      })();
+    </script>
     <link data-trunk rel="rust" data-bin="lynxwolf" data-wasm-opt="z"
       data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue" />
     <style>
@@ -91,6 +225,30 @@
         font: 16px monospace;
         pointer-events: none;
       }
+      /* Could not load, or cannot run here. Under the Android card (z 8). */
+      #loading.stopped {
+        z-index: 7;
+        place-content: center;
+        gap: 16px;
+        padding: 24px;
+        overflow: auto;
+        text-align: center;
+        background: #121217;
+        pointer-events: auto;
+      }
+      #loading button {
+        justify-self: center;
+        padding: 12px 28px;
+        border: 0;
+        background: #ffb326;
+        color: #121217;
+        font: bold 16px monospace;
+      }
+      #loading small {
+        color: #9a9aa6;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
     </style>
   </head>
   <body>
@@ -109,20 +267,6 @@
       // keyboard focus so arrow keys and Space go to the game instead of scrolling the page.
       // A long press would open the browser's context menu over the jump button.
       addEventListener("contextmenu", (e) => e.preventDefault());
-      // A JS exception thrown through the game stops it as hard as a Rust panic does, but
-      // only the console sees it. Show it on the page, like src/crash.rs does for panics,
-      // so a player on a phone can send a screenshot. A panic's own panel comes first.
-      addEventListener("error", (e) => {
-        if (document.getElementById("crash")) return;
-        const panel = document.createElement("pre");
-        panel.id = "crash";
-        panel.style.cssText = "position:fixed;inset:0;margin:0;padding:16px;overflow:auto;" +
-          "z-index:10;background:#121217;color:#ffb326;font:13px monospace;white-space:pre-wrap;";
-        panel.textContent = "Lynxwolf crashed. Please send a screenshot of this to the " +
-          "developer.\n\n" + (e.message || e.error) + "\n" + (e.filename || "") + ":" +
-          (e.lineno || "") + "\n\n" + navigator.userAgent;
-        document.body.appendChild(panel);
-      });
       // ?debug (M7): a panel drawn by the page, not by the game, so it shows even when the
       // game's picture stays black. A phone player sends one screenshot of it: GPU, sizes,
       // frames the browser drew, and the last warnings and errors the game logged.
@@ -181,6 +325,8 @@
         card.classList.add("show");
         document.getElementById("android-browser").addEventListener("click", () => {
           card.classList.remove("show");
+          // The click left focus on the hidden button; keys belong to the game.
+          document.getElementById("lynxwolf-canvas").focus();
         });
       }
       addEventListener("TrunkApplicationStarted", () => {
