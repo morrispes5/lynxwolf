@@ -39,6 +39,10 @@ const CLEAR_JOKE_Y: f32 = -26.0;
 const JOKE_Z: f32 = 100.0;
 /// In front of the wolf and the sheep. Relative to the sheep.
 const TAUNT_Z: f32 = 20.0;
+/// From the top of the screen to the middle of a bubble that clears the stage's title.
+const TITLE_ROOM: f32 = 27.0;
+/// Lower than this the bubble would cover the sheep.
+const TAUNT_LOWEST: f32 = 13.0;
 
 /// A line on screen that goes away after its timer.
 #[derive(Component, Debug)]
@@ -109,6 +113,10 @@ fn line(text: &str, kind: JokeKind, seconds: f32) -> JokeLine {
     }
 }
 
+/// How high a taunt hangs over its sheep when there is room.
+#[derive(Component, Clone, Copy, Debug)]
+struct Rise(f32);
+
 /// A sheep that has not taunted yet in this load.
 type QuietSheep = (With<Sheep>, Without<Taunted>);
 
@@ -143,6 +151,7 @@ fn taunt_when_seen(
                     .spawn((
                         Name::new("Taunt"),
                         line(words, JokeKind::Taunt, TAUNT_S),
+                        Rise(rise),
                         Transform::from_xyz(0.0, rise, TAUNT_Z),
                         Visibility::default(),
                     ))
@@ -157,12 +166,9 @@ fn keep_taunt_inside(
     bounds: Res<LevelBounds>,
     cameras: Query<&Transform, (With<MainCamera>, Without<JokeLine>)>,
     sheep: Query<&Position, With<Sheep>>,
-    mut taunts: Query<(&JokeLine, &ChildOf, &mut Transform)>,
+    mut taunts: Query<(&JokeLine, &Rise, &ChildOf, &mut Transform)>,
 ) {
-    for (joke, parent, mut transform) in &mut taunts {
-        if joke.kind != JokeKind::Taunt {
-            continue;
-        }
+    for (joke, rise, parent, mut transform) in &mut taunts {
         let Ok(at) = sheep.get(parent.parent()) else {
             continue;
         };
@@ -171,6 +177,9 @@ fn keep_taunt_inside(
         if let Some(camera) = cameras.iter().next() {
             seen.min.x = seen.min.x.max(camera.translation.x - VIEW_WIDTH / 2.0);
             seen.max.x = seen.max.x.min(camera.translation.x + VIEW_WIDTH / 2.0);
+            // A sheep on the top floor of the screen speaks under the stage's title.
+            let room = camera.translation.y + VIEW_HEIGHT / 2.0 - TITLE_ROOM - at.0.y;
+            transform.translation.y = rise.0.min(room.round()).max(TAUNT_LOWEST);
         }
         // Never further than over the sheep: once it is out of sight, so are its words.
         let reach = width / 2.0;

@@ -95,6 +95,13 @@ fn a_taunt_at_the_edge_of_the_screen_can_be_read() {
         430.0 + x + half <= VIEW_WIDTH,
         "cut off at {x}, half {half}"
     );
+    // Under the top of the screen the bubble comes down instead of being cut off.
+    app.world_mut().get_mut::<Position>(sheep).unwrap().0.y = VIEW_HEIGHT - 40.0;
+    app.update();
+    let world = app.world_mut();
+    let mut taunts = world.query_filtered::<&Transform, With<Rise>>();
+    let y = taunts.single(world).expect("one taunt").translation.y;
+    assert_eq!(y, TAUNT_LOWEST);
     // Off the screen the words go with the sheep instead of sticking to the edge.
     app.world_mut().get_mut::<Position>(sheep).unwrap().0.x = 900.0;
     app.update();
