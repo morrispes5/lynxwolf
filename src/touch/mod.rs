@@ -6,6 +6,7 @@
 //! Drawing is in `ui::touch_view`; this module has no rendering, so headless tests inject
 //! `TouchInput` messages and check the result.
 
+pub mod back;
 pub mod haptics;
 pub mod layout;
 mod page;
@@ -60,7 +61,7 @@ impl Plugin for TouchPlugin {
                     .after(read_keyboard),
             )
             .add_systems(PreUpdate, follow_settings.before(TouchRead))
-            .add_plugins((page::plugin, haptics::plugin));
+            .add_plugins((page::plugin, haptics::plugin, back::plugin));
     }
 }
 
@@ -91,9 +92,15 @@ fn follow_settings(settings: Option<Res<Settings>>, mut options: ResMut<TouchOpt
     });
 }
 
-/// Any key switches the prompts back to the keyboard.
-fn note_keyboard(keys: Res<ButtonInput<KeyCode>>, mut device: ResMut<InputDevice>) {
-    if keys.get_just_pressed().next().is_some() {
+/// Any key switches the prompts back to the keyboard, but not the phone's own Back, which
+/// arrives as Escape (`back.rs`).
+fn note_keyboard(
+    keys: Res<ButtonInput<KeyCode>>,
+    phone_back: Res<back::PhoneBack>,
+    mut device: ResMut<InputDevice>,
+) {
+    let typed = |key: &KeyCode| !(phone_back.0 && *key == KeyCode::Escape);
+    if keys.get_just_pressed().any(typed) {
         device.set_if_neq(InputDevice::Keyboard);
     }
 }
