@@ -63,23 +63,23 @@ const fn trophy(name: &'static str, line: &'static str, goal: Goal) -> Trophy {
 /// Every trophy, in the order the screen shows them: easy ones first in each kind.
 pub const TROPHIES: [Trophy; 24] = [
     trophy("FIRST BITE", "CATCH YOUR FIRST SHEEP", Goal::Cleared(1)),
-    trophy("ONE LONG NIGHT", "CLEAR EVERY STAGE OF ACT 1", Goal::Act(1)),
-    trophy("NIGHT SHIFT", "CLEAR EVERY STAGE OF ACT 2", Goal::Act(2)),
+    trophy("ONE LONG NIGHT", "CLEAR EVERY STAGE OF ACT I", Goal::Act(1)),
+    trophy("NIGHT SHIFT", "CLEAR EVERY STAGE OF ACT II", Goal::Act(2)),
     trophy(
         "UP WITH THE SUN",
-        "CLEAR EVERY STAGE OF ACT 3",
+        "CLEAR EVERY STAGE OF ACT III",
         Goal::Act(3),
     ),
     trophy("NOSY WOLF", "FIND A SECRET PAGE", Goal::Pages(1)),
     trophy(
         "BEDTIME READING",
-        "FIND EVERY PAGE OF ACT 1",
+        "FIND EVERY PAGE OF ACT I",
         Goal::ActPages(1),
     ),
-    trophy("LATE FEES", "FIND EVERY PAGE OF ACT 2", Goal::ActPages(2)),
+    trophy("LATE FEES", "FIND EVERY PAGE OF ACT II", Goal::ActPages(2)),
     trophy(
         "THE WHOLE STORY",
-        "FIND EVERY PAGE OF ACT 3",
+        "FIND EVERY PAGE OF ACT III",
         Goal::ActPages(3),
     ),
     trophy(
