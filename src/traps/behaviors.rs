@@ -102,7 +102,7 @@ pub fn update_spikes(
     mut traps: Query<(&Trap, &mut HiddenSpike, &mut Position, &mut Sprite)>,
 ) {
     let dt = time.delta_secs();
-    for (trap, mut spike, mut pos, mut sprite) in &mut traps {
+    for (trap, mut spike, mut pos, sprite) in &mut traps {
         let TrapKind::HiddenSpike {
             trigger_px,
             pop_time_s,
@@ -121,7 +121,11 @@ pub fn update_spikes(
 
         let height = SPIKE_HEIGHT * spike.0.extension();
         pos.0 = Vec2::new(trap.home.x, floor + height / 2.0);
-        sprite.custom_size = Some(Vec2::new(trap.size.x, height));
+        // Written only when it differs, here and in the other trap systems: a sprite marked
+        // changed is given a new material by the renderer.
+        sprite
+            .map_unchanged(|s| &mut s.custom_size)
+            .set_if_neq(Some(Vec2::new(trap.size.x, height)));
     }
 }
 

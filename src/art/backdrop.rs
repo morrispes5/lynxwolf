@@ -169,10 +169,12 @@ fn scroll_layers(
         return;
     };
     let center = (bounds.min.x + bounds.max.x) / 2.0;
-    for (layer, mut transform) in &mut layers {
+    for (layer, transform) in &mut layers {
         let drift = (time.elapsed_secs() * layer.drift).rem_euclid(layer.tile_w);
         let x = center + layer.offset + (camera.translation.x - center) * layer.follow + drift;
         // Whole pixels only, like everything else on screen.
-        transform.translation.x = x.round();
+        transform
+            .map_unchanged(|t| &mut t.translation.x)
+            .set_if_neq(x.round());
     }
 }

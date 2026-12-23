@@ -111,19 +111,8 @@ pub fn update_droppers(
 ) {
     let dt = time.delta_secs();
     let wolves = wolf_boxes(&wolves);
-    for (
-        entity,
-        trap,
-        mut mech,
-        mut pos,
-        mut hazard,
-        mut vis,
-        mut sprite,
-        fall,
-        floor,
-        solid,
-        kids,
-    ) in &mut traps
+    for (entity, trap, mut mech, mut pos, mut hazard, mut vis, sprite, fall, floor, solid, kids) in
+        &mut traps
     {
         let Some(rules) = drop_rules(&trap.kind, fall.0) else {
             continue;
@@ -156,21 +145,25 @@ pub fn update_droppers(
         });
         if let TrapKind::CeilingFangs { .. } = trap.kind {
             // Clear fangs show their red tips; subtle ones look like rock.
-            sprite.color = if level == Telegraph::Clear {
+            let color = if level == Telegraph::Clear {
                 palette::DANGER_RED
             } else {
                 palette::STONE
             };
+            sprite.map_unchanged(|s| &mut s.color).set_if_neq(color);
         }
 
         for child in kids.into_iter().flatten() {
-            let Ok((mut tf, mut mark_vis, mut mark)) = marks.get_mut(*child) else {
+            let Ok((mut tf, mut mark_vis, mark)) = marks.get_mut(*child) else {
                 continue;
             };
             let show = match trap.kind {
                 // The drip: falls from the fangs during the warning.
                 TrapKind::CeilingFangs { .. } => {
-                    tf.translation.y = -trap.size.y / 2.0 - d.t * DRIP_SPEED;
+                    let y = -trap.size.y / 2.0 - d.t * DRIP_SPEED;
+                    tf.reborrow()
+                        .map_unchanged(|t| &mut t.translation.y)
+                        .set_if_neq(y);
                     d.phase == Phase::Warning
                 }
                 // The rope: always there on Clear, only while shaking on Subtle.
@@ -179,12 +172,16 @@ pub fn update_droppers(
                 }
                 // The shadow on the floor under a raised gate.
                 _ => {
-                    tf.translation.y = floor.0 + 1.0 - pos.0.y;
-                    mark.color = if level == Telegraph::Clear {
+                    let y = floor.0 + 1.0 - pos.0.y;
+                    tf.reborrow()
+                        .map_unchanged(|t| &mut t.translation.y)
+                        .set_if_neq(y);
+                    let color = if level == Telegraph::Clear {
                         palette::DANGER_RED
                     } else {
                         palette::SHADOW
                     };
+                    mark.map_unchanged(|s| &mut s.color).set_if_neq(color);
                     (level == Telegraph::Clear && d.phase == Phase::Idle)
                         || d.phase == Phase::Warning
                 }

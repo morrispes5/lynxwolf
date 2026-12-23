@@ -15,7 +15,7 @@
 mod android;
 pub mod away;
 pub mod cues;
-mod effects;
+pub mod effects;
 #[cfg(any(target_os = "android", test))]
 pub mod link;
 pub mod music;

@@ -1,5 +1,6 @@
 //! Every hint a trap draws as a small mark (rope, floor shadow, bubbles) can be seen: a
-//! mark that is switched on is never transparent, in every stage, with the real art.
+//! mark that is switched on is never transparent, in every stage, with the real art. And a
+//! trap that only waits leaves its sprite alone.
 
 #[path = "common/setup.rs"]
 mod setup;
@@ -70,5 +71,44 @@ fn a_mark_that_is_switched_on_is_never_transparent() {
     // The wolf stands still here, so fangs never warn. The others show without it.
     for id in ["pendulum", "mud_tide", "falling_crate", "iron_gate"] {
         assert!(seen.contains(id), "no {id} showed a mark in any stage");
+    }
+}
+
+/// Sprites of waiting traps that were marked changed.
+#[derive(Resource, Default)]
+struct Redrawn(BTreeSet<&'static str>);
+
+fn watch(traps: Query<&Trap, Changed<Sprite>>, mut redrawn: ResMut<Redrawn>) {
+    for trap in &traps {
+        if matches!(
+            trap.kind,
+            TrapKind::HiddenSpike { .. }
+                | TrapKind::CeilingFangs { .. }
+                | TrapKind::DecoySheep { .. }
+                | TrapKind::WolfInSheepSkin { .. }
+                | TrapKind::FakeCheckpoint {}
+        ) {
+            redrawn.0.insert(trap.kind.id());
+        }
+    }
+}
+
+/// The renderer makes a new material for every sprite marked changed, so writing the same
+/// size or color every tick costs a phone frames.
+#[test]
+fn a_waiting_trap_is_not_redrawn() {
+    for (file, _) in LEVEL_FILES {
+        let mut app = setup::base_app(None);
+        setup::load(&mut app, file);
+        app.init_resource::<Redrawn>().add_systems(Last, watch);
+        // The first look of a new system sees everything as changed.
+        setup::tick(&mut app, 1);
+        app.world_mut().resource_mut::<Redrawn>().0.clear();
+        setup::tick(&mut app, 30);
+        let redrawn = &app.world().resource::<Redrawn>().0;
+        assert!(
+            redrawn.is_empty(),
+            "{file}: redrawn while waiting: {redrawn:?}"
+        );
     }
 }

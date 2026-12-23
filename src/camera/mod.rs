@@ -123,8 +123,13 @@ fn follow_player(
             focus.0.lerp(target, t)
         };
         let offset = shake_offset(shake.0);
-        transform.translation.x = focus.0.x.round() + offset.x;
-        transform.translation.y = focus.0.y.round() + offset.y;
+        // A still camera is left alone, so the HUD and menus on it are not placed again.
+        let at = focus.0.round() + offset;
+        let z = transform.translation.z;
+        transform
+            .reborrow()
+            .map_unchanged(|t| &mut t.translation)
+            .set_if_neq(at.extend(z));
     }
 }
 
