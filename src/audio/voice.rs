@@ -53,7 +53,9 @@ impl Voice {
     /// Starts where `control` last was, which is the beginning for a new one.
     pub fn new(samples: Arc<[f32]>, looped: bool, control: Arc<Control>) -> Self {
         let at = control.at.load(Ordering::Relaxed);
-        let gain = control.gain();
+        // In the middle of a song (the output was opened again) it fades in: the first sample
+        // may be anywhere on the wave, and that jump is a click too.
+        let gain = if at == 0 { control.gain() } else { 0.0 };
         Self {
             samples,
             at,
@@ -141,8 +143,13 @@ mod tests {
         let heard: Vec<_> = first.by_ref().take(5).collect();
         assert_eq!(heard, [0.1, 0.2, 0.3, 0.1, 0.2]);
         drop(first);
-        let again: Vec<_> = Voice::new(samples, true, control).take(2).collect();
-        assert_eq!(again, [0.3, 0.1]);
+        // It fades in, and then plays what comes after so many samples: the third is next.
+        let fade = RAMP as usize;
+        let again: Vec<_> = Voice::new(samples.clone(), true, control)
+            .take(fade + 2)
+            .collect();
+        assert!(again[0] < 0.01, "{}", again[0]);
+        assert_eq!(again[fade..], [samples[(2 + fade) % 3], samples[fade % 3]]);
     }
 
     #[test]
