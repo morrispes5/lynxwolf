@@ -9,6 +9,11 @@ pub use super::effects::voice;
 /// Samples per second. Plenty for chiptune effects, and half the work of 44.1 kHz.
 pub const SAMPLE_RATE: u32 = 22_050;
 
+/// What every cue and, through `MUSIC_LEVEL`, every song is turned down by. The players add
+/// sounds up with nothing to catch the sum: without this a song and two loud cues at full
+/// volume go past full scale and crackle.
+pub const HEADROOM: f32 = 0.75;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Wave {
     Square,
@@ -82,7 +87,7 @@ pub fn render(v: &Voice) -> Vec<f32> {
                 held
             }
         };
-        out.push(sample * envelope(v, t) * v.volume);
+        out.push(sample * envelope(v, t) * v.volume * HEADROOM);
     }
     out
 }

@@ -14,7 +14,7 @@
 //!   last samples, which should both be near zero.
 //!
 //! Then the mix: each cue against the songs at the default volumes, and the worst sum at
-//! full volume (the song's peak and the three largest cue peaks all on one sample).
+//! full volume (the song's peak and the two or three largest cue peaks all on one sample).
 
 mod measure;
 
@@ -92,10 +92,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ..Settings::default()
     };
     peaks.sort_by(|a, b| b.total_cmp(a));
-    let top: f32 = peaks.iter().take(3).sum();
     let song_peak = songs.iter().map(|(_, n)| n.peak).fold(0.0, f32::max);
-    let worst = song_peak * full.music_gain() * MUSIC_LEVEL + top * full.gain();
-    println!("\nworst sum at full volume: {worst:.3} (past 1.0 clips)");
+    println!();
+    for cues in [2, 3] {
+        let top: f32 = peaks.iter().take(cues).sum();
+        let worst = song_peak * full.music_gain() * MUSIC_LEVEL + top * full.gain();
+        println!("worst sum at full volume, {cues} cues: {worst:.3} (past 1.0 clips)");
+    }
     repeats(Cue::Coin, 0.09);
     repeats(Cue::MenuMove, 0.033);
     println!("sample rate {SAMPLE_RATE} Hz");

@@ -59,7 +59,7 @@ pub fn voice(cue: Cue) -> Voice {
             to_hz: 523.0,
             sustain_s: 0.4,
             decay_s: 0.3,
-            volume: 0.2,
+            volume: 0.16,
             steps: &[1.0, 1.26, 1.5, 2.0],
             ..BASE
         },
@@ -92,7 +92,7 @@ pub fn voice(cue: Cue) -> Voice {
             attack_s: 0.02,
             sustain_s: 0.15,
             decay_s: 0.08,
-            volume: 0.18,
+            volume: 0.28,
             vibrato: (30.0, 0.1),
             ..BASE
         },
@@ -140,7 +140,7 @@ pub fn voice(cue: Cue) -> Voice {
             attack_s: 0.1,
             sustain_s: 0.1,
             decay_s: 0.2,
-            volume: 0.15,
+            volume: 0.21,
             ..BASE
         },
         Cue::MenuMove => Voice {
@@ -166,7 +166,7 @@ pub fn voice(cue: Cue) -> Voice {
             to_hz: 260.0,
             sustain_s: 0.02,
             decay_s: 0.05,
-            volume: 0.22,
+            volume: 0.32,
             ..BASE
         },
         // A bright bell: two partials as steps, with a long decay.
@@ -199,7 +199,7 @@ pub fn voice(cue: Cue) -> Voice {
             to_hz: 988.0,
             sustain_s: 0.07,
             decay_s: 0.12,
-            volume: 0.11,
+            volume: 0.14,
             steps: &[1.0, 1.335],
             ..BASE
         },
