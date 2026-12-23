@@ -2,7 +2,7 @@
 //! so a frame never waits for the phone.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -10,15 +10,27 @@ use bevy::log::{info, warn};
 use rodio::cpal::StreamError;
 use rodio::{ChannelCount, DeviceSinkBuilder, MixerDeviceSink, SampleRate, Source};
 
-use crate::audio::link::{Link, Step};
+use crate::audio::link::{Link, Pulse, Step};
 use crate::audio::synth::SAMPLE_RATE;
-use crate::audio::voice::Voice;
+use crate::audio::voice::{Heartbeat, Voice};
 
 /// An open stream, and the flag its error callback raises.
 struct Stream {
     sink: MixerDeviceSink,
     /// The stream must not be closed from its own callback, so the callback only says so.
     gone: Arc<AtomicBool>,
+    /// Counted up by the stream as it plays ([`Heartbeat`]).
+    beats: Arc<AtomicUsize>,
+    pulse: Pulse,
+}
+
+/// What [`Output::drive`] saw in this frame.
+#[derive(Default)]
+pub(super) struct Driven {
+    /// A new stream has just opened, with none of the game's sounds on it yet.
+    pub(super) fresh: bool,
+    /// A stream that was playing is gone.
+    pub(super) lost: bool,
 }
 
 /// The output, open or not.
@@ -32,40 +44,44 @@ pub(super) struct Output {
 }
 
 impl Output {
-    /// Call once a frame. True when a new stream has just opened, with nothing on it yet.
-    pub(super) fn drive(&mut self, now: Duration, wanted: bool) -> bool {
-        let mut fresh = false;
+    /// Call once a frame.
+    pub(super) fn drive(&mut self, now: Duration, wanted: bool) -> Driven {
+        let mut seen = Driven::default();
         if let Some(thread) = self.opening.take_if(|t| t.is_finished()) {
             match thread.join() {
-                Ok(Ok(stream)) => {
+                Ok(Ok(mut stream)) => {
+                    // Measured from the frame that first sees it, not from the thread.
+                    stream.pulse = Pulse::new(now);
                     self.open = Some(stream);
                     self.link.opened(now);
                     self.complained = false;
-                    fresh = true;
+                    seen.fresh = true;
                 }
                 Ok(Err(err)) => self.fail(now, &err),
                 Err(_) => self.fail(now, "the opening thread failed"),
             }
         }
-        let gone = self
-            .open
-            .as_ref()
-            .is_some_and(|s| s.gone.load(Ordering::Relaxed));
-        if gone {
+        // Some phones end a stream without saying so: it just stops asking for samples.
+        let gone = self.open.as_mut().and_then(|s| {
+            let silent = s.pulse.stalled(now, s.beats.load(Ordering::Relaxed));
+            (silent || s.gone.load(Ordering::Relaxed)).then(|| s.pulse.was_playing(now))
+        });
+        if let Some(was_playing) = gone {
             info!("the audio output is gone, opening another");
             self.close();
             self.link.lost(now);
-            fresh = false;
+            seen.fresh = false;
+            seen.lost = was_playing;
         }
         match self.link.step(now, wanted) {
             Step::Stay => {}
             Step::Open => self.start(now),
             Step::Close => {
                 self.close();
-                fresh = false;
+                seen.fresh = false;
             }
         }
-        fresh
+        seen
     }
 
     /// Plays `voice`, or drops it when there is no output now.
@@ -116,13 +132,20 @@ fn open() -> Result<Stream, String> {
         })
         .map_err(|e| e.to_string())?;
     sink.log_on_drop(false);
-    Ok(Stream { sink, gone })
+    let beats = Arc::new(AtomicUsize::new(0));
+    sink.mixer().add(Mono(Heartbeat(beats.clone())));
+    Ok(Stream {
+        sink,
+        gone,
+        beats,
+        pulse: Pulse::new(Duration::ZERO),
+    })
 }
 
-/// A [`Voice`] as rodio wants it.
-struct Mono(Voice);
+/// Mono samples at [`SAMPLE_RATE`] as rodio wants them: a [`Voice`] or the [`Heartbeat`].
+struct Mono<I>(I);
 
-impl Iterator for Mono {
+impl<I: Iterator<Item = f32>> Iterator for Mono<I> {
     type Item = f32;
 
     fn next(&mut self) -> Option<f32> {
@@ -130,7 +153,7 @@ impl Iterator for Mono {
     }
 }
 
-impl Source for Mono {
+impl<I: Iterator<Item = f32>> Source for Mono<I> {
     fn current_span_len(&self) -> Option<usize> {
         None
     }

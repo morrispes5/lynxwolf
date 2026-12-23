@@ -11,7 +11,7 @@ use std::sync::mpsc::Sender;
 
 use bevy::prelude::*;
 
-use super::away::Away;
+use super::away::{Away, OutputLost};
 use super::link::wants_focus;
 use super::music::jukebox::Jukebox;
 use super::synth::{render, voice};
@@ -60,12 +60,21 @@ pub fn setup(mut commands: Commands) {
 
 /// Keeps the output open while the player is here, and closed while they are away. A new
 /// output gets every loaded song again, each where it was.
-pub fn drive_output(speaker: Option<ResMut<Speaker>>, away: Res<Away>, time: Res<Time<Real>>) {
+pub fn drive_output(
+    speaker: Option<ResMut<Speaker>>,
+    away: Res<Away>,
+    time: Res<Time<Real>>,
+    mut lost: MessageWriter<OutputLost>,
+) {
     let Some(mut speaker) = speaker else {
         return;
     };
     let speaker = &mut *speaker;
-    if speaker.output.drive(time.elapsed(), !away.is_away()) {
+    let seen = speaker.output.drive(time.elapsed(), !away.is_away());
+    if seen.lost {
+        lost.write(OutputLost);
+    }
+    if seen.fresh {
         for song in &speaker.songs {
             speaker.output.add(song.voice());
         }

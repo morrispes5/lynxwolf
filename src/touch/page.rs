@@ -5,6 +5,7 @@ use bevy::prelude::*;
 use bevy::window::{AppLifecycle, PrimaryWindow, WindowFocused, WindowOccluded};
 
 use super::{InputDevice, ScreenSpace, TouchRead, controls_live};
+use crate::audio::away::OutputLost;
 use crate::flow::{FullscreenRequest, Overlay, PlayPhase};
 use crate::player::input::InputState;
 
@@ -19,6 +20,7 @@ pub(super) fn plugin(app: &mut App) {
     app.add_message::<WindowFocused>()
         .add_message::<WindowOccluded>()
         .add_message::<AppLifecycle>()
+        .add_message::<OutputLost>()
         .add_systems(
             PreUpdate,
             watch_portrait
@@ -131,12 +133,13 @@ fn read_mouse(
 }
 
 /// Pauses a running stage when the game goes into the background (a call, another app,
-/// another tab, Android suspending the app) or the phone is turned upright, so none of them
-/// costs a death.
+/// another tab, Android suspending the app), the phone is turned upright or the app loses
+/// its sound output (headphones pulled out), so none of them costs a death.
 fn pause_when_away(
     mut focus: MessageReader<WindowFocused>,
     mut occluded: MessageReader<WindowOccluded>,
     mut lifecycle: MessageReader<AppLifecycle>,
+    mut lost: MessageReader<OutputLost>,
     portrait: Res<Portrait>,
     phase: Option<Res<State<PlayPhase>>>,
     next: Option<ResMut<NextState<PlayPhase>>>,
@@ -145,12 +148,43 @@ fn pause_when_away(
         | occluded.read().any(|o| o.occluded)
         | lifecycle
             .read()
-            .any(|l| matches!(l, AppLifecycle::WillSuspend | AppLifecycle::Suspended));
+            .any(|l| matches!(l, AppLifecycle::WillSuspend | AppLifecycle::Suspended))
+        | (lost.read().count() > 0);
     let running = phase.is_some_and(|p| *p.get() == PlayPhase::Running);
     if running
         && (left || portrait.0)
         && let Some(mut next) = next
     {
         next.set(PlayPhase::Paused);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pauses(phase: PlayPhase) -> bool {
+        let mut app = App::new();
+        app.add_message::<WindowFocused>()
+            .add_message::<WindowOccluded>()
+            .add_message::<AppLifecycle>()
+            .add_message::<OutputLost>()
+            .init_resource::<Portrait>()
+            .insert_resource(State::new(phase))
+            .init_resource::<NextState<PlayPhase>>()
+            .add_systems(Update, pause_when_away);
+        app.world_mut().write_message(OutputLost);
+        app.update();
+        matches!(
+            app.world().resource::<NextState<PlayPhase>>(),
+            NextState::Pending(PlayPhase::Paused)
+        )
+    }
+
+    #[test]
+    fn a_lost_sound_output_pauses_a_running_stage_only() {
+        assert!(pauses(PlayPhase::Running));
+        assert!(!pauses(PlayPhase::Paused), "a menu stays as it is");
+        assert!(!pauses(PlayPhase::Cutscene));
     }
 }
