@@ -119,7 +119,7 @@ W..........................................................
 
 Notes: `hidden_spike` is placed under the tuft tiles, marked `^` in the upper row. The first jump requires buffering because it lands on a small ledge.
 
-**M11 second route, secret and alternate catch.** The high planks (row 12) were three tiles above the ground, past a full jump (2.6 tiles). A spring at col 21, under the first plank, is now the way up. A new plank (cols 27-30) fills the gap, and plank to plank the wolf passes over the spikes at 34 and 37 and comes down on the checkpoint. From the last plank, a hop up (cols 40-41, row 10) reaches a rock in the sky: its left face is a secret wall, and inside the owl keeps its betting desk (its stump on the path stands empty). Scene `stage_02`. The bell at col 51 is the alternate catch (`Lured`): ring it and wait, and the sheep walks back from the dead end into the wolf. `tests/second_routes.rs` plays the spring, the plank hops, the desk and the bell.
+**M11 second route, secret and alternate catch.** The high planks (row 12) were three tiles above the ground, past a full jump (2.6 tiles). A spring at col 21, under the first plank, is now the way up. A new plank (cols 27-30) fills the gap, and plank to plank the wolf passes over the spikes at 34 and 37 and comes down on the checkpoint. From the last plank, a hop up (cols 40-41, row 10) reaches a rock in the sky: its left face is a secret wall, and inside the owl keeps its betting desk (its stump on the path stands empty). Scene `stage_02`. The bell at col 51 is the alternate catch (`Lured`): ring it and wait, and the sheep walks back from the dead end into the wolf. `tests/second_routes.rs` plays the spring, the plank hops, the desk and the bell. A sign before the bell says what it is for (M26): it is the first bell of the game.
 
 ---
 
@@ -142,7 +142,7 @@ W.................................................................
 
 Notes: `fake_ground` tiles are marked `X`. Real ground is `#`. A crate (`o`) drops only when the wolf passes under it.
 
-**M11 second route, secret and alternate catch.** The grid moved up four rows (the sky above was empty) to make room for a cave row under the bridge, four tiles tall. The first fake patch (cols 8-9) now drops the wolf into the cave alive. The other three drop onto red spikes on the cave floor, so the bridge is still a trap; inside the cave the same spikes are hops. Stairs at cols 28-31 climb up through the planks at cols 29-31, just before the checkpoint. The cave's left end (col 5) is a secret wall; behind it is the den where the flock builds its decoys (scene `stage_03`). The alternate catch is a lever at col 64 and a cage under a shelf at the far wall, where the scared sheep waits (`Caged`). `tests/second_routes.rs` checks the soft first patch, the deadly others, the cave run, the den and the cage.
+**M11 second route, secret and alternate catch.** The grid moved up four rows (the sky above was empty) to make room for a cave row under the bridge, four tiles tall. The first fake patch (cols 8-9) now drops the wolf into the cave alive. The other three drop onto red spikes on the cave floor, so the bridge is still a trap; inside the cave the same spikes are hops. Stairs at cols 28-31 climb up through the planks at cols 29-31, just before the checkpoint. The cave's left end (col 5) is a secret wall; behind it is the den where the flock builds its decoys (scene `stage_03`). The alternate catch is a lever at col 64 and a cage under a shelf at the far wall, where the scared sheep waits (`Caged`). `tests/second_routes.rs` checks the soft first patch, the deadly others, the cave run, the den and the cage. A sign at the lever says to look up (M26): it is the first lever of the game, and the cage hangs above.
 
 ```
 #.W.............................C........##########..C......
@@ -408,6 +408,8 @@ The owner's note on 22 Dec 2026 was that every stage so far is one floor from le
 - **Burrow** (`Burrow(id)`, new): a pair of holes; the wolf goes in one and comes out of the other. It works both ways, and only again once the wolf has stepped off the mouth.
 - **Soft boards over a floor:** they cost a floor, not a life. Stage 26 turns this around: they are the way in.
 - **Checkpoints** stand where a floor begins, so a death costs at most one floor.
+- **Dice (M26):** where a stage has more than one pair, the pips show what belongs together: a pale die on a lever and on its door or cage, a wooden die on both mouths of a burrow.
+- **Signs (M26):** stages 23, 24, 26, 29 and 30 have one or two, where a lever or a burrow does something off screen. They were placed by looking at pictures of the whole stages; 24, 26 and 29 are the ones to watch in a playtest.
 
 **Proof that each stage is fair:** `examples/pilot` plays the stage in the real game from the spawn to the catch and writes the keys to `tests/act_three/keys/`. It keeps a move only if it also works when started 0.1 s and 0.2 s later, so no step needs a perfect press. `tests/act_three/` plays the keys back in CI and checks: no death, the catch, the number of floors climbed, and at least 15 tiles run in each direction. The pilot is no human: it reads the grid and never panics. It shows that a stage can be done, not how hard it feels.
 
