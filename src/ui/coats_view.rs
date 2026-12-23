@@ -20,8 +20,8 @@ use crate::ui::text::PixelText;
 
 const HINT_KEYS: &str = "AMBER: WORN NOW.   ARROWS: PICK   ENTER: WEAR   ESC: BACK";
 const HINT_TOUCH: &str = "AMBER: WORN NOW. TAP A COAT TO WEAR IT.";
-/// How long the toast stays up.
-const TOAST_S: f32 = 4.5;
+/// How long the toast stays up: it is the longest note in the game.
+const TOAST_S: f32 = 7.0;
 /// Under the quest toast (`quest_view`), so both can show at once.
 const TOAST_Y: f32 = super::quest_view::TOAST_Y - 24.0;
 
@@ -70,6 +70,23 @@ pub fn coat_line(coat: WolfSkin, owned: bool, library: &LevelLibrary) -> String 
             None => format!("{}. NOT IN THE STAGES YET", skill.name()),
         },
     }
+}
+
+/// The stage whose totem needs `coat`'s skill: how a player learns that a skill opens places.
+pub fn opens_line(coat: WolfSkin, library: &LevelLibrary) -> Option<String> {
+    let skill = coat.skill()?;
+    library
+        .0
+        .iter()
+        .filter(|e| e.file.starts_with("stage_"))
+        .find(|e| {
+            e.level
+                .data
+                .coat
+                .as_ref()
+                .is_some_and(|t| t.needs == Some(skill))
+        })
+        .map(|e| format!("IT REACHES A TOTEM IN STAGE {}", e.level.data.id))
 }
 
 /// The line under the title: how coats are won, or why the last pick did nothing.
@@ -179,6 +196,7 @@ fn show_toast(
     mut found: MessageReader<CoatFound>,
     cameras: Query<Entity, With<MainCamera>>,
     toasts: Query<Entity, With<CoatToast>>,
+    library: Option<Res<LevelLibrary>>,
 ) {
     let Some(last) = found.read().last() else {
         return;
@@ -194,6 +212,7 @@ fn show_toast(
         .skill()
         .map(|s| format!("{}: {}", s.name(), s.effect()))
         .unwrap_or_default();
+    let opens = library.and_then(|l| opens_line(last.coat, &l));
     let toast = commands
         .spawn((
             Name::new("Coat toast"),
@@ -217,6 +236,13 @@ fn show_toast(
                 Anchor::CENTER,
                 Transform::from_xyz(0.0, -18.0, 0.0),
             ));
+            if let Some(line) = opens {
+                toast.spawn((
+                    PixelText::new(line, 1, palette::AMBER),
+                    Anchor::CENTER,
+                    Transform::from_xyz(0.0, -27.0, 0.0),
+                ));
+            }
         })
         .id();
     commands.entity(camera).add_child(toast);
@@ -250,6 +276,17 @@ mod tests {
             assert!(line.len() * 6 <= 470, "{line}");
             assert!(line.chars().all(has_glyph), "{line}");
         }
+    }
+
+    #[test]
+    fn a_coat_that_opens_a_totem_says_where() {
+        let library = LevelLibrary::load();
+        assert_eq!(
+            opens_line(WolfSkin::Glacier, &library).as_deref(),
+            Some("IT REACHES A TOTEM IN STAGE 12")
+        );
+        assert_eq!(opens_line(WolfSkin::Bracken, &library), None);
+        assert_eq!(opens_line(WolfSkin::Grey, &library), None);
     }
 
     #[test]

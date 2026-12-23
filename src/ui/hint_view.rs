@@ -11,7 +11,7 @@ use crate::config::{VIEW_HEIGHT, palette};
 use crate::death::{DeathCause, PlayerDied};
 use crate::settings::Settings;
 use crate::traps::Trap;
-use crate::traps::hints::{hint_due, hint_for};
+use crate::traps::hints::{BITE_HINT, HINT_EVERY, hint_due, hint_for};
 use crate::ui::sign_view::panel_size;
 use crate::ui::text::PixelText;
 
@@ -29,6 +29,15 @@ pub struct HintLine {
     timer: Timer,
 }
 
+/// What the hint line remembers between frames.
+#[derive(Default)]
+struct Seen {
+    /// The death count each trap last hinted at.
+    shown: HashMap<Entity, u32>,
+    /// Bites by the disguised sheep, which no trap counts.
+    bites: u32,
+}
+
 pub struct HintViewPlugin;
 
 impl Plugin for HintViewPlugin {
@@ -38,7 +47,7 @@ impl Plugin for HintViewPlugin {
     }
 }
 
-/// The trap entity a death is charged to, if any.
+/// The trap entity a death is charged to, if any. The disguised sheep's bite has none.
 fn trap_of(cause: DeathCause) -> Option<Entity> {
     match cause {
         DeathCause::Trap(entity) => Some(entity),
@@ -47,9 +56,10 @@ fn trap_of(cause: DeathCause) -> Option<Entity> {
     }
 }
 
-/// Shows the hint when a death brings a trap's count to a multiple of three. `shown`
+/// Shows the hint when a death brings a trap's count to a multiple of three. `seen`
 /// remembers the count each trap last hinted at, so a fall that the trap did not count
-/// (it was solid ground at the time) does not show the hint again.
+/// (it was solid ground at the time) does not show the hint again. The disguised sheep's
+/// bite shows its hint the first time, not the third: no sign says to stomp it.
 fn show_hint(
     mut commands: Commands,
     mut deaths: MessageReader<PlayerDied>,
@@ -57,11 +67,17 @@ fn show_hint(
     traps: Query<&Trap>,
     cameras: Query<Entity, With<MainCamera>>,
     lines: Query<Entity, With<HintLine>>,
-    mut shown: Local<HashMap<Entity, u32>>,
+    mut seen: Local<Seen>,
 ) {
     let on = settings.is_none_or(|s| s.hints);
     let mut next = None;
     for died in deaths.read() {
+        if died.cause == DeathCause::Bitten {
+            if seen.bites.is_multiple_of(HINT_EVERY) {
+                next = Some(BITE_HINT);
+            }
+            seen.bites = seen.bites.saturating_add(1);
+        }
         let Some(entity) = trap_of(died.cause) else {
             continue;
         };
@@ -69,14 +85,14 @@ fn show_hint(
             continue;
         };
         let count = trap.deaths_caused;
-        if hint_due(count) && shown.get(&entity) != Some(&count) {
-            shown.insert(entity, count);
+        if hint_due(count) && seen.shown.get(&entity) != Some(&count) {
+            seen.shown.insert(entity, count);
             next = Some(hint_for(&trap.kind));
         }
     }
     // Despawned traps (a reload) would keep their entries; their ids may be reused, and a
     // reused id must start fresh.
-    shown.retain(|entity, _| traps.contains(*entity));
+    seen.shown.retain(|entity, _| traps.contains(*entity));
     let (Some(text), true) = (next, on) else {
         return;
     };

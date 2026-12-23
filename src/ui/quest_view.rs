@@ -10,13 +10,14 @@ use crate::camera::MainCamera;
 use crate::config::palette;
 use crate::flow::{Overlay, PlayPhase};
 use crate::quests::quips::{Speaker, quip};
-use crate::quests::{Quest, QuestBook, QuestDone, Today};
+use crate::quests::{Quest, QuestBook, QuestDone, QuestKind, Today};
+use crate::shop::PAY_QUEST;
 use crate::ui::text::PixelText;
 
 /// Space between two quest rows.
 const ROW_STEP: f32 = 26.0;
 /// How long the toast stays up.
-const TOAST_S: f32 = 3.0;
+const TOAST_S: f32 = 5.0;
 /// Under the death joke: a death can finish a quest, and then both are up.
 pub(super) const TOAST_Y: f32 = super::joke_view::DEATH_JOKE_Y - 18.0;
 
@@ -158,6 +159,11 @@ fn draw_quests(
     });
 }
 
+/// The toast's first line. It names the pay: nothing else tells the player a quest earns.
+pub fn toast_line(kind: QuestKind) -> String {
+    format!("QUEST DONE, {PAY_QUEST} COINS: {}", kind.text())
+}
+
 fn show_toast(
     mut commands: Commands,
     mut done: MessageReader<QuestDone>,
@@ -175,7 +181,7 @@ fn show_toast(
     for old in &toasts {
         commands.entity(old).despawn();
     }
-    let line = format!("QUEST DONE: {}", last.0.text());
+    let line = toast_line(last.0);
     let toast = commands
         .spawn((
             Name::new("Quest toast"),
@@ -220,7 +226,6 @@ fn fade_toast(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::quests::QuestKind;
 
     #[test]
     fn lines_fit_the_font() {
@@ -232,6 +237,7 @@ mod tests {
             streak_line(0),
             streak_line(1),
             streak_line(12),
+            toast_line(QuestKind::Flawless),
         ] {
             assert!(
                 line.chars().all(crate::ui::font::has_glyph),

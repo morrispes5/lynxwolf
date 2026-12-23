@@ -9,8 +9,8 @@ use bevy::transform::TransformSystems;
 use crate::camera::{CameraFollow, MainCamera};
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::PlayerDied;
-use crate::level::LevelBounds;
 use crate::level::signs::Sign;
+use crate::level::{CLEAR_DELAY_S, LevelBounds};
 use crate::physics::Position;
 use crate::sheep::jokes::{CLEAR_JOKES, DEATH_JOKES, JokeDeck, Taunts};
 use crate::sheep::{Sheep, StageCleared};
@@ -28,12 +28,12 @@ const SIGN_NEAR: f32 = 180.0;
 /// How far inside the screen edge the sheep must be before it taunts, in px.
 const IN_VIEW_MARGIN: Vec2 = Vec2::new(48.0, 24.0);
 /// How long a death joke stays up.
-const DEATH_JOKE_S: f32 = 2.0;
+const DEATH_JOKE_S: f32 = 3.0;
 /// The death joke's center: in the sky under the hint line (`hint_view`), never over
 /// the ground where the wolf and the traps are. The quest toast goes under it.
 pub(super) const DEATH_JOKE_Y: f32 = VIEW_HEIGHT / 2.0 - 52.0;
 /// As long as the CAUGHT panel; its center is under the panel's two lines.
-const CLEAR_JOKE_S: f32 = 1.5;
+const CLEAR_JOKE_S: f32 = CLEAR_DELAY_S;
 const CLEAR_JOKE_Y: f32 = -26.0;
 /// With the HUD, in front of the stage. Relative to the camera.
 const JOKE_Z: f32 = 100.0;

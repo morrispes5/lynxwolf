@@ -11,10 +11,11 @@ use crate::camera::MainCamera;
 use crate::config::{VIEW_HEIGHT, VIEW_WIDTH, palette};
 use crate::death::DeathCounter;
 use crate::flow::{GameState, PlayPhase};
-use crate::level::ActiveStage;
+use crate::level::{ActiveStage, CLEAR_DELAY_S};
 use crate::run::{StageRun, format_time};
 use crate::sheep::StageCleared;
-use crate::ui::coin_label::{CoinsLabel, coins_text, update_coins};
+use crate::shop::CoinTaken;
+use crate::ui::coin_label::{CoinsLabel, coin_note, coins_text, update_coins};
 use crate::ui::font::{GLYPH_HEIGHT, SKULL};
 use crate::ui::text::PixelText;
 use crate::ui::touch_view::KeyboardOnly;
@@ -56,8 +57,6 @@ struct ClearRunLabel;
 #[derive(Component)]
 struct ClearHeadline;
 
-/// How long the clear panel stays up: as long as the level waits before moving on.
-const CLEAR_PANEL_S: f32 = 1.5;
 /// The dark plate behind its three lines. The sheep's last joke (`joke_view`) is under it.
 const CLEAR_PLATE: Vec2 = Vec2::new(212.0, 56.0);
 
@@ -66,12 +65,13 @@ pub struct HudPlugin;
 
 impl Plugin for HudPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.add_message::<CoinTaken>().add_systems(
             Update,
             (
                 spawn_hud.run_if(not(any_with_component::<HudRoot>)),
                 update_counters,
                 update_coins,
+                coin_note,
                 show_banner,
                 show_clear_panel,
                 hud_visibility,
@@ -141,7 +141,7 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                     Visibility::Hidden,
                 ),
                 (
-                    ClearPanel(Timer::from_seconds(CLEAR_PANEL_S, TimerMode::Once)),
+                    ClearPanel(Timer::from_seconds(CLEAR_DELAY_S, TimerMode::Once)),
                     Transform::from_xyz(0.0, 24.0, 0.0),
                     Visibility::Hidden,
                     children![

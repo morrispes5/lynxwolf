@@ -77,8 +77,9 @@ pub struct CurrentLevel(pub usize);
 #[derive(Resource, Debug, Default)]
 struct ClearDelay(Option<Timer>);
 
-/// Seconds between catching the sheep and the next stage.
-const CLEAR_DELAY_S: f32 = 1.5;
+/// Seconds between catching the sheep and the next stage. The CAUGHT panel is up as long, and
+/// its three lines and the sheep's joke were gone before they could be read at 1.5 s.
+pub(crate) const CLEAR_DELAY_S: f32 = 2.4;
 
 /// Loads and reloads levels.
 pub struct LevelPlugin;

@@ -76,3 +76,25 @@ fn the_setting_turns_hints_off() {
     let trap = app.world_mut().spawn(gate(3)).id();
     assert_eq!(die(&mut app, trap), None);
 }
+
+#[test]
+fn the_first_bite_says_to_stomp_and_then_every_third() {
+    let mut app = app(true);
+    let mut hinted = Vec::new();
+    for _ in 0..5 {
+        app.world_mut().write_message(PlayerDied {
+            cause: DeathCause::Bitten,
+        });
+        app.update();
+        let world = app.world_mut();
+        let lines: Vec<Entity> = world
+            .query_filtered::<Entity, With<HintLine>>()
+            .iter(world)
+            .collect();
+        hinted.push(!lines.is_empty());
+        for line in lines {
+            world.despawn(line);
+        }
+    }
+    assert_eq!(hinted, [true, false, false, true, false]);
+}
