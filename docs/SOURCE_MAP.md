@@ -21,7 +21,9 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/art/elements.rs` | Fire, fog and wind, drawn (M22): the traps that are a zone and not a thing |
 | `src/art/elements_tests.rs` | Fire and fog repeat without a seam, and the drawn warning is not fainter than the plain one |
 | `src/art/forest.rs` | Generated backdrop art: the sky gradient and the pine and fog strips (`docs/GAME_DESIGN.md` section 11) |
+| `src/art/gates.rs` | What a raised iron gate hangs from: chains in the open, a slot in the ceiling indoors |
 | `src/art/gear.rs` | What the shop sells, drawn (M18): the spinning coins in a stage, the thing the wolf wears and the trail behind it |
+| `src/art/marks.rs` | Marks that show which things belong together (M26): dice pips on a lever and on the door or cage it works, and on the two mouths of a burrow |
 | `src/art/mod.rs` | `ArtPlugin`: original pixel art drawn over the gameplay placeholders |
 | `src/art/mood.rs` | Stage moods (M8, ROADMAP 4.1): each stage's sky, tree rows and fog in its own colors, so the first ten stages read as one night from dusk to the full moon |
 | `src/art/mood_extras.rs` | The rest of a mood (M8, ROADMAP 4.1), past the backdrop colors in `mood.rs`: - a light tint on tiles and props, so the ground sits in the same light as the sky; - stars over the ridge; - a cave backdrop (stalactites and stalagmites instead of pines) for the cavern; - the dawn sky behind the win screen |
@@ -37,6 +39,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/art/traps.rs` | Trap art: swaps each trap's placeholder rectangle for a drawn image |
 | `src/audio/android/focus.rs` | Android's audio focus, through JNI |
 | `src/audio/android/output.rs` | The open AAudio output (rodio over cpal) |
+| `src/audio/android/stream.rs` | One AAudio stream with a mixer on it: how it is opened and, above all, how it is closed |
 | `src/audio/android.rs` | Sound in the Android app: the same generated effects and songs the browser build plays through WebAudio (`web.rs`), on an output the game opens itself (`output`) |
 | `src/audio/away.rs` | Whether the player has left the app: the home button, a call, the screen going off |
 | `src/audio/cues.rs` | Sounds the audio plugin hears for itself, from public messages and components, so gameplay code does not have to ask for them |
@@ -168,7 +171,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/traps/timeline.rs` | Pure step logic for the M3 traps: timers on a cycle, things that drop, and platforms that move |
 | `src/ui/board_view.rs` | The board screen (logic in `crate::flow::board`): the top 10 of a stage, the player's best clear, and the nickname line |
 | `src/ui/coats_view.rs` | The COATS screen (M17, logic in `flow::coats`): every coat, its skill, and for a locked one where its totem is and what it needs |
-| `src/ui/coin_label.rs` | The purse in the corner of the HUD, with how many of the stage's coins are taken (M18) |
+| `src/ui/coin_label.rs` | The purse in the corner of the HUD, with how many of the stage's coins are taken (M18), and a note under it, on the first coin ever, that says what coins are for |
 | `src/ui/cutscene_view.rs` | Draws the scene on screen (`crate::cutscene`): letterbox bars, a speech box with the speaker's portrait and name, the line typed out, and pictures in the middle |
 | `src/ui/font.rs` | Tiny original 3x5 bitmap font, rasterized on the CPU into RGBA pixels |
 | `src/ui/font_tests.rs` | Tests for the bitmap font |
@@ -284,7 +287,8 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `examples/monkey/menus.rs` | Random keys and touches on every screen, with rules checked after each: the coat worn is owned, what is worn from the shop was bought, and what is saved can be read again |
 | `examples/picture/canvas.rs` | Draws every visible sprite of the headless game onto pixels, back to front, the way the renderer does: position, turn, size, flips, tiling, tint and transparency |
 | `examples/picture/main.rs` | Pictures of the game without a window: the real stage with its real art, drawn on the CPU into a PNG in seconds, to look at while working on a stage |
-| `examples/picture/png.rs` | A PNG file from RGB pixels, stored without compression: enough for a tool, and no new dependency |
+| `examples/picture/png.rs` | A PNG file from RGB pixels, packed just enough for pixel art (repeats of the pixel before and of the row above), so the site's pictures stay small without a new dependency |
+| `examples/picture/site.rs` | The pictures the web page needs, drawn from the game's art: the 1200x630 picture a shared link shows, and the home screen icons made of the wolf-head logo |
 | `examples/pilot/goals.rs` | Where the pilot has to go in each stage, in order |
 | `examples/pilot/main.rs` | Finds a way through a stage with no death and writes its keys to `tests/act_three/keys/`, where the tests play them back |
 | `examples/pilot/moves.rs` | Carrying out one planned move in the real game, one tick of keys at a time |
