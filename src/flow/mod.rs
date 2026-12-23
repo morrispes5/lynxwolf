@@ -123,7 +123,7 @@ pub fn is_unlocked(stage: &StageInfo, progress: &Progress) -> bool {
 }
 
 /// Moves the cursor over a grid of `count` cells, `SELECT_COLUMNS` wide. Stops at the edges
-/// instead of wrapping, which is easier to read with only ten cells.
+/// instead of wrapping, which is easier to read with ten cells on a page.
 pub fn move_cursor(cursor: usize, nav: IVec2, count: usize) -> usize {
     if count == 0 {
         return 0;

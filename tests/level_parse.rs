@@ -136,7 +136,7 @@ fn every_stage_has_scenery_and_at_most_one_owl() {
 #[test]
 fn each_stage_has_its_own_mood_from_dusk_to_the_full_moon() {
     use lynxwolf::level::data::Mood;
-    // ROADMAP 4.1: the ten stages are one night.
+    // ROADMAP 4.1: the first ten stages are one night.
     let expected = [
         Mood::Dusk,
         Mood::Nightfall,
