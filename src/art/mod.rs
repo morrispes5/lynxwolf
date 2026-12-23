@@ -17,6 +17,7 @@ mod elements;
 mod forest;
 mod gates;
 pub mod gear;
+mod marks;
 pub mod mood;
 pub mod mood_extras;
 mod objects;
@@ -85,6 +86,7 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(decor::KEYS)
         .chain(ambient_draw::KEYS)
         .chain(objects::KEYS)
+        .chain(marks::keys())
         .chain(gear::keys())
         .chain(elements::keys())
         .chain([
@@ -151,6 +153,7 @@ impl Plugin for ArtPlugin {
                 skins::plugin,
                 skin_motes::plugin,
                 objects::plugin,
+                marks::plugin,
                 secrets::plugin,
                 gear::plugin,
             ));

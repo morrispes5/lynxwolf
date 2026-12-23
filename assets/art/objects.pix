@@ -23,15 +23,15 @@ kbbbbbbbbbbbbk
 .kssssssssssk.
 kkkkkkkkkkkkkk
 = lever_off
-ka..........
-kak.........
-.kak........
-..kak.......
-...kxk......
-....kxk.....
-.....kxk....
-......kxk...
-.......kxk..
+..kkk.......
+.kaaak......
+.kaaaak.....
+.kaaaak.....
+..kaauk.....
+...kkuuk....
+.....kuuk...
+......kuuk..
+.......kuuk.
 ........kssk
 .......ksssk
 .......ksssk
@@ -40,15 +40,15 @@ kak.........
 .....kkkkkkk
 .....kkkkkkk
 = lever_on
-..........ak
-.........kak
-........kak.
-.......kak..
-......kxk...
-.....kxk....
-....kxk.....
-...kxk......
-..kxk.......
+.......kkk..
+......kaaak.
+.....kaaaak.
+.....kaaaak.
+.....kuaak..
+....kuukk...
+...kuuk.....
+..kuuk......
+.kuuk.......
 kssk........
 ksssk.......
 ksssk.......
@@ -213,3 +213,115 @@ xwkkkkkkkkkkkkwx
 xwkkkccdkkkkkkwx
 xwwkccccdkkkkwwx
 xxwwwwwwwwwwwwxx
+// Marks of a pair (M26): a die on a lever and on what it works, and a wooden one on the
+// two mouths of a burrow. Same dots go together. Never amber or red.
+= mark_1
+kkkkkkkkkk
+kcccccccck
+kcccccccck
+kcccccccck
+kccckkccck
+kccckkccck
+kcccccccck
+kcccccccck
+kcccccccck
+kkkkkkkkkk
+= mark_2
+kkkkkkkkkk
+kkkcccccck
+kkkcccccck
+kcccccccck
+kcccccccck
+kcccccccck
+kcccccccck
+kcccccckkk
+kcccccckkk
+kkkkkkkkkk
+= mark_3
+kkkkkkkkkk
+kkkcccccck
+kkkcccccck
+kcccccccck
+kccckkccck
+kccckkccck
+kcccccccck
+kcccccckkk
+kcccccckkk
+kkkkkkkkkk
+= mark_4
+kkkkkkkkkk
+kkkcccckkk
+kkkcccckkk
+kcccccccck
+kcccccccck
+kcccccccck
+kcccccccck
+kkkcccckkk
+kkkcccckkk
+kkkkkkkkkk
+= mark_5
+kkkkkkkkkk
+kkkcccckkk
+kkkcccckkk
+kcccccccck
+kccckkccck
+kccckkccck
+kcccccccck
+kkkcccckkk
+kkkcccckkk
+kkkkkkkkkk
+= hole_1
+kkkkkkkkkk
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwccwwwk
+kwwwccwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kkkkkkkkkk
+= hole_2
+kkkkkkkkkk
+kccwwwwwwk
+kccwwwwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwwwwcck
+kwwwwwwcck
+kkkkkkkkkk
+= hole_3
+kkkkkkkkkk
+kccwwwwwwk
+kccwwwwwwk
+kwwwwwwwwk
+kwwwccwwwk
+kwwwccwwwk
+kwwwwwwwwk
+kwwwwwwcck
+kwwwwwwcck
+kkkkkkkkkk
+= hole_4
+kkkkkkkkkk
+kccwwwwcck
+kccwwwwcck
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kwwwwwwwwk
+kccwwwwcck
+kccwwwwcck
+kkkkkkkkkk
+= hole_5
+kkkkkkkkkk
+kccwwwwcck
+kccwwwwcck
+kwwwwwwwwk
+kwwwccwwwk
+kwwwccwwwk
+kwwwwwwwwk
+kccwwwwcck
+kccwwwwcck
+kkkkkkkkkk
