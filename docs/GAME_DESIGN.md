@@ -367,7 +367,8 @@ Settings: music volume, sfx volume, mute. Audio starts only after the first user
 - The tunes of `Hunt`, `Hollow` and `Ember` are kept as verses; what surrounds them is new. The title no longer plays `Hunt` but the main theme, `Moonrise`.
 - A level file picks its song with `music: <name>` (default `Hunt`). `tests/level_parse.rs` checks that no song plays for more than three stages in a row and that each act has at least five.
 - A song is rendered when it is first needed, one bar a frame (under a second at 60 FPS); the old song fades out meanwhile. The last three are kept (`jukebox.rs`) and keep looping, so going back to one does not restart it.
-- Music plays at 41% of the MUSIC setting. Every song is brought to the same loudness, and that level matches the loops before M19.
+- Every song is brought to the same loudness, measured the way the ear weighs it (within 1 dB since M26). At MUSIC 10 a song plays at `MUSIC_LEVEL` in `src/audio/mod.rs`, about 31%.
+- Since M26 everything is about 2.5 dB quieter than before, so that a song and two loud effects together do not clip, and coins, levers, wind and creaks were brought up over the music.
 - To hear them outside the game: `cargo run --example songs -- <folder>` writes a WAV file of each.
 
 ---

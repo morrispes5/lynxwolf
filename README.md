@@ -109,14 +109,15 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M23 | Bug hunt: a program that presses random keys, a search for dead ends, four fixes | Built; the owner's phone check is open |
 | M24 | Phone and web polish: trap warnings that can be seen, buzz, Back and silence in the app, a page that says why it did not load | Built; the owner's phone check is open |
 | M25 | Every fault we know of: new acts open for players who had finished, sound after headphones, quests at the phone's midnight, damaged saves, the board | Built; the owner's phone check is open |
+| M26 | Goals and clarity: more quest kinds, streak rewards, 24 trophies, dice that pair levers with doors, more signs, even loudness, a picture when the link is shared | Built; the owner's ears and phone check are open |
 
-*Status as of 23 December 2026 (M13 to M15, M17 to M25).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 23 December 2026 (M13 to M15, M17 to M26).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
 ## How to play
 
-**Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen).
+**Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen), and 24 trophies are there to be won (from the same screen).
 
 ### Controls
 
@@ -406,6 +407,7 @@ lynxwolf/
 │   ├── sheep/                   # ai.rs (runner state machine), catch logic
 │   ├── objects/                 # springs, levers, doors, cages, bells, ropes, burrows, secret walls
 │   ├── coats/, quests/, shop/   # coat skills and totems; daily quests and streak; coins and goods
+│   ├── trophies/                # goals read from the save, and when one is won
 │   ├── cutscene/                # short scenes read from assets/cutscenes/
 │   ├── touch/, phone/           # on-screen stick and jump; what only the Android app needs
 │   ├── flow/                    # states, menus, settings screen, board screen
@@ -827,6 +829,7 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M23 Bug hunt | Random keys and a search for dead ends on every stage; what they found is fixed |
 | M24 Phone and web polish | Trap warnings that can be seen, the Android app's buzz, Back button and silence, clearer loading errors |
 | M25 Every fault we know of | Fixes to the save, the app's sound and closing, the board, and odd moments in play |
+| M26 Goals, clearer stages, even sound | Trophies, streak rewards, more quests, signs and dice where a player would be lost, songs of one loudness |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

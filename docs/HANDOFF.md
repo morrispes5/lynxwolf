@@ -29,6 +29,7 @@ Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added 
 | M23 Bug hunt | **Built** (22 Dec 2026): random-input monkey, dead-end test, four fixes. Open: the owner sees them on the phone. |
 | M24 Phone and web polish | **Built** (23 Dec 2026): trap marks that can be seen, buzz, silence and Back in the app, clearer loading errors, menu fixes. Open: the owner tries the app's part on the phone. |
 | M25 Every fault we know of | **Built** (23 Dec 2026): new acts open for players who had finished, damaged saves, two tabs, the app's sound, closing and midnight, the board, odd moments in play. Open: the owner tries the app's part on the phone. |
+| M26 Goals, clearer stages, even sound | **Built** (23 Dec 2026): more quest kinds, streak rewards, 24 trophies, dice on levers and burrows, signs, gates that hang from something, even loudness, a link preview. Open: the owner listens, and tries the app's part on the phone. |
 | M16 Accounts | **Deferred.** Not to be started without the owner's approval (CLAUDE.md); the owner said on 11 Dec 2026 that login comes later. |
 | M12 | **In progress (PR #49):** the "Add a stage" guide and templates (`docs/LEVELS.md`, `docs/stage_template.ron`, `docs/cutscene_template.ron`), tried with a scratch stage 11 that needed only `STAGE_COUNT` in the game, plus the D1 stage-range migration template (`docs/stage_range_migration.sql`) for the leaderboard; README media in `docs/media/`; the size and frame-rate check in TECH_STACK. **Needs people:** the two playtests (a first-time player on a laptop, one on an Android phone, PLAYTEST.md), tuning from their notes, and the owner's decision on an assist option. |
 
@@ -47,8 +48,11 @@ Merged pull requests, newest first:
 
 ## 2. Open items, in priority order
 
-**For the owner after M25 (23 Dec 2026), newest first.** Nothing here blocks code work.
-   - First the signing key (last line of this list), then the new APK (version 0.4.0): installing it before that means uninstalling the old one, which deletes the coins and coats on the phone. In it, try the buzz on a death, pressing Home while a song plays, the phone's Back in a stage and on the title, headphones in and out during a song, your own music before and after the game, and closing the app from Recents and opening it again.
+**For the owner after M26 (23 Dec 2026), newest first.** Nothing here blocks code work.
+   - Listen to the game again, first MUD BOOTS (stage 4) and THIN ICE (stage 5): every song and many effects changed in volume (M26), by measuring only.
+   - Your call: coins for a streak (15, 30, 60 and 100), the 2.4 s the CAUGHT panel now stays, and the dice on levers and burrows.
+   - The spots with the least time to react are listed below in the M26 notes (section 6). Nothing was made easier; say which of them feel unfair.
+   - First the signing key (last line of this list), then the new APK (version 0.5.0): installing it before that means uninstalling the old one, which deletes the coins and coats on the phone. In it, try the buzz on a death, pressing Home while a song plays, the phone's Back in a stage and on the title, headphones in and out during a song, your own music before and after the game, and closing the app from Recents and opening it again.
    - Play Act III on the phone; say where it stutters, where the thumbs are in the way, and which stage is unclear.
    - Stages 21 to 30 have been played by a program only. Which are too long, too hard or confusing? The brief for a tester (a person, or an agent with computer use) is [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md); the prompt to start one is in DEPLOYMENT section 11. The report comes back to the owner, who hands it to Claude.
    - Shop prices and coins per stage (`docs/FACTS.md`): too cheap or too slow?
