@@ -86,7 +86,8 @@ LevelData(
         (kind: Snag, at: (54, 14)),
         (kind: Fence, at: (72, 14)),
         // The rehearsal stage, in the room over the hall.
-        (kind: Lantern, at: (53, 11)),
+        // Clear of the coins: under one, the coin read as the lamp's flame.
+        (kind: Lantern, at: (57, 11)),
         (kind: Vines, at: (82, 12)),
     ],
     objects: [
