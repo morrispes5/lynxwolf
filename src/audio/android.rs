@@ -6,6 +6,7 @@ use bevy::audio::{
 };
 use bevy::prelude::*;
 
+use super::away::Away;
 use super::music::jukebox::Jukebox;
 use super::synth::{SAMPLE_RATE, render, voice};
 use super::wav::wav_bytes;
@@ -36,19 +37,34 @@ pub fn setup(mut commands: Commands, mut sources: ResMut<Assets<AudioSource>>) {
     commands.insert_resource(Sounds(cues));
 }
 
+/// Pauses every sound while the player is away and lets it go on where it was afterwards.
+/// The audio thread reads the pause by itself, so it holds when the updates stop.
+pub fn hush_while_away(away: Res<Away>, sinks: Query<&AudioSink>) {
+    let away = away.is_away();
+    for sink in &sinks {
+        if away && !sink.is_paused() {
+            sink.pause();
+        } else if !away && sink.is_paused() {
+            sink.play();
+        }
+    }
+}
+
 /// Plays each cue asked for this frame once.
 pub fn play(
     mut commands: Commands,
     sfx: MessageReader<Sfx>,
     settings: Option<Res<crate::settings::Settings>>,
     sounds: Option<Res<Sounds>>,
+    away: Res<Away>,
 ) {
     let cues = this_frames_cues(sfx);
     let gain = settings.map_or(1.0, |s| s.gain());
     let Some(sounds) = sounds else {
         return;
     };
-    if gain <= 0.0 {
+    // A cue that could not be heard now is dropped, not played late.
+    if gain <= 0.0 || away.is_away() {
         return;
     }
     for cue in cues {
@@ -71,6 +87,7 @@ pub fn sync_music(
     playing: NowPlaying,
     mut songs: Query<(Entity, &LoadedSong, Option<&mut AudioSink>)>,
     mut jukebox: Local<Jukebox>,
+    away: Res<Away>,
 ) {
     let Some(settings) = settings else {
         return;
@@ -92,11 +109,13 @@ pub fn sync_music(
         }
     }
     if let Some((music, samples)) = change.load {
+        let mut playback = PlaybackSettings::LOOP.with_volume(Volume::Linear(0.0));
+        playback.paused = away.is_away();
         commands.spawn((
             Name::new("Music"),
             LoadedSong(music),
             AudioPlayer::new(sources.add(source(&samples))),
-            PlaybackSettings::LOOP.with_volume(Volume::Linear(0.0)),
+            playback,
         ));
     }
 }
