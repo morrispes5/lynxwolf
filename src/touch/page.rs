@@ -59,6 +59,25 @@ fn ask_for_fullscreen(mut requests: MessageReader<FullscreenRequest>) {
     }
 }
 
+/// False where a page cannot ask for fullscreen (Safari on iPhone), and so cannot lock
+/// landscape either: what offers them is left out. The same test `index.html` makes.
+#[cfg(target_arch = "wasm32")]
+pub fn can_go_fullscreen() -> bool {
+    use web_sys::js_sys::Reflect;
+    use web_sys::wasm_bindgen::JsValue;
+    web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.document_element())
+        .and_then(|root| Reflect::get(&root, &JsValue::from_str("requestFullscreen")).ok())
+        .is_some_and(|f| f.is_function())
+}
+
+/// Native builds have no page to be refused by.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn can_go_fullscreen() -> bool {
+    true
+}
+
 /// Sets `window[name] = true` for `index.html` to act on inside the next gesture.
 #[cfg(target_arch = "wasm32")]
 fn raise_flag(name: &str) {
