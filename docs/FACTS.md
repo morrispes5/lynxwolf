@@ -20,7 +20,7 @@ and the game disagree, so when another document disagrees with this one, this on
 | Coins for a daily quest | 10 |
 | Daily quests | 3 a day |
 | Ways to catch a sheep | Caged, Cornered, Crushed, Lured, Stomped |
-| Save version | 11 |
+| Save version | 12 |
 | Gravity | 620 px/s2 |
 | Run | 90 px/s |
 | Jump | 230 px/s, 2.7 tiles up |
@@ -205,3 +205,33 @@ Looks and title songs only, for coins found in the game. There is no real money.
 | TICK TOCK | Song | 20 |
 | UPSTAIRS | Song | 20 |
 | DAWNBREAK | Song | 20 |
+
+## Daily quests
+
+A day never has two quests of one family. The numbers and names in the lines are examples.
+
+| Quest | Family | Offered when |
+|---|---|---|
+| CLEAR 3 STAGES | Clear | always |
+| CLEAR STAGE 7 | Clear | always |
+| CLEAR A STAGE OF ACT II | Clear | stages of two acts are open |
+| CLEAR A STAGE WITH NO DEATHS | Flawless | always |
+| 2 DEATHLESS CLEARS IN A ROW | Flawless | 3 open stages are cleared |
+| CLEAR STAGE 7 UNDER 0:45 | Speed | an open stage has a best time |
+| BEAT YOUR 0:41.25 ON STAGE 7 | Speed | a best run has a death in it |
+| LURE A SHEEP WITH A BELL | Catch | an open stage has that way to catch |
+| FIND A NEW SECRET PAGE | Secret | an open stage has a page not found |
+| GET TROLLED 10 TIMES | Trolled | always |
+| COLLECT 5 NEW COINS | Coins | open stages hold enough coins not taken |
+| CLEAR A STAGE IN DUNE COAT | Coat | that coat is owned |
+
+## Streak rewards
+
+Paid each time a streak reaches the length. After the last one, its coins again every 30 days.
+
+| Days in a row | Coins |
+|---|---|
+| 3 | 15 |
+| 7 | 30 |
+| 14 | 60 |
+| 30 | 100 |
