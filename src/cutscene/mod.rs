@@ -15,7 +15,7 @@ use bevy::prelude::*;
 use crate::audio::Sfx;
 use crate::camera::{CameraFocus, CameraTarget, MainCamera};
 use crate::config::{TILE_SIZE, VIEW_HEIGHT};
-use crate::flow::{Overlay, PlayPhase, clear_presses};
+use crate::flow::{GameState, Overlay, PlayPhase, clear_presses};
 use crate::level::LevelBounds;
 use crate::physics::PhysicsSet;
 use crate::player::input::InputState;
@@ -52,7 +52,8 @@ impl CutsceneLibrary {
     }
 }
 
-/// Asks for a scene by name. Ignored outside a running stage.
+/// Asks for a scene by name. It starts when the stage next runs: a pause in the same frame
+/// only puts it off, and leaving the stage drops it.
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
 pub struct PlayCutscene(pub String);
 
@@ -89,12 +90,17 @@ impl ActiveScene {
     }
 }
 
+/// The scene asked for that has not started yet.
+#[derive(Resource, Debug, Default)]
+struct Pending(Option<String>);
+
 pub struct CutscenePlugin;
 
 impl Plugin for CutscenePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(CutsceneLibrary::load())
             .init_resource::<ActiveScene>()
+            .init_resource::<Pending>()
             .init_resource::<EpiloguePlaying>()
             .init_resource::<CameraTarget>()
             .add_message::<PlayCutscene>()
@@ -106,10 +112,15 @@ impl Plugin for CutscenePlugin {
             )
             .add_systems(
                 OnEnter(PlayPhase::Cutscene),
-                (clear_presses, |mut time: ResMut<Time<Virtual>>| {
-                    time.pause()
-                }),
+                (
+                    clear_presses,
+                    |mut time: ResMut<Time<Virtual>>, mut pending: ResMut<Pending>| {
+                        time.pause();
+                        pending.0 = None;
+                    },
+                ),
             )
+            .add_systems(OnExit(GameState::Playing), drop_pending)
             .add_systems(
                 OnExit(PlayPhase::Cutscene),
                 (end_scene, epilogue::finish_epilogue),
@@ -117,25 +128,44 @@ impl Plugin for CutscenePlugin {
             .add_systems(
                 Update,
                 (
-                    start_scene.run_if(in_state(PlayPhase::Running)),
-                    run_scene.run_if(in_state(PlayPhase::Cutscene)),
+                    note_asks,
+                    (
+                        start_scene.run_if(in_state(PlayPhase::Running)),
+                        run_scene.run_if(in_state(PlayPhase::Cutscene)),
+                    )
+                        .run_if(in_state(Overlay::None)),
                 )
-                    .run_if(in_state(Overlay::None)),
+                    .chain(),
             );
     }
 }
 
+/// Runs in every phase, so that no ask is missed while the stage is paused.
+fn note_asks(mut asks: MessageReader<PlayCutscene>, mut pending: ResMut<Pending>) {
+    if let Some(PlayCutscene(name)) = asks.read().last() {
+        pending.0 = Some(name.clone());
+    }
+}
+
+fn drop_pending(mut pending: ResMut<Pending>, mut epilogue: ResMut<EpiloguePlaying>) {
+    pending.0 = None;
+    epilogue.0 = false;
+}
+
+/// `Pending` is emptied only when the scene is on (`OnEnter`): a pause key read in the same
+/// frame can still win over the phase set here.
 fn start_scene(
-    mut asks: MessageReader<PlayCutscene>,
+    mut pending: ResMut<Pending>,
     library: Res<CutsceneLibrary>,
     mut active: ResMut<ActiveScene>,
     mut phase: ResMut<NextState<PlayPhase>>,
 ) {
-    let Some(PlayCutscene(name)) = asks.read().last() else {
+    let Some(name) = &pending.0 else {
         return;
     };
     let Some(scene) = library.0.get(name) else {
         warn!("no cutscene named {name:?}");
+        pending.0 = None;
         return;
     };
     *active = ActiveScene {
