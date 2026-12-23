@@ -72,6 +72,11 @@ pub enum Overlay {
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct StageCursor(pub usize);
 
+/// Set once a stage has been entered. Until then `CurrentLevel` only holds the first stage,
+/// which says nothing about where the player is.
+#[derive(Resource, Default)]
+struct StagePlayed(bool);
+
 /// Registers the game states and the menu logic.
 pub struct FlowPlugin {
     /// Screen at startup. The game starts on the title; tests start in `Playing`.
@@ -93,11 +98,12 @@ impl Plugin for FlowPlugin {
             .init_state::<Overlay>()
             .add_message::<Sfx>()
             .init_resource::<StageCursor>()
+            .init_resource::<StagePlayed>()
             .init_resource::<MenuCursor>()
             .init_resource::<InputDevice>()
             .init_resource::<SettingsMenu>()
             .add_systems(OnEnter(GameState::StageSelect), (clear_presses, aim_cursor))
-            .add_systems(OnEnter(GameState::Playing), clear_presses)
+            .add_systems(OnEnter(GameState::Playing), (clear_presses, note_played))
             .add_systems(OnEnter(GameState::Won), clear_presses)
             .add_plugins((
                 menus::plugin,
@@ -148,17 +154,21 @@ pub fn clear_presses(mut input: ResMut<InputState>) {
     input.clear_presses();
 }
 
+fn note_played(mut played: ResMut<StagePlayed>) {
+    played.0 = true;
+}
+
 /// Points the cursor at the stage just played, or else the highest unlocked one.
 fn aim_cursor(
     library: Res<LevelLibrary>,
-    current: Res<CurrentLevel>,
+    (current, played): (Res<CurrentLevel>, Res<StagePlayed>),
     progress: Res<Progress>,
     mut cursor: ResMut<StageCursor>,
 ) {
     let stages = library.stages();
     cursor.0 = stages
         .iter()
-        .position(|s| s.index == current.0)
+        .position(|s| played.0 && s.index == current.0)
         .or_else(|| stages.iter().rposition(|s| is_unlocked(s, &progress)))
         .unwrap_or(0);
 }
