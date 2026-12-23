@@ -150,6 +150,8 @@ M24 size check (phone and web polish): **13.95 MB raw, 4.18 MB gzip** (`gzip -9`
 
 M25 size check (fixes to the save, the board and play): **14.03 MB raw, 4.21 MB gzip**, measured 23 December 2026, +77 KB raw over M24, most of it the reader for damaged saves.
 
+M26 size check (quests, trophies, signs, even sound): **14.16 MB raw, 4.25 MB gzip**, measured 23 December 2026, +125 KB raw over M25.
+
 M15 frame rate, the same headless Chromium and SwiftShader at 960x540 on the cloud session's machine (a different machine from M12, so compare within the row): title 27.2 FPS, stage 1 22.7, stage 10 22.4, stage 15 22.3. The new Act II stages cost the same as the old ones. The 60 FPS check on a real laptop is still open.
 
 M4 size experiments:

@@ -293,6 +293,9 @@ comment. Do not edit it by hand: change the comment in the file, then run
 
 | File | What it is for |
 |---|---|
+| `examples/cost/looks.rs` | What is on the screen: the shown sprites that touch the view, how much of it each covers, and which looks are new this frame |
+| `examples/cost/main.rs` | What a frame costs, stage by stage: the real headless game with its camera, art, HUD and sounds, on one thread like the web build |
+| `examples/cost/start.rs` | What happens before the first frame, timed piece by piece |
 | `examples/explore.rs` | Prints a stage's grid with every air tile a coin could be taken in marked: for placing coins and floors |
 | `examples/loudness.rs` | Measures every cue and song, for the things an ear would find unpleasant, since nobody can listen here: `cargo run -q --example loudness` |
 | `examples/measure/mod.rs` | The numbers behind `examples/loudness.rs`, shared with `tests/loudness.rs` so that both measure the same way |

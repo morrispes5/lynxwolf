@@ -764,7 +764,7 @@ Measured by the project (see [`docs/TECH_STACK.md`](docs/TECH_STACK.md) §8):
 | M5 build (leaderboard client included) | 12.37 MB | 3.80 MB |
 | M6 build (music and art) | 12.45 MB | 3.82 MB |
 | M7 build (phone controls) | 12.60 MB | 3.86 MB |
-| **Current build (M25; 23 Dec 2026)** | **14.03 MB** | **4.21 MB** |
+| **Current build (M26; 23 Dec 2026)** | **14.16 MB** | **4.25 MB** |
 
 Almost all of it is Bevy's renderer and ECS. Trimming Bevy's features was the biggest single win. The project's own target was 10 MB raw and 3 MB compressed, so it is over by about 40%; ideas not tried yet are dropping `bevy_log` in release builds and `wasm-opt --converge`.
 
@@ -801,7 +801,7 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 **Known limitations**
 
 - Phone play (M7) has been checked in a phone-sized headless browser only. Nobody has played it on a real phone yet, so its frame rate on a phone is unknown. iPhone is not a goal.
-- The WASM bundle is above the original size target (14.03 MB raw, 4.21 MB gzip at M25).
+- The WASM bundle is above the original size target (14.16 MB raw, 4.25 MB gzip at M26).
 - 60 FPS on a real GPU was seen once (about 179 FPS in Chrome on the owner's computer); the sound balance and the music still need a human listen.
 - Leaderboard scores are self-reported by the browser and can be faked. A word filter and a moderation workflow limit the damage, but there is no replay check.
 - No first-time human playtest yet.

@@ -225,7 +225,7 @@ Input is read in one system (`player/input.rs`) and stored in an `InputState` re
 ## 13. Performance budget
 
 - Target 60 FPS on a mid laptop in Chrome.
-- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). The latest build measured (M25) is 14.03 MB raw, 4.21 MB gzip: over target, see TECH_STACK section 8.
+- WASM bundle: target under 10 MB raw, under 3 MB brotli. Measure at M1 and record in [TECH_STACK.md](./TECH_STACK.md). The latest build measured (M26) is 14.16 MB raw, 4.25 MB gzip: over target, see TECH_STACK section 8.
 - Avoid big allocations in per-frame systems.
 
 ## 14. Leaderboard API (M5)
