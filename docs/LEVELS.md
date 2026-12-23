@@ -279,9 +279,9 @@ Notes: `v` is a ceiling fang. Each fang has a `drip` telegraph (a drop of water,
 ## Stage 9: Fake Flag Ridge
 
 - **Theme**: a hilltop with a windy ridge.
-- **Length**: ~90 tiles, three checkpoints (two real, one fake).
+- **Length**: ~90 tiles, four flags (two real, two fake).
 - **Mechanics introduced**: trust nothing. A checkpoint can be fake.
-- **Traps**: `fake_checkpoint` ×2 (one at 40%, one at 70%), `troll_platform` ×2, `iron_gate` ×2.
+- **Traps**: `fake_checkpoint` ×2 (one at 40%, one at 85%), `troll_platform` ×2, `iron_gate` ×2.
 - **Sheep**: `decoy`. It looks real from the start.
 - **Troll moment**: The red flag at 40% is the "checkpoint". It is a trap, and it does not save.
 
@@ -305,7 +305,7 @@ Notes: `F` is a fake flag (red), `C` is a real checkpoint (amber). A fake flag d
 - **Length**: ~120 tiles, four checkpoints.
 - **Mechanics introduced**: all the mechanics, in sequence. No new mechanic.
 - **Traps**: all trap types, in a short sequence each.
-- **Sheep**: all three in order. Runner (first third), decoy (middle), wolf in sheep's clothing (last third).
+- **Sheep**: a wolf in sheep's clothing (first third) and a decoy (middle) as traps, then the real one in a wolf's disguise at the end.
 - **Troll moment**: The sheep is a wolf, then a doll, then a sheep. The final sheep is real, but the player has to stomp it from above (the wolf-disguise rule still applies in case it is the disguised one).
 
 ```
@@ -358,7 +358,7 @@ Stages 11 to 20 are built (MILESTONES M14); 16 to 20 use the M15 traps, the swin
 
 ### Stage 15: Eclipse
 
-- **Mood:** Eclipse. **Biome:** forest. **Sheep:** wolf in disguise. The Act II finale.
+- **Mood:** Eclipse. **Biome:** forest. **Sheep:** wolf in disguise. The end of Act II's first half.
 - **Flow:** a spike and soft turf back to back, a headwind that holds the wolf back over a pit (wait for it to drop), ghost stairs that climb over a deep pit to the high tier, fog on the tier, a decoy right where a wolf walking off the tier lands (take a running jump), a gate and a fake flag, a tailwind over a five-tile pit, and under a low ceiling two fangs with a sheepskin wolf between them.
 - **Secret:** after the jump down, turn back and walk into the tier's foot.
 - **Alternate catch:** the rope over the disguise (Crushed).

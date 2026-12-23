@@ -21,7 +21,7 @@ Halaman sumber OGA mencantumkan CC0 untuk masing-masing unduhan. Tautan mengarah
 
 ## Implementasi game
 
-The game does not ship these files. The main theme is rendered in Rust at startup (`src/audio/music.rs`, a port of `generate_theme.py` with its stacked-melody bug fixed) and follows the player's volume setting. The JS player and the WAV copy that this pack first added to `index.html` were removed, so only one theme plays. The other cues stay here as candidates for later (M6 in `docs/MILESTONES.md`).
+The game does not ship these files. The main theme is rendered in Rust at startup (`src/audio/music/`, a port of `generate_theme.py` with its stacked-melody bug fixed) and follows the player's volume setting. The JS player and the WAV copy that this pack first added to `index.html` were removed, so only one theme plays. The other cues stay here as candidates for later (M6 in `docs/MILESTONES.md`).
 
 ## Verifikasi lokal
 
