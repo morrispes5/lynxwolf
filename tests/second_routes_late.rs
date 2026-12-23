@@ -80,6 +80,29 @@ fn stage_06_cellar_steps_lead_back_up() {
     assert_standing(&mut app, (10, 10), "stage 6 tent planks");
 }
 
+/// Stage 6: and from the page itself, the only way out that is not the pit. The first step
+/// was two tiles high under a ceiling too low to jump it (found by `tests/dead_ends.rs`).
+#[test]
+fn stage_06_cellar_can_be_left_after_the_page() {
+    let mut app = app_with("stage_06.ron");
+    put(&mut app, (13, 14));
+    // A step to the page starts its scene; Esc closes it.
+    key(&mut app, KeyCode::ArrowLeft, true);
+    tick(&mut app, 8);
+    key(&mut app, KeyCode::ArrowLeft, false);
+    tick(&mut app, 1);
+    assert_eq!(phase(&app), PlayPhase::Cutscene);
+    key(&mut app, KeyCode::Escape, true);
+    tick(&mut app, 1);
+    key(&mut app, KeyCode::Escape, false);
+    tick(&mut app, 3);
+    assert_eq!(phase(&app), PlayPhase::Running);
+    hop(&mut app, 11, Dir::Left);
+    assert_standing(&mut app, (11, 13), "stage 6 first step");
+    hop(&mut app, 10, Dir::Left);
+    assert_standing(&mut app, (10, 12), "stage 6 second step");
+}
+
 /// Stage 6: the lever on the roof drops the cage on the sheep while it idles.
 #[test]
 fn stage_06_roof_lever_cages_the_idle_sheep() {

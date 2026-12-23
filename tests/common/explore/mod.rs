@@ -9,6 +9,7 @@
 
 #![allow(dead_code)]
 
+pub mod dead_ends;
 mod grid;
 mod plans;
 

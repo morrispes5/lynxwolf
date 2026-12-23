@@ -26,6 +26,7 @@ Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added 
 | M20 Act III | **Built** (22 Dec 2026): stages 21 to 30, two to five floors each, with routes that turn back, burrows, doors, a mood, a song, a cutscene, a page and an alternate catch. Each is cleared with no death by recorded keys (`tests/act_three/`). Open: a human playtest, above all whether people find the way. |
 | M21 Documents that check themselves | **Done** (22 Dec 2026): `docs/FACTS.md`, `docs/SOURCE_MAP.md`, `tests/docs/`. |
 | M22 Fire, fog and wind; phone build | **Built** (22 Dec 2026). Open: the owner plays the new APK. |
+| M23 Bug hunt | **Built** (22 Dec 2026): random-input monkey, dead-end test, four fixes. Open: the owner sees them on the phone. |
 | M16 Accounts | **Deferred.** Not to be started without the owner's approval (CLAUDE.md); the owner said on 11 Dec 2026 that login comes later. |
 | M12 | **In progress (PR #49):** the "Add a stage" guide and templates (`docs/LEVELS.md`, `docs/stage_template.ron`, `docs/cutscene_template.ron`), tried with a scratch stage 11 that needed only `STAGE_COUNT` in the game, plus the D1 stage-range migration template (`docs/stage_range_migration.sql`) for the leaderboard; README media in `docs/media/`; the size and frame-rate check in TECH_STACK. **Needs people:** the two playtests (a first-time player on a laptop, one on an Android phone, PLAYTEST.md), tuning from their notes, and the owner's decision on an assist option. |
 
@@ -327,3 +328,12 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - The owner asked to merge what was left and to hand the playtest to Codex with computer use. Nothing was left: no open pull request, and every branch is in `main`. `art/wild-trails-pack` never had a pull request, but its art came in with M8 and was changed there since, so it must not be merged again.
 - [PLAYTEST_ACT3.md](./PLAYTEST_ACT3.md) is new, and DEPLOYMENT section 11 says when to playtest and holds the prompt.
 - Checked: the brief's save line, the 100 coins, page 3 of the stage select and buying the scarf (85 left), in a release build of `main` in headless Chromium. Not checked: the live site itself.
+
+**22 Dec 2026, M23 (bug hunt).**
+
+- The owner had not started the outside playtest yet and asked for a bug hunt in the meantime. Two new tools: `examples/monkey` (random keys and touches in the real headless game) and a search for places that can be reached but not left (`tests/dead_ends.rs`, now part of the tests).
+- Found and fixed: (1) stage 6, the cellar with the secret page could only be left by dying: its first step was two tiles high under a low ceiling. The old test started on the far side of the step. (2) A save this build cannot read, such as one from a newer version, was written over at the next change; it is copied aside now and taken back by a build that can read it. (3) The motes on a coat's title drifted over the menu text (the owner's screenshot). (4) "STAGE 12/12" for coins read as the stage number; it says "HERE" now.
+- Looked at and fine: every spawn and flag is safe for 30 s of standing still. The monkey's "stuck" reports were a monkey going back and forth near a wall; the search shows a way on from each.
+- Phone-size checks in Playwright: `deviceScaleFactor` does not reach the canvas. The browser's emulation reports device pixels as CSS pixels, so the game draws small and taps land beside the buttons. Start Chromium with `--force-device-scale-factor=2 --window-size=1000,450` and `viewport: null` instead. It is not a game bug.
+- Checked: 574 tests passed, 0 failed; clippy clean on native and wasm32. The monkey: 30 stages for 700 s of game time each as the grey wolf, 150 s each in four coats, 43,200 random steps on the menus, no panic. Release build in headless Chromium at 2000x900: title, quests, shop, coats, settings, stage select, a stage and the pause menu, all by touch.
+- Not checked: a real phone. The monkey rarely gets far into the long stages, so it says little about their ends.

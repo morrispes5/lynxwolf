@@ -113,6 +113,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/quests/roll.rs` | Rolling a day's quests: seeded by the day number, so a day's quests stay the same after a reload, and limited to what the player can do with the stages they have open |
 | `src/quests/tests.rs` | Daily quests: the roll, progress and streaks |
 | `src/run.rs` | `RunPlugin`: the current attempt at a stage (deaths and game time since it was entered or restarted) and the player's best clear of each stage |
+| `src/save/aside.rs` | A save this build cannot read is not thrown away |
 | `src/save/convert.rs` | Between the save file and the game's resources |
 | `src/save/flush.rs` | Writing the save: every change is stored in the frame it happens, and a failed write is retried after a short wait |
 | `src/save/store.rs` | Where the save JSON lives: browser localStorage, a native file, or memory (tests) |
@@ -209,6 +210,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/catches.rs` | Headless tests of the ways to catch the sheep (ROADMAP 6.2) on the Object Lab dev level |
 | `tests/coats.rs` | Headless tests for M17: coats are owned only once found, each skill does what its coat says on the dev level `coat_lab.ron`, the grey wolf can do none of it, and a run in a coat never becomes a best run |
 | `tests/common/clocks.rs` | Clock helpers for the M15 traps in the Act II tests: where a swinging log or a bog is in its cycle, and waits for a trap's beat |
+| `tests/common/explore/dead_ends.rs` | Places the wolf can get to but not get on from |
 | `tests/common/explore/grid.rs` | A level as the reach search sees it: what holds the wolf up, what throws it, where the wind blows and where burrows lead |
 | `tests/common/explore/mod.rs` | Where can a wolf get to? A search over a level's grid that moves a wolf with the game's own jump, run and collision functions, trying many button presses from every spot it finds |
 | `tests/common/explore/plans.rs` | What the reach search tries from every spot: walks, falls and jumps, with turns in the air |
@@ -221,6 +223,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/common/setup.rs` | Building the headless game app: the real plugins at a fixed 60 Hz with no window or renderer |
 | `tests/common/touches.rs` | Real touches for headless tests, as the browser would send them |
 | `tests/cutscenes.rs` | Secrets and cutscenes (ROADMAP 6.4): every level's secret names a scene that exists, and on the Secret Lab dev level the wolf walks through a secret wall, finds the page, and the scene stops game time until it ends or is skipped |
+| `tests/dead_ends.rs` | No stage has a place the wolf can get to but not get on from, with the doors open and with the doors shut |
 | `tests/docs/facts.rs` | `docs/FACTS.md` is written from the game's own data and checked here, so what the docs say about stages, songs, coats, prices and the save cannot fall behind the code |
 | `tests/docs/links.rs` | The documents must talk about this repository: every file they name in backticks, and every file they link to, exists |
 | `tests/docs/main.rs` | Keeps the documents true |
@@ -254,6 +257,9 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | File | What it is for |
 |---|---|
 | `examples/explore.rs` | Prints a stage's grid with every air tile a coin could be taken in marked: for placing coins and floors |
+| `examples/monkey/flags.rs` | Is every place the wolf comes back to safe? For the spawn and each flag: stand still for 30 s, and hold each way, and say how soon the wolf dies |
+| `examples/monkey/main.rs` | Bug hunt: presses random keys in the real headless game and writes down what must never happen |
+| `examples/monkey/menus.rs` | Random keys and touches on every screen, with rules checked after each: the coat worn is owned, what is worn from the shop was bought, and what is saved can be read again |
 | `examples/pilot/goals.rs` | Where the pilot has to go in each stage, in order |
 | `examples/pilot/main.rs` | Finds a way through a stage with no death and writes its keys to `tests/act_three/keys/`, where the tests play them back |
 | `examples/pilot/moves.rs` | Carrying out one planned move in the real game, one tick of keys at a time |

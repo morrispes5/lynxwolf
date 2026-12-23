@@ -21,6 +21,13 @@ const DRIFT: [f32; 3] = [0.0, 4.0, 10.0];
 /// Seconds per mote frame (the pack's README: 90 ms).
 const MOTE_FRAME_S: f32 = 0.09;
 const MOTES: usize = 9;
+const MOTE_SIZE: f32 = 36.0;
+/// How far a mote sways to each side.
+const SWAY: f32 = 12.0;
+/// Half the width of the column the title's text and menu fill.
+const TEXT_HALF_WIDTH: f32 = 110.0;
+/// Height of the bottom line of the title (quests, streak, coins).
+const BOTTOM_LINE: f32 = 22.0;
 /// How much the scene is darkened, so the amber tagline and the menu stay readable.
 const DIM: f32 = 0.35;
 /// The band behind the game's name and tagline (title text at y 26 and 6).
@@ -127,7 +134,7 @@ fn build_scene(
             root.spawn((
                 Sprite {
                     image,
-                    custom_size: Some(Vec2::splat(36.0)),
+                    custom_size: Some(Vec2::splat(MOTE_SIZE)),
                     ..default()
                 },
                 Transform::from_xyz(0.0, 0.0, 0.5),
@@ -188,14 +195,24 @@ fn drift_layers(time: Res<Time>, mut layers: Query<(&Drift, &mut Transform)>) {
 }
 
 /// Where mote `seed` is after `t` seconds: rising slowly with a sideways sway, wrapping
-/// from the top back to the bottom of the view.
+/// from the top back to the bottom of the view. The motes keep to the two sides: bright
+/// ones over the menu made its rows hard to read on a phone.
 pub fn mote_at(seed: f32, t: f32) -> Vec2 {
-    let lane = (seed * 0.618_034).fract();
-    let x = -VIEW_WIDTH / 2.0 + 20.0 + lane * (VIEW_WIDTH - 40.0) + (t * 0.7 + seed).sin() * 12.0;
+    let lane = (seed * 0.618_034).fract() * 2.0 - 1.0;
+    let near = TEXT_HALF_WIDTH + MOTE_SIZE / 2.0 + SWAY;
+    let far = VIEW_WIDTH / 2.0 - SWAY;
+    let x = lane.signum() * (near + lane.abs() * (far - near)) + (t * 0.7 + seed).sin() * SWAY;
     let rise = 9.0 + (seed * 1.7).fract() * 8.0;
     let span = VIEW_HEIGHT + 40.0;
     let y = (seed * 53.0 + t * rise).rem_euclid(span) - span / 2.0;
     Vec2::new(x.round(), y.round())
+}
+
+/// How strong a mote at this height is: nothing behind the bottom line (quests, coins),
+/// then fading in above it.
+pub fn mote_strength(y: f32) -> f32 {
+    let clear = -VIEW_HEIGHT / 2.0 + BOTTOM_LINE + MOTE_SIZE / 2.0;
+    ((y - clear) / 20.0).clamp(0.0, 1.0)
 }
 
 fn float_motes(
@@ -211,6 +228,10 @@ fn float_motes(
         let at = mote_at(mote.seed, t);
         transform.translation.x = at.x;
         transform.translation.y = at.y;
+        let color = Color::WHITE.with_alpha(mote_strength(at.y));
+        if sprite.color != color {
+            sprite.color = color;
+        }
         let frame = ((t / MOTE_FRAME_S) as usize + mote.seed as usize) % MOTE_FRAMES;
         if let Some(image) = mote_key(mote.skin, frame).and_then(|k| art.get(&k))
             && sprite.image != image
@@ -236,6 +257,26 @@ mod tests {
             let left = a.min(b);
             assert!((-VIEW_WIDTH..=0.0).contains(&left), "left copy at {left}");
         }
+    }
+
+    #[test]
+    fn motes_leave_the_text_alone() {
+        let half = MOTE_SIZE / 2.0;
+        for seed in 0..MOTES {
+            for tick in 0..2000 {
+                let at = mote_at(seed as f32, tick as f32 * 0.05);
+                assert!(
+                    at.x.abs() - half >= TEXT_HALF_WIDTH - 1.0,
+                    "{at} on the menu"
+                );
+                let low = at.y - half < -VIEW_HEIGHT / 2.0 + BOTTOM_LINE - 1.0;
+                assert!(
+                    !low || mote_strength(at.y) < 0.05,
+                    "{at} on the bottom line"
+                );
+            }
+        }
+        assert_eq!(mote_strength(0.0), 1.0);
     }
 
     #[test]

@@ -35,6 +35,10 @@ impl fmt::Display for SaveError {
 
 impl std::error::Error for SaveError {}
 
+/// Where the browser keeps a save this build could not read (`aside.rs`).
+#[cfg(target_arch = "wasm32")]
+const ASIDE_KEY: &str = "lynxwolf.save.unread";
+
 /// The save slot. One JSON string per game.
 #[derive(Resource, Clone, Debug, PartialEq, Eq)]
 pub enum SaveStore {
@@ -112,6 +116,36 @@ impl SaveStore {
                     .and_then(|()| std::fs::rename(&tmp, path))
                     .map_err(|e| SaveError::Storage(e.to_string()))
             }
+        }
+    }
+
+    /// Copies the stored save, whatever is in it, next to its slot. In memory there is
+    /// nothing to protect.
+    pub(super) fn set_aside(&self) -> Result<(), SaveError> {
+        match self {
+            Self::Memory(_) => Ok(()),
+            #[cfg(target_arch = "wasm32")]
+            Self::Browser => match self.read()? {
+                Some(text) => local_storage()?
+                    .set_item(ASIDE_KEY, &text)
+                    .map_err(|e| SaveError::Storage(format!("{e:?}"))),
+                None => Ok(()),
+            },
+            #[cfg(not(target_arch = "wasm32"))]
+            Self::File(path) => std::fs::copy(path, path.with_extension("json.unread"))
+                .map(|_| ())
+                .map_err(|e| SaveError::Storage(e.to_string())),
+        }
+    }
+
+    /// The copy made by [`Self::set_aside`], if there is one.
+    pub(super) fn read_aside(&self) -> Option<String> {
+        match self {
+            Self::Memory(_) => None,
+            #[cfg(target_arch = "wasm32")]
+            Self::Browser => local_storage().ok()?.get_item(ASIDE_KEY).ok()?,
+            #[cfg(not(target_arch = "wasm32"))]
+            Self::File(path) => std::fs::read_to_string(path.with_extension("json.unread")).ok(),
         }
     }
 }
