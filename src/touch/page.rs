@@ -2,7 +2,7 @@
 //! rule, and pausing when the player leaves the tab (ROADMAP 3.4).
 
 use bevy::prelude::*;
-use bevy::window::{PrimaryWindow, WindowFocused, WindowOccluded};
+use bevy::window::{AppLifecycle, PrimaryWindow, WindowFocused, WindowOccluded};
 
 use super::{InputDevice, ScreenSpace, TouchRead, controls_live};
 use crate::flow::{FullscreenRequest, Overlay, PlayPhase};
@@ -14,10 +14,11 @@ use crate::player::input::InputState;
 pub struct Portrait(pub bool);
 
 pub(super) fn plugin(app: &mut App) {
-    // Both are registered by the window plugin; added here too so headless tests (no
+    // All three are registered by the window plugin; added here too so headless tests (no
     // window) can run these systems. Adding a message twice is safe.
     app.add_message::<WindowFocused>()
         .add_message::<WindowOccluded>()
+        .add_message::<AppLifecycle>()
         .add_systems(
             PreUpdate,
             watch_portrait
@@ -129,16 +130,22 @@ fn read_mouse(
     }
 }
 
-/// Pauses a running stage when the page goes into the background (a call, another app,
-/// another tab) or the phone is turned upright, so neither costs a death.
+/// Pauses a running stage when the game goes into the background (a call, another app,
+/// another tab, Android suspending the app) or the phone is turned upright, so none of them
+/// costs a death.
 fn pause_when_away(
     mut focus: MessageReader<WindowFocused>,
     mut occluded: MessageReader<WindowOccluded>,
+    mut lifecycle: MessageReader<AppLifecycle>,
     portrait: Res<Portrait>,
     phase: Option<Res<State<PlayPhase>>>,
     next: Option<ResMut<NextState<PlayPhase>>>,
 ) {
-    let left = focus.read().any(|f| !f.focused) | occluded.read().any(|o| o.occluded);
+    let left = focus.read().any(|f| !f.focused)
+        | occluded.read().any(|o| o.occluded)
+        | lifecycle
+            .read()
+            .any(|l| matches!(l, AppLifecycle::WillSuspend | AppLifecycle::Suspended));
     let running = phase.is_some_and(|p| *p.get() == PlayPhase::Running);
     if running
         && (left || portrait.0)

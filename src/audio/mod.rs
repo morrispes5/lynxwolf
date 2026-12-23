@@ -7,11 +7,12 @@
 //! needed, one bar a frame. The game ships no audio files.
 //!
 //! The browser build plays through WebAudio (`web.rs`), the Android app through `bevy_audio`
-//! (`android.rs`). The desktop build is silent: it is for quick iteration and tests, and
+//! (`android.rs`), which goes quiet while the player is away (`away.rs`). The desktop build is silent: it is for quick iteration and tests, and
 //! leaving `bevy_audio` out there keeps ALSA out of CI.
 
 #[cfg(target_os = "android")]
 mod android;
+pub mod away;
 pub mod cues;
 mod effects;
 pub mod music;
@@ -110,6 +111,7 @@ impl Plugin for AudioPlugin {
         app.add_message::<Sfx>()
             .add_message::<PlayerDied>()
             .add_message::<StageCleared>()
+            .add_plugins(away::plugin)
             .add_systems(
                 Update,
                 (
@@ -129,7 +131,7 @@ impl Plugin for AudioPlugin {
             .add_systems(Update, sync_music);
         #[cfg(target_os = "android")]
         app.add_systems(Startup, android::setup)
-            .add_systems(Update, android::sync_music);
+            .add_systems(Update, (android::hush_while_away, android::sync_music));
     }
 }
 
