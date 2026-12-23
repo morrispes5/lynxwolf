@@ -108,8 +108,9 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 | M22 | Fire, fog and wind drawn; the phone build brought up to date | Built; the owner's phone check is open |
 | M23 | Bug hunt: a program that presses random keys, a search for dead ends, four fixes | Built; the owner's phone check is open |
 | M24 | Phone and web polish: trap warnings that can be seen, buzz, Back and silence in the app, a page that says why it did not load | Built; the owner's phone check is open |
+| M25 | Every fault we know of: new acts open for players who had finished, sound after headphones, quests at the phone's midnight, damaged saves, the board | Built; the owner's phone check is open |
 
-*Status as of 23 December 2026 (M13 to M15, M17 to M24).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+*Status as of 23 December 2026 (M13 to M15, M17 to M25).* The plan for M7 to M12 and the reasons behind it: [`docs/ROADMAP.md`](docs/ROADMAP.md). Task lists: [`docs/MILESTONES.md`](docs/MILESTONES.md). Open items: [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ---
 
@@ -365,7 +366,7 @@ The rule of the house: **one plugin per feature**, and a plugin never reaches in
 | `CameraPlugin` | Pixel-perfect camera, smooth follow, level clamp, screen shake | [`src/camera/`](src/camera) |
 | `UiPlugin` | HUD and every menu, drawn with the bitmap font | [`src/ui/`](src/ui) |
 | `ArtPlugin` | Dresses the placeholder rectangles with pixel art, animates the wolf and sheep, one-shot effects, scenery props, parallax forest | [`src/art/`](src/art) |
-| `AudioPlugin` | Synthesises 21 sound cues at startup and twelve songs when first needed, plays them with Web Audio or `bevy_audio` on Android (silent on a desktop build) | [`src/audio/`](src/audio) |
+| `AudioPlugin` | Synthesises 21 sound cues at startup and twelve songs when first needed, plays them with Web Audio in the browser and through an output of its own on Android (silent on a desktop build) | [`src/audio/`](src/audio) |
 
 `ArtPlugin` is added **last** and gameplay never reads art. Gameplay spawns plain coloured rectangles, so headless tests need no textures and no window.
 
@@ -819,6 +820,7 @@ Lynxwolf was **planned first and coded second**. The game is a collaboration bet
 | M22 Fire, fog and wind | Drawn flames, fog and leaves in every stage; the phone build brought up to date |
 | M23 Bug hunt | Random keys and a search for dead ends on every stage; what they found is fixed |
 | M24 Phone and web polish | Trap warnings that can be seen, the Android app's buzz, Back button and silence, clearer loading errors |
+| M25 Every fault we know of | Fixes to the save, the app's sound and closing, the board, and odd moments in play |
 
 The design, the reasons for the order, the risks and the decisions still open are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

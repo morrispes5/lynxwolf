@@ -263,6 +263,14 @@ fn apply_replies(
                 boards.0.insert(stage, state);
             }
             BoardReply::Submitted { stage, result } => {
+                // A post of another stage was sent since: its state is not this answer's to
+                // replace, or that stage's line would vanish or never show its refusal.
+                if submit.state != SubmitState::Idle && submit.stage != stage {
+                    if result.is_ok() {
+                        requests.write(BoardRequest::Fetch { stage, fresh: true });
+                    }
+                    continue;
+                }
                 let state = match result {
                     Ok(()) => {
                         // Show the board with the new score in it.

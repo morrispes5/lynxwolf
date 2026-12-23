@@ -14,6 +14,8 @@ use keys::key;
 use lynxwolf::coats::{ActiveSkill, Skill};
 use lynxwolf::config::TILE_SIZE;
 use lynxwolf::death::DeathCounter;
+use lynxwolf::physics::Velocity;
+use lynxwolf::player::Player;
 use lynxwolf::run::{Records, StageRun};
 use lynxwolf::save::{Progress, decode};
 use lynxwolf::settings::{Settings, WolfSkin};
@@ -241,4 +243,29 @@ fn owned_coats_and_the_worn_one_survive_a_reload() {
         again.world().resource::<ActiveSkill>().0,
         Some(Skill::DoubleJump)
     );
+}
+
+/// Jumps in the Tempest coat and changes to `coat` in the air, as the pause's settings
+/// allow, then presses jump on the way down. Returns the vertical speed right after.
+fn press_after_changing_to(coat: WolfSkin) -> f32 {
+    let mut app = lab(WolfSkin::Tempest);
+    let start = standing_in(&app, (3, 9));
+    teleport_wolf(&mut app, start);
+    tick(&mut app, 3);
+    key(&mut app, KeyCode::Space, true);
+    tick(&mut app, 1);
+    key(&mut app, KeyCode::Space, false);
+    wear(&mut app, coat);
+    tick(&mut app, 12);
+    key(&mut app, KeyCode::Space, true);
+    tick(&mut app, 1);
+    let mut wolves = app.world_mut().query_filtered::<&Velocity, With<Player>>();
+    wolves.single(app.world()).expect("one wolf").0.y
+}
+
+#[test]
+fn a_coat_taken_off_in_the_air_takes_its_air_jump_along() {
+    assert!(press_after_changing_to(WolfSkin::Tempest) > 150.0);
+    let grey = press_after_changing_to(WolfSkin::Grey);
+    assert!(grey < -20.0, "the grey wolf keeps falling, not {grey}");
 }

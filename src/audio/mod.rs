@@ -6,18 +6,22 @@
 //! in code: the effects at startup by `synth.rs`, each song by `music/` when it is first
 //! needed, one bar a frame. The game ships no audio files.
 //!
-//! The browser build plays through WebAudio (`web.rs`), the Android app through `bevy_audio`
-//! (`android.rs`), which goes quiet while the player is away (`away.rs`). The desktop build is
-//! silent: it is for quick iteration and tests, and leaving `bevy_audio` out there keeps ALSA
-//! out of CI.
+//! The browser build plays through WebAudio (`web.rs`), the Android app through an output of
+//! its own (`android.rs`), let go while the player is away (`away.rs`). The desktop build is
+//! silent: it is for quick iteration and tests, and leaving audio libraries out there keeps
+//! ALSA out of CI.
 
 #[cfg(target_os = "android")]
 mod android;
 pub mod away;
 pub mod cues;
 mod effects;
+#[cfg(any(target_os = "android", test))]
+pub mod link;
 pub mod music;
 pub mod synth;
+#[cfg(any(target_os = "android", test))]
+pub mod voice;
 pub mod wav;
 #[cfg(target_arch = "wasm32")]
 mod web;
@@ -131,8 +135,14 @@ impl Plugin for AudioPlugin {
         app.add_systems(Startup, web::setup)
             .add_systems(Update, sync_music);
         #[cfg(target_os = "android")]
-        app.add_systems(Startup, android::setup)
-            .add_systems(Update, (android::hush_while_away, android::sync_music));
+        app.add_systems(Startup, android::setup).add_systems(
+            Update,
+            (
+                android::drive_output,
+                android::sync_music,
+                android::hold_focus,
+            ),
+        );
     }
 }
 

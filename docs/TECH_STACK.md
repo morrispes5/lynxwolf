@@ -102,7 +102,7 @@ bevy = { version = "=0.20.1", default-features = false, features = [
 bevy = { version = "=0.20.1", default-features = false, features = ["web"] }
 ```
 
-Android app (M7, 9 December 2026): cargo-apk 0.10.0, Android targets `aarch64-linux-android` and `armv7-linux-androideabi`, min SDK 26 (AAudio), target SDK 34; `bevy_audio` and `wav` are on for Android only.
+Android app (M7, 9 December 2026): cargo-apk 0.10.0, Android targets `aarch64-linux-android` and `armv7-linux-androideabi`, min SDK 26 (AAudio), target SDK 34; `rodio` 0.22 (features `playback` and `tracing`) is used directly, on Android only (M25; it was `bevy_audio` with `wav` before).
 
 Pinned tools (as resolved on 6 December 2026): Trunk 0.22.2, `wasm-bindgen` 0.2.130 (Trunk picks the CLI from `Cargo.lock`), `wasm-opt` version_131.
 
@@ -147,6 +147,8 @@ M20 size check (Act III: ten stages, their scenes and pages, burrows): **13.87 M
 M22 size check (fire, fog and wind drawn): **13.92 MB raw, 4.20 MB gzip**, measured 22 December 2026, +42 KB raw over M20.
 
 M24 size check (phone and web polish): **13.95 MB raw, 4.18 MB gzip** (`gzip -9`), measured 23 December 2026.
+
+M25 size check (fixes to the save, the board and play): **14.03 MB raw, 4.21 MB gzip**, measured 23 December 2026, +77 KB raw over M24, most of it the reader for damaged saves.
 
 M15 frame rate, the same headless Chromium and SwiftShader at 960x540 on the cloud session's machine (a different machine from M12, so compare within the row): title 27.2 FPS, stage 1 22.7, stage 10 22.4, stage 15 22.3. The new Act II stages cost the same as the old ones. The 60 FPS check on a real laptop is still open.
 

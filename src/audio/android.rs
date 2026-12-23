@@ -1,66 +1,87 @@
-//! Sound in the Android app, through `bevy_audio` (AAudio): the same generated effects and
-//! songs the browser build plays through WebAudio (`web.rs`).
+//! Sound in the Android app: the same generated effects and songs the browser build plays
+//! through WebAudio (`web.rs`), on an output the game opens itself (`output`). It is opened
+//! anew when its device goes (headphones, a Bluetooth speaker) and let go while the player
+//! is away. `bevy_audio` is not used: it opens its output once and never again.
 
-use bevy::audio::{
-    AudioPlayer, AudioSink, AudioSinkPlayback, AudioSource, PlaybackSettings, Volume,
-};
+mod focus;
+mod output;
+
+use std::sync::Arc;
+use std::sync::mpsc::Sender;
+
 use bevy::prelude::*;
 
 use super::away::Away;
+use super::link::wants_focus;
 use super::music::jukebox::Jukebox;
-use super::synth::{SAMPLE_RATE, render, voice};
-use super::wav::wav_bytes;
+use super::synth::{render, voice};
+use super::voice::{Control, Voice};
 use super::{Cue, MUSIC_LEVEL, NowPlaying, Sfx, this_frames_cues};
 use crate::level::data::Music;
+use output::Output;
 
-/// Every cue as a sound, indexed by `Cue as usize`.
-#[derive(Resource, Debug)]
-pub struct Sounds(Vec<Handle<AudioSource>>);
+/// Every sound the app holds, and the output they play on.
+#[derive(Resource)]
+pub struct Speaker {
+    output: Output,
+    /// Indexed by `Cue as usize`.
+    cues: Vec<Arc<[f32]>>,
+    /// The loaded songs. They all loop all the time; those not on are at volume zero, so
+    /// going back to a song never restarts it.
+    songs: Vec<LoadedSong>,
+}
 
-/// A looping song. The loaded ones all loop all the time; those not on are at volume zero,
-/// so going back to a song never restarts it.
-#[derive(Component, Debug)]
-pub struct LoadedSong(Music);
+struct LoadedSong {
+    music: Music,
+    samples: Arc<[f32]>,
+    control: Arc<Control>,
+}
 
-fn source(samples: &[f32]) -> AudioSource {
-    AudioSource {
-        bytes: wav_bytes(samples, SAMPLE_RATE).into(),
+impl LoadedSong {
+    fn voice(&self) -> Voice {
+        Voice::new(self.samples.clone(), true, self.control.clone())
     }
 }
 
-/// Renders every cue. Songs are made when they are first needed (`sync_music`).
-pub fn setup(mut commands: Commands, mut sources: ResMut<Assets<AudioSource>>) {
+/// Renders every cue and starts the focus thread. Songs are made when they are first needed
+/// (`sync_music`), the output when the first frame asks for it (`drive_output`).
+pub fn setup(mut commands: Commands) {
     let cues = Cue::ALL
         .iter()
-        .map(|&cue| sources.add(source(&render(&voice(cue)))))
+        .map(|&cue| render(&voice(cue)).into())
         .collect();
-    commands.insert_resource(Sounds(cues));
+    commands.insert_resource(Speaker {
+        output: Output::default(),
+        cues,
+        songs: Vec::new(),
+    });
+    commands.insert_resource(FocusLine(focus::start()));
 }
 
-/// Pauses every sound while the player is away and lets it go on where it was afterwards.
-/// The audio thread reads the pause by itself, so it holds when the updates stop.
-pub fn hush_while_away(away: Res<Away>, sinks: Query<&AudioSink>) {
-    let away = away.is_away();
-    for sink in &sinks {
-        if away && !sink.is_paused() {
-            sink.pause();
-        } else if !away && sink.is_paused() {
-            sink.play();
+/// Keeps the output open while the player is here, and closed while they are away. A new
+/// output gets every loaded song again, each where it was.
+pub fn drive_output(speaker: Option<ResMut<Speaker>>, away: Res<Away>, time: Res<Time<Real>>) {
+    let Some(mut speaker) = speaker else {
+        return;
+    };
+    let speaker = &mut *speaker;
+    if speaker.output.drive(time.elapsed(), !away.is_away()) {
+        for song in &speaker.songs {
+            speaker.output.add(song.voice());
         }
     }
 }
 
 /// Plays each cue asked for this frame once.
 pub fn play(
-    mut commands: Commands,
     sfx: MessageReader<Sfx>,
     settings: Option<Res<crate::settings::Settings>>,
-    sounds: Option<Res<Sounds>>,
+    speaker: Option<Res<Speaker>>,
     away: Res<Away>,
 ) {
     let cues = this_frames_cues(sfx);
     let gain = settings.map_or(1.0, |s| s.gain());
-    let Some(sounds) = sounds else {
+    let Some(speaker) = speaker else {
         return;
     };
     // A cue that could not be heard now is dropped, not played late.
@@ -68,54 +89,70 @@ pub fn play(
         return;
     }
     for cue in cues {
-        if let Some(sound) = sounds.0.get(cue as usize) {
-            commands.spawn((
-                AudioPlayer::new(sound.clone()),
-                PlaybackSettings::DESPAWN.with_volume(Volume::Linear(gain)),
-            ));
+        if let Some(samples) = speaker.cues.get(cue as usize) {
+            let control = Arc::new(Control::default());
+            control.set_gain(gain);
+            speaker
+                .output
+                .add(Voice::new(samples.clone(), false, control));
         }
     }
 }
 
 /// Follows the music volume setting and what is on screen, and loads and drops songs as the
-/// jukebox says. A volume is set every frame it differs: a song's sink only appears once
-/// its sound is ready.
+/// jukebox says.
 pub fn sync_music(
-    mut commands: Commands,
-    mut sources: ResMut<Assets<AudioSource>>,
+    speaker: Option<ResMut<Speaker>>,
     settings: Option<Res<crate::settings::Settings>>,
     playing: NowPlaying,
-    mut songs: Query<(Entity, &LoadedSong, Option<&mut AudioSink>)>,
     mut jukebox: Local<Jukebox>,
-    away: Res<Away>,
 ) {
-    let Some(settings) = settings else {
+    let (Some(mut speaker), Some(settings)) = (speaker, settings) else {
         return;
     };
     let theme = playing.song();
     let gain = settings.music_gain() * MUSIC_LEVEL;
     let change = jukebox.step(theme);
-    for (entity, LoadedSong(music), sink) in &mut songs {
-        if change.drop == Some(*music) {
-            // The sound asset goes with its last handle.
-            commands.entity(entity).despawn();
-            continue;
+    speaker.songs.retain(|song| {
+        let keep = change.drop != Some(song.music);
+        if !keep {
+            song.control.stop();
         }
-        let volume = Volume::Linear(if *music == theme { gain } else { 0.0 });
-        if let Some(mut sink) = sink
-            && sink.volume() != volume
-        {
-            sink.set_volume(volume);
-        }
-    }
+        keep
+    });
     if let Some((music, samples)) = change.load {
-        let mut playback = PlaybackSettings::LOOP.with_volume(Volume::Linear(0.0));
-        playback.paused = away.is_away();
-        commands.spawn((
-            Name::new("Music"),
-            LoadedSong(music),
-            AudioPlayer::new(sources.add(source(&samples))),
-            playback,
-        ));
+        let song = LoadedSong {
+            music,
+            samples: samples.into(),
+            control: Arc::default(),
+        };
+        speaker.output.add(song.voice());
+        speaker.songs.push(song);
+    }
+    for song in &speaker.songs {
+        let on = song.music == theme;
+        song.control.set_gain(if on { gain } else { 0.0 });
+    }
+}
+
+/// Where to say whether the game wants audio focus.
+#[derive(Resource)]
+pub struct FocusLine(Sender<bool>);
+
+/// Asks for audio focus and gives it back as the player comes, goes and turns music off.
+pub fn hold_focus(
+    line: Option<Res<FocusLine>>,
+    settings: Option<Res<crate::settings::Settings>>,
+    away: Res<Away>,
+    mut held: Local<bool>,
+) {
+    let (Some(line), Some(settings)) = (line, settings) else {
+        return;
+    };
+    let wanted = wants_focus(away.is_away(), settings.music);
+    if wanted != *held {
+        *held = wanted;
+        // Refused only when the focus thread has ended, which it has logged.
+        let _ = line.0.send(wanted);
     }
 }

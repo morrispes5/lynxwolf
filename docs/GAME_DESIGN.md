@@ -45,7 +45,7 @@ Enter stage -> move, jump, read the level -> hit a trap -> die (counter +1) -> r
 |---|---|
 | Move left / right | Left / Right, or A / D |
 | Jump | Up, or Space |
-| Restart stage (costs a death count) | R |
+| Restart stage (the timer and the run's deaths start again; no death is counted) | R |
 | Pause / menu | Esc |
 | Leaderboard (stage select only) | L |
 
@@ -61,6 +61,8 @@ Planned for M7 (not built yet). The owner asked on 8 Dec 2026 for an analog stic
 - Jump buffer: a jump pressed up to **0.12 s before landing** still counts.
 - Coyote time: you can still jump up to **0.10 s after walking off a ledge**.
 - Variable jump height: releasing jump early cuts upward speed to 50%.
+- A jump pressed just before or just after landing on a spring does not replace the throw (M25). A hay bale is a trap and keeps its old rule: a jump timed on the landing cuts its launch short.
+- Touch: a second finger on the jump side is a new press, and jump stays held while either is down (M25).
 - Input is read every fixed tick (60 Hz) so that the feel is the same on fast and slow monitors.
 
 ---

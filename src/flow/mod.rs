@@ -10,6 +10,7 @@ pub mod options;
 pub mod quests;
 pub mod settings_rows;
 pub mod shop;
+mod typing;
 
 use bevy::prelude::*;
 

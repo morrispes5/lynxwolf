@@ -3,7 +3,7 @@
 # desktop build stay as they are. Built by .github/workflows/android.yml with cargo-apk.
 [package]
 name = "lynxwolf-android"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.97.1"
 publish = false

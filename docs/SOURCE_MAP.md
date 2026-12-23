@@ -35,10 +35,13 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/art/skins_tests.rs` | Every coat has its art and its colours |
 | `src/art/terrain.rs` | Ground and plank tiles |
 | `src/art/traps.rs` | Trap art: swaps each trap's placeholder rectangle for a drawn image |
-| `src/audio/android.rs` | Sound in the Android app, through `bevy_audio` (AAudio): the same generated effects and songs the browser build plays through WebAudio (`web.rs`) |
+| `src/audio/android/focus.rs` | Android's audio focus, through JNI |
+| `src/audio/android/output.rs` | The open AAudio output (rodio over cpal) |
+| `src/audio/android.rs` | Sound in the Android app: the same generated effects and songs the browser build plays through WebAudio (`web.rs`), on an output the game opens itself (`output`) |
 | `src/audio/away.rs` | Whether the player has left the app: the home button, a call, the screen going off |
 | `src/audio/cues.rs` | Sounds the audio plugin hears for itself, from public messages and components, so gameplay code does not have to ask for them |
 | `src/audio/effects.rs` | The numbers behind each sound effect, for `synth.rs` to play |
+| `src/audio/link.rs` | When the Android app holds the phone's sound hardware and its audio focus: the decisions of `android.rs`, apart from it so that they can be tested on any machine |
 | `src/audio/mod.rs` | `AudioPlugin`: short generated sound effects and looping background songs |
 | `src/audio/music/chords.rs` | Reading note and chord names |
 | `src/audio/music/jukebox.rs` | Which song is on, and which are rendered |
@@ -53,7 +56,8 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/audio/music/tests.rs` | Every song is checked as text (it parses, bars line up, the tune fits its chords) and as sound (length, loudness, no click at the loop point) |
 | `src/audio/music/voices.rs` | The instruments: one cycle of each tone as a table, its envelope, and three drums |
 | `src/audio/synth.rs` | A tiny sound-effect synthesizer in the spirit of jsfxr: one oscillator with a pitch slide, optional vibrato and note steps, and an attack/sustain/decay envelope |
-| `src/audio/wav.rs` | 16-bit mono WAV files in memory, so `bevy_audio` (the Android app) can play the sounds the game renders at startup |
+| `src/audio/voice.rs` | One sound as the Android app plays it: a cue once, or a song round and round |
+| `src/audio/wav.rs` | 16-bit mono WAV files in memory, for `examples/songs.rs` to write the game's songs out to listen to |
 | `src/audio/web.rs` | WebAudio playback for the browser build |
 | `src/camera/mod.rs` | Pixel-perfect 2D camera: the 480x270 play area is drawn into a texture and shown at a whole-number scale, letterboxed (`screen.rs`) |
 | `src/camera/screen.rs` | The play area is drawn into a 480x270 texture (the canvas), and the screen camera shows that texture on the window at a whole-number scale, with the touch controls on top |
@@ -78,6 +82,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/flow/quests.rs` | The quests screen (M13): opened from the title, it only shows today's quests and the streak (`ui::quest_view`) |
 | `src/flow/settings_rows.rs` | The rows of the settings screen, and which of them each input device is shown: keys only do something for a keyboard, while a laptop may still have a touch screen |
 | `src/flow/shop.rs` | The SHOP screen's logic (M18), opened from the title: three shelves (things to wear, trails, songs), a cursor, and buying |
+| `src/flow/typing.rs` | What a key means while a nickname is typed on the board screen (`board.rs`), from the keyboard or the screen keyboard |
 | `src/leaderboard/android.rs` | HTTP for the Android app (M7): Android's own `java.net.HttpURLConnection` through JNI |
 | `src/leaderboard/mod.rs` | `LeaderboardPlugin`: reads and posts stage boards through the API in `api/` (M5) |
 | `src/leaderboard/net.rs` | The HTTP side of the board: turning API answers into rows or a line for the player (plain functions, tested natively), the browser `fetch` calls (web build), and the Android app's calls (`super::android`, on a thread each) |
@@ -103,13 +108,17 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/objects/systems.rs` | The objects' behavior, one system each, on the fixed tick (`ObjectsPlugin`) |
 | `src/objects/validate.rs` | Level-file rules for objects (ROADMAP 6.1): where each kind may stand, and that levers and the doors and cages they work come in pairs |
 | `src/objects/validate_tests.rs` | Tests for the object rules in level files |
+| `src/phone/bars.rs` | Full screen: hides the status and navigation bars (immersive sticky, so a swipe from the edge shows them for a moment) |
+| `src/phone/exit.rs` | Ends the process when Android destroys the activity |
+| `src/phone/mod.rs` | `PhonePlugin`: what the Android app has to ask of Android that winit does not do for it |
+| `src/phone/zone.rs` | The phone's time zone, from `java.util.TimeZone` |
 | `src/physics/aabb.rs` | Axis-aligned bounding box math |
 | `src/physics/mod.rs` | `PhysicsPlugin`: gravity and AABB collision against static `Solid` tiles, on a fixed timestep |
 | `src/physics/stomp.rs` | Stomp or bite: how the wolf met an enemy it can kill by landing on it |
 | `src/player/input.rs` | Reads the keyboard once per frame into [`InputState`] |
 | `src/player/mod.rs` | `PlayerPlugin`: the grey wolf |
 | `src/player/tuning.rs` | Movement feel numbers and the pure rules that use them |
-| `src/quests/clock.rs` | Today's day number from the player's clock |
+| `src/quests/clock.rs` | Today's day number from the player's clock, in the local time zone on the web and in the Android app, so quests change at the player's own midnight |
 | `src/quests/data.rs` | Daily quests and the streak (M13, ROADMAP section 11): what a quest is, how it moves forward, and how the streak counts days |
 | `src/quests/mod.rs` | `QuestPlugin` (M13): three daily quests and a streak, kept in the save |
 | `src/quests/quips.rs` | One line under the "QUEST DONE" toast: the wolf brags, or the sheep needles back |
@@ -117,8 +126,10 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/quests/tests.rs` | Daily quests: the roll, progress and streaks |
 | `src/run.rs` | `RunPlugin`: the current attempt at a stage (deaths and game time since it was entered or restarted) and the player's best clear of each stage |
 | `src/save/aside.rs` | A save this build cannot read is not thrown away |
+| `src/save/catch_up.rs` | Opens the stages that were added after a player finished the game as it then was |
 | `src/save/convert.rs` | Between the save file and the game's resources |
-| `src/save/flush.rs` | Writing the save: every change is stored in the frame it happens, and a failed write is retried after a short wait |
+| `src/save/flush.rs` | Writing the save: every change is stored in the frame it happens, and a failed write is retried after a short wait, or at once when the app is about to be put away |
+| `src/save/salvage.rs` | Reads what can be read of a damaged save |
 | `src/save/store.rs` | Where the save JSON lives: browser localStorage, a native file, or memory (tests) |
 | `src/save/tests.rs` | Saves: reading back, old versions, broken text |
 | `src/save.rs` | `SavePlugin`: progress and death counts, stored as versioned JSON |
@@ -212,6 +223,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/act_two/stage_20.rs` | Stage 20, First Light (the Act II finale) |
 | `tests/art.rs` | Headless: the art plugin dresses every level without leaving placeholders behind |
 | `tests/board.rs` | Headless tests for the board screen (M5), played with real key presses against an API that the test answers by hand |
+| `tests/board_order.rs` | Board screen cases about order and leftovers: two posts in flight, a cancelled name, and keyboards whose letters are not where a US keyboard has them |
 | `tests/catches.rs` | Headless tests of the ways to catch the sheep (ROADMAP 6.2) on the Object Lab dev level |
 | `tests/coats.rs` | Headless tests for M17: coats are owned only once found, each skill does what its coat says on the dev level `coat_lab.ron`, the grey wolf can do none of it, and a run in a coat never becomes a best run |
 | `tests/coats_screen.rs` | Headless tests for the COATS screen: an owned coat is worn from it by keys or by tap, a locked one is refused, and the coat rules hold when a stage is loaded under it |
@@ -235,6 +247,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/docs/main.rs` | Keeps the documents true |
 | `tests/docs/map.rs` | `docs/SOURCE_MAP.md`: every Rust file with the first sentence of its opening comment |
 | `tests/gameplay.rs` | Headless gameplay tests: the wolf is teleported next to each trap to check the full trigger -> death -> reset loop |
+| `tests/kept.rs` | Headless tests for what is kept across updates of the game: a save from every version loads with nothing lost and is paid once, the stages added later open for a player who had finished the game as it was, and a failed write is tried again while paused |
 | `tests/level_parse.rs` | Every level file under `assets/levels/` must parse, pass validation, and be shipped |
 | `tests/menus.rs` | Headless tests for the M4 screens, played with real key presses: the title menu, the pause menu (game time stops), the settings screen (key remap, saved at once), and the sounds the game asks for |
 | `tests/objects.rs` | Headless tests of the helpful objects (ROADMAP 6.1) on the Object Lab dev level |
@@ -252,11 +265,13 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/trap_marks.rs` | Every hint a trap draws as a small mark (rope, floor shadow, bubbles) can be seen: a mark that is switched on is never transparent, in every stage, with the real art |
 | `tests/traps.rs` | Headless tests for the M3 traps and the disguised sheep, on the dev level `trap_lab.ron` (one of each, left to right) |
 | `tests/tutorial.rs` | Stage 1 is the tutorial (ROADMAP 5.1): its steps must ask for what the signs teach |
+| `tests/web_page.rs` | What `index.html` must do for the browser build, read as text: no test has a browser |
 
 ## api/tests
 
 | File | What it is for |
 |---|---|
+| `api/tests/admin.rs` | Runs the input check of the moderation workflow (`leaderboard-admin.yml`) with bash and reads the SQL it would send, without any Cloudflare call |
 | `api/tests/sql.rs` | Runs the real migration and queries on SQLite, which is what D1 is built on |
 
 ## examples

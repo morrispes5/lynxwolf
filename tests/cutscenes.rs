@@ -7,13 +7,16 @@ mod common;
 #[path = "common/keys.rs"]
 mod keys;
 
+use std::time::Duration;
+
 use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
 
 use common::{app_with, standing_in, teleport_wolf, tick, wolf};
 use keys::key;
 use lynxwolf::camera::CameraTarget;
 use lynxwolf::cutscene::{
-    ActiveScene, CutsceneLibrary, EpiloguePlaying, SecretSpot, Step, every_page_found,
+    ActiveScene, CutsceneLibrary, EpiloguePlaying, PlayCutscene, SecretSpot, Step, every_page_found,
 };
 use lynxwolf::flow::{GameState, PlayPhase};
 use lynxwolf::level::LevelLibrary;
@@ -121,6 +124,49 @@ fn the_page_plays_its_scene_with_game_time_stopped() {
     );
 }
 
+/// A page plays its scene only once, so a pause pressed in the very frame that asks for the
+/// scene may only put it off.
+#[test]
+fn a_pause_at_the_wrong_moment_does_not_lose_the_scene() {
+    for frame in 0..5 {
+        let mut app = app_with(LAB);
+        put(&mut app, (16, 6));
+        tick(&mut app, frame);
+        if phase(&app) == PlayPhase::Cutscene {
+            break;
+        }
+        app.world_mut().resource_mut::<InputState>().back_pressed = true;
+        tick(&mut app, 3);
+        if phase(&app) == PlayPhase::Paused {
+            app.world_mut().resource_mut::<InputState>().back_pressed = true;
+        }
+        tick(&mut app, 5);
+        assert_eq!(page_left(&mut app), 0);
+        assert_eq!(phase(&app), PlayPhase::Cutscene, "pause in frame {frame}");
+    }
+}
+
+#[test]
+fn a_scene_put_off_by_a_pause_is_dropped_on_the_way_to_the_title() {
+    let mut app = app_with(LAB);
+    app.world_mut()
+        .resource_mut::<NextState<PlayPhase>>()
+        .set(PlayPhase::Paused);
+    tick(&mut app, 2);
+    app.world_mut()
+        .write_message(PlayCutscene("epilogue".to_owned()));
+    app.world_mut().resource_mut::<EpiloguePlaying>().0 = true;
+    tick(&mut app, 2);
+    for to in [GameState::Title, GameState::Playing] {
+        app.world_mut()
+            .resource_mut::<NextState<GameState>>()
+            .set(to);
+        tick(&mut app, 3);
+    }
+    assert_eq!(phase(&app), PlayPhase::Running, "no scene left over");
+    assert!(!app.world().resource::<EpiloguePlaying>().0);
+}
+
 #[test]
 fn a_pan_takes_the_time_the_script_gives_it() {
     let mut app = app_with(LAB);
@@ -145,6 +191,20 @@ fn a_scene_ends_by_itself() {
     // The lab scene is 10.5 s; give it 11 at 60 frames a second.
     tick(&mut app, 11 * 60);
     assert_eq!(phase(&app), PlayPhase::Running);
+}
+
+#[test]
+fn a_minute_away_does_not_play_the_scene_to_its_end() {
+    let mut app = app_with(LAB);
+    put(&mut app, (16, 6));
+    tick(&mut app, 3);
+    // A hidden browser tab draws nothing, so the next frame is as long as the absence.
+    let frame = |s| TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(s));
+    app.insert_resource(frame(60.0));
+    tick(&mut app, 1);
+    app.insert_resource(frame(1.0 / 60.0));
+    tick(&mut app, 2);
+    assert_eq!(phase(&app), PlayPhase::Cutscene, "the page plays only once");
 }
 
 #[test]

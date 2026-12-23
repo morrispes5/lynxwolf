@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::prelude::*;
+use bevy::window::AppLifecycle;
 use serde::{Deserialize, Serialize};
 
 use crate::cutscene::SecretFound;
@@ -18,8 +19,10 @@ use crate::sheep::{CatchMethod, StageCleared};
 use crate::shop::Purse;
 
 mod aside;
+mod catch_up;
 mod convert;
 mod flush;
+mod salvage;
 mod store;
 
 pub use convert::{from_save, to_save};
@@ -244,6 +247,9 @@ impl Plugin for SavePlugin {
                 retry,
                 dirty: false,
             })
+            .add_systems(Startup, catch_up::open_added_stages)
+            // The window plugin adds it too; headless tests have none.
+            .add_message::<AppLifecycle>()
             .add_systems(Update, (record_clear, record_secret))
             .add_systems(Last, flush_save);
     }

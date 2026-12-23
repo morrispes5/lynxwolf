@@ -144,6 +144,19 @@
           },
         });
         document.addEventListener("visibilitychange", hush);
+
+        // Two tabs share one save, and each writes all of it. A tab that another one has
+        // overtaken would put its old progress back with its next change, so it starts again
+        // from the newer save when the player returns to it.
+        let overtaken = false;
+        addEventListener("storage", (e) => {
+          if (e.key === "lynxwolf.save.v1" && e.newValue) overtaken = true;
+        });
+        const catchUp = () => {
+          if (overtaken && !document.hidden) location.reload();
+        };
+        addEventListener("focus", catchUp);
+        document.addEventListener("visibilitychange", catchUp);
       })();
     </script>
     <link data-trunk rel="rust" data-bin="lynxwolf" data-wasm-opt="z"
@@ -369,7 +382,9 @@
           goSideways().catch(() => {});
         }, { capture: true });
       }
-      for (const type of ["keydown", "pointerdown", "touchstart"]) {
+      // For a finger, the press does not count as interaction everywhere (Safari on iPhone);
+      // the release does.
+      for (const type of ["keydown", "pointerdown", "touchstart", "pointerup", "touchend"]) {
         addEventListener(type, () => {
           const audio = window.lynxwolfAudio;
           if (audio && audio.state === "suspended") audio.resume();
