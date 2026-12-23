@@ -7,8 +7,9 @@
 //! needed, one bar a frame. The game ships no audio files.
 //!
 //! The browser build plays through WebAudio (`web.rs`), the Android app through `bevy_audio`
-//! (`android.rs`), which goes quiet while the player is away (`away.rs`). The desktop build is silent: it is for quick iteration and tests, and
-//! leaving `bevy_audio` out there keeps ALSA out of CI.
+//! (`android.rs`), which goes quiet while the player is away (`away.rs`). The desktop build is
+//! silent: it is for quick iteration and tests, and leaving `bevy_audio` out there keeps ALSA
+//! out of CI.
 
 #[cfg(target_os = "android")]
 mod android;

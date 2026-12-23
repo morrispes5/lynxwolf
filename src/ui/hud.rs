@@ -147,7 +147,7 @@ fn spawn_hud(mut commands: Commands, cameras: Query<Entity, With<MainCamera>>) {
                     children![
                         // A dark plate: the page or a bright sky may be right behind.
                         (
-                            Sprite::from_color(palette::SHADOW.with_alpha(0.85), CLEAR_PLATE),
+                            Sprite::from_color(palette::SHADOW.with_alpha(0.92), CLEAR_PLATE),
                             Transform::from_xyz(0.0, -13.0, -0.5),
                         ),
                         (

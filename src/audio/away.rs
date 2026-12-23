@@ -2,6 +2,7 @@
 //! `bevy_audio` plays on by itself then, so the Android sound (`android.rs`) pauses every
 //! sink while [`Away`] is set.
 
+use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::prelude::*;
 use bevy::window::{AppLifecycle, WindowFocused};
 
@@ -26,6 +27,7 @@ pub(super) fn plugin(app: &mut App) {
     app.init_resource::<Away>()
         .add_message::<AppLifecycle>()
         .add_message::<WindowFocused>()
+        .add_message::<TouchInput>()
         .add_systems(PreUpdate, follow_app);
 }
 
@@ -34,6 +36,7 @@ pub(super) fn plugin(app: &mut App) {
 fn follow_app(
     mut lifecycle: MessageReader<AppLifecycle>,
     mut focus: MessageReader<WindowFocused>,
+    mut touches: MessageReader<TouchInput>,
     mut away: ResMut<Away>,
 ) {
     let mut next = *away;
@@ -46,6 +49,11 @@ fn follow_app(
     }
     for event in focus.read() {
         next.unfocused = !event.focused;
+    }
+    // Only a game on screen can be touched. Should Android ever leave out the event that
+    // says so, the sound comes back with the first touch instead of never.
+    if touches.read().any(|t| t.phase == TouchPhase::Started) {
+        next = Away::default();
     }
     away.set_if_neq(next);
 }
@@ -86,5 +94,24 @@ mod tests {
         assert!(away_after(&mut app, Some(AppLifecycle::Suspended), None));
         assert!(away_after(&mut app, Some(AppLifecycle::Running), None));
         assert!(!away_after(&mut app, None, Some(true)));
+    }
+
+    #[test]
+    fn a_touch_proves_the_player_is_back() {
+        let mut app = App::new();
+        app.add_plugins(plugin);
+        assert!(away_after(
+            &mut app,
+            Some(AppLifecycle::Suspended),
+            Some(false)
+        ));
+        app.world_mut().write_message(TouchInput {
+            phase: TouchPhase::Started,
+            position: Vec2::ZERO,
+            window: Entity::PLACEHOLDER,
+            force: None,
+            id: 1,
+        });
+        assert!(!away_after(&mut app, None, None));
     }
 }
