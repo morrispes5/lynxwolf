@@ -15,6 +15,7 @@ mod decor;
 mod effects;
 mod elements;
 mod forest;
+mod gates;
 pub mod gear;
 pub mod mood;
 pub mod mood_extras;
