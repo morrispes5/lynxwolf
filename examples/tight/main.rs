@@ -24,12 +24,17 @@
 //! time changes (what a trap on a clock cares about). It **works** if the wolf lives and
 //! still stands where the recorded run next stood (same height, within three tiles: less
 //! than that is drift, which a person corrects by looking). The **window** is the unbroken
-//! range of offsets that work, to the tick. A tight one is tried again with the jump held
+//! range of offsets that work, to the tick. One under 0.25 s is tried again with the jump held
 //! shorter or longer, with the air steering moved too, and at other moments: that is the
 //! "wider way". A person is about 0.15 s early or late, so under 0.10 s is very tight.
 //!
-//! Read it as a guide, not a proof: it judges one recorded way through, and a person who
-//! sees the wolf drift corrects more than this does.
+//! Read it as a guide, not a proof: it judges one recorded way through.
+//! - A **stop or turn** that is moved leaves the wolf a few px off, and every later key is
+//!   still pressed at the same tick. If the recorded run then jumps at the very edge of a
+//!   window, one tick is "too early" although a person would just jump by eye. So these are
+//!   listed apart.
+//! - A start or drop that meets a trap on a clock shows what is left of the opening the run
+//!   took, not the whole opening, and the next opening is not looked for when moving.
 
 #[allow(dead_code)]
 #[path = "../../tests/common/keylog.rs"]

@@ -9,8 +9,8 @@ use crate::keylog::Held;
 pub const REACH: isize = 12;
 /// Coarse step; the edge of the window is then found tick by tick.
 const STEP: isize = 4;
-/// Windows narrower than this (ticks) get the alternatives tried.
-const TIGHT: isize = 10;
+/// Windows narrower than this (ticks, 0.25 s) get the alternatives tried.
+const TIGHT: isize = 15;
 
 /// The ticks, around the recorded one, in which the decision still works.
 #[derive(Clone, Copy)]

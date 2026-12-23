@@ -6,6 +6,8 @@ use crate::Spot;
 
 /// A window narrower than this (0.10 s) is flagged.
 const NARROW: isize = 6;
+/// Stops and turns narrower than this (0.25 s) are listed.
+const PLACED: isize = 15;
 /// A killer on screen for less than this before it hits is flagged, in seconds.
 const SHORT_S: f32 = 0.25;
 /// A stretch without a flag longer than this is flagged, in seconds.
@@ -81,23 +83,27 @@ impl StageReport {
             "{:.1} s of play, {} jumps, {} decisions ({} not judged). Longest stretch without a flag: {:.1} s ({}){long}.\n",
             self.seconds, self.jumps, self.decisions, self.unjudged, self.stretch_s, self.stretch,
         );
-        // Lethal spots first among equals: a miss that costs nothing is not a tight spot.
+        // Where a mistake kills first: a miss that costs nothing is not a tight spot.
         let mut spots: Vec<&Spot> = self.spots.iter().collect();
         spots.sort_by_key(|s| (s.kill.is_none(), s.best(), s.window));
-        out += "Five tightest where a mistake kills:\n\n";
+        let (moves, timed): (Vec<&Spot>, Vec<&Spot>) =
+            spots.into_iter().partition(|s| s.what == "stop or turn");
+        out += "Five tightest jumps and starts (when to press):\n\n";
         out += HEAD;
-        for s in spots.iter().take(5) {
-            row(&mut out, s);
+        // Everything under 0.10 s is listed, however many there are.
+        for (n, s) in timed.iter().enumerate() {
+            if n < 5 || (s.best() < NARROW && s.kill.is_some()) {
+                row(&mut out, s);
+            }
         }
-        let rest: Vec<&&Spot> = spots
+        let narrow: Vec<&&Spot> = moves
             .iter()
-            .skip(5)
-            .filter(|s| s.best() < NARROW && s.kill.is_some())
+            .filter(|s| s.best() < PLACED && s.kill.is_some())
             .collect();
-        if !rest.is_empty() {
-            out += "\nAlso under 0.10 s:\n\n";
+        if !narrow.is_empty() {
+            out += "\nStops and turns under 0.25 s (where to stand; read with care, see the tool's notes):\n\n";
             out += HEAD;
-            for s in rest {
+            for s in narrow {
                 row(&mut out, s);
             }
         }
@@ -106,26 +112,10 @@ impl StageReport {
         out
     }
 
-    /// The tightest jump or start, the killers that come from off screen, and the landings
-    /// nobody can see when they jump.
+    /// The killers that come from off screen, and the landings nobody can see when they
+    /// jump.
     fn flags(&self) -> String {
-        let timed = self
-            .spots
-            .iter()
-            .filter(|s| !matches!(s.what, "stop or turn") && s.kill.is_some())
-            .min_by_key(|s| (s.best(), s.window));
         let mut out = String::new();
-        if let Some(s) = timed {
-            let _ = writeln!(
-                out,
-                "\nTightest jump or start: {} at {},{} ({:.1} s), {} s.",
-                s.what,
-                s.tile.0,
-                s.tile.1,
-                s.at_s,
-                seconds(s.best()),
-            );
-        }
         let mut unseen: Vec<String> = self
             .spots
             .iter()
