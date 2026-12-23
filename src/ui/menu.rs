@@ -23,7 +23,7 @@ use crate::save::Progress;
 use crate::shop::Purse;
 use crate::ui::font::{LOCK, SKULL};
 use crate::ui::hud::total_deaths_text;
-use crate::ui::medals::{coins_line, extras_line, medals, spawn_medals};
+use crate::ui::medals::{coins_line, extras_line, medals, spawn_legend, spawn_medals};
 use crate::ui::screens::button;
 use crate::ui::text::PixelText;
 use crate::ui::touch_view::{KeyboardOnly, TouchOnly};
@@ -234,6 +234,10 @@ fn draw_stage_select(
                             Anchor::TOP_CENTER,
                             Vec2::new(0.0, -94.0),
                         ));
+                        if let Some(art) = art.as_deref() {
+                            let row = medals(stage.id, &entry.level.data, &progress, records);
+                            spawn_legend(root, -109.0, &row, art);
+                        }
                     }
                 }
             }
