@@ -18,6 +18,7 @@ pub mod flow;
 pub mod leaderboard;
 pub mod level;
 pub mod objects;
+pub mod phone;
 pub mod physics;
 pub mod player;
 pub mod quests;

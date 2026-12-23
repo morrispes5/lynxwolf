@@ -342,3 +342,30 @@ fn quests_and_the_streak_survive_a_round_trip() {
     assert_eq!(back.quests, book);
     assert_eq!(back.quests.quests[0].progress, 1);
 }
+
+#[test]
+fn a_failed_write_is_tried_again_at_once_when_the_app_is_put_away() {
+    let folder = std::env::temp_dir().join(format!("lynxwolf-away-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    let path = folder.join("save.json");
+    let mut app = App::new();
+    app.init_resource::<Time<Real>>()
+        .init_resource::<LevelLibrary>()
+        .add_message::<StageCleared>()
+        .add_message::<SecretFound>()
+        .add_plugins(SavePlugin {
+            store: SaveStore::File(path.clone()),
+        });
+    app.world_mut().resource_mut::<Progress>().unlocked_stage = 5;
+    app.update();
+    assert!(!path.exists(), "there is no folder to write in");
+
+    std::fs::create_dir_all(&folder).unwrap();
+    app.update();
+    assert!(!path.exists(), "the retry wait is still running");
+    app.world_mut().write_message(AppLifecycle::WillSuspend);
+    app.update();
+    let written = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(decode(&written).unwrap().unlocked_stage, 5);
+    std::fs::remove_dir_all(&folder).unwrap();
+}

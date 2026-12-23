@@ -11,6 +11,16 @@ use crate::sheep::CatchMethod;
 /// How many quests a day gives.
 pub const QUESTS_PER_DAY: usize = 3;
 
+/// The most days a clock can step back just by changing time zone (UTC-12 to UTC+14 is
+/// more than one day of the calendar). Within this the book stays on its day.
+const ZONE_STEP_BACK_DAYS: i64 = 2;
+
+/// True when `today` is `day` itself, or so little before it that the player flew west
+/// (or the app started to use the phone's time zone).
+fn still_on(day: i64, today: i64) -> bool {
+    (0..=ZONE_STEP_BACK_DAYS).contains(&day.saturating_sub(today))
+}
+
 /// What a quest asks for. Every kind is read from messages the game already sends
 /// (`StageCleared`, `PlayerDied`, `SecretFound`), so quests add no gameplay code.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -174,15 +184,17 @@ impl QuestBook {
             && self.done_total == 0
     }
 
-    /// True when the quests are not for `day` and must be rolled again.
+    /// True when the quests are not for `day` and must be rolled again. A clock that steps
+    /// back a little keeps them: rolled again, they would drop their progress and then be
+    /// there to do a second time. A clock set back further (a wrong date put right) rolls.
     pub fn stale(&self, day: i64) -> bool {
-        self.day != Some(day)
+        !self.day.is_some_and(|book| still_on(book, day))
     }
 
     /// The streak as it stands on `today`: a day missed in between breaks it.
     pub fn streak_on(&self, today: i64) -> u32 {
         match self.last_streak_day {
-            Some(last) if last == today || last + 1 == today => self.streak,
+            Some(last) if last + 1 == today || still_on(last, today) => self.streak,
             _ => 0,
         }
     }
@@ -207,7 +219,8 @@ impl QuestBook {
         }
         if !finished.is_empty() {
             self.done_total = self.done_total.saturating_add(finished.len() as u32);
-            self.count_day(today);
+            // The day of the quests, which is ahead of `today` after a step back.
+            self.count_day(self.day.unwrap_or(today));
             if !was_all_done && self.all_done() {
                 self.perfect_days = self.perfect_days.saturating_add(1);
             }

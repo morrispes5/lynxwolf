@@ -1,8 +1,9 @@
 //! Writing the save: every change is stored in the frame it happens, and a failed write is
-//! retried after a short wait.
+//! retried after a short wait, or at once when the app is about to be put away.
 
 use bevy::app::AppExit;
 use bevy::prelude::*;
+use bevy::window::AppLifecycle;
 
 use super::{Progress, SaveData, SaveStore, encode, to_save};
 use crate::death::DeathCounter;
@@ -56,6 +57,7 @@ pub(super) fn flush_save(
     // often closed from there.
     time: Res<Time<Real>>,
     exit: MessageReader<AppExit>,
+    mut lifecycle: MessageReader<AppLifecycle>,
     saved: Saved,
     mut store: ResMut<SaveStore>,
     mut state: ResMut<SaveState>,
@@ -67,7 +69,12 @@ pub(super) fn flush_save(
     // Every change is written in the frame it happens: a browser tab can be reloaded or
     // closed at any moment, and the JSON is about 100 bytes, so throttling saves nothing
     // worth the deaths it loses. Only a failed write waits before trying again.
-    if !state.dirty || !(state.retry.is_finished() || !exit.is_empty()) {
+    // A suspended phone app may be ended without running again: no waiting then.
+    let leaving = lifecycle
+        .read()
+        .any(|l| matches!(l, AppLifecycle::WillSuspend | AppLifecycle::Suspended))
+        || !exit.is_empty();
+    if !state.dirty || !(state.retry.is_finished() || leaving) {
         return;
     }
     let json = match encode(&saved.data()) {

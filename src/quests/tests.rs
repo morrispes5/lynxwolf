@@ -190,3 +190,65 @@ fn quests_from_another_day_do_not_move() {
     assert!(book.apply(QuestEvent::Died, 6).is_empty());
     assert_eq!(book.quests[0].progress, 0);
 }
+
+#[test]
+fn a_clock_that_steps_back_keeps_the_quests_and_the_streak() {
+    let mut book = book_with(10, &[QuestKind::Trolled { count: 1 }]);
+    book.apply(QuestEvent::Died, 10);
+    book.start_day(
+        11,
+        vec![
+            Quest::new(QuestKind::Trolled { count: 1 }),
+            Quest::new(QuestKind::Secret),
+        ],
+    );
+    book.apply(QuestEvent::Died, 11);
+    assert_eq!(book.streak_on(11), 2);
+    // Flying west: the clock says day 10, or even 9, again.
+    for today in [10, 9] {
+        assert!(!book.stale(today), "not rolled again on day {today}");
+        assert_eq!(book.streak_on(today), 2, "day {today}");
+    }
+    // What is left of the quests can still be done, and counts for their own day.
+    assert_eq!(book.apply(QuestEvent::SecretFound, 10).len(), 1);
+    assert_eq!((book.streak, book.last_streak_day), (2, Some(11)));
+    // Day 11 again, then the next day: the same quests, then new ones and a longer streak.
+    assert!(!book.stale(11));
+    assert!(book.stale(12));
+    book.start_day(12, vec![Quest::new(QuestKind::Trolled { count: 1 })]);
+    book.apply(QuestEvent::Died, 12);
+    assert_eq!(book.streak_on(12), 3);
+}
+
+#[test]
+fn a_wrong_date_put_right_rolls_new_quests() {
+    let mut book = book_with(400, &[QuestKind::Trolled { count: 1 }]);
+    book.apply(QuestEvent::Died, 400);
+    assert!(book.stale(397));
+    assert_eq!(book.streak_on(397), 0);
+}
+
+#[test]
+fn coming_back_to_the_game_reads_the_clock_at_once() {
+    let mut app = App::new();
+    app.init_resource::<Time<Real>>()
+        .add_message::<WindowFocused>()
+        .insert_resource(Today {
+            day: 0,
+            frozen: false,
+        })
+        .add_systems(Update, read_clock);
+    app.update();
+    let read = app.world().resource::<Today>().day;
+    assert!(read > 0);
+    app.world_mut().resource_mut::<Today>().day = 0;
+    app.update();
+    assert_eq!(app.world().resource::<Today>().day, 0, "not every frame");
+    let window = app.world_mut().spawn_empty().id();
+    app.world_mut().write_message(WindowFocused {
+        window,
+        focused: true,
+    });
+    app.update();
+    assert_eq!(app.world().resource::<Today>().day, read);
+}
