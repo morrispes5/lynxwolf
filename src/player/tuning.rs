@@ -137,8 +137,9 @@ pub fn step_jump(
         state.coyote_left = 0.0;
         state.rising_from_jump = true;
         state.took_off = true;
-    } else if input.pressed && !standing && state.air_jumps_left > 0 {
+    } else if input.pressed && !standing && state.air_jumps_left.min(t.air_jumps) > 0 {
         // A fresh press in the air, past coyote time: the Double Jump coat jumps again.
+        // `t` caps it: the coat can be taken off in the pause, in mid-air.
         vy = t.air_jump_velocity;
         state.air_jumps_left -= 1;
         state.buffer_left = 0.0;
