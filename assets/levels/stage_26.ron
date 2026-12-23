@@ -69,10 +69,14 @@ LevelData(
         (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (19, 11), telegraph: Subtle),
         (kind: MudTide(period_s: 3.4, rise_s: 0.4, high_s: 1.2), at: (8, 23), width: 4, telegraph: Subtle),
     ],
+    // The door opens far off screen, and the way to it is a floor that looks like a trap.
+    signs: [
+        (at: (11, 11), text: "THIS LEVER OPENS THE CELLAR."),
+        (at: (13, 17), text: "CELLAR DOOR OPEN? FALL HERE."),
+    ],
     // Scenery only: no collision, kept a column away from traps on the same floor.
     decor: [
         (kind: Fence, at: (7, 17)),
-        (kind: Stump, at: (12, 17)),
         (kind: Lantern, at: (19, 17)),
         (kind: Reeds, at: (24, 23)),
         (kind: Mushrooms, at: (37, 23)),

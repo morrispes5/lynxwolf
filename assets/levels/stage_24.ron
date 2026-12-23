@@ -66,6 +66,10 @@ LevelData(
         (kind: FlameJet(period_s: 2.4, on_s: 0.8), at: (32, 11), telegraph: Subtle),
         (kind: Pendulum(length: 3), at: (35, 13), telegraph: Subtle),
     ],
+    // Ten holes look alike until the player is told what the dots mean.
+    signs: [
+        (at: (18, 23), text: "SAME DOTS, SAME TUNNEL."),
+    ],
     // Scenery only: no collision, kept a column away from traps on the same floor.
     decor: [
         (kind: Reeds, at: (5, 23)),

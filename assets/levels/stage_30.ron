@@ -79,6 +79,10 @@ LevelData(
         (kind: WindGust(force: 70.0, period_s: 3.0, on_s: 1.4), at: (37, 5), width: 10, telegraph: Subtle),
         (kind: FakeCheckpoint(), at: (33, 5), telegraph: Subtle),
     ],
+    // The door this lever opens is two floors up, off screen.
+    signs: [
+        (at: (22, 29), text: "PULL, THEN DIG BACK UP."),
+    ],
     // Scenery only: no collision, kept a column away from traps on the same floor.
     decor: [
         (kind: Fence, at: (11, 29)),
