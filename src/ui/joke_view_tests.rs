@@ -184,4 +184,6 @@ fn the_joke_and_the_two_toasts_do_not_share_lines() {
     let joke_bottom = DEATH_JOKE_Y - (panel_size("X").y + 2.0) / 2.0;
     // Two lines, 9 px apart, each 8 px tall around its center.
     assert!(crate::ui::quest_view::TOAST_Y + 4.0 < joke_bottom);
+    // The streak note is under the quest toast's second line.
+    const { assert!(crate::ui::streak_view::NOTE_Y + 4.0 < crate::ui::quest_view::TOAST_Y - 9.0 - 4.0) };
 }

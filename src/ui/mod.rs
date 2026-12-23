@@ -18,6 +18,7 @@ pub mod screens;
 mod settings_view;
 mod shop_view;
 pub mod sign_view;
+mod streak_view;
 pub mod text;
 mod title_scene;
 pub mod touch_view;

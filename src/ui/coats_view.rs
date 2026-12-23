@@ -23,7 +23,7 @@ const HINT_TOUCH: &str = "AMBER: WORN NOW. TAP A COAT TO WEAR IT.";
 /// How long the toast stays up.
 const TOAST_S: f32 = 4.5;
 /// Under the quest toast (`quest_view`), so both can show at once.
-const TOAST_Y: f32 = super::quest_view::TOAST_Y - 24.0;
+const TOAST_Y: f32 = super::streak_view::NOTE_Y - 15.0;
 
 #[derive(Component, Debug)]
 struct CoatsRoot;
