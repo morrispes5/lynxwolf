@@ -9,6 +9,9 @@
 //! - `... -- film 21 120 out.png` plays the recorded keys of an Act III stage and puts the
 //!   screen of every 120th tick on one sheet, left to right, top to bottom.
 //!   `from=600` and `to=1200` (ticks) play it all but keep only a part.
+//! - `... -- screen quests out.png` is a menu screen (`title`, `quests`, `coats`, `shop`,
+//!   `settings`). `save=file.json` starts from that save, `day=20810` fixes the day and
+//!   `touch` draws it for a touch player.
 //!
 //! `coat=glacier` wears a coat. Not drawn: the touch controls.
 
@@ -22,6 +25,7 @@ mod keylog;
 #[path = "../../tests/common/keys.rs"]
 mod keys;
 mod png;
+mod screen;
 
 use bevy::asset::AssetPlugin;
 use bevy::prelude::*;
@@ -196,6 +200,20 @@ fn picture(args: &[String]) -> Option<(Canvas, &str)> {
                 .into_iter()
                 .find(|s| s.label().eq_ignore_ascii_case(name))
         });
+    if args.first()? == "screen" {
+        let save = match args.iter().find_map(|a| a.strip_prefix("save=")) {
+            Some(path) => Some(
+                std::fs::read_to_string(path)
+                    .map_err(|err| eprintln!("{path}: {err}"))
+                    .ok()?,
+            ),
+            None => None,
+        };
+        let day = number(args, "day").and_then(|d| i64::try_from(d).ok());
+        let touch = args.iter().any(|a| a == "touch");
+        let shot = screen::screen(args.get(1)?, save, day, touch)?;
+        return Some((shot, args.get(2)?));
+    }
     let id: u32 = args.get(1)?.parse().ok()?;
     let mut app = game(id, coat);
     match args.first()?.as_str() {
