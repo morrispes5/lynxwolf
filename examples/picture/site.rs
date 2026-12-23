@@ -1,5 +1,5 @@
 //! The pictures the web page needs, drawn from the game's art: the 1200x630 picture a shared
-//! link shows, and the home screen icons made of the wolf-head logo. All are whole multiples
+//! link shows, and the home screen icons (the app's too) made of the wolf-head logo. All are whole multiples
 //! of the art's own pixels.
 
 use bevy::prelude::*;
@@ -18,12 +18,14 @@ const CARD: UVec2 = UVec2::new(400, 210);
 /// How far the stage behind is darkened.
 const DIM: f32 = 0.55;
 /// Each icon: its file, its side in px and the size of one logo pixel in it. The maskable
-/// one keeps the head inside the circle Android may cut (radius 40% of the side).
-const ICONS: [(&str, u32, u32); 4] = [
+/// one keeps the head inside the circle Android may cut (radius 40% of the side). The last is
+/// the front layer of the app's own icon, where the circle is smaller (radius 30%).
+const ICONS: [(&str, u32, u32); 5] = [
     ("apple-touch-icon.png", 180, 5),
     ("icon-192.png", 192, 6),
     ("icon-512.png", 512, 16),
     ("icon-maskable-512.png", 512, 11),
+    ("../android/res/drawable-xxxhdpi/icon_fore.png", 432, 7),
 ];
 
 /// Writes `share.png` and the icons into `folder`.

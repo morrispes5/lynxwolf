@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CHARCOAL of src/config.rs, as behind the logo in icon_fore.png. -->
+    <color name="icon_back">#121217</color>
+</resources>

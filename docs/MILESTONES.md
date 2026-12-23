@@ -564,6 +564,7 @@ Website and app:
 - [x] A link to the game shows a picture and a title where it is shared; an icon and full screen from an iPhone's Home Screen (`web/`)
 - [x] A board that does not answer is given up after 10 seconds
 - [x] The app notices when its sound output has gone silent, and pauses a stage when headphones are pulled out
+- [x] The app has its own icon, the wolf's head, instead of Android's default (`android/res/`)
 - [x] Opening the app from the installer and then from its icon no longer starts it twice
 - [ ] The owner hears the songs again (first MUD BOOTS and THIN ICE), and tries the app on the phone
 
