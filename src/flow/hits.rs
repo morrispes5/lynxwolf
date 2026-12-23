@@ -91,7 +91,7 @@ pub fn settings_row_at(len: usize, at: Vec2) -> Option<(usize, i32)> {
 /// One stage cell, in px. Even sizes keep centered sprites on whole pixels.
 pub const CELL: Vec2 = Vec2::new(64.0, 48.0);
 pub const CELL_GAP: f32 = 12.0;
-/// Stage select columns. 10 stages fit in two rows of five.
+/// Stage select columns. One page (ten stages) fits in two rows of five.
 pub const SELECT_COLUMNS: usize = 5;
 /// Stages on one page of the stage select (one act). More stages go on the next page.
 pub const STAGES_PER_PAGE: usize = 10;

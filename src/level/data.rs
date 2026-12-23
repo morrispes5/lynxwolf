@@ -39,7 +39,7 @@ use crate::traps::kinds::{ResetRule, Telegraph, TrapKind};
 #[derive(Deserialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct LevelData {
-    /// Stage number (1 to 10). Dev levels use 0.
+    /// Stage number (1 to 30). Dev levels use 0.
     pub id: u32,
     /// Shown to the player.
     pub name: String,
@@ -108,7 +108,7 @@ pub enum Biome {
     Logs,
 }
 
-/// A stage's backdrop colors. The ten stages are one night, from dusk to the full moon
+/// A stage's backdrop colors. The first ten stages are one night, from dusk to the full moon
 /// (ROADMAP 4.1); `crate::art::mood` has the colors.
 #[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Mood {

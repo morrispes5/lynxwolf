@@ -23,7 +23,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/art/forest.rs` | Generated backdrop art: the sky gradient and the pine and fog strips (`docs/GAME_DESIGN.md` section 11) |
 | `src/art/gear.rs` | What the shop sells, drawn (M18): the spinning coins in a stage, the thing the wolf wears and the trail behind it |
 | `src/art/mod.rs` | `ArtPlugin`: original pixel art drawn over the gameplay placeholders |
-| `src/art/mood.rs` | Stage moods (M8, ROADMAP 4.1): each stage's sky, tree rows and fog in its own colors, so the ten stages read as one night from dusk to the full moon |
+| `src/art/mood.rs` | Stage moods (M8, ROADMAP 4.1): each stage's sky, tree rows and fog in its own colors, so the first ten stages read as one night from dusk to the full moon |
 | `src/art/mood_extras.rs` | The rest of a mood (M8, ROADMAP 4.1), past the backdrop colors in `mood.rs`: - a light tint on tiles and props, so the ground sits in the same light as the sky; - stars over the ridge; - a cave backdrop (stalactites and stalagmites instead of pines) for the cavern; - the dawn sky behind the win screen |
 | `src/art/mood_tests.rs` | Danger red and help amber stay readable on every mood |
 | `src/art/objects.rs` | Draws the helpful objects (`crate::objects`): swaps the placeholder rectangles for the art in `assets/art/objects.pix`, flips levers, swings a rung bell and hides open doors |
@@ -173,7 +173,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/ui/text.rs` | `PixelText`: a sprite whose texture is a line of bitmap-font text, redrawn when it changes |
 | `src/ui/title_scene.rs` | Behind the title: the chosen coat's own landscape (Wild Trails), three layers at 3x with the ridge and grove drifting at different speeds, and its motes floating up |
 | `src/ui/touch_view.rs` | Draws the touch controls (stick, jump, pause) and the "turn your phone" notice |
-| `src/ui/win_view.rs` | The win screen: shown once after the last stage, over the dawn after the night of ten stages |
+| `src/ui/win_view.rs` | The win screen: shown once after the last stage, over the dawn that follows it |
 
 ## api/src
 
@@ -194,7 +194,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/act_three/main.rs` | Act III (stages 21 to 30, M20): stages with several floors, played from the spawn to the catch |
 | `tests/act_three/runs.rs` | Every stage from the spawn to the catch |
 | `tests/act_three/secrets.rs` | Every scrapbook page of the act: from the open side of its soft wall, walk in |
-| `tests/act_two/main.rs` | Act II (stages 11 to 15, M14): each stage is played from the spawn to the catch with key presses and real physics, with no death and no teleport |
+| `tests/act_two/main.rs` | Act II (stages 11 to 20, M14): each stage is played from the spawn to the catch with key presses and real physics, with no death and no teleport |
 | `tests/act_two/stage_11.rs` | Stage 11, Storm Crossing |
 | `tests/act_two/stage_12.rs` | Stage 12, Aurora Steps |
 | `tests/act_two/stage_13.rs` | Stage 13, Deepwood Hollow |
