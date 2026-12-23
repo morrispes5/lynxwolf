@@ -8,12 +8,12 @@ mod setup;
 use bevy::prelude::*;
 
 use lynxwolf::death::DeathCounter;
-use lynxwolf::flow::GameState;
+use lynxwolf::flow::{GameState, PlayPhase};
 use lynxwolf::run::Records;
 use lynxwolf::save::{Progress, SaveData, SaveStore, decode};
 use lynxwolf::settings::{Settings, WolfSkin};
 use lynxwolf::shop::{PAY_CLEAR, PAY_PAGE, Purse};
-use setup::{base_app_at, tick};
+use setup::{base_app, base_app_at, load, tick};
 
 /// A player in the middle of the game, as `version` of the game would have saved them.
 fn mid_game(version: u32) -> String {
@@ -152,4 +152,28 @@ fn nothing_opens_past_the_last_stage_or_for_a_stage_that_does_not_exist() {
     assert_eq!(app.world().resource::<Progress>().unlocked_stage, 30);
     let app = start(r#"{"version":11,"unlocked_stage":2,"cleared":[1,99]}"#);
     assert_eq!(app.world().resource::<Progress>().unlocked_stage, 2);
+}
+
+#[test]
+fn a_failed_write_is_tried_again_while_the_game_is_paused() {
+    let dir = std::env::temp_dir().join(format!("lynxwolf-kept-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join("save.json");
+    let mut app = base_app(None);
+    app.insert_resource(SaveStore::File(file.clone()));
+    load(&mut app, "stage_01.ron");
+    app.world_mut()
+        .resource_mut::<NextState<PlayPhase>>()
+        .set(PlayPhase::Paused);
+    tick(&mut app, 2);
+    // The folder is not there, so the write fails.
+    app.world_mut().resource_mut::<Settings>().volume = 2;
+    tick(&mut app, 2);
+    assert!(!file.exists());
+    // The storage works again; the player is still in the pause menu.
+    std::fs::create_dir_all(&dir).unwrap();
+    tick(&mut app, 200);
+    let text = std::fs::read_to_string(&file).expect("written while paused");
+    assert_eq!(decode(&text).unwrap().settings.volume, 2);
+    let _ = std::fs::remove_dir_all(&dir);
 }
