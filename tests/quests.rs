@@ -1,15 +1,16 @@
 //! Headless tests for the daily quests and the streak rewards: whatever a player has, every
 //! quest of the day can be finished, and a reward is paid once whatever the clock does.
 
-mod common;
+#[path = "common/setup.rs"]
+mod setup;
 
 use std::collections::BTreeSet;
 
 use bevy::prelude::*;
 
-use common::setup::{base_app, load};
-use common::{standing_in, teleport_wolf, tick};
 use lynxwolf::level::LevelLibrary;
+use lynxwolf::physics::{Position, PreviousPosition, Velocity};
+use lynxwolf::player::Player;
 use lynxwolf::quests::{
     ClearInfo, Family, Quest, QuestBook, QuestContext, QuestEvent, QuestKind, Today, act_of,
     context, roll,
@@ -19,6 +20,7 @@ use lynxwolf::save::{Progress, SaveStore};
 use lynxwolf::settings::{Settings, WolfSkin};
 use lynxwolf::sheep::{CatchMethod, StageCleared};
 use lynxwolf::shop::{Coin, PAY_QUEST, Purse};
+use setup::{base_app, load, tick};
 
 /// A player with `unlocked` stages open. `mix` varies what else they have.
 fn player(library: &LevelLibrary, unlocked: u32, mix: u32) -> (Progress, Records, Purse) {
@@ -30,11 +32,11 @@ fn player(library: &LevelLibrary, unlocked: u32, mix: u32) -> (Progress, Records
     let mut purse = Purse::default();
     for stage in library.stages() {
         let id = stage.id;
-        if id > unlocked || (id == unlocked && mix % 3 != 0) {
+        if id > unlocked || (id == unlocked && !mix.is_multiple_of(3)) {
             continue;
         }
         progress.cleared.insert(id);
-        if mix % 2 == 0 {
+        if mix.is_multiple_of(2) {
             progress.secrets.insert(id);
         }
         records.best_runs.insert(
@@ -57,7 +59,7 @@ fn player(library: &LevelLibrary, unlocked: u32, mix: u32) -> (Progress, Records
         }
     }
     for (i, coat) in WolfSkin::ALL.into_iter().skip(1).enumerate() {
-        if mix >> (i % 4) & 1 == 1 && mix % 4 != 0 {
+        if mix >> (i % 4) & 1 == 1 && !mix.is_multiple_of(4) {
             progress.coats.insert(coat);
         }
     }
@@ -270,14 +272,19 @@ fn a_coin_and_the_coat_worn_reach_the_quests() {
         ],
     );
     let world = app.world_mut();
-    let tile = world
-        .query::<&Coin>()
+    // The first coin by tile: one the wolf can simply stand in.
+    let coin = world
+        .query::<(&Coin, &Position)>()
         .iter(world)
-        .map(|c| c.tile)
-        .min()
+        .min_by_key(|(c, _)| c.tile)
+        .map(|(_, p)| p.0)
         .expect("a coin");
-    let spot = standing_in(&app, (tile.0 as usize, tile.1 as usize));
-    teleport_wolf(&mut app, spot);
+    // The wolf's feet on the tile's floor, not inside it.
+    let spot = coin + Vec2::Y;
+    let mut wolf = world
+        .query_filtered::<(&mut Position, &mut PreviousPosition, &mut Velocity), With<Player>>();
+    let (mut at, mut was, mut speed) = wolf.single_mut(world).expect("one wolf");
+    (at.0, was.0, speed.0) = (spot, spot, Vec2::ZERO);
     tick(&mut app, 3);
     let book = app.world().resource::<QuestBook>();
     assert_eq!(book.quests[0].progress, 1);
