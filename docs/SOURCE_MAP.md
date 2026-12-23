@@ -306,7 +306,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `examples/picture/main.rs` | Pictures of the game without a window: the real stage with its real art, drawn on the CPU into a PNG in seconds, to look at while working on a stage |
 | `examples/picture/png.rs` | A PNG file from RGB pixels, packed just enough for pixel art (repeats of the pixel before and of the row above), so the site's pictures stay small without a new dependency |
 | `examples/picture/screen.rs` | A menu screen without a stage: the title, or an overlay opened over it, for a given save |
-| `examples/picture/site.rs` | The pictures the web page needs, drawn from the game's art: the 1200x630 picture a shared link shows, and the home screen icons made of the wolf-head logo |
+| `examples/picture/site.rs` | The pictures the web page needs, drawn from the game's art: the 1200x630 picture a shared link shows, and the home screen icons (the app's too) made of the wolf-head logo |
 | `examples/pilot/goals.rs` | Where the pilot has to go in each stage, in order |
 | `examples/pilot/main.rs` | Finds a way through a stage with no death and writes its keys to `tests/act_three/keys/`, where the tests play them back |
 | `examples/pilot/moves.rs` | Carrying out one planned move in the real game, one tick of keys at a time |
