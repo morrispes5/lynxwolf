@@ -82,6 +82,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/flow/menus.rs` | The title menu and the pause menu: short vertical lists |
 | `src/flow/mod.rs` | `FlowPlugin`: which screen is up (title, stage select, playing, paused, win screen, settings) and the logic of the menus |
 | `src/flow/options.rs` | The settings screen: sound and music volume, screen shake, hints, the wolf's coat, one remappable key per action, and the touch controls (size, opacity, sides, vibration) |
+| `src/flow/profile.rs` | Local player name editor |
 | `src/flow/quests.rs` | The quests screen (M13): opened from the title, it only shows today's quests and the streak (`ui::quest_view`) |
 | `src/flow/settings_rows.rs` | The rows of the settings screen, and which of them each input device is shown: keys only do something for a keyboard, while a laptop may still have a touch screen |
 | `src/flow/shop.rs` | The SHOP screen's logic (M18), opened from the title: three shelves (things to wear, trails, songs), a cursor, and buying |
@@ -191,6 +192,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/ui/medals.rs` | Medals on the stage select (ROADMAP 6.5): a row of small icons along the bottom of each stage's cell, bright once earned |
 | `src/ui/menu.rs` | Stage select and win screen, drawn with the bitmap font |
 | `src/ui/mod.rs` | `UiPlugin`: on-screen text drawn with our bitmap font, the in-game HUD, and the menus (stage select and win screen in `menu`, title, pause, and settings in `screens`), and the touch controls (`touch_view`), the tutorial sign bubbles (`sign_view`) the hint line (`hint_view`) and the sheep's taunts and jokes (`joke_view`) |
+| `src/ui/profile_view.rs` | The title's local player name, with the same touch keyboard as the board |
 | `src/ui/quest_view.rs` | The daily quests screen (M13, logic in `crate::flow::quests` and `crate::quests`) and the "QUEST DONE" toast shown in play when a quest finishes |
 | `src/ui/screens.rs` | Title, pause, and settings screens, drawn with the bitmap font |
 | `src/ui/settings_view.rs` | The settings screen: one row per setting, the value on the right, a volume bar |
@@ -297,6 +299,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `examples/cost/main.rs` | What a frame costs, stage by stage: the real headless game with its camera, art, HUD and sounds, on one thread like the web build |
 | `examples/cost/start.rs` | What happens before the first frame, timed piece by piece |
 | `examples/explore.rs` | Prints a stage's grid with every air tile a coin could be taken in marked: for placing coins and floors |
+| `examples/grey/main.rs` | Play each stage in Grey from a fresh save, carrying progress through the campaign |
 | `examples/loudness.rs` | Measures every cue and song, for the things an ear would find unpleasant, since nobody can listen here: `cargo run -q --example loudness` |
 | `examples/measure/mod.rs` | The numbers behind `examples/loudness.rs`, shared with `tests/loudness.rs` so that both measure the same way |
 | `examples/monkey/flags.rs` | Is every place the wolf comes back to safe? For the spawn and each flag: stand still for 30 s, and hold each way, and say how soon the wolf dies |

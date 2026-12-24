@@ -332,9 +332,11 @@ Both live in `Progress` and are dropped for dev level 0. A v7 save migrates with
 
 **Save v12 (M26).** Adds `quests.rewarded_day`. A streak already past a paying length is not paid after the fact; the next length pays as for anyone. The step also keeps an older build from reading quest kinds it does not know.
 
+**Save v13.** Adds `records.player_name` for the local title screen. Older saves start with an empty name and retain their board nickname. Only the PLAYER NAME editor changes the local name. No network request is made by the editor. Score submissions continue to use the nickname entered on the board.
+
 **Trophies (M26, `src/trophies/`).** 24 goals as data (`TROPHIES`), each with a pure score read from what the save already holds, so there is no new save data, no reward, and nothing to lose. `watch.rs` sends `TrophyWon` when one is newly won; what is already won at the start is not announced. The screen is `Overlay::Trophies`, opened from the daily quests screen and closed back to it (`src/flow/trophies.rs`, `src/ui/trophy_view.rs`). Only real stages count (`stage_XX.ron`), so the goals that say EVERY grow with new stages by themselves; a new act needs its own two entries in `TROPHIES`.
 
-**Reach search (`tests/common/explore/`, M18).** Moves a wolf through a level's grid with the game's own jump and collision functions, trying many button presses from every spot it finds, and ignores what hurts. `tests/shop.rs` uses it to prove every coin can be reached, and `cargo run --example explore -- 21` prints a stage with every reachable air tile marked, for placing coins and floors.
+**Reach search (`tests/common/explore/`, M18).** Moves a wolf through a level's grid with the game's own jump and collision functions, trying many button presses from every spot it finds, and ignores what hurts. `tests/shop.rs` checks the movement range for every coin and scrapbook page, and `cargo run --example explore -- 21` prints a stage with every reachable air tile marked, for placing coins and floors.
 
 **Dead ends (`tests/common/explore/dead_ends.rs`, M23).** From every place the reach search gets to, it asks whether a wolf can still get to the sheep or back to the start, with the doors open and with the doors shut (then a lever counts as a way on). `tests/dead_ends.rs` runs it on every stage, about 30 s on four cores.
 

@@ -20,7 +20,7 @@ and the game disagree, so when another document disagrees with this one, this on
 | Coins for a daily quest | 10 |
 | Daily quests | 3 a day |
 | Ways to catch a sheep | Caged, Cornered, Crushed, Lured, Stomped |
-| Save version | 12 |
+| Save version | 13 |
 | Gravity | 620 px/s2 |
 | Run | 90 px/s |
 | Jump | 230 px/s, 2.7 tiles up |

@@ -388,3 +388,10 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 
 - In headless Chromium on stage 1 (Hungry Start), pause, open Settings, bind Left to S, return to Sound with the up arrow and press S once. Before the fix the cursor moved to Music and its volume fell from 7 to 6. After the fix it stayed at 7. On resume, holding S still moved the wolf left.
 - Two regression tests cover the settings change and the input shared by menus and gameplay. Keyboard input now borrows the bindings each frame. No frame rate measurement or phone playtest for this change.
+
+## Local name and Grey playtest after M26
+
+- PLAYER NAME on the title edits a local display name. Tested in Chromium with the physical keyboard and the on-screen keys, including a reload. Touch input was tested headlessly. No account, remote profile or automatic leaderboard post was added. A v12 save keeps the public nickname separate when it upgrades to v13.
+- Reproduce the campaign with `cargo run --locked --example grey -- --check-pickups`. The keyboard replay starts from an empty save and carries the last clear into the next stage. All 30 stages can be won in Grey without using another coat. The Act I inputs were found by playing the real headless game, Act II inputs were recorded from the route tests, and Act III uses the pilot recordings.
+- The second pass deliberately moves the wolf to pickups. It checks collisions, page triggers and persistence for all 440 coins and 30 pages. The movement search checks range without trap damage. A safe, unassisted route for every pickup remains unverified. This run covers scrapbook pages, not the coat totems that require special abilities.
+- Stage 26 (Mud Cellar) exposed a death during the CAUGHT panel even with movement released. The best run was clean while the lifetime counter gained one. The attempt now stops controls, motion and interactions on the next fixed tick. The panel, save and stage transition keep running. Act III replays check the counter after the panel.

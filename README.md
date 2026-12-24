@@ -119,6 +119,10 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 
 **Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen), and 24 trophies are there to be won (from the same screen).
 
+### Player name
+
+Choose **PLAYER NAME** on the title screen to set an optional name for this device. Use 3 to 10 characters from `A-Z`, `0-9` and `-`, including at least one letter or digit. Press Enter or tap OK to save, or Esc or BACK to cancel. Save an empty field to remove the name. The name appears on the title screen. It stays in your local save and is independent of the public leaderboard nickname. You can play without signing in.
+
 ### Controls
 
 Keyboard on a computer, touch on a phone (M7). Gamepad is not planned yet.
@@ -599,22 +603,22 @@ The camera follows the wolf by closing 12% of the distance per 60 Hz tick (made 
 
 <br>
 
-The save is one JSON document ([`src/save.rs`](src/save.rs)) with its own `version` field (currently 3):
+The save is one JSON document ([`src/save.rs`](src/save.rs)) with its own `version` field. This shortened example shows the player name in v13.
 
 ```json
 {
-  "version": 3,
+  "version": 13,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
   "cleared": [1, 2],
   "settings": { "volume": 7, "shake": true, "keys": { "left": "KeyA", "right": "KeyD", "jump": "Space" } },
-  "records": { "best_runs": { "1": { "deaths": 2, "time_ms": 41000 } }, "nickname": "LYNX" }
+  "records": { "best_runs": { "1": { "deaths": 2, "time_ms": 41000 } }, "nickname": "LYNX", "player_name": "GREY7" }
 }
 ```
 
 - Where it lives: browser `localStorage` on the web, the file `lynxwolf.save.json` on native (git-ignored), memory in tests. One enum, three stores.
-- **Migrations:** `migrate()` upgrades old saves one version at a time (v2 added settings, v3 added records), so a v1 save keeps its progress. A save from a *newer* build, or broken JSON, is copied aside and the game starts fresh. A damaged save of a known version keeps every value that still makes sense. The current version is 11.
+- **Migrations:** `migrate()` upgrades old saves one version at a time (v2 added settings, v3 added records), so a v1 save keeps its progress. A save from a *newer* build, or broken JSON, is copied aside and the game starts fresh. A damaged save of a known version keeps every value that still makes sense. Version 13 adds the local player name.
 - **Written at once:** every death and every cleared stage is saved in the same frame, because a browser tab can be closed or reloaded without warning. A failed write is retried after 2 s.
 - Dev levels count deaths for the HUD but are left out of the save.
 
@@ -713,6 +717,14 @@ The API address is baked in at build time through `LYNXWOLF_API_URL`. Without it
 ---
 
 ## Testing
+
+### Replay the campaign in Grey
+
+Run `cargo run --locked --example grey` from the repository root. The game starts with an empty in-memory save. At each stage it reloads the previous save, checks the unlock and coat, and replays recorded key presses from spawn to catch. The report counts deaths, coins and secret pages on those routes. The final stage must reach the win screen.
+
+Stage 1–10 inputs are in `examples/grey/keys/`. Stages 11–20 use compressed recordings of the full clears in `tests/act_two/`, and 21–30 use `tests/act_three/keys/`. The replay format is documented in `tests/common/keylog.rs`.
+
+Add `-- --check-pickups` for a separate test after winning. It places the wolf directly on collectibles to check pickup and save behavior. The reach search in `tests/shop.rs` checks jumping distance separately, ignoring hazards. Neither test proves that every pickup is safe to collect on a single route. The replay writes two test saves under `target/grey/`. The first, `clears.json`, contains the keyboard clears. The second, `assisted.json`, includes the assisted pickups. Neither overwrites your own save.
 
 | Layer | What it covers |
 |---|---|

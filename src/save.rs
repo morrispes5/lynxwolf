@@ -40,7 +40,8 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// version 9 added the daily quests and the streak ([`QuestBook`]); version 10 added the
 /// owned coats (M17); version 11 added the coins and what they bought ([`Purse`], M18);
 /// version 12 added the streak rewards' paid day and the quest kinds of coins and coats.
-pub const SAVE_VERSION: u32 = 12;
+/// Version 13 added an optional local player name, separate from the leaderboard.
+pub const SAVE_VERSION: u32 = 13;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -157,6 +158,11 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             // older build from reading the new quest kinds.
             11 => SaveData {
                 version: 12,
+                ..data
+            },
+            // Keep the existing board nickname private to that screen.
+            12 => SaveData {
+                version: 13,
                 ..data
             },
             v => return Err(SaveError::Version(v)),

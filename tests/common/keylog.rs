@@ -35,7 +35,12 @@ pub struct Run {
 
 impl Run {
     pub fn new(file: &str, stage: u32) -> Self {
-        let mut app = base_app(None);
+        Self::with_save(file, stage, None)
+    }
+
+    /// Replay with the previous stage's progress, using the normal save loader.
+    pub fn with_save(file: &str, stage: u32, save: Option<String>) -> Self {
+        let mut app = base_app(save);
         load(&mut app, file);
         app.init_resource::<Clears>()
             .add_systems(FixedPostUpdate, record);

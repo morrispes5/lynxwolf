@@ -401,3 +401,14 @@ fn a_failed_write_is_tried_again_at_once_when_the_app_is_put_away() {
     assert_eq!(decode(&written).unwrap().unlocked_stage, 5);
     std::fs::remove_dir_all(&folder).unwrap();
 }
+
+#[test]
+fn a_v12_save_keeps_progress_without_displaying_the_board_nickname() {
+    let old = r#"{"version":12,"unlocked_stage":8,"records":{"nickname":"LYNX"}}"#;
+    let data = decode(old).unwrap();
+    assert_eq!(data.version, SAVE_VERSION);
+    let (progress, _, _, records) = from_save(data);
+    assert_eq!(progress.unlocked_stage, 8);
+    assert_eq!(records.nickname, "LYNX");
+    assert!(records.player_name.is_empty());
+}

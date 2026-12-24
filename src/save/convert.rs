@@ -33,6 +33,10 @@ pub fn from_save(data: SaveData) -> (Progress, DeathCounter, Settings, Records) 
     };
     let mut records = data.records;
     records.best_runs.remove(&0);
+    if !records.player_name.is_empty() {
+        records.player_name =
+            lynxwolf_api::rules::normalize_nickname(&records.player_name).unwrap_or_default();
+    }
     (progress, counter, data.settings, records)
 }
 
