@@ -78,6 +78,7 @@ Tasks:
 - [x] SFX with jsfxr (jump, death, pickup, sheep trick, stage clear): a jsfxr-style synth in `src/audio/synth.rs` generates every sound, plus trap warnings and menu sounds
 - [x] Background loop, optional (CC0 or original only): moved to M6, where the owner asked for music (7 Dec 2026)
 - [x] Title screen, pause menu, settings (volume, key remap; also screen shake)
+- [x] Keep W, S and Space single-purpose in menus when bound to run (M4 follow-up)
 - [x] Full browser save (save version and migration stub): save version 2 adds settings, v1 saves are migrated
 - [x] Telegraph pass on every trap: add a visual or sound hint where missing (audit table in GAME_DESIGN 7.5; every kind had a visual hint, M4 added the sounds)
 - [x] Performance pass: check FPS and WASM size, record results (TECH_STACK section 8; 60 FPS on a real laptop still to confirm, the cloud browser renders on the CPU)
