@@ -133,7 +133,7 @@ Keyboard on a computer, touch on a phone (M7). Gamepad is not planned yet.
 | Open the stage leaderboard (stage select screen) | `L` |
 | Skip to the next level file (playtest shortcut) | `Tab`, only in debug builds or with `?playtest` in the URL |
 
-The arrow keys always work. Left, right and jump each have **one extra key you can remap** in *Settings*. Menu keys (`Enter`, `Esc`, `R`, `Tab`, `L`) cannot be bound, so a remap can never lock you out of the menus.
+The arrow keys always work. Left, right and jump each have **one extra key you can remap** in *Settings*. The game reserves `Enter`, `Esc`, `R`, `Tab` and `L`. In menus, `W` and `S` always move up and down, and `Space` confirms. Even if you bind one of them to run, it won’t also move the cursor sideways or adjust a slider.
 
 **On a phone** (built for Chrome on Android; hold the phone sideways):
 

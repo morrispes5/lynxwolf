@@ -383,3 +383,8 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - Checked: 684 tests passed, 0 failed, and those of `api/`; clippy clean on native, wasm32 and aarch64-linux-android. The random player: all 30 stages for 120 s of game time each, and 8,000 random steps on the menus with the trophies among them, no panic. Release build in headless Chromium at 2000x900 by touch: every menu with the trophies' two pages, a stage and the pause; a damaged save, two tabs and sound from a tap as in M25.
 - Not checked: **nothing of the app has run on a phone**, nobody has listened to the new volumes, and an iPhone, Safari, Firefox and the live site were not opened. Whether the site sends the cache times of `web/_headers` was not seen either.
 - Known and left: three of the loudest effects in one moment can still clip; Android 8.0 and 8.1 may not say that headphones were pulled out; the swinging log's end marks are two pixels wide; if a player's clock was far ahead when a streak was paid, streak coins wait until that day has passed; a page opened from an iPhone's Home Screen probably keeps a save of its own, apart from Safari's.
+
+## Keyboard follow-up after M26
+
+- In headless Chromium on stage 1 (Hungry Start), pause, open Settings, bind Left to S, return to Sound with the up arrow and press S once. Before the fix the cursor moved to Music and its volume fell from 7 to 6. After the fix it stayed at 7. On resume, holding S still moved the wolf left.
+- Two regression tests cover the settings change and the input shared by menus and gameplay. Keyboard input now borrows the bindings each frame. No frame rate measurement or phone playtest for this change.

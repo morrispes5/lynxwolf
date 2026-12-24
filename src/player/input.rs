@@ -4,7 +4,7 @@
 
 use bevy::prelude::*;
 
-use crate::settings::{Action, Settings};
+use crate::settings::{Action, KeyBindings, Settings};
 
 /// The device the player used last: prompts and the on-screen controls follow it. Set by
 /// `crate::touch` (a touch switches to `Touch`, any key back to `Keyboard`).
@@ -78,9 +78,10 @@ const BOARD: [KeyCode; 1] = [KeyCode::KeyL];
 pub fn read_keyboard(
     keys: Res<ButtonInput<KeyCode>>,
     settings: Option<Res<Settings>>,
+    defaults: Local<KeyBindings>,
     mut input: ResMut<InputState>,
 ) {
-    let bound = settings.map(|s| s.keys.clone()).unwrap_or_default();
+    let bound = settings.as_deref().map_or(&*defaults, |s| &s.keys);
     let left_keys = [KeyCode::ArrowLeft, bound.key(Action::Left)];
     let right_keys = [KeyCode::ArrowRight, bound.key(Action::Right)];
     let jump_keys = [KeyCode::ArrowUp, bound.key(Action::Jump)];
@@ -105,12 +106,55 @@ pub fn read_keyboard(
     if input.key_pressed.is_none() {
         input.key_pressed = keys.get_just_pressed().next().copied();
     }
+    // W/S move between rows and Space confirms. A run binding must not also change
+    // the newly selected value or move the cursor before confirming.
+    let horizontal = |bindings: [KeyCode; 2]| {
+        bindings.into_iter().any(|key| {
+            !matches!(key, KeyCode::KeyW | KeyCode::KeyS | KeyCode::Space) && keys.just_pressed(key)
+        })
+    };
     let nav = IVec2::new(
-        i32::from(keys.any_just_pressed(right_keys)) - i32::from(keys.any_just_pressed(left_keys)),
+        i32::from(horizontal(right_keys)) - i32::from(horizontal(left_keys)),
         i32::from(keys.any_just_pressed([KeyCode::ArrowUp, KeyCode::KeyW]))
             - i32::from(keys.any_just_pressed([KeyCode::ArrowDown, KeyCode::KeyS])),
     );
     if nav != IVec2::ZERO {
         input.nav = nav;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menu_shortcuts_still_run_in_game_and_other_bindings_still_navigate() {
+        let mut app = App::new();
+        app.init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Settings>()
+            .init_resource::<InputState>()
+            .add_systems(Update, read_keyboard);
+        for (key, nav) in [
+            (KeyCode::Space, IVec2::ZERO),
+            (KeyCode::KeyW, IVec2::Y),
+            (KeyCode::KeyS, IVec2::NEG_Y),
+            (KeyCode::KeyJ, IVec2::NEG_X),
+        ] {
+            assert!(
+                app.world_mut()
+                    .resource_mut::<Settings>()
+                    .keys
+                    .bind(Action::Left, key)
+            );
+            let mut keys = ButtonInput::default();
+            keys.press(key);
+            app.insert_resource(keys)
+                .insert_resource(InputState::default());
+            app.update();
+            let input = app.world().resource::<InputState>();
+            assert_eq!(input.axis, -1.0);
+            assert_eq!(input.confirm_pressed, key == KeyCode::Space);
+            assert_eq!(input.nav, nav, "{key:?}");
+        }
     }
 }

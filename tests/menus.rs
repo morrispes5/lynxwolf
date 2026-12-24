@@ -280,3 +280,23 @@ fn stages_opens_on_the_stage_just_played() {
     open_stages(&mut app);
     assert_eq!(app.world().resource::<StageCursor>().0, 0);
 }
+
+#[test]
+fn remapped_run_keys_do_not_change_settings_while_navigating() {
+    let mut app = title_app();
+    for _ in 0..settings_item() {
+        tap(&mut app, KeyCode::ArrowDown);
+    }
+    tap(&mut app, KeyCode::Enter);
+    let settings = &mut *app.world_mut().resource_mut::<Settings>();
+    assert!(settings.keys.bind(Action::Left, KeyCode::KeyS));
+    assert!(settings.keys.bind(Action::Right, KeyCode::KeyW));
+    let before = settings.clone();
+
+    tap(&mut app, KeyCode::KeyS);
+    assert_eq!(app.world().resource::<SettingsMenu>().cursor, 1);
+    assert_eq!(app.world().resource::<Settings>(), &before);
+    tap(&mut app, KeyCode::KeyW);
+    assert_eq!(app.world().resource::<SettingsMenu>().cursor, 0);
+    assert_eq!(app.world().resource::<Settings>(), &before);
+}
