@@ -7,6 +7,7 @@ pub mod coats;
 pub mod hits;
 pub mod menus;
 pub mod options;
+pub mod profile;
 pub mod quests;
 pub mod settings_rows;
 pub mod shop;
@@ -65,6 +66,8 @@ pub enum Overlay {
     #[default]
     None,
     Settings,
+    /// Local player name editor.
+    Profile,
     /// Stage boards (M5).
     Board,
     /// Today's quests and the streak (M13), from the title.
@@ -117,6 +120,7 @@ impl Plugin for FlowPlugin {
             .add_plugins((
                 menus::plugin,
                 options::plugin,
+                profile::plugin,
                 board::plugin,
                 quests::plugin,
                 coats::plugin,

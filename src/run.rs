@@ -65,6 +65,8 @@ pub struct Records {
     pub best_runs: BTreeMap<u32, BestRun>,
     /// Empty until the player first posts a score.
     pub nickname: String,
+    /// Optional local display name. Never sent with scores.
+    pub player_name: String,
 }
 
 impl Records {
@@ -107,6 +109,13 @@ impl Plugin for RunPlugin {
             .add_message::<StageCleared>()
             .init_resource::<StageRun>()
             .init_resource::<Records>()
+            // A catch ends gameplay immediately, even when several fixed ticks run
+            // in one frame. The clear panel and level change run in Update.
+            .configure_sets(
+                FixedUpdate,
+                (PhysicsSet::Control, PhysicsSet::Move, PhysicsSet::Interact)
+                    .run_if(|run: Res<StageRun>| !run.finished),
+            )
             // PostUpdate: after every Update system that changes or loads the level, and before
             // the next frame's fixed ticks, so no tick of the new attempt is lost.
             .add_systems(

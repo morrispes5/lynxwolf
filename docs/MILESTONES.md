@@ -345,6 +345,10 @@ Tasks:
 
 ---
 
+## Local profile
+
+- [x] Set, edit or clear a player name on the title screen with keys or touch. Keep it in the local save separately from the leaderboard nickname.
+
 ## M16 (deferred): Accounts and cloud save
 
 **Not started, and not to be started without the owner's approval.** `CLAUDE.md` allows no login and no personal data beyond the leaderboard's nickname and score until the owner approves it. The owner said on 11 Dec 2026 that login comes later, once the game has players.

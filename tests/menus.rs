@@ -300,3 +300,40 @@ fn remapped_run_keys_do_not_change_settings_while_navigating() {
     assert_eq!(app.world().resource::<SettingsMenu>().cursor, 0);
     assert_eq!(app.world().resource::<Settings>(), &before);
 }
+
+#[test]
+fn local_name_validates_persists_and_never_changes_the_board_name() {
+    use lynxwolf::run::Records;
+    let mut app = title_app();
+    app.world_mut().resource_mut::<Records>().nickname = "BOARD".into();
+    for item in TITLE_ITEMS {
+        if item == MenuItem::Profile {
+            break;
+        }
+        tap(&mut app, KeyCode::ArrowDown);
+    }
+    tap(&mut app, KeyCode::Enter);
+    tap(&mut app, KeyCode::KeyR);
+    tap(&mut app, KeyCode::Enter);
+    assert_eq!(overlay(&app), Overlay::Profile);
+    for code in [KeyCode::KeyA, KeyCode::KeyL, KeyCode::Enter] {
+        tap(&mut app, code);
+    }
+    assert_eq!(overlay(&app), Overlay::None);
+    let saved = app.world().resource::<SaveStore>().read().unwrap().unwrap();
+    let mut reload = base_app_at(Some(saved), GameState::Title);
+    tick(&mut reload, 3);
+    let records = reload.world().resource::<Records>();
+    assert_eq!(records.player_name, "RAL");
+    assert_eq!(records.nickname, "BOARD");
+    for code in [KeyCode::Enter, KeyCode::Backspace, KeyCode::Escape] {
+        tap(&mut app, code);
+    }
+    assert_eq!(app.world().resource::<Records>().player_name, "RAL");
+    tap(&mut app, KeyCode::Enter);
+    for _ in 0..3 {
+        tap(&mut app, KeyCode::Backspace);
+    }
+    tap(&mut app, KeyCode::Enter);
+    assert!(app.world().resource::<Records>().player_name.is_empty());
+}

@@ -29,6 +29,11 @@ fn play(stage: u32, keys: &str, how: CatchMethod, floors: f32) {
         last = at;
     }
     assert_eq!(run.caught(), Some(how));
+    // Stage 26: a victorious wolf could die while CAUGHT was up.
+    // The full delay must pass without adding a death to the save.
+    run.press(crate::keylog::Held::default());
+    crate::tick(&mut run.app, 149);
+    assert_eq!(run.deaths(), 0, "died after catching the sheep");
     let climbed = (high - low) / (6.0 * TILE_SIZE);
     assert!(climbed >= floors - 0.1, "only {climbed:.1} floors");
     let least = 15.0 * TILE_SIZE;

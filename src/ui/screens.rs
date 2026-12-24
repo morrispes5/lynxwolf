@@ -162,19 +162,37 @@ pub(super) fn button(root: &mut ChildSpawnerCommands, button: &Button) {
     ));
 }
 
+#[derive(bevy::ecs::system::SystemParam)]
+struct TitleProgress<'w> {
+    book: Option<Res<'w, QuestBook>>,
+    today: Option<Res<'w, Today>>,
+    records: Option<Res<'w, crate::run::Records>>,
+}
+
 fn draw_title(
     mut commands: Commands,
     cursor: Res<MenuCursor>,
     device: Res<InputDevice>,
     art: Option<Res<Art>>,
-    (book, today): (Option<Res<QuestBook>>, Option<Res<Today>>),
+    progress: TitleProgress,
     cameras: Query<Entity, With<MainCamera>>,
     roots: Query<Entity, With<TitleRoot>>,
 ) {
+    let TitleProgress {
+        book,
+        today,
+        records,
+    } = progress;
     let quests_changed = book.as_ref().is_some_and(|b| b.is_changed())
         || today.as_ref().is_some_and(|t| t.is_changed());
     // The list has one more line for touch players, so the device redraws it too.
-    if !cursor.is_changed() && !device.is_changed() && !quests_changed && !roots.is_empty() {
+    let name_changed = records.as_ref().is_some_and(|r| r.is_changed());
+    if !name_changed
+        && !cursor.is_changed()
+        && !device.is_changed()
+        && !quests_changed
+        && !roots.is_empty()
+    {
         return;
     }
     let Some(camera) = cameras.iter().next() else {
@@ -231,6 +249,15 @@ fn draw_title(
             Anchor::CENTER,
             Vec2::new(0.0, 6.0),
         ));
+        if let Some(records) = records.filter(|r| !r.player_name.is_empty()) {
+            root.spawn(text(
+                format!("PLAYER  {}", records.player_name),
+                1,
+                palette::AMBER,
+                Anchor::TOP_LEFT,
+                Vec2::new(-232.0, VIEW_HEIGHT / 2.0 - 10.0),
+            ));
+        }
         spawn_list(root, art, title_items(*device), cursor.0, TITLE_LIST_TOP);
         hint(root, "ARROWS: MOVE   ENTER: PICK", "TAP TO PICK");
         if let (Some(book), Some(today)) = (&book, &today) {

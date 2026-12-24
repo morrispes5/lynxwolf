@@ -255,7 +255,7 @@ fn draw_board(
             ));
         }
         if view.menu.naming.is_some() {
-            spawn_keyboard(root);
+            spawn_keyboard(root, TouchOnly);
             hint(
                 root,
                 "TYPE A NAME: A-Z 0-9 -   ENTER: SEND   ESC: CANCEL",
@@ -274,11 +274,11 @@ fn draw_board(
     });
 }
 
-/// The screen keyboard for touch players, over the lower board rows (`flow::hits`).
-fn spawn_keyboard(root: &mut ChildSpawnerCommands) {
+/// The keyboard is touch-only over the board and always visible in the name editor.
+pub(super) fn spawn_keyboard(root: &mut ChildSpawnerCommands, visibility_marker: impl Bundle) {
     let panel = keyboard_panel();
     root.spawn((
-        TouchOnly,
+        visibility_marker,
         Sprite::from_color(palette::CHARCOAL, panel.half * 2.0),
         Transform::from_translation(panel.center.extend(3.0)),
         Visibility::default(),

@@ -74,6 +74,14 @@ fn every_stage_has_coins_and_a_grey_wolf_can_reach_them_all() {
                     coins.len()
                 );
                 let reach = Explorer::new(&level, MovementTuning::default()).run();
+                // The same search can check the page without walking the grid twice.
+                // Like the coin checks, this covers movement range, not trap timing.
+                let page = level.data.secret.as_ref().expect("a page");
+                assert!(
+                    reach.touches(page.at, lynxwolf::cutscene::secret::PAGE_HALF),
+                    "{file}: no way to page at {:?}",
+                    page.at
+                );
                 for (col, row) in coins {
                     let at = (col as usize, row as usize);
                     assert!(reach.touches(at, COIN_HALF), "{file}: no way to {at:?}");

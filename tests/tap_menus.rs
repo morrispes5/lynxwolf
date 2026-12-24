@@ -265,3 +265,17 @@ fn quests_open_and_close_by_tap() {
     tap(&mut app, Vec2::ZERO);
     assert_eq!(overlay(&app), Overlay::None);
 }
+
+#[test]
+fn local_name_works_with_only_taps() {
+    use hits::KeyCap::{Char, Done};
+    let mut app = title_app();
+    tap(&mut app, title_row(MenuItem::Profile));
+    assert_eq!(overlay(&app), Overlay::Profile);
+    for cap in [Char('P'), Char('A'), Char('W'), Done] {
+        let (_, at) = keyboard().into_iter().find(|(k, _)| *k == cap).unwrap();
+        tap(&mut app, at);
+    }
+    assert_eq!(overlay(&app), Overlay::None);
+    assert_eq!(app.world().resource::<Records>().player_name, "PAW");
+}

@@ -13,6 +13,7 @@ pub mod hud;
 pub mod joke_view;
 pub mod medals;
 pub mod menu;
+mod profile_view;
 mod quest_view;
 pub mod screens;
 mod settings_view;
@@ -47,7 +48,11 @@ impl Plugin for UiPlugin {
             title_scene::plugin,
             cutscene_view::plugin,
             // Nested: one tuple holds no more plugins.
-            (quest_view::plugin, trophy_view::plugin),
+            (
+                quest_view::plugin,
+                trophy_view::plugin,
+                profile_view::plugin,
+            ),
             coats_view::plugin,
             shop_view::plugin,
         ));
