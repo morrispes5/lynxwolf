@@ -147,6 +147,10 @@ fn check_sign(level: &Level, sign: &SignDef, name: &str) -> Result<(), String> {
         at: sign.at,
     };
     check_decor(level, &post, name)?;
+    if let Some(cue) = &sign.swing {
+        cue.check(&level.data.traps)
+            .map_err(|why| format!("{name}: {why}"))?;
+    }
     for words in std::iter::once(&sign.text).chain(&sign.touch) {
         check_words(words).map_err(|why| format!("{name} at {:?}: {words:?} {why}", sign.at))?;
     }

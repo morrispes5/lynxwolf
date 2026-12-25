@@ -277,6 +277,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/second_routes.rs` | M11 second routes and secrets for stages 1 to 5, played with real key presses: each stage's optional path gets the wolf past the danger it skips, and its secret page can be reached |
 | `tests/second_routes_late.rs` | M11 second routes and secrets for stages 6 to 10, as in `second_routes.rs` |
 | `tests/shop.rs` | Headless tests for M18: every coin can be reached, a coin pays once and is saved at once, clears, pages and quests pay, and the shop sells, wears and never lends |
+| `tests/swing_touch.rs` | Play Swing Hall by touching the stick and jump button when its signs say GO |
 | `tests/swings.rs` | Headless tests for the M15 traps on the dev level `swing_lab.ron`: the swinging log and the rising bog |
 | `tests/tap_menus.rs` | Headless tests for the menus by touch (M7): every screen played only with taps, aimed at the same hit boxes the screens are drawn from (`lynxwolf::flow::hits`) |
 | `tests/totems.rs` | Headless tests for the six coat totems in the stages (M17): every coat can be won, in an order the skills allow, and a totem that needs a skill is out of reach without it |

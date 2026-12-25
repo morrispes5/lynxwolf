@@ -2,6 +2,12 @@
 
 Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added on 11 Dec 2026 (section 1 table and section 6). M5 is live. M6 (music and art) is merged and deployed; what is left of it is the owner's listening check. **M7 (the game in Chrome on Android) is built and merged (#21 to #23)**; what is left is the owner's check on a real phone and the FILL SCREEN decision (section 2, item 0). The plan for M7 to M12 is in [MILESTONES.md](./MILESTONES.md), with the design in [ROADMAP.md](./ROADMAP.md). **Next after the phone check: M8 (stage moods).** First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
+## Android 0.6.0 and Swing Hall
+
+The old HUD showed STAGE 6/12 for six collected coins in Stage 17. On old builds the lure system could clear the rope and end marks of a swinging log. The existing repair in `src/traps/lures.rs` preserves other traps' marks. The new help is in `assets/levels/stage_17.ron`. Stop near a sign with HINTS on, start running when GO appears, and hold jump at a pit edge. Extra flags shorten the retries.
+
+The headless touch test follows the on-screen cues from spawn through the catch, then separately checks recovery at the first pit after one death. It uses a 1280 by 576 window and two touch IDs. Chromium also showed the ropes and alternating WAIT and GO panels at this size. A physical Android device and an in-place update from a pre-M24 APK remain untested. Do not uninstall to resolve a signature mismatch if the local save matters.
+
 ## 1. Where the project is
 
 | Milestone | State |

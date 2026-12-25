@@ -5,10 +5,13 @@ use bevy::prelude::*;
 
 use crate::config::palette;
 use crate::level::LevelBounds;
-use crate::level::signs::Sign;
+use crate::level::signs::{Sign, SwingCue};
 use crate::player::Player;
 use crate::player::input::InputDevice;
 use crate::player::tuning::MovementTuning;
+use crate::settings::Settings;
+use crate::traps::Trap;
+use crate::traps::mech::Mech;
 use crate::ui::font::{GLYPH_HEIGHT, text_width};
 use crate::ui::text::PixelText;
 
@@ -106,21 +109,23 @@ fn add_bubbles(mut commands: Commands, signs: Query<Entity, Added<Sign>>) {
 
 fn show_bubbles(
     mut commands: Commands,
-    device: Res<InputDevice>,
-    bounds: Res<LevelBounds>,
-    tuning: Res<MovementTuning>,
+    (device, settings): (Res<InputDevice>, Option<Res<Settings>>),
+    (bounds, tuning): (Res<LevelBounds>, Res<MovementTuning>),
     wolf: Query<&Transform, With<Player>>,
-    signs: Query<(Entity, &Sign, &GlobalTransform)>,
+    signs: Query<(Entity, &Sign, &GlobalTransform, Option<&SwingCue>)>,
+    traps: Query<(&Trap, &Mech)>,
     mut bubbles: Query<(Entity, &mut Bubble, &mut Visibility, &mut Transform), Without<Player>>,
 ) {
     // The wolf's transform is the middle of its hitbox.
-    let reading = wolf.iter().next().and_then(|transform| {
+    let player = wolf.iter().next();
+    let reading = player.and_then(|transform| {
         let feet = transform.translation.truncate() - Vec2::new(0.0, tuning.hitbox.y / 2.0);
         sign_in_reach(
             feet,
             signs
                 .iter()
-                .map(|(entity, _, at)| (entity, at.translation().truncate())),
+                .filter(|(_, _, _, cue)| cue.is_none() || settings.as_ref().is_none_or(|s| s.hints))
+                .map(|(entity, _, at, _)| (entity, at.translation().truncate())),
         )
     });
     let touch = *device == InputDevice::Touch;
@@ -131,20 +136,38 @@ fn show_bubbles(
         } else {
             Visibility::Hidden
         });
-        let Ok((_, sign, at)) = signs.get(bubble.sign) else {
+        if !shown {
+            continue;
+        }
+        let Ok((_, sign, at, cue)) = signs.get(bubble.sign) else {
             continue;
         };
-        let words = sign.words(touch);
-        if !shown || bubble.words == words {
+        let go = cue.filter(|cue| {
+            player.is_some_and(|wolf| {
+                let dx = wolf.translation.x - at.translation().x;
+                cue.ready(dx, tuning.max_run_speed, traps.iter())
+            })
+        });
+        let words = go.map_or_else(|| sign.words(touch), |cue| cue.go.as_str());
+        if bubble.words == words {
             continue;
         }
         bubble.words = words.to_string();
+        // Keep the signal clear of the swinging log.
+        if cue.is_some() {
+            transform.translation.y = 64.0;
+        }
+        let border = if go.is_some() {
+            palette::AMBER
+        } else {
+            palette::WOLF_GREY
+        };
         let panel = panel_size(words);
         transform.translation.x = keep_inside(at.translation().x, panel.x + 2.0, &bounds);
         commands
             .entity(entity)
             .despawn_children()
-            .with_children(|parts| spawn_panel(parts, words, palette::WOLF_GREY));
+            .with_children(|parts| spawn_panel(parts, words, border));
     }
 }
 

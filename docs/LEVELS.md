@@ -376,7 +376,9 @@ Stages 16 to 20 were tuned with small simulations of the log and bog clocks befo
 
 ### Stage 17: Swing Hall
 
-- **Mood:** Cavern. **Biome:** rocky. **Sheep:** wolf in disguise. Teaches the swinging log: go right behind it as it swings back toward you.
+- **Mood:** Cavern. **Biome:** rocky. **Sheep:** wolf in disguise. The five signs track their own pendulum clocks. Stop beside the post and hold right when the border turns amber and the words change to GO. At either pit, keep running and hold jump at the edge. Switching off HINTS hides these signals.
+- **Recovery.** Checkpoints at columns 19, 34, 44, 78 and 94 split up the single log, the pair, the first pit and the final approach. The two pits are now two tiles across. The far ledges extend one tile to give a touch jump more landing room.
+- **Timing.** Each sign specifies a log column and a start and duration in seconds from the start of its cycle. The signal shifts by the distance from the post divided by running speed. Run the touch route in `tests/swing_touch.rs` whenever adjusting speeds, log phases or sign positions.
 - **Flow:** one slow log (Clear), a pair a beat apart, a log over a pit, a low hall of three short logs in a wave, a gate and a fake flag, a log over the landing of the last pit, then a sheepskin and the disguise under a low ceiling.
 - **Secret:** at the very start, walk left into the wall behind the spawn.
 - **Alternate catch:** the rope over the disguise (Crushed).

@@ -542,6 +542,12 @@ Play:
 
 **Done when:** the owner has tried the app fixes on the phone.
 
+## Swing Hall touch follow-up (Android 0.6.0)
+
+- [x] Add five timed signs, three extra flags and wider landings to Stage 17.
+- [x] Check a touch-only clear from spawn and recovery after falling into the first pit.
+- [ ] Confirm the reaction time on a physical Android phone.
+
 ## M26: Goals, clearer stages, even sound
 
 **Goal:** reasons to come back, and stages that show what they do. Asked for by the owner on 23 Dec 2026 ("go on with the swarm, do not hold back").
