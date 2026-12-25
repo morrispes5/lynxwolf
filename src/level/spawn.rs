@@ -172,7 +172,7 @@ pub(super) fn spawn_level(
     for sign in &level.data.signs {
         let (col, row) = level.from_top(sign.at);
         let feet = tile_center(col, row) - Vec2::new(0.0, TILE_SIZE / 2.0);
-        commands.spawn((
+        let mut post = commands.spawn((
             Name::new("Sign"),
             StageEntity,
             Decor(DecorKind::Signpost),
@@ -180,6 +180,9 @@ pub(super) fn spawn_level(
             Transform::from_translation(feet.extend(DECOR_Z)),
             Visibility::default(),
         ));
+        if let Some(cue) = &sign.swing {
+            post.insert(cue.clone());
+        }
     }
 
     let (col, row) = level.from_top(level.data.sheep.at);

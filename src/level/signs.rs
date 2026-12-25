@@ -5,11 +5,64 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
+use crate::config::TILE_SIZE;
+use crate::traps::Trap;
+use crate::traps::kinds::TrapKind;
+use crate::traps::mech::Mech;
 use crate::ui::font::{has_glyph, text_width};
 
 /// The widest a sign's words may be, in font pixels: the bubble must fit on screen with
 /// room around it (the view is 480 px wide and the bubble is drawn at scale 1).
 pub const MAX_SIGN_WIDTH: u32 = 200;
+
+/// A run window calibrated for a standing start at the sign's center.
+#[derive(Component, Deserialize, Clone, Debug, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SwingCue {
+    pub col: usize,
+    pub start_s: f32,
+    pub window_s: f32,
+    pub go: String,
+}
+
+impl SwingCue {
+    pub(super) fn check(&self, traps: &[super::data::TrapDef]) -> Result<(), String> {
+        check_words(&self.go)?;
+        let mut periods = traps.iter().filter_map(|t| match t.kind {
+            TrapKind::Pendulum { period_s, .. } if t.at.0 == self.col => Some(period_s),
+            _ => None,
+        });
+        let Some(period) = periods.next() else {
+            return Err("missing pendulum for sign".into());
+        };
+        if periods.next().is_some()
+            || !(0.0..period).contains(&self.start_s)
+            || !(0.0 < self.window_s && self.window_s < period)
+        {
+            return Err("invalid or ambiguous pendulum window".into());
+        }
+        Ok(())
+    }
+
+    /// The real trap clock pauses and resets with the log. Starting closer to the log
+    /// shortens the run, so delay the signal by that much travel time.
+    pub fn ready<'a>(
+        &self,
+        dx: f32,
+        speed: f32,
+        traps: impl Iterator<Item = (&'a Trap, &'a Mech)>,
+    ) -> bool {
+        let anchor = (self.col as f32 + 0.5) * TILE_SIZE;
+        traps
+            .filter(|(t, _)| t.home.x == anchor)
+            .any(|(trap, mech)| {
+                let TrapKind::Pendulum { period_s, .. } = trap.kind else {
+                    return false;
+                };
+                (mech.clock - self.start_s - dx / speed).rem_euclid(period_s) < self.window_s
+            })
+    }
+}
 
 /// One placed sign.
 #[derive(Deserialize, Clone, Debug, PartialEq)]
@@ -23,6 +76,9 @@ pub struct SignDef {
     /// against the stick). `None` shows `text` to everyone.
     #[serde(default)]
     pub touch: Option<String>,
+    /// Optional start signal from the pendulum guarding this stretch.
+    #[serde(default)]
+    pub swing: Option<SwingCue>,
 }
 
 /// A sign in the stage. Its transform sits at the post's feet.
