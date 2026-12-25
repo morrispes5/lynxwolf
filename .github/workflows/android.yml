@@ -1,10 +1,7 @@
 name: Android
 
-# Builds the Android app (android/, M7 owner decision 9 Dec 2026) and puts it on the
-# "android-latest" pre-release (from main) or "android-preview" (from other branches). It is signed with the project key from the
-# ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets when the owner has set them,
-# so an update installs over the last one. Without them, with a key made for this run only:
-# then a player must uninstall the old app first (docs/DEPLOYMENT.md, "Android app").
+# Only main may publish an APK signed with the pinned project certificate.
+# All other builds use a separate package and a disposable test certificate.
 on:
   push:
     branches: [main, "ccr-*"]
@@ -17,6 +14,7 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - ".github/workflows/android.yml"
+      - "scripts/sign-android.sh"
   workflow_dispatch:
 
 permissions:
@@ -53,36 +51,51 @@ jobs:
       - name: Format
         working-directory: android
         run: cargo fmt -- --check
-      # The runner image has the Android SDK, build tools and NDK.
-      - name: Build
+      - name: Select Android build tools
+        run: dirname "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" >> "$GITHUB_PATH"
+      - name: Build with a disposable test certificate
         working-directory: android
         env:
           LYNXWOLF_API_URL: ${{ vars.LYNXWOLF_API_URL }}
-          # Only the APK from main (the one the site serves) posts scores; branch builds
-          # read the board but cannot litter it (src/leaderboard/net.rs, app_posts).
           LYNXWOLF_BOARD_POSTS: ${{ github.ref == 'refs/heads/main' && 'on' || 'off' }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            sed -i 's/dev.lynxwolf.play/dev.lynxwolf.preview/;s/Lynxwolf Play/Lynxwolf Test/' Cargo.toml
+          fi
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          export CARGO_APK_RELEASE_KEYSTORE="$RUNNER_TEMP/build.keystore"
+          export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="run-only-$GITHUB_RUN_ID"
+          keytool -genkeypair -keystore "$CARGO_APK_RELEASE_KEYSTORE" \
+            -storepass:env CARGO_APK_RELEASE_KEYSTORE_PASSWORD -alias run \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lynxwolf Test"
+          cargo apk build --release
+          apksigner verify target/release/apk/lynxwolf.apk
+      - name: Test signing twice and rejecting a different pin
+        run: bash scripts/test-android-signing.sh android/target/release/apk/lynxwolf.apk
+      - name: Check production identity
+        if: github.ref == 'refs/heads/main'
+        id: signing
+        env:
+          PIN: ${{ vars.ANDROID_SIGNER_SHA256 }}
+        run: |
+          if [ -z "$PIN" ]; then
+            echo "::warning::Release held. Run scripts/setup-android-signing.sh on the owner's computer. Previous APK unchanged."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign and verify the production APK
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          EXPECTED_SHA256: ${{ vars.ANDROID_SIGNER_SHA256 }}
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
-          export CARGO_APK_RELEASE_KEYSTORE="$RUNNER_TEMP/release.keystore"
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$CARGO_APK_RELEASE_KEYSTORE"
-            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
-            echo "Signed with the project key" >> "$GITHUB_STEP_SUMMARY"
-          else
-            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="run-only-$GITHUB_RUN_ID"
-            keytool -genkeypair -keystore "$CARGO_APK_RELEASE_KEYSTORE" \
-              -storepass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" -keypass "$CARGO_APK_RELEASE_KEYSTORE_PASSWORD" \
-              -alias run -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Lynxwolf CI"
-            echo "Signed with a key for this run only: uninstall the old app before installing" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          cargo apk build --release
-          ls -la target/release/apk
-          echo "APK $(wc -c < target/release/apk/lynxwolf.apk) bytes" | tee -a "$GITHUB_STEP_SUMMARY"
-      # main publishes the APK the site serves (android-latest); other branches publish to
-      # android-preview, so an unmerged build never reaches production.
+          apk=android/target/release/apk/lynxwolf.apk
+          test "$(aapt dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")" = dev.lynxwolf.play
+          bash scripts/sign-android.sh "$apk"
+          test "$(wc -c < "$apk")" -le 26000000
       - name: Publish the APK
+        if: github.ref != 'refs/heads/main' || steps.signing.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -91,14 +104,11 @@ jobs:
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
               --title "Android app ($tag)" --notes "$notes"
-          else
-            gh release edit "$tag" --notes "$notes"
           fi
           gh release upload "$tag" android/target/release/apk/lynxwolf.apk --clobber
-      # The site serves the APK (ci.yml, "Add the Android app"); redeploy it so phones get
-      # this build, not the one before.
+          gh release edit "$tag" --notes "$notes"
       - name: Redeploy the site
-        if: github.ref == 'refs/heads/main'
+        if: steps.signing.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run ci.yml --ref main

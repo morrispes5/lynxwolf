@@ -3,7 +3,7 @@
 # desktop build stay as they are. Built by .github/workflows/android.yml with cargo-apk.
 [package]
 name = "lynxwolf-android"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 rust-version = "1.97.1"
 publish = false
@@ -18,7 +18,7 @@ lynxwolf = { path = ".." }
 bevy = { version = "=0.20.1", default-features = false }
 
 [package.metadata.android]
-package = "dev.lynxwolf.game"
+package = "dev.lynxwolf.play"
 apk_name = "lynxwolf"
 # Most phones are 64-bit; cheap ones often run a 32-bit Android.
 build_targets = ["aarch64-linux-android", "armv7-linux-androideabi"]
@@ -38,7 +38,7 @@ name = "android.permission.INTERNET"
 name = "android.permission.VIBRATE"
 
 [package.metadata.android.application]
-label = "Lynxwolf"
+label = "Lynxwolf Play"
 icon = "@mipmap/icon"
 debuggable = false
 theme = "@android:style/Theme.NoTitleBar.Fullscreen"

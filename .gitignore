@@ -8,3 +8,8 @@
 /android/target
 *.keystore
 *.jks
+*.p12
+*.pfx
+/lynxwolf-backup.txt
+/lynxwolf-backup.txt.tmp
+/lynxwolf.save.previous.json*
