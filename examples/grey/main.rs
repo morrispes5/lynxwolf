@@ -1,7 +1,10 @@
 //! Play each stage in Grey from a fresh save, carrying progress through the campaign.
 //! Run with `cargo run --example grey`. Only keyboard inputs drive the clears.
+//! Use `-- --collect` for every pickup and the dinner epilogue using keys only.
 //! Add `-- --check-pickups` for a separate collision and persistence check after winning.
 
+#[path = "../../tests/common/collection.rs"]
+mod collection;
 #[allow(dead_code)]
 #[path = "../../tests/common/mod.rs"]
 mod common;
@@ -13,13 +16,19 @@ mod keys;
 use common::setup;
 
 use bevy::prelude::*;
-use keylog::{Run, read_keys};
+use keylog::Run;
+use lynxwolf::cutscene::EpiloguePlaying;
 use lynxwolf::flow::GameState;
 use lynxwolf::level::LevelLibrary;
-use lynxwolf::save::{Progress, SaveStore, decode};
-use lynxwolf::settings::{Settings, WolfSkin};
+use lynxwolf::save::{SaveStore, decode};
 
 fn main() {
+    let collect = std::env::args().any(|a| a == "--collect");
+    let audit = std::env::args().any(|a| a == "--check-pickups");
+    assert!(
+        !(collect && audit),
+        "use --collect or --check-pickups separately"
+    );
     let library = LevelLibrary::load();
     let mut save = None;
     let mut total = 0;
@@ -27,31 +36,17 @@ fn main() {
     for stage in library.stages() {
         let id = stage.id;
         let entry = &library.0[stage.index];
-        let folder = if id <= 20 {
-            "examples/grey/keys"
-        } else {
-            "tests/act_three/keys"
-        };
-        let path = format!("{folder}/stage_{id:02}.txt");
-        let keys = read_keys(&std::fs::read_to_string(&path).expect("recorded route"));
-        let mut run = Run::with_save(entry.file, id, save);
-        let world = run.app.world();
-        assert_eq!(world.resource::<Settings>().skin, WolfSkin::Grey);
-        assert_eq!(world.resource::<Progress>().unlocked_stage, id);
-        for held in keys {
-            run.press(held);
-            if run.over() {
-                break;
-            }
-        }
-        assert_eq!(run.deaths(), 0, "stage {id} tick {}", run.keys.len());
+        let (mut run, visits, ticks) = collection::play(entry.file, id, save, collect);
         let how = run
             .caught()
             .unwrap_or_else(|| panic!("stage {id}: no catch"));
-        let ticks = run.keys.len();
+
         // Release the final movement key during the clear panel.
         run.press(keylog::Held::default());
         common::tick(&mut run.app, 149);
+        if collect && id == library.last_stage_id() {
+            finish(&mut run);
+        }
         let world = run.app.world();
         save = world.resource::<SaveStore>().read().expect("read save");
         let data = decode(save.as_deref().expect("saved clear")).expect("valid save");
@@ -60,12 +55,24 @@ fn main() {
         assert_eq!(data.deaths_total, 0, "death after stage {id} catch");
         let coins = entry.level.coins().count();
         let got = data.purse.count_taken(id, entry.level.coins());
+        if collect {
+            assert_eq!(
+                got,
+                coins,
+                "stage {id}, missing {:?}",
+                entry
+                    .level
+                    .coins()
+                    .filter(|c| !data.purse.has_taken(id, *c))
+                    .collect::<Vec<_>>()
+            );
+            assert!(data.secrets.contains(&id), "stage {id}: no page");
+        }
         total += coins;
         taken += got;
         println!(
-            "{id:02} {} | {how:?} | {} ticks | {got}/{coins} coins | page {}",
+            "{id:02} {} | {how:?} | visits {visits} | {ticks} ticks | {got}/{coins} coins | page {}",
             stage.name,
-            ticks,
             data.secrets.contains(&id)
         );
         if id == library.last_stage_id() {
@@ -79,13 +86,35 @@ fn main() {
         }
     }
 
-    if std::env::args().any(|arg| arg == "--check-pickups") {
+    if collect {
+        let campaign = save.as_ref().expect("completed campaign");
+        check_saved_collection(&library, campaign);
+        std::fs::create_dir_all("target/grey").expect("create replay folder");
+        std::fs::write("target/grey/collection.json", campaign).expect("save collection");
+    }
+    if audit {
         let campaign = save.expect("finished campaign");
         let collected = check_pickups(&library, campaign.clone());
         std::fs::create_dir_all("target/grey").expect("create replay folder");
         std::fs::write("target/grey/clears.json", campaign).expect("save replay result");
         std::fs::write("target/grey/assisted.json", collected).expect("save pickup result");
     }
+}
+
+/// Let the dinner run without skipping it.
+fn finish(run: &mut Run) {
+    assert!(
+        run.app.world().resource::<EpiloguePlaying>().0,
+        "missing dinner"
+    );
+    for _ in 0..1200 {
+        if *run.app.world().resource::<State<GameState>>().get() == GameState::Won {
+            break;
+        }
+        common::tick(&mut run.app, 1);
+    }
+    assert!(!run.app.world().resource::<EpiloguePlaying>().0);
+    println!("Dinner epilogue finished");
 }
 
 /// The second pass tests collection and reloading only. Moving to each pickup directly
@@ -163,7 +192,13 @@ fn check_pickups(library: &LevelLibrary, mut save: String) -> String {
             data.secrets.len()
         );
     }
-    let data = decode(&save).expect("final save");
+    check_saved_collection(library, &save);
+    save
+}
+
+fn check_saved_collection(library: &LevelLibrary, save: &str) {
+    let data = decode(save).expect("final save");
+    assert_eq!(data.cleared.len(), library.stages().len());
     assert_eq!(data.secrets.len(), library.secret_stage_ids().len());
     for stage in library.stages() {
         let level = &library.0[stage.index].level;
@@ -172,5 +207,4 @@ fn check_pickups(library: &LevelLibrary, mut save: String) -> String {
             level.coins().count()
         );
     }
-    save
 }

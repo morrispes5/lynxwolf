@@ -724,6 +724,10 @@ Run `cargo run --locked --example grey` from the repository root. The game start
 
 Stage 1–10 inputs are in `examples/grey/keys/`. Stages 11–20 use compressed recordings of the full clears in `tests/act_two/`, and 21–30 use `tests/act_three/keys/`. The replay format is documented in `tests/common/keylog.rs`.
 
+For a full collection run, use `cargo run --locked --example grey -- --collect`. Grey collects all 440 coins and all 30 scrapbook pages with movement and jump inputs. The runner checks the dinner epilogue, the win screen and the saved pickups, then writes `target/grey/collection.json`. The game starts from a blank in-memory save and leaves your own save alone.
+
+Some stages take several visits. Each line in `examples/grey/collection/` is one visit from spawn. Its first number copies that many ticks from the stage's clear recording. The rest of the line supplies additional keys. The runner reopens the same stage from its latest save between visits, keeping the banked pickups. Only the final visit has to catch the sheep. The tick count includes every visit, including time in page scenes.
+
 Add `-- --check-pickups` for a separate test after winning. It places the wolf directly on collectibles to check pickup and save behavior. The reach search in `tests/shop.rs` checks jumping distance separately, ignoring hazards. Neither test proves that every pickup is safe to collect on a single route. The replay writes two test saves under `target/grey/`. The first, `clears.json`, contains the keyboard clears. The second, `assisted.json`, includes the assisted pickups. Neither overwrites your own save.
 
 | Layer | What it covers |

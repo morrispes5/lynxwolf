@@ -242,6 +242,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/coats.rs` | Headless tests for M17: coats are owned only once found, each skill does what its coat says on the dev level `coat_lab.ron`, the grey wolf can do none of it, and a run in a coat never becomes a best run |
 | `tests/coats_screen.rs` | Headless tests for the COATS screen: an owned coat is worn from it by keys or by tap, a locked one is refused, and the coat rules hold when a stage is loaded under it |
 | `tests/common/clocks.rs` | Clock helpers for the M15 traps in the Act II tests: where a swinging log or a bog is in its cycle, and waits for a trap's beat |
+| `tests/common/collection.rs` | Grey collection visits |
 | `tests/common/explore/dead_ends.rs` | Places the wolf can get to but not get on from |
 | `tests/common/explore/grid.rs` | A level as the reach search sees it: what holds the wolf up, what throws it, where the wind blows and where burrows lead |
 | `tests/common/explore/mod.rs` | Where can a wolf get to? A search over a level's grid that moves a wolf with the game's own jump, run and collision functions, trying many button presses from every spot it finds |
@@ -261,6 +262,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/docs/main.rs` | Keeps the documents true |
 | `tests/docs/map.rs` | `docs/SOURCE_MAP.md`: every Rust file with the first sentence of its opening comment |
 | `tests/gameplay.rs` | Headless gameplay tests: the wolf is teleported next to each trap to check the full trigger -> death -> reset loop |
+| `tests/grey_collection.rs` | Check the five pickup routes that the range-only search could not validate |
 | `tests/kept.rs` | Headless tests for what is kept across updates of the game: a save from every version loads with nothing lost and is paid once, the stages added later open for a player who had finished the game as it was, and a failed write is tried again while paused |
 | `tests/level_parse.rs` | Every level file under `assets/levels/` must parse, pass validation, and be shipped |
 | `tests/loudness.rs` | What can be measured about how the game sounds: songs as loud as each other, the cues that matter for play over the music, nothing past full scale, no clicks |

@@ -345,6 +345,11 @@ Tasks:
 
 ---
 
+## Grey collection playtest
+
+- [x] Reach every scrapbook page and coin with Grey from spawn using movement and jump inputs across repeat visits. Verify that the full scrapbook unlocks the dinner ending.
+- [x] Check the Fog Walk climb and the four coins on the approach to the disguised sheep in automated gameplay tests.
+
 ## Local profile
 
 - [x] Set, edit or clear a player name on the title screen with keys or touch. Keep it in the local save separately from the leaderboard nickname.
