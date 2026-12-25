@@ -594,6 +594,10 @@ Website and app:
 - [x] Keep the two existing targets for 100 deaths and every coin under their new names, for 29 trophies in total.
 - [x] Add save v14 and check the no-coin route in Stage 18 with recorded inputs.
 
+## M27 · Android updates and portable saves
+
+Follow the [M27 checklist](./M27.md). An update must retain progress and a player must be able to restore an exported save independently of the installation.
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)

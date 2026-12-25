@@ -1,5 +1,7 @@
 # Handoff: project state for the next session
 
+Latest work is tracked in [M27](./M27.md). Start there before using the historical notes below.
+
 Snapshot: 8 December 2026, updated in PR #23 (the last M7 PR); M13 to M16 added on 11 Dec 2026 (section 1 table and section 6). M5 is live. M6 (music and art) is merged and deployed; what is left of it is the owner's listening check. **M7 (the game in Chrome on Android) is built and merged (#21 to #23)**; what is left is the owner's check on a real phone and the FILL SCREEN decision (section 2, item 0). The plan for M7 to M12 is in [MILESTONES.md](./MILESTONES.md), with the design in [ROADMAP.md](./ROADMAP.md). **Next after the phone check: M8 (stage moods).** First written at the end of the session that built M2 to M4, then updated by the session that built M5 (section 6 has what that session did). Read this first, then `CLAUDE.md`, then [MILESTONES.md](./MILESTONES.md). If this file disagrees with the code or `git log`, trust the code and fix this file.
 
 ## Android 0.6.0 and Swing Hall
