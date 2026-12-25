@@ -36,7 +36,7 @@ A program has cleared every stage from 21 to 30 without a death (`tests/act_thre
 
 ## 2. Part A: does the live game work? (10 minutes)
 
-- [ ] The title shows PLAY, STAGES, DAILY QUESTS, SHOP, COATS and SETTINGS.
+- [ ] The title shows PLAY, STAGES, QUESTS / TROPHIES, SHOP, COATS, SETTINGS and PLAYER NAME.
 - [ ] STAGES has three pages of ten; the third is headed `ACT III: THE LONG NIGHT`.
 - [ ] Each stage from 21 to 30 loads from that page. Take one screenshot of each start. Note anything that looks wrong: a plain coloured box, a floating prop, text over text, a wolf inside a wall.
 - [ ] Frame rate on stages 21, 25, 28 and 30.

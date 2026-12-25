@@ -52,6 +52,10 @@ fn main() {
         let data = decode(save.as_deref().expect("saved clear")).expect("valid save");
         assert!(data.cleared.contains(&id));
         assert_eq!(data.records.best_runs[&id].deaths, 0, "stage {id}");
+        assert_eq!(
+            data.records.feats.perfect_through,
+            id.min(lynxwolf::run::feats::CAMPAIGN)
+        );
         assert_eq!(data.deaths_total, 0, "death after stage {id} catch");
         let coins = entry.level.coins().count();
         let got = data.purse.count_taken(id, entry.level.coins());

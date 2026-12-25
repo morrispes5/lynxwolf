@@ -2,6 +2,8 @@
 //! and the "TROPHY" toast in play. Trophies won at once, or while another screen or a scene
 //! is up, wait their turn.
 
+mod cell;
+
 use std::collections::VecDeque;
 
 use bevy::prelude::*;
@@ -9,11 +11,11 @@ use bevy::sprite::Anchor;
 
 use super::menu::text;
 use super::screens::{SETTINGS_Z, backdrop, button, hint, icon, new_root};
-use crate::art::{Art, CUP, CUP_DIM};
+use crate::art::{Art, CUP, trophy_icon};
 use crate::camera::MainCamera;
 use crate::config::palette;
 use crate::flow::trophies::{
-    CELL_SIZE, NEXT, OPEN_TROPHIES, PAGES, PER_PAGE, PREV, TROPHIES_BACK, cell_center,
+    NEXT, OPEN_TROPHIES, PAGES, PER_PAGE, PREV, TROPHIES_BACK, cell_center,
 };
 use crate::flow::{Overlay, PlayPhase, TrophyMenu};
 use crate::trophies::{Saved, Score, TROPHIES, TrophyWon};
@@ -141,6 +143,7 @@ fn draw_trophies(
     );
     let scores = saved.book().scores();
     let won = scores.iter().filter(|s| s.won()).count();
+    let tales = menu.page == PAGES - 1;
     let art = art.as_deref();
     commands.entity(root).with_children(|root| {
         root.spawn(backdrop(1.0));
@@ -152,55 +155,19 @@ fn draw_trophies(
             Vec2::new(0.0, 126.0),
         ));
         root.spawn(text(
-            SUBTITLE,
+            if tales { "WOLF TALES" } else { SUBTITLE },
             1,
-            palette::WOLF_GREY,
+            if tales {
+                palette::AMBER
+            } else {
+                palette::WOLF_GREY
+            },
             Anchor::TOP_CENTER,
             Vec2::new(0.0, 105.0),
         ));
         let shown = TROPHIES.iter().zip(&scores).skip(menu.page * PER_PAGE);
         for (i, (trophy, score)) in shown.take(PER_PAGE).enumerate() {
-            let at = cell_center(i);
-            let won = score.won();
-            let plate = palette::STONE.with_alpha(if won { 0.9 } else { 0.3 });
-            root.spawn((
-                Sprite::from_color(plate, CELL_SIZE),
-                Transform::from_translation(at.extend(0.2)),
-            ));
-            let left = at.x - CELL_SIZE.x / 2.0;
-            let key = if won { CUP } else { CUP_DIM };
-            if let Some(cup) = icon(art, key, Vec2::new(left + 12.0, at.y)) {
-                root.spawn(cup);
-            }
-            let (name, line) = if won {
-                (palette::AMBER, palette::SHEEP_WHITE)
-            } else {
-                (palette::WOLF_GREY, palette::WOLF_GREY)
-            };
-            let x = left + 24.0;
-            let top = at.y + 6.0;
-            let bottom = at.y - 6.0;
-            root.spawn(text(
-                trophy.name,
-                1,
-                name,
-                Anchor::CENTER_LEFT,
-                Vec2::new(x, top),
-            ));
-            root.spawn(text(
-                trophy.line,
-                1,
-                line,
-                Anchor::CENTER_LEFT,
-                Vec2::new(x, bottom),
-            ));
-            root.spawn(text(
-                progress_line(*score),
-                1,
-                name,
-                Anchor::CENTER_RIGHT,
-                Vec2::new(at.x + CELL_SIZE.x / 2.0 - 6.0, top),
-            ));
+            cell::draw(root, art, trophy, *score, cell_center(i, tales));
         }
         // Always drawn, unlike `screens::button`: a mouse turns the pages too.
         for (side, page) in [(PREV, 0), (NEXT, PAGES - 1)] {
@@ -275,7 +242,7 @@ fn toast(
             Transform::from_xyz(TOAST_RIGHT - size.x / 2.0, TOAST_Y, TOAST_Z),
         ))
         .with_children(|toast| {
-            if let Some(cup) = icon(art, CUP, Vec2::new(left + 11.0, 0.0)) {
+            if let Some(cup) = icon(art, trophy_icon(trophy.goal), Vec2::new(left + 11.0, 0.0)) {
                 toast.spawn(cup);
             }
             for (line, color, y) in [
@@ -296,6 +263,7 @@ fn toast(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::flow::trophies::CELL_SIZE;
     use crate::ui::font::has_glyph;
 
     #[test]

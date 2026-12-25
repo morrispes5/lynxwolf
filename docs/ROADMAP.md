@@ -416,3 +416,7 @@ Which stage plays what today is in [FACTS.md](./FACTS.md); the keys are only her
 - **What makes a floor worth it:** each floor changes something on another (a lever upstairs opens the door downstairs, a shortcut falls open, a trap passed on the way up comes back on the way down).
 - **Stages 1 to 20 keep their layouts**, because the leaderboard compares runs of the same stage. They gain coins (M18), some of them off the straight line.
 - **Built** (22 Dec 2026): ten stages of two to five floors, the `Burrow` object, 16 to 22 coins each, ten scrapbook pages with their scenes. What each stage does is in LEVELS.md, "Act III"; how each was proved fair is in ARCHITECTURE.md, "The pilot".
+
+## 16. Wolf Tales
+
+These seven trophies give players reasons to revisit stages after the first clear. The leaf rewards careful movement even on a fully collected save. The skull, sheep and spikes turn repeated failures into milestones. The crown challenges players who already have Hill Legend to link their deathless clears in order. Keeping all seven on the same shelf lets players see which ones they can work on next.

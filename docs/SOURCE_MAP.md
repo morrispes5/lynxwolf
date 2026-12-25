@@ -86,7 +86,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/flow/quests.rs` | The quests screen (M13): opened from the title, it only shows today's quests and the streak (`ui::quest_view`) |
 | `src/flow/settings_rows.rs` | The rows of the settings screen, and which of them each input device is shown: keys only do something for a keyboard, while a laptop may still have a touch screen |
 | `src/flow/shop.rs` | The SHOP screen's logic (M18), opened from the title: three shelves (things to wear, trails, songs), a cursor, and buying |
-| `src/flow/trophies.rs` | The TROPHIES screen's logic, opened from the daily quests screen (tap, click or Right) and closed back to it: two pages, turned by the arrows or PREV and NEXT |
+| `src/flow/trophies.rs` | The TROPHIES screen's logic, opened from the daily quests screen (tap, click or Right) and closed back to it: three pages, turned by the arrows or PREV and NEXT |
 | `src/flow/typing.rs` | What a key means while a nickname is typed on the board screen (`board.rs`), from the keyboard or the screen keyboard |
 | `src/leaderboard/android.rs` | HTTP for the Android app (M7): Android's own `java.net.HttpURLConnection` through JNI |
 | `src/leaderboard/mod.rs` | `LeaderboardPlugin`: reads and posts stage boards through the API in `api/` (M5) |
@@ -132,6 +132,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/quests/reward.rs` | Coins for keeping a streak going: the one table of lengths and pay |
 | `src/quests/roll.rs` | Rolling a day's quests: seeded by the day number, so a day's quests stay the same after a reload, and limited to what the player can do with the stages they have open |
 | `src/quests/tests.rs` | Daily quests: the roll, progress and streaks |
+| `src/run/feats.rs` | Persistent facts that cannot be reconstructed from best times or the coin purse |
 | `src/run.rs` | `RunPlugin`: the current attempt at a stage (deaths and game time since it was entered or restarted) and the player's best clear of each stage |
 | `src/save/aside.rs` | A save this build cannot read is not thrown away |
 | `src/save/catch_up.rs` | Opens the stages that were added after a player finished the game as it then was |
@@ -174,7 +175,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/traps/spawn.rs` | Spawning every trap kind: its size, start position, components, and placeholder art |
 | `src/traps/swings.rs` | Hazards that move on a clock (M15): the swinging log and the rising bog |
 | `src/traps/timeline.rs` | Pure step logic for the M3 traps: timers on a cycle, things that drop, and platforms that move |
-| `src/trophies/mod.rs` | Trophies: goals across the whole game |
+| `src/trophies/mod.rs` | Trophies are derived from the save, including local challenge progress in Records |
 | `src/trophies/score.rs` | How far along each [`Goal`] is |
 | `src/trophies/watch.rs` | Says when a trophy is won in play |
 | `src/ui/board_view.rs` | The board screen (logic in `crate::flow::board`): the top 10 of a stage, the player's best clear, and the nickname line |
@@ -202,6 +203,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `src/ui/text.rs` | `PixelText`: a sprite whose texture is a line of bitmap-font text, redrawn when it changes |
 | `src/ui/title_scene.rs` | Behind the title: the chosen coat's own landscape (Wild Trails), three layers at 3x with the ridge and grove drifting at different speeds, and its motes floating up |
 | `src/ui/touch_view.rs` | Draws the touch controls (stick, jump, pause) and the "turn your phone" notice |
+| `src/ui/trophy_view/cell.rs` | A trophy's emblem, requirement and progress on the shelf |
 | `src/ui/trophy_view.rs` | The TROPHIES screen (logic in `flow::trophies`), its button on the daily quests screen, and the "TROPHY" toast in play |
 | `src/ui/win_view.rs` | The win screen: shown once after the last stage, over the dawn that follows it |
 
@@ -262,7 +264,7 @@ comment. Do not edit it by hand: change the comment in the file, then run
 | `tests/docs/main.rs` | Keeps the documents true |
 | `tests/docs/map.rs` | `docs/SOURCE_MAP.md`: every Rust file with the first sentence of its opening comment |
 | `tests/gameplay.rs` | Headless gameplay tests: the wolf is teleported next to each trap to check the full trigger -> death -> reset loop |
-| `tests/grey_collection.rs` | Check the five pickup routes that the range-only search could not validate |
+| `tests/grey_collection.rs` | Grey routes that collect every pickup or avoid every coin using only movement and jump |
 | `tests/kept.rs` | Headless tests for what is kept across updates of the game: a save from every version loads with nothing lost and is paid once, the stages added later open for a player who had finished the game as it was, and a failed write is tried again while paused |
 | `tests/level_parse.rs` | Every level file under `assets/levels/` must parse, pass validation, and be shipped |
 | `tests/loudness.rs` | What can be measured about how the game sounds: songs as loud as each other, the cues that matter for play over the music, nothing past full scale, no clicks |

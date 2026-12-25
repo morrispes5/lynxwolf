@@ -1,6 +1,4 @@
-//! Trophies: goals across the whole game. Each one is a pure function of what the save
-//! already holds, so there is no new save data and no reward: whoever has done a thing has
-//! the trophy at once, and nothing can be lost or paid twice.
+//! Trophies are derived from the save, including local challenge progress in Records.
 
 use crate::death::DeathCounter;
 use crate::level::LevelLibrary;
@@ -46,6 +44,11 @@ pub enum Goal {
     /// Things bought in the shop.
     Bought(u32),
     AllBought,
+    AvoidCoins,
+    SameTrap,
+    PerfectCampaign,
+    AllPages,
+    SheepBites,
 }
 
 /// One trophy: its name, what to do, in the bitmap font.
@@ -60,8 +63,8 @@ const fn trophy(name: &'static str, line: &'static str, goal: Goal) -> Trophy {
     Trophy { name, line, goal }
 }
 
-/// Every trophy, in the order the screen shows them: easy ones first in each kind.
-pub const TROPHIES: [Trophy; 24] = [
+/// In screen order. The last page groups the seven Wolf Tales together.
+pub const TROPHIES: [Trophy; 29] = [
     trophy("FIRST BITE", "CATCH YOUR FIRST SHEEP", Goal::Cleared(1)),
     trophy("ONE LONG NIGHT", "CLEAR EVERY STAGE OF ACT I", Goal::Act(1)),
     trophy("NIGHT SHIFT", "CLEAR EVERY STAGE OF ACT II", Goal::Act(2)),
@@ -86,11 +89,6 @@ pub const TROPHIES: [Trophy; 24] = [
         "SWEPT CLEAN",
         "TAKE EVERY COIN OF ONE STAGE",
         Goal::StageCoins,
-    ),
-    trophy(
-        "NOT ONE LEFT",
-        "TAKE EVERY COIN IN THE GAME",
-        Goal::AllCoins,
     ),
     trophy(
         "FIVE WAYS HOME",
@@ -127,11 +125,6 @@ pub const TROPHIES: [Trophy; 24] = [
     trophy("SEVEN MOONS", "KEEP A STREAK OF 7 DAYS", Goal::Streak(7)),
     trophy("BUSY PAWS", "FINISH 50 DAILY QUESTS", Goal::Quests(50)),
     trophy(
-        "HUNDRED TUMBLES",
-        "GET TROLLED 100 TIMES",
-        Goal::Deaths(100),
-    ),
-    trophy(
         "PROUDLY TROLLED",
         "GET TROLLED 1000 TIMES",
         Goal::Deaths(1000),
@@ -145,6 +138,33 @@ pub const TROPHIES: [Trophy; 24] = [
         "THE OWL RETIRES",
         "BUY EVERYTHING IN THE SHOP",
         Goal::AllBought,
+    ),
+    trophy(
+        "VEGETARIAN WOLF",
+        "CLEAR WITHOUT TOUCHING EVEN FADED COINS",
+        Goal::AvoidCoins,
+    ),
+    trophy("PROFESSIONAL VICTIM", "DIE 100 TIMES", Goal::Deaths(100)),
+    trophy(
+        "YOU AGAIN?!",
+        "DIE TO THE SAME TRAP 10 TIMES",
+        Goal::SameTrap,
+    ),
+    trophy(
+        "WHO'S HUNTING WHO?",
+        "GET BITTEN BY THE GOAL SHEEP 50 TIMES",
+        Goal::SheepBites,
+    ),
+    trophy("SHERLOCK WOLF", "FIND EVERY SECRET PAGE", Goal::AllPages),
+    trophy(
+        "CAPITALIST WOLF",
+        "TAKE EVERY COIN IN THE GAME",
+        Goal::AllCoins,
+    ),
+    trophy(
+        "PERFECT PREDATOR",
+        "CLEAR 1-30 IN ORDER WITHOUT DYING",
+        Goal::PerfectCampaign,
     ),
 ];
 

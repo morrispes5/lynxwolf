@@ -41,7 +41,8 @@ pub const SAVE_KEY: &str = "lynxwolf.save.v1";
 /// owned coats (M17); version 11 added the coins and what they bought ([`Purse`], M18);
 /// version 12 added the streak rewards' paid day and the quest kinds of coins and coats.
 /// Version 13 added an optional local player name, separate from the leaderboard.
-pub const SAVE_VERSION: u32 = 13;
+/// Version 14 adds the local trophy counters in records.feats.
+pub const SAVE_VERSION: u32 = 14;
 /// After a failed write (storage blocked or full), wait this long before trying again, so a
 /// broken store is not hit and logged every frame.
 const RETRY_AFTER_S: f32 = 2.0;
@@ -163,6 +164,11 @@ fn migrate(mut data: SaveData) -> Result<SaveData, SaveError> {
             // Keep the existing board nickname private to that screen.
             12 => SaveData {
                 version: 13,
+                ..data
+            },
+            // Old saves retain all derived trophies. No guess at the order of past clears.
+            13 => SaveData {
+                version: 14,
                 ..data
             },
             v => return Err(SaveError::Version(v)),

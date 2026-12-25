@@ -117,7 +117,19 @@ It is a *troll platformer*: the first death on a trap is a surprise, the second 
 
 ## How to play
 
-**Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Three daily quests and a streak give you a reason to come back each day (DAILY QUESTS on the title screen), and 24 trophies are there to be won (from the same screen).
+**Goal:** reach the sheep at the far end of the stage and catch it. Thirty stages in three acts, unlocked in order. Open **QUESTS / TROPHIES** on the title screen to see the three daily quests and your streak. Select **TROPHIES** or press Right to browse all 29 trophies.
+
+**Wolf Tales** is on page 3. Press Right twice or tap NEXT twice from the first page. Each emblem lights up when earned. Trophy progress saves locally and costs no coins.
+
+| Wolf Tale | How to earn it |
+|---|---|
+| Vegetarian Wolf | Clear a stage without touching any coin, including faded ones. Restart the stage to try again. |
+| Professional Victim | Die 100 times across real stages. |
+| You Again?! | Die ten times to the same trap in the same place. The deaths can be on different visits. |
+| Who's Hunting Who? | Take 50 bites from disguised sheep at stage exits. |
+| Sherlock Wolf | Find all 30 secret pages. |
+| Capitalist Wolf | Collect all 440 distinct coins. Spending them is fine. |
+| Perfect Predator | Clear stages 1 to 30 in order without dying, in any coat. You can close the game and resume. A death or an out-of-order clear breaks the streak. A clean stage 1 starts a new one. Once earned, the crown stays. |
 
 ### Player name
 
@@ -603,22 +615,22 @@ The camera follows the wolf by closing 12% of the distance per 60 Hz tick (made 
 
 <br>
 
-The save is one JSON document ([`src/save.rs`](src/save.rs)) with its own `version` field. This shortened example shows the player name in v13.
+The save is one JSON document ([`src/save.rs`](src/save.rs)) with its own `version` field. This shortened example shows the player name and trophy counters in v14.
 
 ```json
 {
-  "version": 13,
+  "version": 14,
   "unlocked_stage": 3,
   "deaths_total": 42,
   "deaths_per_stage": { "1": 3, "2": 7, "3": 12 },
   "cleared": [1, 2],
   "settings": { "volume": 7, "shake": true, "keys": { "left": "KeyA", "right": "KeyD", "jump": "Space" } },
-  "records": { "best_runs": { "1": { "deaths": 2, "time_ms": 41000 } }, "nickname": "LYNX", "player_name": "GREY7" }
+  "records": { "best_runs": { "1": { "deaths": 2, "time_ms": 41000 } }, "nickname": "LYNX", "player_name": "GREY7", "feats": { "bites": 2 } }
 }
 ```
 
 - Where it lives: browser `localStorage` on the web, the file `lynxwolf.save.json` on native (git-ignored), memory in tests. One enum, three stores.
-- **Migrations:** `migrate()` upgrades old saves one version at a time (v2 added settings, v3 added records), so a v1 save keeps its progress. A save from a *newer* build, or broken JSON, is copied aside and the game starts fresh. A damaged save of a known version keeps every value that still makes sense. Version 13 adds the local player name.
+- **Migrations:** `migrate()` upgrades old saves one version at a time (v2 added settings, v3 added records), so a v1 save keeps its progress. A save from a *newer* build, or broken JSON, is copied aside and the game starts fresh. A damaged save of a known version keeps every value that still makes sense. Version 13 added the local player name. Version 14 tracks Wolf Tales. Existing saves get credit for total deaths, coins and pages. The other four challenges start fresh.
 - **Written at once:** every death and every cleared stage is saved in the same frame, because a browser tab can be closed or reloaded without warning. A failed write is retried after 2 s.
 - Dev levels count deaths for the HUD but are left out of the save.
 
