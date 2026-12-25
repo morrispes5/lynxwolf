@@ -2,6 +2,7 @@
 //! (stage select and win screen in `menu`, title, pause, and settings in `screens`), and the
 //! touch controls (`touch_view`), the tutorial sign bubbles (`sign_view`) the hint line (`hint_view`) and the sheep's taunts and jokes (`joke_view`).
 
+mod backup_view;
 mod board_view;
 mod coats_view;
 mod coin_label;
@@ -52,6 +53,7 @@ impl Plugin for UiPlugin {
                 quest_view::plugin,
                 trophy_view::plugin,
                 profile_view::plugin,
+                backup_view::plugin,
             ),
             coats_view::plugin,
             shop_view::plugin,

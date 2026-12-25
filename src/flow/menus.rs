@@ -20,6 +20,7 @@ pub enum MenuItem {
     Stages,
     Settings,
     Profile,
+    Backup,
     Resume,
     Restart,
     QuitToTitle,
@@ -40,6 +41,7 @@ impl MenuItem {
             MenuItem::Play => "PLAY",
             MenuItem::Stages => "STAGES",
             MenuItem::Settings => "SETTINGS",
+            MenuItem::Backup => "SAVE BACKUP",
             MenuItem::Profile => "PLAYER NAME",
             MenuItem::Resume => "RESUME",
             MenuItem::Restart => "RESTART STAGE",
@@ -54,7 +56,7 @@ impl MenuItem {
 
 /// `docs/GAME_DESIGN.md` 11: Title (Play, Stages, Settings), plus the daily quests (M13),
 /// the shop (M18) and the coats (M17).
-pub const TITLE_ITEMS: [MenuItem; 7] = [
+pub const TITLE_ITEMS: [MenuItem; 8] = [
     MenuItem::Play,
     MenuItem::Stages,
     MenuItem::Quests,
@@ -62,10 +64,11 @@ pub const TITLE_ITEMS: [MenuItem; 7] = [
     MenuItem::Coats,
     MenuItem::Settings,
     MenuItem::Profile,
+    MenuItem::Backup,
 ];
 /// The title for touch players adds FULLSCREEN (ROADMAP 3.4): a phone browser only goes
 /// fullscreen from a tap.
-const TITLE_ITEMS_TOUCH: [MenuItem; 8] = [
+const TITLE_ITEMS_TOUCH: [MenuItem; 9] = [
     MenuItem::Play,
     MenuItem::Stages,
     MenuItem::Quests,
@@ -73,6 +76,7 @@ const TITLE_ITEMS_TOUCH: [MenuItem; 8] = [
     MenuItem::Coats,
     MenuItem::Settings,
     MenuItem::Profile,
+    MenuItem::Backup,
     MenuItem::Fullscreen,
 ];
 
@@ -229,6 +233,7 @@ fn title_menu(
                 exits.next.set(GameState::Playing);
             }
         }
+        Some(MenuItem::Backup) => exits.overlay.set(Overlay::Backup),
         Some(MenuItem::Profile) => exits.overlay.set(Overlay::Profile),
         Some(MenuItem::Stages) => exits.next.set(GameState::StageSelect),
         Some(MenuItem::Settings) => exits.overlay.set(Overlay::Settings),

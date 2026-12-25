@@ -50,9 +50,13 @@ impl Saved<'_> {
     }
 }
 
+#[derive(Default, Resource)]
+pub(crate) struct Known(Option<BTreeSet<usize>>);
+
 pub fn plugin(app: &mut App) {
     // Init only what is missing: the save's own values are never replaced.
-    app.init_resource::<DeathCounter>()
+    app.init_resource::<Known>()
+        .init_resource::<DeathCounter>()
         .init_resource::<Records>()
         .init_resource::<QuestBook>()
         .init_resource::<Purse>()
@@ -61,18 +65,14 @@ pub fn plugin(app: &mut App) {
 }
 
 /// `known` only grows, so a trophy is announced once.
-fn watch(
-    saved: Saved,
-    mut known: Local<Option<BTreeSet<usize>>>,
-    mut won: MessageWriter<TrophyWon>,
-) {
-    if known.is_some() && !saved.changed() {
+fn watch(saved: Saved, mut known: ResMut<Known>, mut won: MessageWriter<TrophyWon>) {
+    if known.0.is_some() && !saved.changed() {
         return;
     }
     let now = saved.book().scores();
     let now = now.iter().enumerate().filter(|(_, s)| s.won());
-    match known.as_mut() {
-        None => *known = Some(now.map(|(i, _)| i).collect()),
+    match known.0.as_mut() {
+        None => known.0 = Some(now.map(|(i, _)| i).collect()),
         Some(known) => {
             for (i, _) in now {
                 if known.insert(i) {

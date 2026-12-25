@@ -279,3 +279,18 @@ fn local_name_works_with_only_taps() {
     assert_eq!(overlay(&app), Overlay::None);
     assert_eq!(app.world().resource::<Records>().player_name, "PAW");
 }
+
+#[test]
+fn backup_opens_from_title_and_returns_without_changing_progress() {
+    let mut app = title_with(Some(
+        r#"{"version":14,"unlocked_stage":17,"purse":{"coins":411}}"#,
+    ));
+    tap(&mut app, title_row(MenuItem::Backup));
+    assert_eq!(overlay(&app), Overlay::Backup);
+    tap(&mut app, Vec2::new(0.0, -20.0)); // No previous restore yet.
+    assert_eq!(overlay(&app), Overlay::Backup);
+    tap(&mut app, Vec2::new(0.0, -48.0));
+    assert_eq!(overlay(&app), Overlay::None);
+    assert_eq!(state(&app), GameState::Title);
+    assert_eq!(app.world().resource::<Purse>().coins, 411);
+}

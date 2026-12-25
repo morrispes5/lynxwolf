@@ -2,6 +2,7 @@
 //! settings) and the logic of the menus. Drawing lives in `ui::menu` and `ui::screens`;
 //! this module has no rendering, so headless tests can drive it.
 
+pub mod backup;
 pub mod board;
 pub mod coats;
 pub mod hits;
@@ -68,6 +69,7 @@ pub enum Overlay {
     Settings,
     /// Local player name editor.
     Profile,
+    Backup,
     /// Stage boards (M5).
     Board,
     /// Today's quests and the streak (M13), from the title.
@@ -121,6 +123,7 @@ impl Plugin for FlowPlugin {
                 menus::plugin,
                 options::plugin,
                 profile::plugin,
+                backup::plugin,
                 board::plugin,
                 quests::plugin,
                 coats::plugin,

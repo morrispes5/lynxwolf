@@ -38,9 +38,8 @@ const fn button(label: &'static str, x: f32, y: f32, half_width: f32) -> Button 
 
 // Title and pause menus: a vertical list.
 
-/// Distance between two list lines. The title's eight lines for touch players (M18) end
-/// just over the hint line.
-pub const LIST_STEP: f32 = 15.0;
+/// Distance between two list lines. The ninth row is for fullscreen in a phone browser.
+pub const LIST_STEP: f32 = 14.5;
 /// The highlight bar behind the selected line; also the width that can be tapped.
 pub const LIST_BAR: Vec2 = Vec2::new(176.0, 14.0);
 /// Center of the title menu's first line.
@@ -50,7 +49,7 @@ pub const PAUSE_LIST_TOP: f32 = 14.0;
 
 /// Center height of line `i` of a list starting at `top`.
 pub fn list_row_y(top: f32, i: usize) -> f32 {
-    top - i as f32 * LIST_STEP
+    (top - i as f32 * LIST_STEP).round()
 }
 
 /// The line of a `len`-line list under `at`. Lines are as tall as the step between them, so

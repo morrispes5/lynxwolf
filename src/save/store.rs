@@ -47,6 +47,8 @@ pub enum SaveStore {
     /// `window.localStorage`, key `SAVE_KEY`.
     #[cfg(target_arch = "wasm32")]
     Browser,
+    #[cfg(target_arch = "wasm32")]
+    BrowserPrevious,
     /// A JSON file on disk.
     #[cfg(not(target_arch = "wasm32"))]
     File(std::path::PathBuf),
@@ -79,13 +81,33 @@ impl SaveStore {
         }
     }
 
+    #[cfg(target_arch = "wasm32")]
+    fn browser_key(&self) -> &'static str {
+        if matches!(self, Self::BrowserPrevious) {
+            "lynxwolf.save.previous"
+        } else {
+            SAVE_KEY
+        }
+    }
+
+    /// The undo slot is distinct from the unreadable-save rescue copy.
+    pub(super) fn previous(&self) -> Self {
+        match self {
+            Self::Memory(_) => Self::Memory(None),
+            #[cfg(target_arch = "wasm32")]
+            Self::Browser | Self::BrowserPrevious => Self::BrowserPrevious,
+            #[cfg(not(target_arch = "wasm32"))]
+            Self::File(path) => Self::File(path.with_extension("previous.json")),
+        }
+    }
+
     /// The stored JSON, or `None` when nothing was saved yet.
     pub fn read(&self) -> Result<Option<String>, SaveError> {
         match self {
             Self::Memory(text) => Ok(text.clone()),
             #[cfg(target_arch = "wasm32")]
-            Self::Browser => local_storage()?
-                .get_item(SAVE_KEY)
+            Self::Browser | Self::BrowserPrevious => local_storage()?
+                .get_item(self.browser_key())
                 .map_err(|e| SaveError::Storage(format!("{e:?}"))),
             #[cfg(not(target_arch = "wasm32"))]
             Self::File(path) => match std::fs::read_to_string(path) {
@@ -104,8 +126,8 @@ impl SaveStore {
                 Ok(())
             }
             #[cfg(target_arch = "wasm32")]
-            Self::Browser => local_storage()?
-                .set_item(SAVE_KEY, json)
+            Self::Browser | Self::BrowserPrevious => local_storage()?
+                .set_item(self.browser_key(), json)
                 .map_err(|e| SaveError::Storage(format!("{e:?}"))),
             #[cfg(not(target_arch = "wasm32"))]
             Self::File(path) => {
@@ -125,7 +147,7 @@ impl SaveStore {
         match self {
             Self::Memory(_) => Ok(()),
             #[cfg(target_arch = "wasm32")]
-            Self::Browser => match self.read()? {
+            Self::Browser | Self::BrowserPrevious => match self.read()? {
                 Some(text) => local_storage()?
                     .set_item(ASIDE_KEY, &text)
                     .map_err(|e| SaveError::Storage(format!("{e:?}"))),
@@ -143,7 +165,9 @@ impl SaveStore {
         match self {
             Self::Memory(_) => None,
             #[cfg(target_arch = "wasm32")]
-            Self::Browser => local_storage().ok()?.get_item(ASIDE_KEY).ok()?,
+            Self::Browser | Self::BrowserPrevious => {
+                local_storage().ok()?.get_item(ASIDE_KEY).ok()?
+            }
             #[cfg(not(target_arch = "wasm32"))]
             Self::File(path) => std::fs::read_to_string(path.with_extension("json.unread")).ok(),
         }

@@ -259,7 +259,15 @@ fn draw_title(
             ));
         }
         spawn_list(root, art, title_items(*device), cursor.0, TITLE_LIST_TOP);
-        hint(root, "ARROWS: MOVE   ENTER: PICK", "TAP TO PICK");
+        if *device == InputDevice::Keyboard {
+            root.spawn(text(
+                "ARROWS: MOVE   ENTER: PICK",
+                1,
+                palette::WOLF_GREY,
+                Anchor::BOTTOM_RIGHT,
+                Vec2::new(232.0, -VIEW_HEIGHT / 2.0 + 10.0),
+            ));
+        }
         if let (Some(book), Some(today)) = (&book, &today) {
             // The day's score in a corner, so a returning player sees the streak at once.
             let done = book.quests.iter().filter(|q| q.done()).count();

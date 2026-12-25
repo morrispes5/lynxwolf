@@ -19,11 +19,13 @@ use crate::sheep::{CatchMethod, StageCleared};
 use crate::shop::Purse;
 
 mod aside;
+pub mod backup;
 mod catch_up;
 mod convert;
 mod flush;
 mod salvage;
 mod store;
+pub(crate) mod transfer;
 
 pub use convert::{from_save, to_save};
 
@@ -256,6 +258,7 @@ impl Plugin for SavePlugin {
         retry.finish();
 
         app.insert_resource(self.store.clone())
+            .insert_resource(backup::Previous(self.store.previous()))
             .insert_resource(progress)
             .insert_resource(counter)
             .insert_resource(settings)

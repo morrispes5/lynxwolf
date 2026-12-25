@@ -10,6 +10,7 @@ use crate::shop::Purse;
 mod score;
 mod watch;
 
+pub(crate) use watch::Known;
 pub use watch::{Saved, TrophyWon, plugin};
 
 /// What a trophy asks for.
