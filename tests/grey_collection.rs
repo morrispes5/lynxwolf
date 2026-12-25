@@ -1,4 +1,4 @@
-//! Check the five pickup routes that the range-only search could not validate.
+//! Grey routes that collect every pickup or avoid every coin using only movement and jump.
 #[path = "common/collection.rs"]
 mod collection;
 #[allow(dead_code)]
@@ -67,4 +67,29 @@ fn swing_hall_before_the_rope() {
 #[test]
 fn first_light_before_the_rope() {
     verify(20);
+}
+
+#[test]
+fn vegetarian_wolf_can_avoid_every_coin_in_sunken_belfry() {
+    // A short hop across the crumbling floor passes below the coin at column 87.
+    let mut run = keylog::Run::new("stage_18.ron", 18);
+    for held in keylog::read_keys(
+        "90r 9l 288. 106r 9l 3. 96r 9l 102. 8r 20rj 25r 20rj 25r
+         9l 311. 8r 20rj 33r 20rj 34r 20rj 35r 9l 3. 6r 20rj 123r
+         9l 202. 173r 9l 3. 59r 1rj 40r 20rj 40r 9l 79. 91r 9l 3. 120r",
+    ) {
+        run.press(held);
+    }
+    assert!(run.caught().is_some());
+    assert_eq!(run.deaths(), 0);
+    let text = run
+        .app
+        .world()
+        .resource::<SaveStore>()
+        .read()
+        .unwrap()
+        .unwrap();
+    let saved = decode(&text).unwrap();
+    assert!(saved.records.feats.avoided_coins);
+    assert!(!saved.purse.taken.contains_key(&18));
 }

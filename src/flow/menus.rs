@@ -45,7 +45,7 @@ impl MenuItem {
             MenuItem::Restart => "RESTART STAGE",
             MenuItem::QuitToTitle => "QUIT TO TITLE",
             MenuItem::Fullscreen => "FULLSCREEN",
-            MenuItem::Quests => "DAILY QUESTS",
+            MenuItem::Quests => "QUESTS / TROPHIES",
             MenuItem::Coats => "COATS",
             MenuItem::Shop => "SHOP",
         }

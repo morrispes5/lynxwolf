@@ -90,6 +90,11 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
         .chain(marks::keys())
         .chain(gear::keys())
         .chain(elements::keys())
+        .chain(
+            crate::trophies::TROPHIES
+                .iter()
+                .map(|t| trophy_icon(t.goal)),
+        )
         .chain([
             secrets::CRACK,
             secrets::PAGE,
@@ -109,6 +114,21 @@ fn used_keys() -> impl Iterator<Item = &'static str> {
             CUP,
             CUP_DIM,
         ])
+}
+
+/// The seven Wolf Tales have their own emblems on the shelf and the unlock toast.
+pub fn trophy_icon(goal: crate::trophies::Goal) -> &'static str {
+    use crate::trophies::Goal;
+    match goal {
+        Goal::AvoidCoins => "trophies/leaf",
+        Goal::Deaths(100) => "trophies/skull",
+        Goal::SameTrap => "trophies/spikes",
+        Goal::SheepBites => "trophies/bite",
+        Goal::AllPages => "trophies/lens",
+        Goal::AllCoins => "trophies/coins",
+        Goal::PerfectCampaign => "trophies/crown",
+        _ => CUP,
+    }
 }
 
 /// A trophy won, and one still open.

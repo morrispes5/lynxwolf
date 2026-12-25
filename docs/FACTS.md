@@ -20,7 +20,7 @@ and the game disagree, so when another document disagrees with this one, this on
 | Coins for a daily quest | 10 |
 | Daily quests | 3 a day |
 | Ways to catch a sheep | Caged, Cornered, Crushed, Lured, Stomped |
-| Save version | 13 |
+| Save version | 14 |
 | Gravity | 620 px/s2 |
 | Run | 90 px/s |
 | Jump | 230 px/s, 2.7 tiles up |
@@ -251,7 +251,6 @@ On their own screen, opened from the daily quests. They are read from the save a
 | LATE FEES | FIND EVERY PAGE OF ACT II |
 | THE WHOLE STORY | FIND EVERY PAGE OF ACT III |
 | SWEPT CLEAN | TAKE EVERY COIN OF ONE STAGE |
-| NOT ONE LEFT | TAKE EVERY COIN IN THE GAME |
 | FIVE WAYS HOME | CATCH A SHEEP EACH OF FIVE WAYS |
 | SHEEP SCHOLAR | EVERY WAY OF CATCH ON EVERY STAGE |
 | NOT A SCRATCH | CLEAR A STAGE, NO DEATHS, IN GREY |
@@ -262,7 +261,13 @@ On their own screen, opened from the daily quests. They are read from the save a
 | TIDY DAY | FINISH ALL QUESTS OF ONE DAY |
 | SEVEN MOONS | KEEP A STREAK OF 7 DAYS |
 | BUSY PAWS | FINISH 50 DAILY QUESTS |
-| HUNDRED TUMBLES | GET TROLLED 100 TIMES |
 | PROUDLY TROLLED | GET TROLLED 1000 TIMES |
 | OWL'S CUSTOMER | BUY SOMETHING IN THE SHOP |
 | THE OWL RETIRES | BUY EVERYTHING IN THE SHOP |
+| VEGETARIAN WOLF | CLEAR WITHOUT TOUCHING EVEN FADED COINS |
+| PROFESSIONAL VICTIM | DIE 100 TIMES |
+| YOU AGAIN?! | DIE TO THE SAME TRAP 10 TIMES |
+| WHO'S HUNTING WHO? | GET BITTEN BY THE GOAL SHEEP 50 TIMES |
+| SHERLOCK WOLF | FIND EVERY SECRET PAGE |
+| CAPITALIST WOLF | TAKE EVERY COIN IN THE GAME |
+| PERFECT PREDATOR | CLEAR 1-30 IN ORDER WITHOUT DYING |

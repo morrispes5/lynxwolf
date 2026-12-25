@@ -1,5 +1,5 @@
 //! The TROPHIES screen's logic, opened from the daily quests screen (tap, click or Right)
-//! and closed back to it: two pages, turned by the arrows or PREV and NEXT. Drawn by
+//! and closed back to it: three pages, turned by the arrows or PREV and NEXT. Drawn by
 //! `ui::trophy_view`; the trophies themselves are in `crate::trophies`.
 
 use bevy::prelude::*;
@@ -10,17 +10,25 @@ use crate::audio::{Cue, Sfx};
 use crate::player::input::{InputDevice, InputState};
 use crate::trophies::TROPHIES;
 
-/// Two columns of six.
-pub const PER_PAGE: usize = 12;
+/// Leave the seven Wolf Tales together on the last page.
+pub const PER_PAGE: usize = 11;
 /// Rows in one column.
-pub const ROWS: usize = PER_PAGE / 2;
+pub const ROWS: usize = PER_PAGE.div_ceil(2);
 pub const PAGES: usize = TROPHIES.len().div_ceil(PER_PAGE);
 
 /// One trophy's cell.
 pub const CELL_SIZE: Vec2 = Vec2::new(230.0, 27.0);
 
 /// Center of cell `i` of a page: down the left column, then down the right one.
-pub fn cell_center(i: usize) -> Vec2 {
+pub fn cell_center(i: usize, tales: bool) -> Vec2 {
+    // Three pairs, then the campaign crown in the middle.
+    if tales {
+        return match i {
+            0..=2 => Vec2::new(-117.0, 67.0 - i as f32 * 41.0),
+            3..=5 => Vec2::new(117.0, 67.0 - (i - 3) as f32 * 41.0),
+            _ => Vec2::new(0.0, -56.0),
+        };
+    }
     let i = i % PER_PAGE;
     let x = if i < ROWS { -117.0 } else { 117.0 };
     Vec2::new(x, 80.0 - (i % ROWS) as f32 * 30.0)
@@ -95,21 +103,24 @@ mod tests {
 
     #[test]
     fn cells_and_buttons_are_on_screen_and_apart() {
-        let mut boxes: Vec<HitBox> = (0..PER_PAGE)
-            .map(|i| HitBox::new(cell_center(i), CELL_SIZE / 2.0))
-            .collect();
-        boxes.extend([PREV.hit, NEXT.hit, TROPHIES_BACK.hit]);
-        let on_screen = |a: &HitBox| {
-            assert!(a.center.x.abs() + a.half.x <= 240.0, "{a:?}");
-            assert!(a.center.y.abs() + a.half.y <= 135.0, "{a:?}");
-        };
-        // On the quests screen, so apart from nothing here.
-        on_screen(&OPEN_TROPHIES);
-        for (i, a) in boxes.iter().enumerate() {
-            on_screen(a);
-            for b in &boxes[i + 1..] {
-                let gap = (a.center - b.center).abs() - a.half - b.half;
-                assert!(gap.x >= 0.0 || gap.y >= 0.0, "{a:?} over {b:?}");
+        for page in 0..PAGES {
+            let count = (TROPHIES.len() - page * PER_PAGE).min(PER_PAGE);
+            let mut boxes: Vec<HitBox> = (0..count)
+                .map(|i| HitBox::new(cell_center(i, page == PAGES - 1), CELL_SIZE / 2.0))
+                .collect();
+            boxes.extend([PREV.hit, NEXT.hit, TROPHIES_BACK.hit]);
+            let on_screen = |a: &HitBox| {
+                assert!(a.center.x.abs() + a.half.x <= 240.0, "{a:?}");
+                assert!(a.center.y.abs() + a.half.y <= 135.0, "{a:?}");
+            };
+            // On the quests screen, so apart from nothing here.
+            on_screen(&OPEN_TROPHIES);
+            for (i, a) in boxes.iter().enumerate() {
+                on_screen(a);
+                for b in &boxes[i + 1..] {
+                    let gap = (a.center - b.center).abs() - a.half - b.half;
+                    assert!(gap.x >= 0.0 || gap.y >= 0.0, "{a:?} over {b:?}");
+                }
             }
         }
     }

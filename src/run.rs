@@ -5,6 +5,8 @@
 //! Time is counted in fixed ticks, not wall time: pausing stops `FixedUpdate`, and two
 //! machines at different frame rates time the same run the same way.
 
+pub mod feats;
+
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
@@ -12,7 +14,7 @@ use lynxwolf_api::rules::ranks_above;
 use serde::{Deserialize, Serialize};
 
 use crate::config::FIXED_HZ;
-use crate::death::PlayerDied;
+use crate::death::{DeathCause, PlayerDied};
 use crate::flow::PlayPhase;
 use crate::level::{CurrentLevel, LevelLibrary};
 use crate::physics::PhysicsSet;
@@ -29,6 +31,8 @@ pub struct StageRun {
     pub deaths: u32,
     /// Fixed ticks played, pauses excluded.
     pub ticks: u32,
+    /// Includes faded coins so clearing an already looted stage still takes skill.
+    pub touched_coin: bool,
     /// The sheep was caught: the clock and the death count stop.
     pub finished: bool,
     /// A coat with a skill was worn at some point of the attempt (M17). Such a run is never
@@ -67,6 +71,8 @@ pub struct Records {
     pub nickname: String,
     /// Optional local display name. Never sent with scores.
     pub player_name: String,
+    /// Local trophy progress. Never included in a leaderboard submission.
+    pub feats: feats::Feats,
 }
 
 impl Records {
@@ -128,7 +134,9 @@ impl Plugin for RunPlugin {
                     count_tick
                         .in_set(PhysicsSet::Control)
                         .run_if(in_state(PlayPhase::Running)),
-                    (count_death, finish_run).in_set(PhysicsSet::Resolve),
+                    (count_death, finish_run)
+                        .chain()
+                        .in_set(PhysicsSet::Resolve),
                 ),
             );
     }
@@ -153,10 +161,18 @@ fn count_tick(mut run: ResMut<StageRun>) {
     }
 }
 
-fn count_death(mut died: MessageReader<PlayerDied>, mut run: ResMut<StageRun>) {
-    let deaths = u32::try_from(died.read().count()).unwrap_or(u32::MAX);
-    if deaths > 0 && !run.finished {
-        run.deaths = run.deaths.saturating_add(deaths);
+fn count_death(
+    mut died: MessageReader<PlayerDied>,
+    mut run: ResMut<StageRun>,
+    mut records: ResMut<Records>,
+) {
+    for death in died.read() {
+        if !run.finished {
+            run.deaths = run.deaths.saturating_add(1);
+            if run.counted {
+                records.feats.died(death.cause == DeathCause::Bitten);
+            }
+        }
     }
 }
 
@@ -171,7 +187,11 @@ fn finish_run(
             continue;
         }
         run.finished = true;
-        if clear.counted && run.counted && !run.coat_worn {
+        if !clear.counted || !run.counted {
+            continue;
+        }
+        records.feats.cleared(&run);
+        if !run.coat_worn {
             let best = BestRun {
                 deaths: run.deaths,
                 time_ms: run.time_ms(),

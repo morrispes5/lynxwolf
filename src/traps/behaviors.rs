@@ -9,9 +9,11 @@ use super::kinds::{
 use crate::coats::{ActiveSkill, Skill};
 use crate::config::{TILE_SIZE, palette};
 use crate::death::{DeathCause, PlayerDied};
+use crate::level::ActiveStage;
 use crate::physics::aabb::{Aabb, Contacts};
 use crate::physics::{Body, Position, Solid};
 use crate::player::Player;
+use crate::run::Records;
 
 /// Runtime phase of a fake ground trap.
 #[derive(Component, Clone, Copy, Debug)]
@@ -154,6 +156,8 @@ pub fn reset_traps_on_death(
     mut commands: Commands,
     mut deaths: MessageReader<PlayerDied>,
     mut traps: Query<TrapReset<'_>>,
+    stage: Res<ActiveStage>,
+    mut records: ResMut<Records>,
 ) {
     let causes: Vec<DeathCause> = deaths.read().map(|d| d.cause).collect();
     if causes.is_empty() {
@@ -178,7 +182,10 @@ pub fn reset_traps_on_death(
             })
             .count() as u32;
         if kills > 0 {
-            trap.deaths_caused += kills;
+            trap.deaths_caused = trap.deaths_caused.saturating_add(kills);
+            if stage.counted {
+                records.feats.trap_kill(stage.id, &trap, kills);
+            }
         }
         if trap.reset != ResetRule::OnDeath {
             continue;

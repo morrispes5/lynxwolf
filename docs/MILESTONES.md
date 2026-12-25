@@ -582,6 +582,12 @@ Website and app:
 
 ---
 
+## Wolf Tales
+
+- [x] Group seven challenges on the third trophy page with individual pixel icons and progress bars.
+- [x] Keep the two existing targets for 100 deaths and every coin under their new names, for 29 trophies in total.
+- [x] Add save v14 and check the no-coin route in Stage 18 with recorded inputs.
+
 ## Definition of done (every milestone)
 
 - CI green (fmt, clippy with `-D warnings`, tests, WASM build)

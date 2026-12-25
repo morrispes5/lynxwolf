@@ -131,3 +131,38 @@ fn a_worse_clear_does_not_replace_the_best() {
         "more deaths: not better"
     );
 }
+
+#[test]
+fn dying_to_the_same_spike_counts_across_restarts_and_reloads() {
+    let mut app = stage_one();
+    for _ in 0..9 {
+        die_on_spike(&mut app);
+    }
+    assert_eq!(records(&app).feats.most_deaths(), 9);
+    let save = app.world().resource::<SaveStore>().read().unwrap();
+    let mut again = setup::base_app(save);
+    setup::load(&mut again, "stage_01.ron");
+    tap(&mut again, KeyCode::KeyR);
+    die_on_spike(&mut again);
+    let feats = records(&again).feats;
+    assert_eq!(feats.most_deaths(), 10);
+    assert_eq!(feats.bites, 0);
+}
+
+#[test]
+fn a_faded_coin_still_breaks_the_no_coin_attempt() {
+    let mut app = stage_one();
+    for _ in 0..2 {
+        let mut q = app
+            .world_mut()
+            .query_filtered::<&mut Position, With<Player>>();
+        q.single_mut(app.world_mut()).unwrap().0 = tile_center(10, 4);
+        catch_sheep(&mut app, 1);
+        assert!(run(&app).touched_coin);
+        assert!(!records(&app).feats.avoided_coins);
+        tap(&mut app, KeyCode::KeyR);
+        assert!(!run(&app).touched_coin);
+    }
+    catch_sheep(&mut app, 1);
+    assert!(records(&app).feats.avoided_coins);
+}

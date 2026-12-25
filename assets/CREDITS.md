@@ -70,6 +70,7 @@ Original work made for Lynxwolf, listed so nobody mistakes it for a third-party 
 - Shop goods (M18): `assets/art/shop.pix`, the spinning coin, eight things the wolf wears and
   five trails, drawn as text for Lynxwolf (original). The coin and shop sounds are
   synthesized in `src/audio/effects.rs`.
+- The seven Wolf Tales emblems in `assets/art/trophies.pix` are original pixel art drawn for Lynxwolf.
 - Trophy cups (M26): `assets/art/trophies.pix`; chains of the iron gates in
   `assets/art/traps.pix`, dice for levers and burrows in `assets/art/objects.pix`. Drawn as
   text for Lynxwolf (original).

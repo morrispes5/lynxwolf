@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use super::{Book, Goal, Score};
 use crate::level::data::Level;
 use crate::quests::act_of;
+use crate::run::feats::{BITES, CAMPAIGN, SAME_TRAP};
 use crate::settings::WolfSkin;
 use crate::sheep::CatchMethod;
 use crate::shop::Good;
@@ -19,7 +20,13 @@ impl Book<'_> {
             best.is_some_and(|run| run.deaths == 0)
         };
         let found = |l: &Level| self.progress.secrets.contains(&l.data.id);
+        let feats = &self.records.feats;
         match goal {
+            Goal::AvoidCoins => Score::new(feats.avoided_coins.into(), 1),
+            Goal::SameTrap => Score::new(feats.most_deaths().into(), SAME_TRAP.into()),
+            Goal::SheepBites => Score::new(feats.bites.into(), BITES.into()),
+            Goal::PerfectCampaign => at_least(feats.perfect_through.into(), CAMPAIGN),
+            Goal::AllPages => self.every(|l| l.data.secret.is_some(), found),
             Goal::Cleared(n) => at_least(self.count(cleared), n),
             Goal::Act(act) => self.every(|l| act_of(l.data.id) == act, cleared),
             Goal::Pages(n) => at_least(self.count(|l| l.data.secret.is_some() && found(l)), n),

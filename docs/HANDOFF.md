@@ -403,3 +403,9 @@ The assistant wrote [ROADMAP.md](./ROADMAP.md) (design, order, risks, open decis
 - The route files in `examples/grey/collection/` reuse the clear inputs where possible. If a change affects movement, replay the campaign and check the stage and visit printed on failure. Count coins by tile, since the balance also includes rewards.
 - Fog Walk needed a low step to reach the high plank from the ground. The previous room test began on that high plank. On stages 12, 15, 17 and 20 the last coin was beyond the disguise. The rope drops a crate on the disguise and finishes the stage. The coin now sits on the approach. As with any moved coin, an old save keeps its balance and the new tile can pay once.
 - `cargo test --locked --test grey_collection` checks all five changed stages in isolation. The full replay also checks progression. A zero-death result covers the recorded visits. Finding the routes involved failed attempts, and a single visit per stage is unverified.
+
+## Wolf Tales
+
+- Open QUESTS / TROPHIES, pick TROPHIES, then turn to page 3. Keyboard and touch navigation are covered in `tests/trophies.rs`. Chromium showed the 440-coin, 30-page v13 replay save with both collection emblems earned. The old save has no clear order, so the crown starts at 0/30.
+- In Stage 18 a short jump near column 87 avoids the coin over the collapsing floor. The keyboard replay in `tests/grey_collection.rs` clears it with zero deaths and no coins. The normal Grey campaign example now checks the crown counter after every stage.
+- Exact trap placement and goal-sheep bites count separately. The goal sheep sends Bitten. A wolf in sheep skin placed as a level trap counts toward You Again?! instead. No trophy data is submitted to the board. Physical phone testing is still open.

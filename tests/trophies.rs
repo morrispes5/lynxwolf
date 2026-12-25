@@ -40,6 +40,13 @@ fn everything() -> SaveData {
         deaths_total: 1_000,
         ..SaveData::default()
     };
+    save.records.feats.avoided_coins = true;
+    save.records.feats.bites = 50;
+    save.records
+        .feats
+        .trap_deaths
+        .insert("1/spike/24/8".into(), 10);
+    save.records.feats.perfect_through = 30;
     save.quests = QuestBook {
         best_streak: 7,
         perfect_days: 1,
@@ -133,7 +140,7 @@ fn a_trophy_won_in_play_is_announced_once() {
     app.world_mut().resource_mut::<Progress>().cleared.insert(1);
     app.world_mut().resource_mut::<DeathCounter>().total = 100;
     tick(&mut app, 3);
-    let said = ["FIRST BITE", "HUNDRED TUMBLES"];
+    let said = ["FIRST BITE", "PROFESSIONAL VICTIM"];
     assert_eq!(app.world().resource::<Announced>().0, said);
     app.world_mut().resource_mut::<DeathCounter>().total = 101;
     tick(&mut app, 3);
@@ -184,7 +191,11 @@ fn the_keys_open_turn_and_close_the_screen() {
     assert_eq!(page(&app), 0);
     press(&mut app, KeyCode::ArrowRight);
     press(&mut app, KeyCode::ArrowRight);
-    assert_eq!(page(&app), 1, "stops at the last page");
+    assert_eq!(page(&app), 2);
+    press(&mut app, KeyCode::ArrowRight);
+    assert_eq!(page(&app), 2, "stops at the last page");
+    press(&mut app, KeyCode::ArrowLeft);
+    assert_eq!(page(&app), 1);
     press(&mut app, KeyCode::ArrowLeft);
     assert_eq!(page(&app), 0);
     press(&mut app, KeyCode::Escape);
@@ -199,6 +210,10 @@ fn taps_open_turn_and_close_the_screen() {
     tap(&mut app, OPEN_TROPHIES.center);
     assert_eq!(overlay(&app), Overlay::Trophies);
     tap(&mut app, NEXT.hit.center);
+    assert_eq!(page(&app), 1);
+    tap(&mut app, NEXT.hit.center);
+    assert_eq!(page(&app), 2);
+    tap(&mut app, PREV.hit.center);
     assert_eq!(page(&app), 1);
     tap(&mut app, PREV.hit.center);
     assert_eq!(page(&app), 0);
@@ -252,7 +267,49 @@ fn toasts_queue_and_wait_while_the_game_is_paused() {
     assert_eq!(toasts(&mut app), [("FIRST BITE".to_owned(), true)]);
     // Three seconds each, one after the other.
     tick(&mut app, 200);
-    assert_eq!(toasts(&mut app), [("HUNDRED TUMBLES".to_owned(), true)]);
+    assert_eq!(toasts(&mut app), [("PROFESSIONAL VICTIM".to_owned(), true)]);
     tick(&mut app, 200);
     assert_eq!(toasts(&mut app), []);
+}
+
+#[test]
+fn legacy_progress_counts_without_inventing_a_perfect_campaign() {
+    let mut legacy = everything();
+    legacy.version = 13;
+    legacy.records.feats = default();
+    let app = app_with(Some(&legacy));
+    let earned = won(&app);
+    for name in [
+        "PROFESSIONAL VICTIM",
+        "CAPITALIST WOLF",
+        "SHERLOCK WOLF",
+        "HILL LEGEND",
+    ] {
+        assert!(earned.contains(name), "{name}");
+    }
+    assert!(!earned.contains("PERFECT PREDATOR"));
+    assert!(app.world().resource::<Announced>().0.is_empty());
+}
+
+#[test]
+fn only_counted_goal_bites_award_whos_hunting_who() {
+    use lynxwolf::death::{DeathCause, PlayerDied};
+    let mut save = SaveData::default();
+    save.records.feats.bites = 49;
+    let mut app = app_with(Some(&save));
+    let bite = PlayerDied {
+        cause: DeathCause::Bitten,
+    };
+    load(&mut app, "sandbox.ron");
+    app.world_mut().write_message(bite);
+    tick(&mut app, 2);
+    assert_eq!(app.world().resource::<Records>().feats.bites, 49);
+    load(&mut app, "stage_05.ron");
+    app.world_mut().write_message(bite);
+    tick(&mut app, 2);
+    assert!(won(&app).contains("WHO'S HUNTING WHO?"));
+    assert_eq!(
+        app.world().resource::<Announced>().0,
+        ["WHO'S HUNTING WHO?"]
+    );
 }

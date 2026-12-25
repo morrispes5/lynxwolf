@@ -10,6 +10,7 @@ use crate::level::{ActiveStage, StageEntity};
 use crate::physics::aabb::Aabb;
 use crate::physics::{Body, Position};
 use crate::player::Player;
+use crate::run::StageRun;
 
 /// The coin's box: a little larger than it is drawn, so a near miss still counts.
 pub const COIN_HALF: Vec2 = Vec2::new(6.0, 7.0);
@@ -54,6 +55,7 @@ pub(super) fn take_coins(
     wolves: Query<(&Position, &Body), With<Player>>,
     coins: Query<(Entity, &Position, &Coin)>,
     (stage, purse): (Res<ActiveStage>, Res<Purse>),
+    mut run: ResMut<StageRun>,
     mut taken: MessageWriter<CoinTaken>,
     mut sfx: MessageWriter<Sfx>,
 ) {
@@ -61,7 +63,11 @@ pub(super) fn take_coins(
         return;
     };
     for (entity, pos, coin) in &coins {
-        if !wolf.overlaps(&Aabb::new(pos.0, COIN_HALF)) || spent(coin, &stage, &purse) {
+        if !wolf.overlaps(&Aabb::new(pos.0, COIN_HALF)) {
+            continue;
+        }
+        run.touched_coin = true;
+        if spent(coin, &stage, &purse) {
             continue;
         }
         commands.entity(entity).despawn();
