@@ -6,7 +6,8 @@
 //   sits right before the second pit, so the flip is still on when you reach the edge.
 // - The long way (M11): one-tile-up planks over both pits, for anyone who would rather
 //   not ride the logs. The fog still flips you at the second pit's edge.
-// - Secret: from the plank at cols 75-77, a hop up-left onto the room over the second
+// - Secret: a low step at cols 73-74 puts the plank at 75-77 within a normal jump.
+//   From that plank, hop up-left onto the room over the second
 //   fog; its right face is a secret wall, and the costume rack is inside.
 // - Alternate catch: a crate hangs on a rope from the shelf right over the disguise.
 //   Jump from the plank into the rope and the crate lands on it.
@@ -34,7 +35,7 @@ LevelData(
 #...........................................................................o........#
 #............o...o..........o.......o....o.................................===.......#
 #...........===.===..................===..===........................................#
-#.W...................C..........................C.....o..o..........................#
+#.W...................C..........................C.....o..o..............==..........#
 ##########..........###############............#######################################
 ##########..........###############............#######################################
 "#,

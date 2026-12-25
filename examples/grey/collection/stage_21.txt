@@ -1,0 +1,7 @@
+800 53r 511. 138r
+1469 21lj 4l
+851 22rj 24r
+167 22rj 18r 8l 7. 7r 6l 7. 10l 8r 1. 14r 3rj 13r 5l 7. 33r 8l 5. 2j 20rj 34r 8l 7. 10l 8r 1. 14r 3rj 21r 9l 7. 10r
+523 17rj 31r 8l 7. 10l 8r 1. 14r 26rj 6r 12l 7. 30r 8l 7. 10l 8r 1. 14r 24rj 2lj 9l 7. 10r 8l 1. 14l 16lj 10rj 6r 1l 7. 24lj 2rj 9r 7. 10l 22lj 4l 8r 7. 10r 8l 1. 12l
+1216 22lj 66l 8r 7. 19l 22lj 37l 8r 7. 10r 8l 1. 14l 24lj 2rj 9r 7. 16rj 10lj 6l 1r 7. 10l 8r 1. 14r 24rj 2lj 9l 7. 41r 22rj 15r 8l 7. 10l 8r 1. 14r 26rj 6r 12l 25. 21r 22rj 65r 8l 7. 9r 22rj 16r
+2064

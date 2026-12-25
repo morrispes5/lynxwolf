@@ -200,7 +200,7 @@ W......................................................~~~~~~~
 Notes: `~` is the fog zone (fog inverter area). The `troll_platform` path is the `=` row. Stomping from above kills the disguised wolf and clears the stage.
 
 
-**M11 second route, secret and alternate catch.** The long way: planks one row up (row 13) cross both pits, for anyone who would rather not ride the logs; the first fog still flips you at the second pit's edge. The second fog is now three tiles tall instead of four, so the plank at cols 75-77 stays out of it. From that plank, a hop up-left reaches a room over the fog. Its right face is a secret wall, and the flock's costume rack is inside (scene `stage_05`). Alternate catch: a crate hangs on a rope from the shelf right over the disguise. Jump from the plank into the rope and the crate lands on it (`Crushed`). `tests/second_routes.rs` plays all three.
+**M11 second route, secret and alternate catch.** The long way: planks one row up (row 13) cross both pits, for anyone who would rather not ride the logs; the first fog still flips you at the second pit's edge. The fog is three tiles tall. A low plank at cols 73-74, row 14, gives Grey the step needed to reach cols 75-77 above the fog. The ground route remains open under it. From that plank, a hop up-left reaches a room over the fog. Its right face is a secret wall, and the flock's costume rack is inside (scene `stage_05`). Alternate catch: a crate hangs on a rope from the shelf right over the disguise. Jump from the plank into the rope and the crate lands on it (`Crushed`). `tests/second_routes.rs` plays all three.
 ---
 
 ## Stage 6: Lantern Row
@@ -339,6 +339,7 @@ Stages 11 to 20 are built (MILESTONES M14); 16 to 20 use the M15 traps, the swin
 - **Flow:** terraces with a Subtle spike and fangs under a shelf, a vertical troll lift up to the high tier (it turns around when you land, so board it on its way down), a crate and a fake flag on the tier, fog right before a spike, and a bale onto a wall.
 - **Second route and secret:** planks over the high tier's end skip the jump down and the fake flag, and end at a rock with the page.
 - **Alternate catch:** the rope over the disguise (Crushed).
+- The last coin is at (95, 12), on the approach to the disguise. Both catches finish the stage before Grey can reach the far side.
 - **Coat totem (M17):** Tempest (Double Jump) on a two-tile ledge three tiles over the spawn (cols 1-2, row 12). Needs High Jump: the step at col 9 is six tiles away, too far for a grey jump. `tests/totems.rs` sweeps it in grey.
 
 ### Stage 13: Deepwood Hollow
@@ -362,6 +363,7 @@ Stages 11 to 20 are built (MILESTONES M14); 16 to 20 use the M15 traps, the swin
 - **Flow:** a spike and soft turf back to back, a headwind that holds the wolf back over a pit (wait for it to drop), ghost stairs that climb over a deep pit to the high tier, fog on the tier, a decoy right where a wolf walking off the tier lands (take a running jump), a gate and a fake flag, a tailwind over a five-tile pit, and under a low ceiling two fangs with a sheepskin wolf between them.
 - **Secret:** after the jump down, turn back and walk into the tier's foot.
 - **Alternate catch:** the rope over the disguise (Crushed).
+- The last coin is at (113, 12), on the approach to the disguise. Both catches finish the stage before Grey can reach the far side.
 
 Stages 16 to 20 were tuned with small simulations of the log and bog clocks before the headless runs, so each timed section leaves a window of roughly half a second to a second at least twice per cycle. Where two clocks meet (a bog under a log, a headwind over a bog), the window comes back every few seconds rather than every beat.
 
@@ -378,6 +380,7 @@ Stages 16 to 20 were tuned with small simulations of the log and bog clocks befo
 - **Flow:** one slow log (Clear), a pair a beat apart, a log over a pit, a low hall of three short logs in a wave, a gate and a fake flag, a log over the landing of the last pit, then a sheepskin and the disguise under a low ceiling.
 - **Secret:** at the very start, walk left into the wall behind the spawn.
 - **Alternate catch:** the rope over the disguise (Crushed).
+- The last coin is at (106, 13), on the approach to the disguise. Both catches finish the stage before Grey can reach the far side.
 
 ### Stage 18: Sunken Belfry
 
@@ -399,6 +402,7 @@ Stages 16 to 20 were tuned with small simulations of the log and bog clocks befo
 - **Flow:** a spike, the bog under the log, the jet and the log, the stepping stones, three logs in the tailwind, the plateau with the decoy under a log, then the low ceiling with two fangs and a sheepskin before the disguise.
 - **Secret:** drop off the plateau's far end and walk back into its foot.
 - **Alternate catch:** the rope over the disguise (Crushed).
+- The last coin is at (127, 12), on the approach to the disguise. Both catches finish the stage before Grey can reach the far side.
 
 ## Act III: stages with floors (M20)
 
